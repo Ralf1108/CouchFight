@@ -3,7 +3,7 @@
 export function createInput(canvas, { forceTouch = false } = {}) {
   const keys = new Set();
   const mouse = { x: 0, y: 0, down: false };
-  const joins = [];
+  const acts = [];   // Menü-Aktionen: {dev, act: 'join'|'left'|'right'|'tap', x, y}
   const padPrev = {};
   const touch = {
     enabled: forceTouch || 'ontouchstart' in window || navigator.maxTouchPoints > 0,
@@ -23,20 +23,25 @@ export function createInput(canvas, { forceTouch = false } = {}) {
 
   addEventListener('keydown', e => {
     if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
-    if (!e.repeat && (e.code === 'Enter' || e.code === 'Space')) joins.push({ type: 'kb' });
+    if (!e.repeat) {
+      const act = e.code === 'Enter' || e.code === 'Space' ? 'join'
+        : e.code === 'KeyA' || e.code === 'ArrowLeft' ? 'left'
+        : e.code === 'KeyD' || e.code === 'ArrowRight' ? 'right' : null;
+      if (act) acts.push({ dev: { type: 'kb' }, act });
+    }
     keys.add(e.code);
   });
   addEventListener('keyup', e => keys.delete(e.code));
   addEventListener('blur', () => { keys.clear(); mouse.down = false; });
   canvas.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
-  canvas.addEventListener('mousedown', e => { mouse.x = e.clientX; mouse.y = e.clientY; if (e.button === 0) { mouse.down = true; joins.push({ type: 'kb' }); } });
+  canvas.addEventListener('mousedown', e => { mouse.x = e.clientX; mouse.y = e.clientY; if (e.button === 0) { mouse.down = true; acts.push({ dev: { type: 'kb' }, act: 'tap', x: e.clientX, y: e.clientY }); } });
   addEventListener('mouseup', e => { if (e.button === 0) mouse.down = false; });
   canvas.addEventListener('contextmenu', e => e.preventDefault());
 
   canvas.addEventListener('touchstart', e => {
     e.preventDefault();
     touch.enabled = true;
-    joins.push({ type: 'touch' });
+    acts.push({ dev: { type: 'touch' }, act: 'tap', x: e.changedTouches[0].clientX, y: e.changedTouches[0].clientY });
     for (const t of e.changedTouches) {
       const b = touch.buttons.find(b => Math.hypot(t.clientX - b.x, t.clientY - b.y) < b.r + 12);
       if (b) { touch.held[t.identifier] = b.id; continue; }
@@ -69,15 +74,21 @@ export function createInput(canvas, { forceTouch = false } = {}) {
   };
   const dz = v => (Math.abs(v) < 0.2 ? 0 : v);
 
-  // Welche Geräte haben gerade "Beitreten/Start" gedrückt?
-  function pollJoins() {
+  // Liefert die Menü-Aktionen seit dem letzten Aufruf (Gamepads werden hier abgefragt).
+  function pollActs() {
     for (const gp of navigator.getGamepads ? navigator.getGamepads() : []) {
       if (!gp) continue;
-      const down = !!(gp.buttons[0]?.pressed || gp.buttons[9]?.pressed);
-      if (down && !padPrev[gp.index]) joins.push({ type: 'pad', index: gp.index });
-      padPrev[gp.index] = down;
+      const now = {
+        join: !!(gp.buttons[0]?.pressed || gp.buttons[9]?.pressed),
+        left: !!gp.buttons[14]?.pressed || (gp.axes[0] || 0) < -0.6,
+        right: !!gp.buttons[15]?.pressed || (gp.axes[0] || 0) > 0.6,
+      };
+      const prev = padPrev[gp.index] || {};
+      for (const act of ['join', 'left', 'right'])
+        if (now[act] && !prev[act]) acts.push({ dev: { type: 'pad', index: gp.index }, act });
+      padPrev[gp.index] = now;
     }
-    return joins.splice(0);
+    return acts.splice(0);
   }
 
   function sample(device, player, screenToWorld) {
@@ -112,5 +123,5 @@ export function createInput(canvas, { forceTouch = false } = {}) {
     return inp;
   }
 
-  return { touch, pollJoins, sample };
+  return { touch, pollActs, sample };
 }

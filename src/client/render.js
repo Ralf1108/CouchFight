@@ -1,11 +1,18 @@
 // Darstellung: liest den Spielzustand nur, verändert ihn nie.
-import { TILE, COLS, ROWS, W, H, T, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, FLOOR_PLAN } from '../sim/data.js';
-import { playerStats, findInteractable } from '../sim/game.js';
+import { TILE, COLS, ROWS, W, H, T, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, FLOOR_PLAN, CHARACTERS, THEMES } from '../sim/data.js';
+import { playerStats, findInteractable, sellValue, priceFor } from '../sim/game.js';
 
 const PCOL = ['#ff8a5b', '#5bc0ff', '#9be564', '#f7d154'];
 const ROOM_NAME = { combat: 'Kampfraum', shop: 'Trödelladen', boss: 'Bossraum' };
 const MSG = { nokey: 'Dir fehlt ein Schlüssel', noart: 'Du hast keine Artefakte zum Verkaufen', hpfull: 'Deine Herzen sind voll', poor: 'Zu wenig Münzen' };
 const CHEST_MSG = { weapon: 'Truhe: eine Waffe!', coins: 'Truhe: Münzregen!', upgrade: 'Truhe: eine Verbesserung!', swarm: 'Truhe: Pech – Knallmotten!' };
+// Farben je Thema
+const THEME_GFX = {
+  living:  { floorA: '#6e4c3b', floorB: '#674636', wall: '#2f3a57', wallMid: '#3c4a6e', wallHi: '#4b5b85' },
+  kitchen: { floorA: '#46555f', floorB: '#3b4851', wall: '#3f6660', wallMid: '#5f948c', wallHi: '#a9d6cd' },
+};
+const DIE_COLOR = { buzzer: '#f7d154', splitter: '#e8d9b5', crumb: '#e8d9b5', popper: '#fff3b0', toaster: '#b9c4cf' };
+const themeName = id => (THEMES.find(t => t.id === id) || THEMES[0]).name;
 const FONT = 'system-ui, "Segoe UI", Roboto, sans-serif';
 const HUD_TOP = 52; // Platz für die Anzeige über dem Raum im Hochformat (CSS-Pixel)
 
@@ -59,8 +66,8 @@ export function createRenderer(canvas) {
         case 'hit': burst(e.x, e.y, 4, '#fff3b0', 1.2, 1.5, 12); break;
         case 'spark': burst(e.x, e.y, 3, '#d8d8e8', 1, 1.2, 10); break;
         case 'die':
-          burst(e.x, e.y, e.kind === 'boss' ? 60 : 12, e.kind === 'buzzer' ? '#f7d154' : '#b9b4c7', e.kind === 'boss' ? 3 : 1.6, 2.5);
-          if (e.kind === 'boss') shake = 14;
+          burst(e.x, e.y, ENEMIES[e.kind].boss ? 60 : 12, DIE_COLOR[e.kind] || '#b9b4c7', ENEMIES[e.kind].boss ? 3 : 1.6, 2.5);
+          if (ENEMIES[e.kind].boss) shake = 14;
           break;
         case 'explode':
           particles.push({ ring: true, x: e.x, y: e.y, r: e.r, life: 16, max: 16 });
@@ -71,7 +78,8 @@ export function createRenderer(canvas) {
         case 'pdie': burst(e.x, e.y, 30, PCOL[e.pid % 4], 2.2, 3, 40); break;
         case 'dash': burst(e.x, e.y, 6, '#ffffff', 0.8, 1.5, 14); break;
         case 'clear': toast(e.type === 'boss' ? 'Boss besiegt! Die Tür ist offen' : 'Raum geschafft – die Tür oben ist offen', '#9be564'); break;
-        case 'room': toast(`Ebene ${e.floor} · ${ROOM_NAME[e.type]} ${e.index + 1}/${FLOOR_PLAN.length}`, '#ffe9a8'); break;
+        case 'room': toast(`${themeName(e.theme)} (Ebene ${e.floor}) · ${ROOM_NAME[e.type]} ${e.index + 1}/${FLOOR_PLAN.length}`, '#ffe9a8'); break;
+        case 'drain': burst(e.x, e.y - 6, 5, '#d9a8ff', 1, 1.5, 18); break;
         case 'msg': toast(MSG[e.code] || e.code, '#ffb3a8'); break;
         case 'sell':
           burst(e.x, e.y, 20, '#f7d154', 2, 2);
@@ -135,36 +143,56 @@ export function createRenderer(canvas) {
   }
 
   // ------------------------------------------------------------ Welt
+  function drawObstacle(theme, v, x, y) {
+    if (theme === 'kitchen' && v === T.ROCK) {              // Kochtopf
+      shadow(x + 8, y + 14, 8);
+      ctx.fillStyle = '#5d6873'; ctx.fillRect(x - 0.5, y + 6, 17, 2.5);            // Griffe
+      ctx.fillStyle = '#7f8b98'; rr(x + 1.5, y + 4, 13, 11, 2.5); ctx.fill();
+      ctx.fillStyle = '#c3ccd6'; ctx.beginPath(); ctx.ellipse(x + 8, y + 4.5, 6.5, 2.6, 0, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = '#2a3038'; circle(x + 8, y + 4, 1.4); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(x + 3, y + 8, 1.5, 5);
+    } else if (theme === 'kitchen') {                       // Mehlsack
+      shadow(x + 8, y + 14, 7);
+      ctx.fillStyle = '#cfc5ae'; rr(x + 2.5, y + 4, 11, 11.5, 4); ctx.fill();
+      ctx.fillStyle = '#efe8d8'; rr(x + 2.5, y + 3, 11, 10.5, 4); ctx.fill();
+      ctx.fillStyle = '#a5946f'; ctx.fillRect(x + 5, y + 3.5, 6, 1.5);
+      ctx.fillStyle = '#b9ab8a'; ctx.fillRect(x + 5.5, y + 7.5, 5, 1); ctx.fillRect(x + 5.5, y + 9.5, 5, 1);
+    } else if (v === T.ROCK) {                              // Hocker
+      shadow(x + 8, y + 14, 8);
+      ctx.fillStyle = '#7d2f48'; rr(x + 1, y + 3, 14, 12, 4); ctx.fill();
+      ctx.fillStyle = '#b5536c'; rr(x + 1, y + 1, 14, 11, 4); ctx.fill();
+      ctx.fillStyle = '#d17a90'; circle(x + 8, y + 6, 1.6); ctx.fill();
+    } else {                                                // Karton
+      shadow(x + 8, y + 14, 7);
+      ctx.fillStyle = '#a07c48'; ctx.fillRect(x + 2, y + 3, 12, 12);
+      ctx.fillStyle = '#c9a26b'; ctx.fillRect(x + 2, y + 2, 12, 10);
+      ctx.fillStyle = '#e8d3a3'; ctx.fillRect(x + 7, y + 2, 2, 10);
+    }
+  }
+
   function drawTiles(state) {
-    const t = state.room.tiles;
+    const t = state.room.tiles, theme = state.room.theme, g = THEME_GFX[theme] || THEME_GFX.living;
     for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
       const x = c * TILE, y = r * TILE, v = t[r * COLS + c];
-      if (v !== T.WALL) {                                   // Parkettboden
-        ctx.fillStyle = (c + r) % 2 ? '#6e4c3b' : '#674636'; ctx.fillRect(x, y, TILE + 0.5, TILE + 0.5);
+      if (v !== T.WALL) {                                   // Boden: Parkett bzw. Fliesen
+        ctx.fillStyle = (c + r) % 2 ? g.floorA : g.floorB; ctx.fillRect(x, y, TILE + 0.5, TILE + 0.5);
         ctx.fillStyle = 'rgba(0,0,0,.10)'; ctx.fillRect(x, y + TILE - 1, TILE, 1);
+        if (theme === 'kitchen') ctx.fillRect(x + TILE - 1, y, 1, TILE);
       }
       if (v === T.WALL) {
-        ctx.fillStyle = '#2f3a57'; ctx.fillRect(x, y, TILE + 0.5, TILE + 0.5);
-        ctx.fillStyle = '#3c4a6e'; ctx.fillRect(x + 1, y + 1, TILE - 2, TILE - 5);
-        ctx.fillStyle = '#4b5b85'; ctx.fillRect(x + 1, y + 1, TILE - 2, 2);
-      } else if (v === T.ROCK) {                            // Hocker
-        shadow(x + 8, y + 14, 8);
-        ctx.fillStyle = '#7d2f48'; rr(x + 1, y + 3, 14, 12, 4); ctx.fill();
-        ctx.fillStyle = '#b5536c'; rr(x + 1, y + 1, 14, 11, 4); ctx.fill();
-        ctx.fillStyle = '#d17a90'; circle(x + 8, y + 6, 1.6); ctx.fill();
-      } else if (v === T.CRATE) {                           // Karton
-        shadow(x + 8, y + 14, 7);
-        ctx.fillStyle = '#a07c48'; ctx.fillRect(x + 2, y + 3, 12, 12);
-        ctx.fillStyle = '#c9a26b'; ctx.fillRect(x + 2, y + 2, 12, 10);
-        ctx.fillStyle = '#e8d3a3'; ctx.fillRect(x + 7, y + 2, 2, 10);
+        ctx.fillStyle = g.wall; ctx.fillRect(x, y, TILE + 0.5, TILE + 0.5);
+        ctx.fillStyle = g.wallMid; ctx.fillRect(x + 1, y + 1, TILE - 2, TILE - 5);
+        ctx.fillStyle = g.wallHi; ctx.fillRect(x + 1, y + 1, TILE - 2, 2);
+      } else if (v === T.ROCK || v === T.CRATE) {
+        drawObstacle(theme, v, x, y);
       } else if (v === T.DOOR) {
         ctx.fillStyle = '#20151a'; ctx.fillRect(x, y, TILE + 0.5, TILE);
         ctx.fillStyle = '#5a3a2a'; ctx.fillRect(x + 1, y + 2, TILE - 2, TILE - 2);
         ctx.fillStyle = '#20151a'; ctx.fillRect(x + 7, y + 2, 2, TILE - 2);
       } else if (v === T.DOOR_OPEN) {
-        const g = ctx.createLinearGradient(0, y, 0, y + TILE * 2.2);
-        g.addColorStop(0, '#fff6cf'); g.addColorStop(0.45, 'rgba(255,233,168,.55)'); g.addColorStop(1, 'rgba(255,233,168,0)');
-        ctx.fillStyle = g; ctx.fillRect(x, y, TILE + 0.5, TILE * 2.2);
+        const gr = ctx.createLinearGradient(0, y, 0, y + TILE * 2.2);
+        gr.addColorStop(0, '#fff6cf'); gr.addColorStop(0.45, 'rgba(255,233,168,.55)'); gr.addColorStop(1, 'rgba(255,233,168,0)');
+        ctx.fillStyle = gr; ctx.fillRect(x, y, TILE + 0.5, TILE * 2.2);
       }
     }
     if (state.room.cleared) {                               // Pfeil zur Tür
@@ -178,6 +206,17 @@ export function createRenderer(canvas) {
       ctx.strokeStyle = 'rgba(255,220,160,.5)'; ctx.lineWidth = 1;
       rr(3.5 * TILE + 3, 4.5 * TILE + 3, 23 * TILE - 6, 4 * TILE - 6, 4); ctx.stroke();
     }
+  }
+
+  // Angekündigter Einschlag (Toast-Hagel des Küchen-Bosses)
+  function drawHazard(h) {
+    const k = 1 - h.t / h.max;
+    ctx.fillStyle = `rgba(255,70,70,${0.10 + k * 0.22})`; circle(h.x, h.y, h.r); ctx.fill();
+    ctx.strokeStyle = `rgba(255,93,115,${0.5 + k * 0.5})`; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.fillStyle = `rgba(255,93,115,${0.25 + k * 0.3})`; circle(h.x, h.y, h.r * k); ctx.fill();
+    const fy = h.y - (1 - k) * 110;                         // die Scheibe fällt von oben herab
+    ctx.fillStyle = '#9c6a2e'; rr(h.x - 5.5, fy - 5.5, 11, 11, 2.5); ctx.fill();
+    ctx.fillStyle = '#e0b06a'; rr(h.x - 4, fy - 4, 8, 8, 1.5); ctx.fill();
   }
 
   function drawProp(pr, tick) {
@@ -281,45 +320,114 @@ export function createRenderer(canvas) {
         ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + e.dx * 60, y + e.dy * 60); ctx.stroke(); ctx.setLineDash([]);
       }
     }
-    if (e.hp < e.maxHp && e.kind !== 'boss') {
+    if (e.kind === 'splitter' || e.kind === 'crumb') {      // Teigklops / Teigkrümel
+      ctx.fillStyle = white ? '#fff' : '#e8d9b5';
+      ctx.beginPath(); ctx.ellipse(x, y + r * 0.15, r * (1.05 + wob * 0.07), r * (0.9 - wob * 0.07), 0, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.5)';
+      ctx.beginPath(); ctx.ellipse(x - r * 0.3, y - r * 0.3, r * 0.35, r * 0.2, -0.5, 0, 6.2832); ctx.fill();
+      eyes(x, y, r * 0.36, r * 0.22);
+    } else if (e.kind === 'popper') {                       // Popcornmais
+      const hop = e.t > 0 ? Math.sin(((18 - e.t) / 18) * Math.PI) * 5 : 0, yy = y - hop;
+      ctx.fillStyle = white ? '#fff' : '#f2c230'; ctx.beginPath();
+      ctx.moveTo(x, yy - r - 1);
+      ctx.quadraticCurveTo(x + r * 1.3, yy - 1, x + r * 0.7, yy + r * 0.8);
+      ctx.quadraticCurveTo(x, yy + r * 1.15, x - r * 0.7, yy + r * 0.8);
+      ctx.quadraticCurveTo(x - r * 1.3, yy - 1, x, yy - r - 1);
+      ctx.fill();
+      ctx.fillStyle = '#fff7d6'; circle(x, yy - r * 0.55, r * 0.35); ctx.fill();
+      eyes(x, yy + r * 0.1, r * 0.33, r * 0.22);
+    } else if (e.kind === 'toaster') {                      // Toaster-Tyrann
+      const rage = e.hp < e.maxHp / 2, sh = e.mode !== 'rest' ? Math.sin(tick * 1.2) * 0.6 : 0;
+      const up = e.mode === 'mortar' ? 5 + Math.sin(tick / 3) * 2 : 2;
+      ctx.fillStyle = '#9c6a2e'; rr(x - 11 + sh, y - r - up, 9, 12, 2); ctx.fill(); rr(x + 2 + sh, y - r - up, 9, 12, 2); ctx.fill();
+      ctx.fillStyle = '#e0b06a'; rr(x - 10 + sh, y - r - up + 1, 7, 10, 1.5); ctx.fill(); rr(x + 3 + sh, y - r - up + 1, 7, 10, 1.5); ctx.fill();
+      ctx.fillStyle = white ? '#fff' : rage ? '#d98a8a' : '#b9c4cf'; rr(x - r + sh, y - r * 0.75, r * 2, r * 1.65, 5); ctx.fill();
+      ctx.fillStyle = white ? '#fff' : rage ? '#b56060' : '#8a97a5'; rr(x - r + sh, y + r * 0.45, r * 2, r * 0.45, 3); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.45)'; rr(x - r + 2 + sh, y - r * 0.75 + 2, r * 2 - 4, 3, 1.5); ctx.fill();
+      eyes(x + sh, y - r * 0.05, r * 0.38, r * 0.2);
+      ctx.strokeStyle = '#1a1420'; ctx.lineWidth = 1.5; ctx.lineCap = 'round'; ctx.beginPath();
+      ctx.moveTo(x - 10 + sh, y - r * 0.42); ctx.lineTo(x - 3 + sh, y - r * 0.26);
+      ctx.moveTo(x + 10 + sh, y - r * 0.42); ctx.lineTo(x + 3 + sh, y - r * 0.26);
+      ctx.stroke();
+      ctx.fillStyle = e.mode === 'spiral' ? '#ff5d73' : '#3a3f4a'; rr(x + r - 2 + sh, y - 2, 4, 8, 1.5); ctx.fill();
+    }
+    if (e.hp < e.maxHp && !ENEMIES[e.kind].boss) {
       ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(x - 7, y - r - 6, 14, 2);
       ctx.fillStyle = '#ff5d73'; ctx.fillRect(x - 7, y - r - 6, 14 * Math.max(0, e.hp / e.maxHp), 2);
     }
   }
 
-  // Sofakissen-Held
+  // Sofakissen-Helden. Jede Figur hat eine eigene Form; die Farbe gehört zum Spielerplatz.
+  const HERO = { polster: [13, 13, 4], flitzi: [11, 11, 5.5], brummer: [16, 14, 4.5], kraemer: [13, 13, 3] };
+  function drawHero(x, y, char, col, aim, tick, o = {}) {
+    const [bw, bh, br] = HERO[char] || HERO.polster;
+    const stepOff = o.moving ? Math.sin(tick / 4) * 1.5 : 0, top = -bh / 2 - 0.5;
+    shadow(x, y + 7, bw / 2 + 0.5);
+    ctx.fillStyle = '#2a2030';
+    rr(x - bw * 0.35, y + 4 + stepOff, 3, 3.5, 1); ctx.fill();
+    rr(x + bw * 0.35 - 3, y + 4 - stepOff, 3, 3.5, 1); ctx.fill();
+    ctx.save(); ctx.translate(x, y); if (o.dash) ctx.scale(1.2, 0.8);
+    if (char === 'flitzi') {                                // Stirnband mit flatternden Enden
+      const bx = -Math.cos(aim) * (bw / 2), fl = Math.sin(tick / 3) * 1.5;
+      ctx.strokeStyle = '#e0364f'; ctx.lineWidth = 1.4; ctx.lineCap = 'round'; ctx.beginPath();
+      ctx.moveTo(bx, top + 3); ctx.lineTo(bx - Math.cos(aim) * 5, top + 2 + fl);
+      ctx.moveTo(bx, top + 3); ctx.lineTo(bx - Math.cos(aim) * 4, top + 5 - fl);
+      ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(0,0,0,.25)'; rr(-bw / 2, top + 1, bw, bh, br); ctx.fill();
+    ctx.fillStyle = col; rr(-bw / 2, top, bw, bh, br); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.3)'; rr(-bw / 2 + 1.5, top + 1, bw - 3, 3, 2); ctx.fill();
+    if (char === 'flitzi') { ctx.fillStyle = '#e0364f'; ctx.fillRect(-bw / 2, top + 2, bw, 1.8); }
+    eyes(0, -1, bw * 0.2, bw * 0.145, Math.cos(aim), Math.sin(aim));
+    if (char === 'brummer') {                               // grimmige Brauen
+      ctx.strokeStyle = '#2a2030'; ctx.lineWidth = 1.3; ctx.lineCap = 'round'; ctx.beginPath();
+      ctx.moveTo(-6, -5); ctx.lineTo(-1.5, -3.6); ctx.moveTo(6, -5); ctx.lineTo(1.5, -3.6); ctx.stroke();
+    } else if (char === 'kraemer') {                        // Hut mit Band
+      ctx.fillStyle = '#6a5488'; rr(-7.5, top - 1, 15, 2.2, 1); ctx.fill(); rr(-4.5, top - 6.5, 9, 6, 1.5); ctx.fill();
+      ctx.fillStyle = '#f7d154'; ctx.fillRect(-4.5, top - 2.6, 9, 1.4);
+    }
+    ctx.restore();
+    ctx.save(); ctx.translate(x, y + 1); ctx.rotate(aim);
+    const kick = o.cooldown > 0 ? Math.min(2, o.cooldown / 4) : 0;
+    ctx.fillStyle = '#20202c'; rr(bw / 2 - 2.5 - kick, -1.6, 8, 3.2, 1); ctx.fill();
+    ctx.fillStyle = '#ffe9a8'; ctx.fillRect(bw / 2 + 4 - kick, -1.6, 1.5, 3.2);
+    ctx.restore();
+  }
   function drawPlayer(p, tick) {
     if (!p.alive) return;
     if (p.invuln > 0 && p.dashT <= 0 && Math.floor(tick / 4) % 2) return;
-    const col = PCOL[p.id % 4], x = p.x, y = p.y;
-    const stepOff = p.moving ? Math.sin(tick / 4) * 1.5 : 0;
-    shadow(x, y + 7, 7);
-    ctx.fillStyle = '#2a2030';
-    rr(x - 4.5, y + 4 + stepOff, 3, 3.5, 1); ctx.fill();
-    rr(x + 1.5, y + 4 - stepOff, 3, 3.5, 1); ctx.fill();
-    ctx.save(); ctx.translate(x, y); if (p.dashT > 0) ctx.scale(1.2, 0.8);
-    ctx.fillStyle = 'rgba(0,0,0,.25)'; rr(-6.5, -6, 13, 13, 4); ctx.fill();
-    ctx.fillStyle = col; rr(-6.5, -7, 13, 13, 4); ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,.3)'; rr(-5, -6, 10, 3, 2); ctx.fill();
-    eyes(0, -1.5, 2.6, 1.9, Math.cos(p.aim), Math.sin(p.aim));
-    ctx.restore();
-    ctx.save(); ctx.translate(x, y + 1); ctx.rotate(p.aim);
-    const kick = p.cooldown > 0 ? Math.min(2, p.cooldown / 4) : 0;
-    ctx.fillStyle = '#20202c'; rr(4 - kick, -1.6, 8, 3.2, 1); ctx.fill();
-    ctx.fillStyle = '#ffe9a8'; ctx.fillRect(10.5 - kick, -1.6, 1.5, 3.2);
-    ctx.restore();
+    drawHero(p.x, p.y, p.char, PCOL[p.id % 4], p.aim, tick, { moving: p.moving, dash: p.dashT > 0, cooldown: p.cooldown });
   }
 
   function drawBullets(state) {
     for (const b of state.bullets) {
-      if (b.owner === 'p') {
-        ctx.strokeStyle = 'rgba(255,240,170,.45)'; ctx.lineWidth = b.r; ctx.lineCap = 'round';
-        ctx.beginPath(); ctx.moveTo(b.x - b.vx * 1.5, b.y - b.vy * 1.5); ctx.lineTo(b.x, b.y); ctx.stroke();
-        ctx.fillStyle = b.bounce ? '#7df9ff' : b.explode ? '#ff9b42' : '#fff3b0'; circle(b.x, b.y, b.r); ctx.fill();
-      } else {
+      if (b.owner !== 'p') {
         ctx.fillStyle = '#ff2e63'; circle(b.x, b.y, b.r + 1); ctx.fill();
         ctx.fillStyle = '#ffd0da'; circle(b.x, b.y, b.r - 1); ctx.fill();
+        continue;
       }
+      const col = WEAPONS[b.weapon].color || '#fff3b0';
+      ctx.globalAlpha = Math.min(1, b.life / 6);            // am Ende der Reichweite verblassen
+      if (b.weapon === 'bubble') {                          // Seifenblase
+        ctx.fillStyle = 'rgba(201,184,255,.35)'; circle(b.x, b.y, b.r); ctx.fill();
+        ctx.strokeStyle = col; ctx.lineWidth = 1; ctx.stroke();
+        ctx.fillStyle = '#fff'; circle(b.x - b.r * 0.35, b.y - b.r * 0.35, b.r * 0.22); ctx.fill();
+      } else if (b.weapon === 'boom') {                     // drehender Bügel
+        ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.age * 0.5);
+        ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.beginPath(); ctx.moveTo(-4, 3); ctx.lineTo(0, -3); ctx.lineTo(4, 3); ctx.stroke();
+        ctx.restore();
+      } else if (b.weapon === 'flame') {
+        const k = Math.min(1, b.age / 14);
+        ctx.fillStyle = k < 0.5 ? '#ffd27a' : col; circle(b.x, b.y, b.r * (0.7 + k * 0.9)); ctx.fill();
+      } else {
+        ctx.strokeStyle = col; ctx.globalAlpha *= 0.45; ctx.lineWidth = b.r; ctx.lineCap = 'round';
+        const tail = b.weapon === 'needle' ? 3 : 1.5;
+        ctx.beginPath(); ctx.moveTo(b.x - b.vx * tail, b.y - b.vy * tail); ctx.lineTo(b.x, b.y); ctx.stroke();
+        ctx.globalAlpha = Math.min(1, b.life / 6);
+        ctx.fillStyle = col; circle(b.x, b.y, b.r); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
     }
   }
 
@@ -364,16 +472,16 @@ export function createRenderer(canvas) {
     if (it.type === 'prop' && o.kind === 'chest')
       return { title: 'Truhe', desc: 'Glück oder Pech – kostet 1 Schlüssel', act: actionLabel(dev, 'Öffnen'), col: '#ffe9a8' };
     if (it.type === 'prop') {
-      const n = p.artifacts.length, sum = p.artifacts.reduce((a, id) => a + ARTIFACTS[id].value, 0);
+      const n = p.artifacts.length, sum = sellValue(p);
       return {
         title: 'Trödler', col: '#f7d154', act: actionLabel(dev, 'Verkaufen'),
         desc: n ? `Kauft deine ${n} Artefakt${n > 1 ? 'e' : ''} für ${sum} Münzen` : 'Kauft Artefakte für gutes Geld',
       };
     }
-    const buy = verb => actionLabel(dev, o.price ? `Kaufen (${o.price} Münzen)` : verb);
+    const buy = verb => actionLabel(dev, o.price ? `Kaufen (${priceFor(p, o)} Münzen)` : verb);
     if (o.kind === 'artifact') {
       const a = ARTIFACTS[o.ref];
-      return { title: `Artefakt: ${a.name}`, desc: `Nachteil: ${a.desc}. Beim Trödler ${a.value} Münzen wert.`, act: actionLabel(dev, 'Nehmen'), col: '#d9a8ff' };
+      return { title: `Artefakt: ${a.name}`, desc: `Nachteil: ${a.desc}. Beim Trödler ${Math.round(a.value * playerStats(p).sell)} Münzen wert.`, act: actionLabel(dev, 'Nehmen'), col: '#d9a8ff' };
     }
     if (o.kind === 'weapon') return { title: WEAPONS[o.ref].name, desc: `Tauscht gegen deine ${WEAPONS[p.weapon].name}`, act: buy('Tauschen'), col: '#ffe9a8' };
     if (o.kind === 'upgrade') return { title: UPGRADES[o.ref].name, desc: UPGRADES[o.ref].desc, act: buy('Nehmen'), col: '#9be564' };
@@ -436,12 +544,12 @@ export function createRenderer(canvas) {
     text(`Ebene ${state.floor} · Raum ${state.roomIndex + 1}/${FLOOR_PLAN.length}`, view.w - 10, 8 + u, u * 0.9, '#ffe9a8', 'right');
 
     const roomBottom = view.portrait ? HUD_TOP + H * view.scale : view.h;
-    const boss = state.enemies.find(e => e.kind === 'boss');
+    const boss = state.enemies.find(e => ENEMIES[e.kind].boss);
     if (boss) {
       const bw = Math.min(view.w * 0.6, 360), bx = (view.w - bw) / 2, by = view.portrait ? roomBottom + 22 : view.h - 20;
       ctx.fillStyle = 'rgba(0,0,0,.6)'; rr(bx, by, bw, 10, 5); ctx.fill();
       ctx.fillStyle = '#ff5d73'; rr(bx, by, bw * Math.max(0.03, boss.hp / boss.maxHp), 10, 5); ctx.fill();
-      text(ENEMIES.boss.name, view.w / 2, by - 10, u * 0.85, '#fff', 'center');
+      text(ENEMIES[boss.kind].name, view.w / 2, by - 10, u * 0.85, '#fff', 'center');
     }
 
     // Meldungen: Hochformat unter dem Raum, Querformat unten in der Mitte
@@ -515,6 +623,7 @@ export function createRenderer(canvas) {
     ctx.setTransform(d * view.scale, 0, 0, d * view.scale, (-view.camX * view.scale + sx) * d, (-view.camY * view.scale + sy) * d);
     drawTiles(state);
     for (const pr of state.props) drawProp(pr, state.tick);
+    for (const hz of state.hazards) drawHazard(hz);
     for (const pk of state.pickups) drawPickup(pk, state.tick);
     for (const e of state.enemies) drawEnemy(e, state.tick);
     for (const p of state.players) drawPlayer(p, state.tick);
@@ -531,40 +640,69 @@ export function createRenderer(canvas) {
       text('Ausgeknockt!', view.w / 2, view.h * 0.36, u, '#ff5d73', 'center', 800);
       const s = Math.max(12, u * 0.36);
       text(`Ebene ${state.floor}, Raum ${state.roomIndex + 1} · ${state.stats.kills} Gegner besiegt`, view.w / 2, view.h * 0.36 + u * 1.1, s, '#fff', 'center');
-      text(ui.touch.enabled ? 'Tippen für eine neue Runde' : 'Enter / Klick / (A) für eine neue Runde', view.w / 2, view.h * 0.36 + u * 1.1 + s * 2, s, '#ffe9a8', 'center');
+      text(ui.touch.enabled ? 'Tippen: zurück zur Auswahl' : 'Enter / Klick / (A): zurück zur Auswahl', view.w / 2, view.h * 0.36 + u * 1.1 + s * 2, s, '#ffe9a8', 'center');
     }
   }
+
+  // Lobby: jede Karte ist ein Spielerplatz. Linke/rechte Kartenhälfte wechselt die Figur.
+  let lobbyHits = [];
+  const lobbyHit = (x, y) => lobbyHits.find(h => x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) || null;
 
   function drawLobby(ui) {
-    const d = view.dpr, w = view.w, h = view.h, t = now();
+    const d = view.dpr, w = view.w, h = view.h, t = now(), cx = w / 2;
+    lobbyHits = [];
     ctx.setTransform(d, 0, 0, d, 0, 0);
     ctx.fillStyle = '#16121c'; ctx.fillRect(0, 0, w, h);
-    const u = Math.min(w / 7, h / 7, 84), cx = w / 2;
-    text('CouchFight', cx, h * 0.16, u, '#ff8a5b', 'center', 800);
-    const s = Math.max(12, Math.min(u * 0.28, 18));
-    wrap('Räum Zimmer für Zimmer auf. Artefakte schwächen dich – bis du sie beim Trödler zu Geld machst.', Math.min(w - 32, 560), s)
-      .forEach((l, i) => text(l, cx, h * 0.16 + u * 0.9 + i * s * 1.35, s, '#e6e0ee', 'center', 500));
-    // Spielerplätze
-    const slot = Math.min(64, (w - 40) / 4 - 10, h * 0.16), y = h * 0.52;
-    for (let i = 0; i < 4; i++) {
-      const x = cx + (i - 1.5) * (slot + 12), dev = ui.devices[i];
-      const yy = y + (dev ? Math.sin(t / 200 + i) * 3 : 0);
-      ctx.fillStyle = dev ? PCOL[i] : 'rgba(255,255,255,.07)'; rr(x - slot / 2, yy - slot / 2, slot, slot, slot * 0.28); ctx.fill();
-      if (dev) eyes(x, yy - slot * 0.08, slot * 0.2, slot * 0.13, 0, 0.3);
-      const label = dev ? (dev.type === 'kb' ? 'Tastatur' : dev.type === 'pad' ? `Pad ${dev.index + 1}` : 'Touch') : 'frei';
-      text(label, x, y + slot * 0.82, Math.max(10, s * 0.8), dev ? '#fff' : 'rgba(255,255,255,.4)', 'center', 500);
+    const u = Math.min(w / 7, h / 8, 72), s = Math.max(11, Math.min(15, w / 30));
+    text('CouchFight', cx, u * 0.85, u, '#ff8a5b', 'center', 800);
+    let top = u * 1.6;
+    if (h > 560) {
+      for (const l of wrap('Räum Zimmer für Zimmer auf. Artefakte schwächen dich – bis du sie beim Trödler zu Geld machst.', Math.min(w - 32, 560), s)) {
+        text(l, cx, top, s, '#e6e0ee', 'center', 500); top += s * 1.35;
+      }
+      top += s * 0.6;
     }
-    const lines = ui.touch.enabled
-      ? ['Tippen zum Starten', 'Linker Daumen: laufen · Rechter Daumen: zielen und schießen']
-      : [ui.devices.length ? 'Nochmal Enter / (A) drücken zum Starten' : 'Enter oder Klick: mit Tastatur + Maus beitreten',
-         'Gamepad: (A) zum Beitreten – bis zu 4 Spieler auf einer Couch',
-         'WASD laufen · Maus zielen/schießen · Leertaste Sprint · E nehmen/kaufen'];
-    let ly = y + slot * 0.82 + s * 2.4;
-    lines.forEach((l, i) => wrap(l, w - 28, s, 600).forEach(ll => {
-      text(ll, cx, ly, s, i === 0 ? '#ffe9a8' : 'rgba(255,255,255,.7)', 'center', i === 0 ? 700 : 500);
-      ly += s * 1.45;
-    }));
+    const cols = view.portrait ? 2 : 4, rows = 4 / cols, gap = 8, bh = 44, footer = bh + s * 1.6 + 26;
+    const cw = Math.min((w - 16 - (cols - 1) * gap) / cols, 250);
+    const ch = Math.min((h - top - footer - (rows - 1) * gap) / rows, 220);
+    const gx = (w - (cols * cw + (cols - 1) * gap)) / 2;
+    for (let i = 0; i < 4; i++) {
+      const x = gx + (i % cols) * (cw + gap), y = top + Math.floor(i / cols) * (ch + gap), dev = ui.devices[i];
+      ctx.fillStyle = dev ? 'rgba(255,255,255,.08)' : 'rgba(255,255,255,.035)'; rr(x, y, cw, ch, 12); ctx.fill();
+      if (!dev) {
+        text('frei', x + cw / 2, y + ch * 0.42, s * 1.1, 'rgba(255,255,255,.35)', 'center', 600);
+        if (i === ui.devices.length)
+          text(ui.touch.enabled ? 'Tippen zum Mitspielen' : 'Enter · Klick · (A)', x + cw / 2, y + ch * 0.42 + s * 1.6, s * 0.85, 'rgba(255,233,168,.8)', 'center', 500);
+        continue;
+      }
+      ctx.strokeStyle = PCOL[i]; ctx.lineWidth = 2; ctx.stroke();
+      const c = CHARACTERS[dev.char], k = Math.min(ch / 50, cw / 44, 4), hy = y + ch * 0.27;
+      ctx.save(); ctx.translate(x + cw / 2, hy); ctx.scale(k, k);
+      drawHero(0, 0, dev.char, PCOL[i], -0.4 + Math.sin(t / 900 + i) * 0.7, t / 16, { moving: true });
+      ctx.restore();
+      text('‹', x + 14, hy, s * 2.2, 'rgba(255,255,255,.7)', 'center', 700);
+      text('›', x + cw - 14, hy, s * 2.2, 'rgba(255,255,255,.7)', 'center', 700);
+      let ty = y + ch * 0.54;
+      text(c.name, x + cw / 2, ty, s * 1.2, '#fff', 'center', 800); ty += s * 1.35;
+      for (const l of wrap(c.desc, cw - 14, s * 0.8).slice(0, 3)) { text(l, x + cw / 2, ty, s * 0.8, '#d8d0e4', 'center', 500); ty += s * 1.0; }
+      const label = dev.type === 'kb' ? 'Tastatur + Maus' : dev.type === 'pad' ? `Gamepad ${dev.index + 1}` : 'Touch';
+      if (ty < y + ch - s * 0.9) text(label, x + cw / 2, y + ch - s * 0.8, s * 0.72, PCOL[i], 'center', 600);
+      lobbyHits.push({ x, y, w: cw / 2, h: ch, type: 'char', slot: i, dir: -1 }, { x: x + cw / 2, y, w: cw / 2, h: ch, type: 'char', slot: i, dir: 1 });
+    }
+    const by = top + rows * ch + (rows - 1) * gap + 12;
+    if (ui.devices.length) {
+      const bw = Math.min(260, w - 40), bx = cx - bw / 2, pulse = 0.85 + Math.sin(t / 300) * 0.15;
+      ctx.globalAlpha = pulse; ctx.fillStyle = '#ff8a5b'; rr(bx, by, bw, bh, 12); ctx.fill(); ctx.globalAlpha = 1;
+      ctx.font = `800 ${s * 1.3}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#16121c'; ctx.fillText('Start', cx, by + bh / 2 + 1);
+      lobbyHits.push({ x: bx, y: by, w: bw, h: bh, type: 'start' });
+      const hint = ui.touch.enabled ? 'Auf deine Karte tippen: Figur wechseln'
+        : 'A/D oder ◄ ► wechselt die Figur · Enter oder (A) startet · weitere Gamepads: (A)';
+      wrap(hint, w - 24, s * 0.85).forEach((l, i) => text(l, cx, by + bh + s * 1.2 + i * s * 1.1, s * 0.85, 'rgba(255,255,255,.65)', 'center', 500));
+    } else {
+      text(ui.touch.enabled ? 'Tippen zum Mitspielen' : 'Enter, Klick oder (A) am Gamepad: mitspielen', cx, by + bh / 2, s * 1.1, '#ffe9a8', 'center', 700);
+    }
   }
 
-  return { view, now, reset, resize, screenToWorld, onEvents, draw, drawLobby };
+  return { view, now, reset, resize, screenToWorld, onEvents, draw, drawLobby, lobbyHit };
 }
