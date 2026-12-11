@@ -36,9 +36,10 @@ export function createRenderer(canvas) {
   resize();
   addEventListener('resize', resize);
 
-  function updateCamera(state) {
+  function updateCamera(state, ui) {
     const vw = view.w / view.scale, vh = view.h / view.scale;
-    const alive = state.players.filter(p => p.alive);
+    const me = ui && ui.localPid != null ? state.players[ui.localPid] : null;
+    const alive = me && me.alive ? [me] : state.players.filter(p => p.alive);
     const ps = alive.length ? alive : state.players;
     const cx = ps.reduce((a, p) => a + p.x, 0) / ps.length, cy = ps.reduce((a, p) => a + p.y, 0) / ps.length;
     view.camX = vw >= W ? -(vw - W) / 2 : Math.max(0, Math.min(W - vw, cx - vw / 2));
@@ -492,7 +493,7 @@ export function createRenderer(canvas) {
   function drawTooltips(state, ui) {
     const seen = new Set(), u = Math.max(11, Math.min(15, view.w / 34));
     state.players.forEach((p, i) => {
-      if (!p.alive) return;
+      if (!p.alive || (ui.localPid != null && i !== ui.localPid)) return;
       const it = findInteractable(state, p);
       if (!it || seen.has(it.ref.id)) return;
       seen.add(it.ref.id);
@@ -515,13 +516,15 @@ export function createRenderer(canvas) {
     });
   }
 
-  function drawHud(state) {
+  function drawHud(state, ui) {
     const u = Math.max(11, Math.min(16, view.w / 26, view.h / 22));
     const rowH = u * 2.3;
-    state.players.forEach((p, i) => {
+    state.players.filter(p => !p.gone).forEach((p, i) => {
       const st = playerStats(p), y = 8 + u + i * rowH;
       let x = 10;
-      ctx.fillStyle = PCOL[p.id % 4]; rr(x, y - u * 0.7, u * 0.5, u * 1.4, u * 0.25); ctx.fill(); x += u * 1.5;
+      ctx.fillStyle = PCOL[p.id % 4]; rr(x, y - u * 0.7, u * 0.5, u * 1.4, u * 0.25); ctx.fill();
+      if (ui.localPid === p.id) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke(); }   // das bin ich
+      x += u * 1.5;
       for (let h = 0; h < st.maxHp; h++) heart(x + h * u * 1.5, y, u * 0.6, h < p.hp ? '#ff5d73' : 'rgba(0,0,0,.45)', '#3a1420');
       x += st.maxHp * u * 1.5 + u * 0.2;
       coin(x, y, u * 0.5); text(String(p.coins), x + u * 0.8, y, u, st.noCoins ? '#ff8a8a' : '#f7d154');
@@ -542,6 +545,7 @@ export function createRenderer(canvas) {
       }
     });
     text(`Ebene ${state.floor} · Raum ${state.roomIndex + 1}/${FLOOR_PLAN.length}`, view.w - 10, 8 + u, u * 0.9, '#ffe9a8', 'right');
+    if (ui.netInfo) text(ui.netInfo, view.w - 10, 8 + u * 2.2, u * 0.65, 'rgba(255,255,255,.6)', 'right', 500);
 
     const roomBottom = view.portrait ? HUD_TOP + H * view.scale : view.h;
     const boss = state.enemies.find(e => ENEMIES[e.kind].boss);
@@ -583,7 +587,7 @@ export function createRenderer(canvas) {
       ctx.fillStyle = `rgba(255,255,255,${s ? 0.4 : 0.14})`; circle(kx, ky, 22); ctx.fill();
       if (!s) text(side === 'left' ? 'Laufen' : 'Zielen', cx, cy, 11, 'rgba(255,255,255,.65)', 'center', 500);
     }
-    const p0 = state && state.players[0];
+    const p0 = state && state.players[ui.localPid ?? 0];
     const can = p0 && p0.alive && findInteractable(state, p0);
     const held = Object.values(tc.held);
     for (const b of tc.buttons) {
@@ -596,15 +600,16 @@ export function createRenderer(canvas) {
   }
 
   // "Trübe Linse": alles außerhalb des Sichtkreises wird abgedunkelt
-  function drawDarkness(state) {
-    if (!state.players.some(p => p.alive && playerStats(p).vision)) return;
+  function drawDarkness(state, ui) {
+    const me = ui.localPid != null ? state.players[ui.localPid] : null;
+    const list = me ? (me.alive ? [me] : []) : state.players.filter(p => p.alive);
+    if (!list.some(p => playerStats(p).vision)) return;
     const d = view.dpr;
     mctx.setTransform(1, 0, 0, 1, 0, 0); mctx.globalCompositeOperation = 'source-over';
     mctx.clearRect(0, 0, mask.width, mask.height);
     mctx.fillStyle = 'rgba(8,5,14,.86)'; mctx.fillRect(0, 0, mask.width, mask.height);
     mctx.globalCompositeOperation = 'destination-out';
-    for (const p of state.players) {
-      if (!p.alive) continue;
+    for (const p of list) {
       const v = playerStats(p).vision || 150, sp = worldToScreen(p.x, p.y), rad = v * view.scale * d;
       const g = mctx.createRadialGradient(sp.x * d, sp.y * d, rad * 0.35, sp.x * d, sp.y * d, rad);
       g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
@@ -614,7 +619,7 @@ export function createRenderer(canvas) {
   }
 
   function draw(state, ui) {
-    updateCamera(state);
+    updateCamera(state, ui);
     const d = view.dpr;
     ctx.setTransform(d, 0, 0, d, 0, 0);
     ctx.fillStyle = '#16121c'; ctx.fillRect(0, 0, view.w, view.h);
@@ -629,10 +634,10 @@ export function createRenderer(canvas) {
     for (const p of state.players) drawPlayer(p, state.tick);
     drawBullets(state);
     drawParticles();
-    drawDarkness(state);
+    drawDarkness(state, ui);
     ctx.setTransform(d, 0, 0, d, 0, 0);
     drawTooltips(state, ui);
-    drawHud(state);
+    drawHud(state, ui);
     drawTouch(ui, state);
     if (state.status === 'gameover') {
       ctx.fillStyle = 'rgba(10,6,14,.72)'; ctx.fillRect(0, 0, view.w, view.h);
@@ -640,13 +645,23 @@ export function createRenderer(canvas) {
       text('Ausgeknockt!', view.w / 2, view.h * 0.36, u, '#ff5d73', 'center', 800);
       const s = Math.max(12, u * 0.36);
       text(`Ebene ${state.floor}, Raum ${state.roomIndex + 1} · ${state.stats.kills} Gegner besiegt`, view.w / 2, view.h * 0.36 + u * 1.1, s, '#fff', 'center');
-      text(ui.touch.enabled ? 'Tippen: zurück zur Auswahl' : 'Enter / Klick / (A): zurück zur Auswahl', view.w / 2, view.h * 0.36 + u * 1.1 + s * 2, s, '#ffe9a8', 'center');
+      text(ui.overText || (ui.touch.enabled ? 'Tippen: zurück zur Auswahl' : 'Enter / Klick / (A): zurück zur Auswahl'), view.w / 2, view.h * 0.36 + u * 1.1 + s * 2, s, '#ffe9a8', 'center');
     }
   }
 
-  // Lobby: jede Karte ist ein Spielerplatz. Linke/rechte Kartenhälfte wechselt die Figur.
+  // Auswahl. main.js gibt vor, was zu sehen ist:
+  //   ui.cards[4]:  null (frei) oder { char, label, me, host, editable }
+  //   ui.buttons:   [{ id, label, primary }]   ui.status, ui.hint, ui.freeHint, ui.subtitle: Texte
+  // Linke/rechte Hälfte einer eigenen Karte wechselt die Figur. lobbyHit(x, y) liefert die getroffene Fläche.
   let lobbyHits = [];
   const lobbyHit = (x, y) => lobbyHits.find(h => x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) || null;
+
+  function pill(label, x, y, size, bg, fg, align) {
+    ctx.font = `800 ${size}px ${FONT}`;
+    const tw = ctx.measureText(label).width + size * 1.1, px = align === 'right' ? x - tw : x;
+    ctx.fillStyle = bg; rr(px, y, tw, size * 1.6, size * 0.8); ctx.fill();
+    ctx.fillStyle = fg; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(label, px + tw / 2, y + size * 0.85);
+  }
 
   function drawLobby(ui) {
     const d = view.dpr, w = view.w, h = view.h, t = now(), cx = w / 2;
@@ -657,51 +672,63 @@ export function createRenderer(canvas) {
     text('CouchFight', cx, u * 0.85, u, '#ff8a5b', 'center', 800);
     let top = u * 1.6;
     if (h > 560) {
-      for (const l of wrap('Räum Zimmer für Zimmer auf. Artefakte schwächen dich – bis du sie beim Trödler zu Geld machst.', Math.min(w - 32, 560), s)) {
-        text(l, cx, top, s, '#e6e0ee', 'center', 500); top += s * 1.35;
-      }
+      for (const l of wrap(ui.subtitle, Math.min(w - 32, 560), s)) { text(l, cx, top, s, '#e6e0ee', 'center', 500); top += s * 1.35; }
       top += s * 0.6;
     }
-    const cols = view.portrait ? 2 : 4, rows = 4 / cols, gap = 8, bh = 44, footer = bh + s * 1.6 + 26;
+    const statusLines = ui.status ? wrap(ui.status, Math.min(w - 28, 620), s, 700) : [];
+    const hintLines = ui.hint ? wrap(ui.hint, w - 24, s * 0.85) : [];
+    const cols = view.portrait ? 2 : 4, rows = 4 / cols, gap = 8, bh = 44;
+    const footer = statusLines.length * s * 1.3 + bh + hintLines.length * s * 1.1 + 38;
     const cw = Math.min((w - 16 - (cols - 1) * gap) / cols, 250);
-    const ch = Math.min((h - top - footer - (rows - 1) * gap) / rows, 220);
+    const ch = Math.max(90, Math.min((h - top - footer - (rows - 1) * gap) / rows, 220));
     const gx = (w - (cols * cw + (cols - 1) * gap)) / 2;
+    let firstFree = true;
     for (let i = 0; i < 4; i++) {
-      const x = gx + (i % cols) * (cw + gap), y = top + Math.floor(i / cols) * (ch + gap), dev = ui.devices[i];
-      ctx.fillStyle = dev ? 'rgba(255,255,255,.08)' : 'rgba(255,255,255,.035)'; rr(x, y, cw, ch, 12); ctx.fill();
-      if (!dev) {
+      const x = gx + (i % cols) * (cw + gap), y = top + Math.floor(i / cols) * (ch + gap), card = ui.cards[i];
+      ctx.fillStyle = card ? 'rgba(255,255,255,.08)' : 'rgba(255,255,255,.035)'; rr(x, y, cw, ch, 12); ctx.fill();
+      if (!card) {
         text('frei', x + cw / 2, y + ch * 0.42, s * 1.1, 'rgba(255,255,255,.35)', 'center', 600);
-        if (i === ui.devices.length)
-          text(ui.touch.enabled ? 'Tippen zum Mitspielen' : 'Enter · Klick · (A)', x + cw / 2, y + ch * 0.42 + s * 1.6, s * 0.85, 'rgba(255,233,168,.8)', 'center', 500);
+        if (firstFree && ui.freeHint) text(ui.freeHint, x + cw / 2, y + ch * 0.42 + s * 1.6, s * 0.85, 'rgba(255,233,168,.8)', 'center', 500);
+        firstFree = false;
         continue;
       }
-      ctx.strokeStyle = PCOL[i]; ctx.lineWidth = 2; ctx.stroke();
-      const c = CHARACTERS[dev.char], k = Math.min(ch / 50, cw / 44, 4), hy = y + ch * 0.27;
+      ctx.strokeStyle = PCOL[i]; ctx.lineWidth = card.me === false ? 1.2 : 2.5; ctx.stroke();
+      const c = CHARACTERS[card.char] || CHARACTERS.polster, k = Math.min(ch / 50, cw / 44, 4), hy = y + ch * 0.3;
       ctx.save(); ctx.translate(x + cw / 2, hy); ctx.scale(k, k);
-      drawHero(0, 0, dev.char, PCOL[i], -0.4 + Math.sin(t / 900 + i) * 0.7, t / 16, { moving: true });
+      drawHero(0, 0, card.char, PCOL[i], -0.4 + Math.sin(t / 900 + i) * 0.7, t / 16, { moving: true });
       ctx.restore();
-      text('‹', x + 14, hy, s * 2.2, 'rgba(255,255,255,.7)', 'center', 700);
-      text('›', x + cw - 14, hy, s * 2.2, 'rgba(255,255,255,.7)', 'center', 700);
-      let ty = y + ch * 0.54;
+      if (card.editable) {
+        text('‹', x + 14, hy, s * 2.2, 'rgba(255,255,255,.7)', 'center', 700);
+        text('›', x + cw - 14, hy, s * 2.2, 'rgba(255,255,255,.7)', 'center', 700);
+        lobbyHits.push({ x, y, w: cw / 2, h: ch, type: 'char', slot: i, dir: -1 }, { x: x + cw / 2, y, w: cw / 2, h: ch, type: 'char', slot: i, dir: 1 });
+      }
+      if (card.host) pill('♛ HOST', x + 6, y + 6, s * 0.72, '#f7d154', '#16121c', 'left');   // der Host startet das Spiel
+      if (card.me) pill('DU', x + cw - 6, y + 6, s * 0.72, '#fff', '#16121c', 'right');
+      let ty = y + ch * 0.56;
       text(c.name, x + cw / 2, ty, s * 1.2, '#fff', 'center', 800); ty += s * 1.35;
-      for (const l of wrap(c.desc, cw - 14, s * 0.8).slice(0, 3)) { text(l, x + cw / 2, ty, s * 0.8, '#d8d0e4', 'center', 500); ty += s * 1.0; }
-      const label = dev.type === 'kb' ? 'Tastatur + Maus' : dev.type === 'pad' ? `Gamepad ${dev.index + 1}` : 'Touch';
-      if (ty < y + ch - s * 0.9) text(label, x + cw / 2, y + ch - s * 0.8, s * 0.72, PCOL[i], 'center', 600);
-      lobbyHits.push({ x, y, w: cw / 2, h: ch, type: 'char', slot: i, dir: -1 }, { x: x + cw / 2, y, w: cw / 2, h: ch, type: 'char', slot: i, dir: 1 });
+      for (const l of wrap(c.desc, cw - 14, s * 0.8).slice(0, 3)) {
+        if (ty > y + ch - s * 1.7) break;
+        text(l, x + cw / 2, ty, s * 0.8, '#d8d0e4', 'center', 500); ty += s * 1.0;
+      }
+      if (card.label && ty < y + ch - s * 0.9) text(card.label, x + cw / 2, y + ch - s * 0.8, s * 0.72, PCOL[i], 'center', 600);
     }
-    const by = top + rows * ch + (rows - 1) * gap + 12;
-    if (ui.devices.length) {
-      const bw = Math.min(260, w - 40), bx = cx - bw / 2, pulse = 0.85 + Math.sin(t / 300) * 0.15;
-      ctx.globalAlpha = pulse; ctx.fillStyle = '#ff8a5b'; rr(bx, by, bw, bh, 12); ctx.fill(); ctx.globalAlpha = 1;
-      ctx.font = `800 ${s * 1.3}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#16121c'; ctx.fillText('Start', cx, by + bh / 2 + 1);
-      lobbyHits.push({ x: bx, y: by, w: bw, h: bh, type: 'start' });
-      const hint = ui.touch.enabled ? 'Auf deine Karte tippen: Figur wechseln'
-        : 'A/D oder ◄ ► wechselt die Figur · Enter oder (A) startet · weitere Gamepads: (A)';
-      wrap(hint, w - 24, s * 0.85).forEach((l, i) => text(l, cx, by + bh + s * 1.2 + i * s * 1.1, s * 0.85, 'rgba(255,255,255,.65)', 'center', 500));
-    } else {
-      text(ui.touch.enabled ? 'Tippen zum Mitspielen' : 'Enter, Klick oder (A) am Gamepad: mitspielen', cx, by + bh / 2, s * 1.1, '#ffe9a8', 'center', 700);
+    let by = top + rows * ch + (rows - 1) * gap + 12;
+    for (const l of statusLines) { text(l, cx, by + s * 0.6, s, '#ffe9a8', 'center', 700); by += s * 1.3; }
+    if (statusLines.length) by += 4;
+    const n = ui.buttons.length, bgap = 10, bw = Math.min(230, (w - 24 - (n - 1) * bgap) / Math.max(1, n));
+    let bx = cx - (n * bw + (n - 1) * bgap) / 2;
+    for (const b of ui.buttons) {
+      ctx.globalAlpha = b.primary ? 0.85 + Math.sin(t / 300) * 0.15 : 1;
+      ctx.fillStyle = b.primary ? '#ff8a5b' : 'rgba(255,255,255,.14)'; rr(bx, by, bw, bh, 12); ctx.fill();
+      ctx.globalAlpha = 1;
+      if (!b.primary) { ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1.5; ctx.stroke(); }
+      const fs = Math.min(s * 1.15, bw / (b.label.length * 0.6));
+      ctx.font = `800 ${fs}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = b.primary ? '#16121c' : '#fff'; ctx.fillText(b.label, bx + bw / 2, by + bh / 2 + 1);
+      lobbyHits.push({ x: bx, y: by, w: bw, h: bh, type: b.id });
+      bx += bw + bgap;
     }
+    hintLines.forEach((l, i) => text(l, cx, by + bh + s * 1.2 + i * s * 1.1, s * 0.85, 'rgba(255,255,255,.65)', 'center', 500));
   }
 
   return { view, now, reset, resize, screenToWorld, onEvents, draw, drawLobby, lobbyHit };
