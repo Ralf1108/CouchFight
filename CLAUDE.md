@@ -81,6 +81,8 @@ msedge --headless=new --window-size=1280,720 --virtual-time-budget=3000 \
 - `.github/workflows/deploy.yml` läuft bei jedem Push auf `main`: erst `npm test`, dann werden `index.html`
   und `src/` nach GitHub Pages veröffentlicht. Dafür muss in den Repo-Einstellungen unter Pages die Quelle
   „GitHub Actions" gewählt sein.
+- Auf der Seite liegt der Code unter `v-<Commit>/src/` (gegen gemischte Stände im Browser-Cache). Den Einstieg
+  `./src/client/main.js` in `index.html` nicht umbenennen, ohne die Action anzupassen.
 - Alle Pfade im Spiel sind relativ, damit es unter `/CouchFight/` läuft. Keine externen Dateien oder Schriften.
 
 ## Bekannte Grenzen

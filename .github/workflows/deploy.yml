@@ -34,12 +34,17 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      # Nur das ausliefern, was der Browser braucht (kein Build-Schritt nötig)
+      # Nur das ausliefern, was der Browser braucht (kein Build-Schritt nötig).
+      # Der Code liegt in einem Ordner je Commit: Browser speichern Dateien bei Pages 10 Minuten zwischen und
+      # würden nach einem Push sonst alte und neue Module mischen (das Spiel startet dann nicht).
       - name: Seite zusammenstellen
         run: |
           mkdir _site
-          cp index.html _site/
-          cp -r src _site/src
+          V="v-${GITHUB_SHA::12}"
+          mkdir "_site/$V"
+          cp -r src "_site/$V/src"
+          sed "s#\./src/client/main\.js#./$V/src/client/main.js#" index.html > _site/index.html
+          grep -q "./$V/src/client/main.js" _site/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -252,6 +252,12 @@ Danach SPEC.md nachziehen und einen Test ergänzen, wenn neue Logik dazukam.
 `src/` als Seite hochgeladen und auf GitHub Pages ausgerollt. Alle Pfade sind relativ, weil das Spiel dort
 unter `/CouchFight/` liegt.
 
+Der Code landet auf der Seite in einem Ordner je Commit (`v-<Commit>/src/`), und die Action trägt ihn in
+`index.html` ein. Grund: Browser speichern Dateien von GitHub Pages 10 Minuten zwischen. Mit festen Adressen
+mischten sie nach einem Push alte und neue Module, und das Spiel startete nicht. Module laden sich gegenseitig
+relativ, deshalb genügt die eine Änderung am Einstieg. Höchstens `index.html` selbst kann noch bis zu
+10 Minuten alt sein.
+
 ## Mehrspieler online
 
 Eigene Datei: [MULTIPLAYER.md](MULTIPLAYER.md). Kurz: Der Host rechnet das Spiel mit `step()`, Mitspieler
