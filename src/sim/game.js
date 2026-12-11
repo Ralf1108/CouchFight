@@ -2,46 +2,35 @@
 //   createGame({seed, players})  -> state (reines JSON, serialisierbar)
 //   step(state, inputs)          -> ein fester Tick (1/60 s); inputs[i] gehört zu players[i]
 // state.events enthält die Ereignisse des letzten Ticks (für Partikel, Ton, Meldungen).
-import { TILE, COLS, ROWS, W, H, T, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, FLOOR_PLAN } from './data.js';
+import { TILE, COLS, ROWS, W, H, T, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, FLOOR_PLAN, CHARACTERS } from './data.js';
+import { playerStats, sellValue, priceFor, teamStats } from './stats.js';
 import { rand, randInt, pick } from './rng.js';
 import { generateRoom, SPAWN, DOOR_COLS } from './level.js';
 
 const PLAYER_SPEED = 1.7, DASH_SPEED = 5, DASH_TICKS = 9, DASH_CD = 55, INVULN = 60;
 const INTERACT_RANGE = 22;
 
-export function createGame({ seed = 1, players = 1 } = {}) {
+export { playerStats, sellValue, priceFor };
+
+// chars: Figur je Spieler (Schlüssel aus CHARACTERS). floor: Start-Ebene (zum Testen der Themen).
+export function createGame({ seed = 1, players = 1, chars = null, floor = 1 } = {}) {
+  chars = chars || new Array(players).fill('polster');
   const s = {
     tick: 0, seed, rng: seed | 0, nextId: 1,
-    floor: 1, roomIndex: 0, status: 'playing', overTick: 0,
-    room: null, players: [], enemies: [], bullets: [], pickups: [], props: [], events: [],
+    floor: Math.max(1, floor | 0), roomIndex: 0, status: 'playing', overTick: 0,
+    room: null, players: [], enemies: [], bullets: [], pickups: [], props: [], hazards: [], events: [],
     stats: { kills: 0, rooms: 0 },
   };
-  for (let i = 0; i < players; i++) s.players.push({
-    id: i, x: 0, y: 0, r: 6, hp: 4, alive: true, aim: -Math.PI / 2, moving: false,
-    weapon: 'pistol', cooldown: 0, dashT: 0, dashCd: 0, dashDx: 0, dashDy: 0, invuln: 0,
-    coins: 0, keys: 0, artifacts: [], upgrades: [], prevDash: false, prevInteract: false,
+  chars.forEach((c, i) => {
+    const char = CHARACTERS[c] ? c : 'polster', def = CHARACTERS[char];
+    s.players.push({
+      id: i, char, x: 0, y: 0, vx: 0, vy: 0, r: 6, hp: def.hp, alive: true, aim: -Math.PI / 2, moving: false,
+      weapon: def.weapon, cooldown: 0, burstLeft: 0, burstT: 0, dashT: 0, dashCd: 0, dashDx: 0, dashDy: 0, invuln: 0,
+      coins: 0, keys: def.keys || 0, artifacts: [], upgrades: [], prevDash: false, prevInteract: false,
+    });
   });
   enterRoom(s);
   return s;
-}
-
-// Abgeleitete Werte aus Artefakten (Nachteile) und Verbesserungen (Vorteile)
-export function playerStats(p) {
-  const st = { speed: 1, damage: 1, fireRate: 1, spread: 0, maxHp: 4, noCoins: false, noHearts: false, vision: 0 };
-  const apply = m => {
-    if (m.speed) st.speed *= m.speed;
-    if (m.damage) st.damage *= m.damage;
-    if (m.fireRate) st.fireRate *= m.fireRate;
-    if (m.spread) st.spread += m.spread;
-    if (m.maxHp) st.maxHp += m.maxHp;
-    if (m.noCoins) st.noCoins = true;
-    if (m.noHearts) st.noHearts = true;
-    if (m.vision) st.vision = st.vision ? Math.min(st.vision, m.vision) : m.vision;
-  };
-  for (const a of p.artifacts) apply(ARTIFACTS[a].mods);
-  for (const u of p.upgrades) apply(UPGRADES[u].mods);
-  st.maxHp = Math.max(1, st.maxHp);
-  return st;
 }
 
 // Nächstes Objekt, mit dem der Spieler interagieren kann (auch vom Renderer für Tooltips genutzt)
@@ -65,8 +54,8 @@ export function findInteractable(s, p) {
 
 function enterRoom(s) {
   const g = generateRoom(s);
-  s.room = { type: g.type, tiles: g.tiles, cleared: g.type === 'shop', guaranteed: g.guaranteed };
-  s.enemies = []; s.bullets = []; s.pickups = []; s.props = [];
+  s.room = { type: g.type, theme: g.theme, tiles: g.tiles, cleared: g.type === 'shop', guaranteed: g.guaranteed };
+  s.enemies = []; s.bullets = []; s.pickups = []; s.props = []; s.hazards = [];
   for (const e of g.enemies) spawnEnemy(s, e.kind, e.x, e.y);
   for (const p of g.props) s.props.push({ id: s.nextId++, ...p });
   for (const p of g.pickups) s.pickups.push({ id: s.nextId++, vx: 0, vy: 0, ...p });
@@ -75,9 +64,9 @@ function enterRoom(s) {
   s.players.forEach((p, i) => {
     p.x = SPAWN.x + (i - (n - 1) / 2) * 18; p.y = SPAWN.y;
     if (!p.alive) { p.alive = true; p.hp = 1; }   // Koop: Gefallene kommen im nächsten Raum zurück
-    p.invuln = INVULN; p.dashT = 0; p.cooldown = 0;
+    p.invuln = INVULN; p.dashT = 0; p.cooldown = 0; p.burstLeft = 0; p.vx = 0; p.vy = 0;
   });
-  s.events.push({ t: 'room', type: g.type, floor: s.floor, index: s.roomIndex });
+  s.events.push({ t: 'room', type: g.type, theme: g.theme, floor: s.floor, index: s.roomIndex });
 }
 
 function openDoor(s) {
@@ -90,7 +79,7 @@ function spawnEnemy(s, kind, x, y, extra) {
   const e = {
     id: s.nextId++, kind, x, y, r: def.r, hp, maxHp: hp, spawnT: 50, flash: 0,
     cd: randInt(s, 40, 100), cd2: 70, cd3: 240, mode: 'idle', t: 0, dx: 0, dy: 0,
-    phase: rand(s) * 6.28, strafe: rand(s) < 0.5 ? 1 : -1, stuck: 0, detour: 0, summoned: false, dead: false, ...extra,
+    phase: rand(s) * 6.28, strafe: rand(s) < 0.5 ? 1 : -1, stuck: 0, detour: 0, next: 'spiral', ang: 0, summoned: false, dead: false, ...extra,
   };
   s.enemies.push(e);
   return e;
@@ -145,35 +134,38 @@ function updatePlayer(s, p, raw) {
   if (p.cooldown > 0) p.cooldown--;
   if (p.dashCd > 0) p.dashCd--;
   p.aim = inp.aim;
+  if (st.coinDrain && s.tick % st.coinDrain === 0 && p.coins > 0) {
+    p.coins--;
+    s.events.push({ t: 'drain', pid: p.id, x: p.x, y: p.y });
+  }
 
   if (p.dashT > 0) {
     p.dashT--;
     moveCircle(s, p, p.dashDx * DASH_SPEED, p.dashDy * DASH_SPEED, false);
   } else {
-    if (inp.dash && !p.prevDash && p.dashCd <= 0) {
+    if (inp.dash && !p.prevDash && p.dashCd <= 0 && !st.noDash) {
       const l = Math.hypot(inp.mx, inp.my);
       p.dashDx = l > 0.2 ? inp.mx / l : Math.cos(p.aim);
       p.dashDy = l > 0.2 ? inp.my / l : Math.sin(p.aim);
-      p.dashT = DASH_TICKS; p.dashCd = DASH_CD;
+      p.dashT = DASH_TICKS; p.dashCd = Math.round(DASH_CD * st.dashCd);
       s.events.push({ t: 'dash', x: p.x, y: p.y, pid: p.id });
     }
-    moveCircle(s, p, inp.mx * PLAYER_SPEED * st.speed, inp.my * PLAYER_SPEED * st.speed, false);
+    // Rutschsocken: die Geschwindigkeit folgt der Eingabe nur träge
+    const k = st.slippery ? 0.045 : 1;
+    p.vx += (inp.mx * PLAYER_SPEED * st.speed - p.vx) * k;
+    p.vy += (inp.my * PLAYER_SPEED * st.speed - p.vy) * k;
+    moveCircle(s, p, p.vx, p.vy, false);
   }
   p.moving = Math.hypot(inp.mx, inp.my) > 0.1;
 
+  const w = WEAPONS[p.weapon];
   if (inp.fire && p.cooldown <= 0 && p.dashT <= 0) {
-    const w = WEAPONS[p.weapon];
-    for (let i = 0; i < w.count; i++) {
-      const a = p.aim + (rand(s) - 0.5) * (w.spread + st.spread);
-      s.bullets.push({
-        id: s.nextId++, owner: 'p', pid: p.id, weapon: p.weapon,
-        x: p.x + Math.cos(p.aim) * 8, y: p.y + Math.sin(p.aim) * 8,
-        vx: Math.cos(a) * w.speed, vy: Math.sin(a) * w.speed,
-        r: w.size, dmg: w.dmg * st.damage, life: w.life, bounce: w.bounce || 0, explode: w.explode || 0, dead: false,
-      });
-    }
+    shoot(s, p, w, st);
     p.cooldown = Math.round(w.rate / st.fireRate);
-    s.events.push({ t: 'shot', x: p.x, y: p.y, weapon: p.weapon });
+    p.burstLeft = (w.burst || 1) - 1; p.burstT = 4;      // Salve: die restlichen Schüsse folgen von selbst
+  } else if (p.burstLeft > 0 && --p.burstT <= 0) {
+    shoot(s, p, w, st);
+    p.burstLeft--; p.burstT = 4;
   }
 
   if (inp.interact && !p.prevInteract) {
@@ -186,6 +178,24 @@ function updatePlayer(s, p, raw) {
   return s.room.cleared && p.y < TILE * 0.8;
 }
 
+function shoot(s, p, w, st) {
+  const life = Math.max(4, Math.round((w.range / w.speed) * st.range));
+  for (let i = 0; i < w.count; i++) {
+    const a = w.ring ? p.aim + (i / w.count) * 6.2832 : p.aim + (rand(s) - 0.5) * (w.spread + st.spread);
+    const side = w.parallel ? (i - (w.count - 1) / 2) * w.parallel : 0;
+    const dir = w.ring ? a : p.aim;
+    s.bullets.push({
+      id: s.nextId++, owner: 'p', pid: p.id, weapon: p.weapon,
+      x: p.x + Math.cos(dir) * 8 - Math.sin(dir) * side, y: p.y + Math.sin(dir) * 8 + Math.cos(dir) * side,
+      vx: Math.cos(a) * w.speed, vy: Math.sin(a) * w.speed,
+      r: w.size, dmg: w.dmg * st.damage, life: w.boom ? life * 2 : life, age: 0, half: w.boom ? life : 0,
+      bounce: w.bounce || 0, explode: w.explode || 0, pierce: w.pierce || 0, hit: [],
+      wave: w.wave || 0, homing: w.homing || 0, boom: !!w.boom, back: false, dead: false,
+    });
+  }
+  s.events.push({ t: 'shot', x: p.x, y: p.y, weapon: p.weapon });
+}
+
 function interact(s, p, it) {
   const msg = code => s.events.push({ t: 'msg', pid: p.id, code });
   if (it.type === 'prop') {
@@ -196,8 +206,7 @@ function interact(s, p, it) {
       openChest(s, pr);
     } else if (pr.kind === 'merchant') {
       if (!p.artifacts.length) return msg('noart');
-      let sum = 0;
-      for (const a of p.artifacts) sum += ARTIFACTS[a].value;
+      const sum = sellValue(p);
       s.events.push({ t: 'sell', pid: p.id, count: p.artifacts.length, coins: sum, x: pr.x, y: pr.y });
       p.coins += sum; p.artifacts = [];
     }
@@ -206,9 +215,10 @@ function interact(s, p, it) {
   const pk = it.ref;
   const st = playerStats(p);
   if (pk.kind === 'heart' && p.hp >= st.maxHp) return msg('hpfull');
-  if (pk.price) {
-    if (p.coins < pk.price) return msg('poor');
-    p.coins -= pk.price;
+  const price = priceFor(p, pk);
+  if (price) {
+    if (p.coins < price) return msg('poor');
+    p.coins -= price;
   }
   if (pk.kind === 'artifact') {
     p.artifacts.push(pk.ref);
@@ -247,7 +257,7 @@ function openChest(s, pr) {
 
 function hurtPlayer(s, p, dmg) {
   if (!p.alive || p.invuln > 0 || p.dashT > 0) return false;
-  p.hp -= dmg; p.invuln = INVULN;
+  p.hp -= dmg; p.invuln = Math.round(INVULN * playerStats(p).invuln);
   s.events.push({ t: 'hurt', pid: p.id, x: p.x, y: p.y });
   if (p.hp <= 0) {
     p.hp = 0; p.alive = false;
@@ -293,7 +303,13 @@ function killEnemy(s, e, noLoot) {
   e.dead = true;
   s.stats.kills++;
   s.events.push({ t: 'die', kind: e.kind, x: e.x, y: e.y });
-  const def = ENEMIES[e.kind];
+  const def = ENEMIES[e.kind], team = teamStats(s);
+  if (e.kind === 'splitter')                     // Teigklops zerfällt in zwei Krümel
+    for (const o of [-6, 6]) spawnEnemy(s, 'crumb', e.x + o, e.y, { spawnT: 12 });
+  if (team.revenge && !def.boss) {               // Artefakt "Zornige Brut"
+    const off = rand(s) * 6.28;
+    for (let k = 0; k < 4; k++) enemyShot(s, e, off + k * 1.5708, 1.5);
+  }
   const g = s.room.guaranteed;
   const remaining = s.enemies.filter(x => !x.dead).length;
   if (g.length && remaining < g.length) {
@@ -302,15 +318,14 @@ function killEnemy(s, e, noLoot) {
   }
   if (noLoot || e.summoned) return;
   for (let i = randInt(s, def.coins[0], def.coins[1]); i > 0; i--) drop(s, 'coin', e.x, e.y);
-  if (e.kind === 'boss') {
+  if (def.boss) {
     drop(s, 'upgrade', e.x, e.y, { ref: pick(s, Object.keys(UPGRADES)) });
     drop(s, 'artifact', e.x, e.y, { ref: randomArtifact(s) });
     drop(s, 'heart', e.x, e.y); drop(s, 'heart', e.x, e.y);
     return;
   }
-  const noHearts = s.players.some(p => playerStats(p).noHearts);
   const roll = rand(s);
-  if (roll < 0.07) { if (!noHearts) drop(s, 'heart', e.x, e.y); }
+  if (roll < 0.07) { if (!team.noHearts) drop(s, 'heart', e.x, e.y); }
   else if (roll < 0.10) drop(s, 'key', e.x, e.y);
   else if (roll < 0.14) drop(s, 'artifact', e.x, e.y, { ref: randomArtifact(s) });
 }
@@ -327,9 +342,10 @@ function explode(s, x, y, rad, dmg, owner) {
 // ---------------------------------------------------------------- Gegner
 
 function enemyShot(s, e, ang, speed) {
+  speed *= teamStats(s).enemyBullet;
   s.bullets.push({
     id: s.nextId++, owner: 'e', x: e.x, y: e.y, vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed,
-    r: 3, dmg: 1, life: 260, bounce: 0, explode: 0, dead: false,
+    r: 3, dmg: 1, life: Math.round(470 / speed), bounce: 0, explode: 0, dead: false,
   });
 }
 
@@ -364,7 +380,7 @@ function updateEnemies(s) {
     const sp = def.speed, fly = !!def.flying;
     e.phase += 0.12;
 
-    if (e.kind === 'crawler') {
+    if (e.kind === 'crawler' || e.kind === 'crumb') {
       const wob = Math.sin(e.phase) * 0.5;
       chase(s, e, dx - dy * wob, dy + dx * wob, sp);
     } else if (e.kind === 'buzzer') {
@@ -392,6 +408,48 @@ function updateEnemies(s) {
       } else {
         const hit = moveCircle(s, e, e.dx * 3, e.dy * 3, fly);
         if (--e.t <= 0 || hit) { e.mode = 'idle'; e.cd = 70; }
+      }
+    } else if (e.kind === 'splitter') {
+      chase(s, e, dx, dy, sp);
+    } else if (e.kind === 'popper') {                    // hüpft ruckartig, platzt regelmäßig in sechs Körner
+      if (e.t > 0) { e.t--; moveCircle(s, e, e.dx * sp, e.dy * sp, fly); }
+      else if (--e.cd <= 0) {
+        const a = Math.atan2(dy, dx) + (rand(s) - 0.5) * 1.8;
+        e.dx = Math.cos(a); e.dy = Math.sin(a); e.t = 18; e.cd = randInt(s, 45, 85);
+      }
+      if (--e.cd2 <= 0 && d < 260) {
+        const off = rand(s) * 6.28;
+        for (let k = 0; k < 6; k++) enemyShot(s, e, off + k * 1.0472, 1.4);
+        e.cd2 = randInt(s, 110, 160);
+        s.events.push({ t: 'eshot', x: e.x, y: e.y });
+      }
+    } else if (e.kind === 'toaster') {                   // Boss der Küche: Spirale, dann Toast-Hagel
+      const rage = e.hp < e.maxHp / 2;
+      e.t--;
+      if (e.mode === 'idle') { e.mode = 'rest'; e.t = 50; }
+      if (e.mode === 'rest') {
+        moveCircle(s, e, dx * sp * (rage ? 1.6 : 1), dy * sp * (rage ? 1.6 : 1), fly);
+        if (e.t <= 0) {
+          e.mode = e.next; e.next = e.mode === 'spiral' ? 'mortar' : 'spiral';
+          e.t = e.mode === 'spiral' ? 150 : 100; e.ang = rand(s) * 6.28;
+        }
+      } else if (e.mode === 'spiral') {
+        if (e.t % 6 === 0) {
+          const arms = rage ? 3 : 2;
+          for (let k = 0; k < arms; k++) enemyShot(s, e, e.ang + (k / arms) * 6.2832, 1.6);
+          e.ang += 0.27;
+          if (e.t % 24 === 0) s.events.push({ t: 'eshot', x: e.x, y: e.y });
+        }
+        if (e.t <= 0) { e.mode = 'rest'; e.t = rage ? 45 : 80; }
+      } else {
+        if (e.t % (rage ? 11 : 18) === 0) {
+          const alive = s.players.filter(p => p.alive), q = pick(s, alive);
+          const hx = Math.max(TILE * 1.5, Math.min(W - TILE * 1.5, q.x + (rand(s) - 0.5) * 56));
+          const hy = Math.max(TILE * 1.5, Math.min(H - TILE * 1.5, q.y + (rand(s) - 0.5) * 56));
+          s.hazards.push({ id: s.nextId++, x: hx, y: hy, r: 20, t: 55, max: 55 });
+          s.events.push({ t: 'mortar', x: e.x, y: e.y });
+        }
+        if (e.t <= 0) { e.mode = 'rest'; e.t = rage ? 45 : 80; }
       }
     } else if (e.kind === 'boss') {
       const rage = e.hp < e.maxHp / 2;
@@ -440,7 +498,35 @@ function updateEnemies(s) {
 function updateBullets(s) {
   for (const b of s.bullets) {
     if (b.dead) continue;
-    const nx = b.x + b.vx, ny = b.y + b.vy;
+    b.age++;
+    const sp = Math.hypot(b.vx, b.vy) || 1;
+    if (b.homing) {                                      // dreht sich zum nächsten Gegner
+      let tg = null, td = 150;
+      for (const e of s.enemies) {
+        if (e.dead || e.spawnT > 0) continue;
+        const d = Math.hypot(e.x - b.x, e.y - b.y);
+        if (d < td) { td = d; tg = e; }
+      }
+      if (tg) {
+        const cur = Math.atan2(b.vy, b.vx);
+        let diff = Math.atan2(tg.y - b.y, tg.x - b.x) - cur;
+        diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+        const a = cur + Math.max(-b.homing, Math.min(b.homing, diff));
+        b.vx = Math.cos(a) * sp; b.vy = Math.sin(a) * sp;
+      }
+    }
+    if (b.boom && !b.back && b.life <= b.half) { b.back = true; b.hit = []; }
+    if (b.back) {                                        // Bumerang fliegt zum Werfer zurück
+      const o = s.players[b.pid];
+      const dx = o.x - b.x, dy = o.y - b.y, d = Math.hypot(dx, dy) || 1;
+      if (d < 9) { b.dead = true; continue; }
+      b.vx = (dx / d) * sp; b.vy = (dy / d) * sp;
+    }
+    let nx = b.x + b.vx, ny = b.y + b.vy;
+    if (b.wave) {                                        // Schlangenlinie quer zur Flugrichtung
+      const off = Math.cos(b.age * 0.42) * b.wave;
+      nx += (-b.vy / sp) * off; ny += (b.vx / sp) * off;
+    }
     const tile = tileAt(s, nx, ny);
     if (solid(tile, false)) {
       if (tile === T.CRATE && b.owner === 'p') {
@@ -449,6 +535,7 @@ function updateBullets(s) {
         s.events.push({ t: 'crate', x: (c + 0.5) * TILE, y: (r + 0.5) * TILE });
         if (rand(s) < 0.35) drop(s, 'coin', (c + 0.5) * TILE, (r + 0.5) * TILE);
       }
+      if (b.boom && !b.back) { b.back = true; b.hit = []; b.life = Math.max(b.life, b.half); continue; }
       if (b.bounce > 0) {
         b.bounce--;
         const hx = solid(tileAt(s, nx, b.y), false), hy = solid(tileAt(s, b.x, ny), false);
@@ -467,11 +554,10 @@ function updateBullets(s) {
     if (b.owner === 'p') {
       for (const e of s.enemies) {
         if (e.dead || e.spawnT > 0) continue;
-        if (Math.hypot(e.x - b.x, e.y - b.y) < e.r + b.r) {
-          b.dead = true;
+        if (Math.hypot(e.x - b.x, e.y - b.y) < e.r + b.r && !b.hit.includes(e.id)) {
           s.events.push({ t: 'hit', x: b.x, y: b.y });
           if (b.explode) explode(s, b.x, b.y, b.explode, b.dmg, 'p'); else damageEnemy(s, e, b.dmg);
-          break;
+          if (b.pierce > 0) { b.pierce--; b.hit.push(e.id); } else { b.dead = true; break; }
         }
       }
     } else {
@@ -483,6 +569,14 @@ function updateBullets(s) {
       if (b.explode) explode(s, b.x, b.y, b.explode, b.dmg, b.owner);
     }
   }
+}
+
+// ---------------------------------------------------------------- Gefahrenfelder
+
+// Angekündigte Einschläge: nach Ablauf der Zeit explodiert das Feld.
+function updateHazards(s) {
+  for (const h of s.hazards) if (--h.t <= 0) explode(s, h.x, h.y, h.r, 1, 'e');
+  s.hazards = s.hazards.filter(h => h.t > 0);
 }
 
 // ---------------------------------------------------------------- Aufsammeln
@@ -527,6 +621,7 @@ export function step(s, inputs = []) {
   for (const p of s.players) if (updatePlayer(s, p, inputs[p.id])) advance = true;
   updateEnemies(s);
   updateBullets(s);
+  updateHazards(s);
   updatePickups(s);
   s.enemies = s.enemies.filter(e => !e.dead);
   s.bullets = s.bullets.filter(b => !b.dead);

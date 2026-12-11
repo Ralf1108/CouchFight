@@ -1,6 +1,7 @@
 // Prozedurale Raum-Erzeugung. Liefert nur Beschreibungen (Kacheln + Spawn-Listen),
 // die game.js dann in den Spielzustand einbaut.
-import { TILE, COLS, ROWS, W, H, T, FLOOR_PLAN, WEAPONS, UPGRADES, SHOP_PRICES } from './data.js';
+import { TILE, COLS, ROWS, W, H, T, FLOOR_PLAN, WEAPONS, UPGRADES, SHOP_PRICES, themeFor } from './data.js';
+import { teamStats } from './stats.js';
 import { rand, randInt, pick } from './rng.js';
 
 export const DOOR_COLS = [14, 15];
@@ -71,7 +72,8 @@ function takeSpot(s, spots) {
 
 export function generateRoom(s) {
   const type = FLOOR_PLAN[s.roomIndex];
-  const room = { type, tiles: null, enemies: [], props: [], pickups: [], guaranteed: [] };
+  const theme = themeFor(s.floor);
+  const room = { type, theme: theme.id, tiles: null, enemies: [], props: [], pickups: [], guaranteed: [] };
 
   if (type === 'shop') {
     room.tiles = baseTiles();
@@ -96,9 +98,7 @@ export function generateRoom(s) {
     tiles = baseTiles();
     if (attempt < 19) {
       if (type === 'combat') scatter(s, tiles, randInt(s, 3, 6), randInt(s, 4, 9));
-      else for (const [c, r] of [[7, 5], [22, 5], [7, 11], [22, 11]]) {
-        tiles[idx(c, r)] = T.ROCK; tiles[idx(c + 1, r)] = T.ROCK;
-      }
+      else for (const [c, r] of theme.bossRocks) tiles[idx(c, r)] = T.ROCK;
     }
     seen = reachable(tiles);
     let floor = 0, ok = 0;
@@ -109,15 +109,17 @@ export function generateRoom(s) {
   const spots = freeSpots(tiles, seen, 100);
 
   if (type === 'boss') {
-    room.enemies.push({ kind: 'boss', x: W / 2, y: 5 * TILE });
+    room.enemies.push({ kind: theme.boss, x: W / 2, y: 5 * TILE });
     return room;
   }
 
   const progress = (s.floor - 1) * FLOOR_PLAN.length + s.roomIndex;
-  const pool = ['crawler', 'crawler', 'buzzer'];
-  if (progress >= 1) pool.push('spitter', 'spitter');
-  if (progress >= 3) pool.push('charger', 'charger');
-  const count = 5 + Math.min(s.roomIndex, 4) + (s.floor - 1) * 2;
+  // Gegnerauswahl des Themas: leichte sofort, die übrigen ab Raum 2 bzw. dem letzten Kampfraum
+  const stage = s.roomIndex + (s.floor > 2 ? 9 : 0);
+  const pool = [...theme.pool[0]];
+  if (stage >= 1) pool.push(...theme.pool[1]);
+  if (stage >= 3) pool.push(...theme.pool[2]);
+  const count = 5 + Math.min(s.roomIndex, 4) + (s.floor - 1) * 2 + teamStats(s).extraEnemies;
   for (let i = 0; i < count && spots.length; i++) {
     const p = takeSpot(s, spots);
     room.enemies.push({ kind: pick(s, pool), x: p.x, y: p.y });
