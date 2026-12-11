@@ -1,0 +1,242 @@
+# CouchFight – Implementierung
+
+Wie das Spiel gebaut ist. Was es tut (Regeln, Inhalte, Werte), steht in [SPEC.md](SPEC.md);
+Arbeitsregeln und Befehle in [CLAUDE.md](CLAUDE.md).
+
+## Überblick
+
+Reines JavaScript als ES-Module, Darstellung auf einem `<canvas>` (2D). Kein Framework, kein Build-Schritt,
+keine Abhängigkeiten. Grafik wird gezeichnet, Ton per WebAudio erzeugt – es gibt keine Bild- oder Tondateien.
+
+Der Code hat zwei Hälften, die nur in eine Richtung voneinander wissen:
+
+```
+Eingabegeräte ──► input.js ──► neutrale Eingabe ──► step(state, inputs) ──► state + events
+                                                                               │
+                                              render.js / audio.js ◄───────────┘ (nur lesen)
+```
+
+```
+index.html            Canvas + Einstieg
+src/sim/              Spiellogik – kein DOM, kein window, läuft auch in Node
+  data.js             Spieldaten: Figuren, Waffen, Artefakte, Verbesserungen, Gegner, Themen, Raumfolge
+  rng.js              deterministischer Zufall, Zustand liegt im Spielzustand
+  stats.js            Werte eines Spielers aus Figur + Artefakten + Verbesserungen; Preise, Verkaufswert
+  level.js            Raum-Erzeugung (Kacheln, Gegner, Truhen, Laden)
+  game.js             createGame(), step(), findInteractable(); Spieler, Gegner, Geschosse, Gefahrenfelder
+  bot.js              Bot-Eingaben (Tests, Demo-Modus)
+src/client/           Browser-Seite
+  main.js             Auswahl (Geräte, Figuren), feste 60-Hz-Schleife, verbindet Eingabe → Simulation → Darstellung
+  input.js            Tastatur/Maus, Gamepads, Touch → neutrale Eingabe und Menü-Aktionen
+  render.js           Canvas-Darstellung, Partikel, Anzeige, Meldungen, Auswahl-Ansicht
+  audio.js            Töne per WebAudio
+test/sim.test.js      Tests der Spiellogik
+server.js             statischer Entwicklungs-Server
+.github/workflows/    Test + Veröffentlichung auf GitHub Pages
+docs/screenshots/     Bilder fürs README
+```
+
+## Spiellogik (`src/sim/`)
+
+### Schnittstelle
+
+- `createGame({ seed, chars, floor })` liefert den Zustand. `chars` ist die Figur je Spieler
+  (Schlüssel aus `CHARACTERS`), `floor` die Start-Ebene. Ohne `chars` zählt `players` (Anzahl, alle „Polster").
+- `step(state, inputs)` rechnet genau einen Tick (1/60 s) und verändert `state`. `inputs[i]` gehört zu
+  `players[i]`.
+- `state.events` enthält nur die Ereignisse des letzten Ticks.
+- `findInteractable(state, player)` liefert das nächste Objekt in Greifweite (nutzt auch die Darstellung
+  für den Hinweis-Kasten).
+- `playerStats(p)`, `priceFor(p, pickup)`, `sellValue(p)` aus `stats.js` (über `game.js` weitergereicht).
+
+Eine Eingabe:
+
+```js
+{ mx, my,      // Bewegung, je −1…1 (wird auf Länge 1 begrenzt)
+  aim,         // Zielwinkel in Radiant
+  fire, dash, interact }   // gedrückt ja/nein
+```
+
+Sprint und Nehmen lösen nur beim Drücken aus. Die Flanke erkennt die Simulation selbst
+(`prevDash`, `prevInteract`), damit ein Client nichts falsch machen kann.
+
+### Regeln für die Spiellogik
+
+- `src/sim/` importiert nie aus `src/client/` und benutzt weder DOM noch `Math.random()` noch die Uhrzeit.
+  Zufall kommt nur aus `rand(state)`; dessen Zustand ist `state.rng`.
+- Der Zustand ist reines JSON: keine Klassen, Maps, Funktionen. Ein Test kopiert ihn per
+  `JSON.parse(JSON.stringify())` und prüft, dass die Kopie identisch weiterläuft.
+- Gleicher Seed und gleiche Eingaben ergeben denselben Zustand (ebenfalls getestet).
+- Texte entstehen im Client. Die Simulation schickt Codes, z. B. `{ t: 'msg', code: 'nokey' }`.
+
+Der Grund: So kann die Logik später unverändert auf einem Server laufen, Zustände lassen sich verschicken
+und Fehler mit einem Seed nachstellen.
+
+### Zustand
+
+```js
+{
+  tick, seed, rng, nextId,
+  floor, roomIndex,            // Ebene (ab 1) und Raum innerhalb der Ebene
+  status,                      // 'playing' | 'gameover'
+  room:    { type, theme, tiles[], cleared, guaranteed[] },
+  players: [{ id, char, x, y, vx, vy, r, hp, alive, aim, weapon, cooldown, burstLeft, burstT,
+              dashT, dashCd, invuln, coins, keys, artifacts[], upgrades[], … }],
+  enemies: [{ id, kind, x, y, r, hp, maxHp, spawnT, mode, t, cd, cd2, cd3, … }],
+  bullets: [{ id, owner: 'p'|'e', pid, weapon, x, y, vx, vy, r, dmg, life, age,
+              bounce, explode, pierce, hit[], wave, homing, boom, back }],
+  pickups: [{ id, kind, ref, price, x, y, vx, vy }],   // kind: coin, heart, key, artifact, weapon, upgrade
+  props:   [{ id, kind: 'chest'|'merchant', x, y, open }],
+  hazards: [{ id, x, y, r, t, max }],                  // angekündigte Einschläge
+  events:  [{ t, … }],
+  stats:   { kills, rooms },
+}
+```
+
+`room.tiles` ist ein flaches Feld mit 30 × 17 Einträgen (`T.FLOOR`, `WALL`, `ROCK`, `CRATE`, `DOOR`,
+`DOOR_OPEN`). Eine Kachel misst 16 Welt-Einheiten, der Raum also 480 × 272.
+
+### Ablauf eines Ticks
+
+1. Spieler: Zeitgeber, Bewegung oder Sprint, Schießen (inklusive Rest einer Salve), Nehmen/Kaufen.
+2. Gegner: Verhalten je Art, Berührungsschaden, gegenseitiges Wegschieben.
+3. Geschosse: Lenken, Bewegung, Wand, Treffer.
+4. Gefahrenfelder: herunterzählen, bei null explodieren.
+5. Beute: ausrollen, Magnet, automatisches Aufheben.
+6. Tote Objekte entfernen.
+7. Kein Gegner mehr → Raum gilt als geschafft, Tür-Kacheln werden zu `DOOR_OPEN`.
+8. Ist ein Spieler durch die Tür gelaufen → nächster Raum (`enterRoom`), nach dem letzten die nächste Ebene.
+
+### Kollision
+
+Alles Bewegliche ist ein Kreis. `moveCircle` versucht die Bewegung getrennt in x und y; so gleitet man an
+Wänden entlang. `collides` prüft den Kreis gegen die Kacheln in seinem Umfeld. Fliegende Gegner
+(`flying: true`) ignorieren Hindernisse, aber nicht die Wand. Geschosse sind Punkte und prüfen nur die
+Kachel am Zielort; beim Abprallen wird je Achse geprüft, welche Seite getroffen wurde.
+
+### Werte und Artefakte (`stats.js`)
+
+`playerStats(p)` beginnt mit Grundwerten und wendet nacheinander die `mods` der Figur, der Artefakte und der
+Verbesserungen an. Es gibt drei Sorten von Schlüsseln:
+
+| Sorte | Schlüssel | Verrechnung |
+|---|---|---|
+| Faktor | `speed`, `damage`, `fireRate`, `dashCd`, `sell`, `enemyBullet`, `priceMul`, `invuln`, `range` | multipliziert |
+| Summe | `spread`, `maxHp`, `extraEnemies` | addiert |
+| Schalter | `noCoins`, `noHearts`, `slippery`, `revenge`, `noDash` | an, sobald einmal gesetzt |
+
+Dazu `vision` und `coinDrain` (kleinster Wert gewinnt). Nichts davon wird gespeichert; die Werte werden bei
+jedem Aufruf aus den Listen berechnet. Wirkungen, die alle betreffen (keine Herzen, Racheschüsse, schnellere
+Gegnerkugeln, mehr Gegner), fasst `teamStats(state)` zusammen.
+
+### Waffen und Geschosse
+
+Eine Waffe ist ein Eintrag in `WEAPONS`. `shoot()` erzeugt daraus Geschosse; die Lebensdauer ergibt sich aus
+`range / speed` (mal Reichweiten-Faktor des Spielers). Schussarten sind Felder der Waffe:
+
+| Feld | Wirkung | Umsetzung |
+|---|---|---|
+| `count` + `spread` | mehrere Kugeln im Fächer | je Kugel ein zufälliger Winkel |
+| `parallel` | Kugeln nebeneinander | seitlich versetzter Startpunkt |
+| `ring` | rundum | Winkel gleichmäßig über den Kreis |
+| `burst` | Salve | `burstLeft`/`burstT` am Spieler feuern nach |
+| `pierce` | durchschlägt Gegner | Zähler; `hit[]` merkt getroffene Gegner |
+| `bounce` | prallt ab | Zähler; Geschwindigkeit wird gespiegelt |
+| `explode` | Flächenschaden | `explode()` bei Treffer, Wand oder Ende |
+| `wave` | Schlangenlinie | seitlicher Versatz mit Kosinus über das Alter |
+| `homing` | lenkt | dreht je Tick um höchstens diesen Winkel zum nächsten Gegner |
+| `boom` | kommt zurück | doppelte Lebensdauer; ab der Hälfte oder an der Wand Kurs auf den Werfer |
+
+### Gegner
+
+`updateEnemies` hat je Art einen Zweig. Gemeinsame Bausteine: `chase()` läuft auf das Ziel zu und weicht
+seitlich aus, wenn der Gegner nicht vorankommt (es gibt keine Wegsuche). `enemyShot()` erzeugt eine
+Gegnerkugel. Neue Gegner erscheinen mit `spawnT` > 0 und sind so lange unverwundbar und harmlos.
+Bosse tragen `boss: true` und steuern sich über `mode` und Zeitgeber.
+
+### Raum-Erzeugung (`level.js`)
+
+`generateRoom` liefert nur eine Beschreibung; `enterRoom` in `game.js` baut sie in den Zustand ein.
+Hindernisse werden gestreut, danach prüft eine Flutfüllung vom Startplatz, ob die Tür erreichbar ist und
+mindestens 90 % des Bodens zusammenhängen – sonst wird neu gewürfelt (höchstens 20 Versuche, der letzte
+ohne Hindernisse). Gegner und Truhen kommen nur auf erreichbare Felder mit Abstand zum Startplatz.
+Welche Gegner und welcher Boss erscheinen, bestimmt das Thema der Ebene (`themeFor(floor)`).
+
+### Bot (`bot.js`)
+
+Erzeugt Eingaben aus dem Zustand, ohne eigenen Speicher. Er hält Abstand zum nächsten Gegner und schießt,
+sammelt danach Beute, öffnet Truhen, verkauft Artefakte und geht zur Tür. Für den Weg nutzt er eine
+Breitensuche auf dem Kachelraster. Er dient den Tests und dem Demo-Modus, nicht als Mitspieler.
+
+## Client (`src/client/`)
+
+### Hauptschleife (`main.js`)
+
+`requestAnimationFrame` sammelt die vergangene Zeit und rechnet so viele feste Ticks, wie hineinpassen
+(höchstens 100 ms Rückstand). Gezeichnet wird einmal je Bild. Zwei Zustände: `lobby` (Auswahl) und `game`.
+`devices[i]` ist das Eingabegerät von `players[i]` und merkt sich die gewählte Figur.
+
+### Eingabe (`input.js`)
+
+- `sample(device, player, screenToWorld)` liefert die neutrale Eingabe für ein Gerät. Die Maus braucht die
+  Umrechnung Bildschirm → Welt, weil der Zielwinkel von der Spielerposition abhängt.
+- `pollActs()` liefert Menü-Aktionen seit dem letzten Aufruf: `join`, `left`, `right`, `tap` (mit Position).
+  Gamepads werden dabei abgefragt, Tastatur/Maus/Touch kommen aus Ereignissen.
+- Touch: Die linke Bildschirmhälfte ist der Lauf-Stick, die rechte der Ziel-Stick; beide entstehen dort,
+  wo der Daumen aufsetzt. „Sprint" und „Nimm" sind feste Kreise.
+
+### Darstellung (`render.js`)
+
+- **Maßstab:** Im Querformat wird der ganze Raum eingepasst. Im Hochformat wäre er zu klein; dort wird
+  vergrößert (Raum füllt etwa die obere Bildschirmhälfte), die Kamera folgt dem Spieler und unten bleibt
+  Platz für die Daumen.
+- **Reihenfolge:** Kacheln, Gefahrenfelder, Beute, Gegner, Spieler, Geschosse, Partikel, Dunkelheit
+  (Artefakt „Trübe Linse", über eine zweite Zeichenfläche als Maske), dann in Bildschirm-Pixeln:
+  Hinweis-Kasten, Anzeige, Touch-Flächen.
+- **Ereignisse:** `onEvents` macht aus `state.events` Partikel, Wackeln und Meldungen. Partikel gehören nur
+  der Darstellung und nutzen `Math.random()`.
+- **Themen:** Farben in `THEME_GFX`, Hindernisse in `drawObstacle`.
+- **Figuren:** `drawHero` zeichnet eine Figur an beliebiger Stelle; die Auswahl nutzt dieselbe Funktion
+  vergrößert.
+- **Auswahl:** `drawLobby` merkt sich die anklickbaren Flächen, `lobbyHit(x, y)` liefert die getroffene.
+
+## Tests
+
+`npm test` läuft ohne Browser (`node --test`). Geprüft wird unter anderem: Reproduzierbarkeit, JSON-Kopie,
+Bot-Läufe über viele Seeds in beiden Themen ohne Absturz, Tür und Raumwechsel, Artefakt kaufen/verkaufen,
+Startwerte der Figuren, jede Waffe schießt und die Reichweiten sind gestaffelt, Durchschuss, Preise.
+
+Die Darstellung hat keine automatischen Tests. Sie wird per Screenshot im Demo-Modus geprüft
+(siehe CLAUDE.md).
+
+## Inhalte ergänzen
+
+- **Waffe:** Eintrag in `WEAPONS`. Eigene Geschoss-Optik bei Bedarf in `drawBullets`.
+- **Artefakt/Verbesserung:** Eintrag in `ARTIFACTS`/`UPGRADES` mit `mods`. Eine neue Wirkung braucht einen
+  Schlüssel in `stats.js` und die Stelle in `game.js`, die ihn auswertet.
+- **Gegner:** Eintrag in `ENEMIES`, Verhalten als Zweig in `updateEnemies`, Aussehen in `drawEnemy`.
+- **Thema:** Eintrag in `THEMES` (Gegner in drei Stufen, Boss, Hindernisse im Bossraum), Farben in
+  `THEME_GFX`, Hindernis-Optik in `drawObstacle`.
+- **Figur:** Eintrag in `CHARACTERS`, Form in `HERO`/`drawHero`.
+
+Danach SPEC.md nachziehen und einen Test ergänzen, wenn neue Logik dazukam.
+
+## Veröffentlichung
+
+`.github/workflows/deploy.yml` läuft bei jedem Push auf `main`: `npm test`, dann werden `index.html` und
+`src/` als Seite hochgeladen und auf GitHub Pages ausgerollt. Alle Pfade sind relativ, weil das Spiel dort
+unter `/CouchFight/` liegt.
+
+## Vorbereitung für Netzwerk-Mehrspieler
+
+Vorhanden: mehrere Spieler im Zustand, kleine neutrale Eingaben, fester Tick, Seed, serialisierbarer Zustand,
+Ereignisliste, Logik ohne Browser lauffähig.
+
+Offen: Transport und Server. Empfohlen ist ein Server, der `step()` ausführt und Zustände verteilt, mit
+Vorhersage im Client. Reiner Gleichschritt (jeder Client rechnet selbst, nur Eingaben werden getauscht) ist
+über verschiedene Browser riskant, weil `Math.sin`, `Math.cos` und `Math.atan2` nicht überall bitgleich
+rechnen. GitHub Pages liefert nur statische Dateien; ein Spielserver braucht einen anderen Dienst oder
+eine direkte Verbindung zwischen den Browsern.
+
+Zwei Stellen sind heute noch auf ein Gerät zugeschnitten: Die Dunkelheit der „Trüben Linse" wird für alle
+Spieler gemeinsam gezeichnet, und beim Raumwechsel werden alle Spieler mitgenommen.

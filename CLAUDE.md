@@ -1,16 +1,23 @@
 # CouchFight
 
 Browserspiel: Top-Down-Twin-Stick-Roguelite mit Risk/Reward-Artefakten. Die Spielmechanik orientiert sich
-am Genre-Vorbild „Blazing Beaks"; Name, Figuren, Grafik und Level sind eigene (Wohnzimmer-Thema).
-Die vollständige Beschreibung von Regeln, Inhalten und Balancing steht in [SPEC.md](SPEC.md).
+am Genre-Vorbild „Blazing Beaks"; Name, Figuren, Grafik und Level sind eigene (Wohnungs-Thema).
+
+| Datei | Inhalt |
+|---|---|
+| [SPEC.md](SPEC.md) | Was das Spiel tut: Regeln, Figuren, Waffen, Artefakte, Gegner, Themen, alle Werte |
+| [IMPLEMENTATION.md](IMPLEMENTATION.md) | Wie es gebaut ist: Aufbau, Zustand, Tick-Ablauf, Darstellung, Eingabe, Erweitern |
+| [README.md](README.md) | Einstieg für Besucher auf GitHub, mit Screenshots |
 
 ## Arbeitsregeln
 
-- Jede thematische Änderung einzeln committen (lokales Git-Repo).
-- `CLAUDE.md` und `SPEC.md` bei jeder Änderung aktuell halten. Regeln, Inhalte und Werte gehören in die SPEC,
-  Technik und Arbeitsweise hierher.
+- Jede thematische Änderung einzeln committen.
+- Doku bei jeder Änderung mitziehen: Regeln und Werte in die SPEC, Technik in die IMPLEMENTATION,
+  Arbeitsweise hierher. Ändert sich etwas Sichtbares, auch README und Screenshots prüfen.
 - Jede Änderung an der Oberfläche auch in Handygröße prüfen (hoch 390×844 und quer 844×390).
 - Keine fremden Inhalte übernehmen (Figuren, Grafik, Namen, Level des Vorbilds) – nur die Mechanik.
+- `src/sim/` bleibt frei von DOM, `Math.random()` und Uhrzeit; der Zustand bleibt reines JSON
+  (Begründung in IMPLEMENTATION.md, Abschnitt „Regeln für die Spiellogik").
 
 ## Starten und Testen
 
@@ -33,84 +40,32 @@ URL-Parameter zum Prüfen:
 | `?char=brummer` | Figur im Demo-Modus (`polster`, `flitzi`, `brummer`, `kraemer`) |
 | `?lobby=3` | füllt so viele Plätze der Auswahl vor (nur zum Ansehen) |
 
-Screenshots ohne Handarbeit: Edge headless, z. B.
-`msedge --headless=new --window-size=1280,720 --virtual-time-budget=3000 --screenshot=shots/x.png "http://localhost:5173/?demo=1&seed=9&ff=1000"`.
-Headless-Edge hat eine Mindestfensterbreite von etwa 500 px. Für Handygrößen deshalb `shots/frame.html`
-benutzen (lädt das Spiel in einem iframe fester Größe: `?w=390&h=844&u=<url-kodierte Parameter>`).
-Der Ordner `shots/` ist nicht im Repo.
+### Screenshots
+
+Edge headless, bei laufendem Dev-Server:
+
+```
+msedge --headless=new --window-size=1280,720 --virtual-time-budget=3000 \
+  --screenshot=shots/x.png "http://localhost:5173/?demo=1&seed=9&ff=1000"
+```
+
+- Headless-Edge hat eine Mindestfensterbreite von etwa 500 px. Für Handygrößen `shots/frame.html` benutzen
+  (lädt das Spiel in einem iframe fester Größe: `?w=390&h=844&u=<url-kodierte Parameter>`).
+- `shots/` ist Arbeitsordner und nicht im Repo. Die Bilder fürs README liegen in `docs/screenshots/`:
+  `auswahl` (`?lobby=4`, 1280×560), `wohnzimmer` (`?demo=1&seed=9&ff=1000`),
+  `laden` (`?demo=1&seed=9&char=kraemer&ff=1900`), `kueche-boss` (`?demo=1&seed=6&floor=2&char=brummer&ff=4700`).
+  Ändert sich die Spiellogik, verschieben sich diese Zeitpunkte.
 
 ## Hosting
 
-Geplant ist GitHub Pages. Das Repo ist direkt auslieferbar: `index.html` im Wurzelverzeichnis, nur relative
-Pfade, keine externen Dateien oder Schriften. In den Repo-Einstellungen Pages auf den Hauptzweig, Ordner `/`,
-stellen. `server.js`, `test/` und `package.json` werden dort nicht gebraucht, stören aber nicht.
+- Repo: https://github.com/Ralf1108/CouchFight (Zweig `main`)
+- Spiel: https://ralf1108.github.io/CouchFight/
+- `.github/workflows/deploy.yml` läuft bei jedem Push auf `main`: erst `npm test`, dann werden `index.html`
+  und `src/` nach GitHub Pages veröffentlicht. Dafür muss in den Repo-Einstellungen unter Pages die Quelle
+  „GitHub Actions" gewählt sein.
+- Alle Pfade im Spiel sind relativ, damit es unter `/CouchFight/` läuft. Keine externen Dateien oder Schriften.
 
-## Architektur
-
-Spiellogik und Darstellung sind strikt getrennt, damit später ein Netzwerk-Mehrspielermodus dazukommen kann.
-
-```
-index.html            Canvas + Einstieg
-src/sim/              Spiellogik – kein DOM, kein window, läuft auch in Node
-  data.js             Spieldaten: Figuren, Waffen, Artefakte, Verbesserungen, Gegner, Themen, Raumfolge
-  stats.js            Werte eines Spielers aus Figur + Artefakten + Verbesserungen; Preise, Verkaufswert
-  rng.js              deterministischer Zufall, Zustand liegt im Spielzustand
-  level.js            Raum-Erzeugung (Kacheln, Gegner, Truhen, Shop)
-  game.js             createGame(), step(), findInteractable(); Spieler, Gegner, Geschosse, Gefahrenfelder
-  bot.js              Bot-Eingaben (Tests, Demo-Modus)
-src/client/           Browser-Seite
-  main.js             Auswahl (Geräte, Figuren), feste 60-Hz-Schleife, verbindet Eingabe → Simulation → Darstellung
-  input.js            Tastatur/Maus, Gamepads, Touch → neutrale Eingabe und Menü-Aktionen
-  render.js           Canvas-Darstellung, Partikel, Anzeige, Meldungen
-  audio.js            Töne per WebAudio
-test/sim.test.js      Tests der Simulation
-server.js             statischer Dev-Server
-```
-
-Die Schnittstelle der Simulation:
-
-- `createGame({ seed, chars, floor })` liefert den Zustand als reines JSON-Objekt. `chars` ist die Figur je
-  Spieler, `floor` die Start-Ebene.
-- `step(state, inputs)` rechnet genau einen Tick (1/60 s). `inputs[i]` gehört zu `players[i]` und hat die Form
-  `{ mx, my, aim, fire, dash, interact }` (Bewegung −1…1, Zielwinkel in Radiant, drei Tasten).
-- `state.events` enthält die Ereignisse des letzten Ticks (Treffer, Tod, Aufheben, Meldungen). Darstellung und
-  Ton reagieren nur darauf und auf den Zustand.
-
-Regeln, die dabei gelten:
-
-- `src/sim/` importiert nie etwas aus `src/client/` und benutzt weder DOM noch `Math.random()` noch die Uhrzeit.
-  Zufall nur über `rand(state)`.
-- Der Zustand bleibt JSON-serialisierbar (keine Klassen, Maps, Funktionen). Ein Test prüft, dass ein
-  per JSON kopierter Zustand identisch weiterläuft.
-- Die Darstellung verändert den Zustand nie. Texte für Meldungen entstehen im Client; die Simulation
-  schickt nur Codes (`msg: 'nokey'`).
-- Tasten mit Flankenerkennung (Sprint, Nehmen) wertet die Simulation selbst aus (`prevDash`, `prevInteract`).
-
-### Neue Inhalte ergänzen
-
-- **Waffe:** Eintrag in `WEAPONS` (`data.js`). Schussarten sind Felder: `count`, `parallel`, `ring`, `burst`,
-  `pierce`, `bounce`, `explode`, `wave`, `homing`, `boom`. `range` ist die Reichweite in Welt-Einheiten.
-  Sonderoptik für das Geschoss in `drawBullets` (`render.js`).
-- **Artefakt/Verbesserung:** Eintrag in `ARTIFACTS`/`UPGRADES` mit `mods`. Die Schlüssel stehen in `stats.js`
-  (multiplizierend, addierend, Schalter). Eine neue Wirkung braucht einen Schlüssel dort und die Stelle in
-  `game.js`, die ihn auswertet. Wirkungen für alle Spieler laufen über `teamStats()`.
-- **Gegner:** Eintrag in `ENEMIES`, Verhalten als Zweig in `updateEnemies`, Aussehen in `drawEnemy`.
-  Bosse tragen `boss: true`.
-- **Thema:** Eintrag in `THEMES` (Gegnerauswahl in drei Stufen, Boss, Hindernisse im Bossraum), Farben in
-  `THEME_GFX` und Hindernis-Optik in `drawObstacle` (`render.js`).
-- **Figur:** Eintrag in `CHARACTERS`, Form in `HERO`/`drawHero`.
-
-### Vorbereitung für Netzwerk-Mehrspieler
-
-Schon vorhanden: mehrere Spieler im Zustand (lokal bis zu vier an einem Gerät), Eingaben als kleine neutrale
-Objekte, fester Tick, Seed, serialisierbarer Zustand, Ereignisliste.
-
-Noch offen (bewusst nicht gebaut): Transport und Server. Empfohlen ist ein Server, der `step()` ausführt
-und Zustände verteilt, mit Vorhersage im Client. Ein reiner Lockstep-Betrieb über verschiedene Browser ist
-riskant, weil `Math.sin`, `Math.cos` und `Math.atan2` nicht überall bitgleich rechnen. GitHub Pages liefert
-nur statische Dateien aus; ein Spielserver braucht einen anderen Dienst oder eine Peer-to-Peer-Verbindung.
-
-## Bekannte Grenzen der ersten Version
+## Bekannte Grenzen
 
 - Gegner haben keine Wegsuche, nur ein seitliches Ausweichen, wenn sie festhängen.
 - Die Kamera im Hochformat folgt dem Mittelpunkt aller Spieler; für mehrere Spieler ist das Querformat gedacht.
