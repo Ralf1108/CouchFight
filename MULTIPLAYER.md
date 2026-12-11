@@ -114,7 +114,18 @@ Gemessen im Test mit Bots: Der Host sendet bei zwei Spielern rund 2,6 kB/s, bei 
   letzte weiter. Läuft die Schlange über, wird der Rückstand verworfen.
 - Verlässt ein Mitspieler den Raum, ruft der Host `removePlayer()`: Die Figur verschwindet und steht im
   nächsten Raum nicht wieder auf.
-- Der Host rechnet in `requestAnimationFrame`. Liegt sein Fenster im Hintergrund, steht das Spiel für alle.
+
+## Keine Pause
+
+Ein Netzspiel läuft immer weiter, bei Host und Mitspielern, auch wenn das Fenster im Hintergrund liegt.
+Browser halten dann `requestAnimationFrame` an und bremsen Timer auf einen Takt je Sekunde. Timer in einem
+Worker laufen weiter: `src/client/ticker.js` gibt 60 Takte je Sekunde, und `main.js` rechnet darüber die Ticks,
+solange `document.hidden` gilt und ein Netzspiel läuft (gezeichnet wird dann nicht). Rückstand bis zu einer
+Sekunde wird nachgeholt. Ein lokales Spiel pausiert im Hintergrund wie bisher.
+
+Grenze: Handy-Browser legen eine Seite ganz still, wenn man die App wechselt oder der Bildschirm ausgeht.
+Ist das der Host, steht das Spiel für alle, bis er zurückkommt; nach einiger Zeit trennt der Relay ihn, und die
+Runde endet wie beim Verlassen.
 
 ## Testen
 

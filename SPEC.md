@@ -64,6 +64,8 @@ Die Farbe gehört zum Spielerplatz, die Form zur Figur.
   wählt seine Figur auf der eigenen Karte.
 - **Runde:** Alle spielen denselben Lauf gemeinsam, mit den Regeln des lokalen Koop. Die Kamera, die
   Dunkelheit der Trüben Linse und die Hinweis-Kästen richten sich nach der eigenen Figur.
+- **Keine Pause:** Eine Online-Runde läuft immer weiter, auch wenn jemand das Fenster wechselt oder
+  verkleinert – beim Host wie bei den Mitspielern. (Ein lokales Spiel pausiert im Hintergrund.)
 - **Nachzügler:** Wer während einer Runde dazukommt, wartet in der Auswahl auf die nächste.
 - **Verlassen:** Geht ein Mitspieler, verschwindet seine Figur und steht nicht wieder auf. Geht der Host,
   endet die Runde; alle landen in der Auswahl, und der Nächste im Raum wird Host. „Verlassen" oder Esc

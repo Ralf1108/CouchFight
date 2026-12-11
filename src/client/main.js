@@ -348,8 +348,11 @@ const autostart = Number(params.get('autostart')) || 0;
 
 const STEP = 1000 / TICK_RATE;
 let last = performance.now(), acc = 0;
-function frame(now) {
-  acc += Math.min(now - last, 100);
+
+// Rechnet alle Ticks, die seit dem letzten Aufruf fällig geworden sind.
+function advance(now) {
+  // Im Netzspiel gibt es keine Pause: Rückstand (bis 1 s) wird nachgeholt. Lokal höchstens 100 ms.
+  acc += Math.min(now - last, net.role ? 1000 : 100);
   last = now;
   handleActs();
   if (autostart && mode === 'online' && isHost() && net.members.length >= autostart && net.roster.size >= autostart - 1) hostStart();
@@ -357,8 +360,20 @@ function frame(now) {
     acc -= STEP;
     if (mode === 'game') tickGame();
   }
+}
+
+function frame(now) {
+  advance(now);
   if (mode === 'game') renderer.draw(state, gameUi());
   else renderer.drawLobby(lobbyUi());
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+
+// Liegt das Fenster im Hintergrund, ruft der Browser frame() nicht mehr auf. Ein Netzspiel läuft trotzdem
+// weiter – beim Host (sonst stünde es für alle) wie beim Mitspieler: Dann gibt der Worker den Takt.
+// Ein lokales Spiel pausiert im Hintergrund wie bisher.
+try {
+  const ticker = new Worker(new URL('./ticker.js', import.meta.url));
+  ticker.onmessage = () => { if (document.hidden && net.role) advance(performance.now()); };
+} catch { /* ohne Worker bleibt es beim Takt des Fensters */ }

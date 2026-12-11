@@ -36,6 +36,7 @@ src/client/           Browser-Seite
   render.js           Canvas-Darstellung, Partikel, Anzeige, Meldungen, Auswahl-Ansicht
   audio.js            Töne per WebAudio
   fullscreen.js       Vollbild-Knopf (HTML-Element über dem Canvas)
+  ticker.js           Worker-Takt, damit ein Netzspiel im Hintergrund weiterläuft
 test/sim.test.js      Tests der Spiellogik
 test/net.test.js      Tests des Mehrspielers ohne Relay
 server.js             statischer Entwicklungs-Server
