@@ -67,6 +67,7 @@ if (demo) {
   startGame();
   for (let i = Number(params.get('ff')) || 0; i > 0 && state.status === 'playing'; i--) {
     step(state, state.players.map(p => botInput(state, p)));
+    if (i === 90) renderer.reset();            // nur die Effekte der letzten 1,5 s zeigen
     if (i < 90) renderer.onEvents(state.events);
   }
 }
