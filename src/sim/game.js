@@ -1,0 +1,530 @@
+// Spiellogik – komplett unabhängig von Darstellung und Eingabegeräten.
+//   createGame({seed, players})  -> state (reines JSON, serialisierbar)
+//   step(state, inputs)          -> ein fester Tick (1/60 s); inputs[i] gehört zu players[i]
+// state.events enthält die Ereignisse des letzten Ticks (für Partikel, Ton, Meldungen).
+import { TILE, COLS, ROWS, W, H, T, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, FLOOR_PLAN } from './data.js';
+import { rand, randInt, pick } from './rng.js';
+import { generateRoom, SPAWN, DOOR_COLS } from './level.js';
+
+const PLAYER_SPEED = 1.7, DASH_SPEED = 5, DASH_TICKS = 9, DASH_CD = 55, INVULN = 60;
+const INTERACT_RANGE = 22;
+
+export function createGame({ seed = 1, players = 1 } = {}) {
+  const s = {
+    tick: 0, seed, rng: seed | 0, nextId: 1,
+    floor: 1, roomIndex: 0, status: 'playing', overTick: 0,
+    room: null, players: [], enemies: [], bullets: [], pickups: [], props: [], events: [],
+    stats: { kills: 0, rooms: 0 },
+  };
+  for (let i = 0; i < players; i++) s.players.push({
+    id: i, x: 0, y: 0, r: 6, hp: 4, alive: true, aim: -Math.PI / 2, moving: false,
+    weapon: 'pistol', cooldown: 0, dashT: 0, dashCd: 0, dashDx: 0, dashDy: 0, invuln: 0,
+    coins: 0, keys: 0, artifacts: [], upgrades: [], prevDash: false, prevInteract: false,
+  });
+  enterRoom(s);
+  return s;
+}
+
+// Abgeleitete Werte aus Artefakten (Nachteile) und Verbesserungen (Vorteile)
+export function playerStats(p) {
+  const st = { speed: 1, damage: 1, fireRate: 1, spread: 0, maxHp: 4, noCoins: false, noHearts: false, vision: 0 };
+  const apply = m => {
+    if (m.speed) st.speed *= m.speed;
+    if (m.damage) st.damage *= m.damage;
+    if (m.fireRate) st.fireRate *= m.fireRate;
+    if (m.spread) st.spread += m.spread;
+    if (m.maxHp) st.maxHp += m.maxHp;
+    if (m.noCoins) st.noCoins = true;
+    if (m.noHearts) st.noHearts = true;
+    if (m.vision) st.vision = st.vision ? Math.min(st.vision, m.vision) : m.vision;
+  };
+  for (const a of p.artifacts) apply(ARTIFACTS[a].mods);
+  for (const u of p.upgrades) apply(UPGRADES[u].mods);
+  st.maxHp = Math.max(1, st.maxHp);
+  return st;
+}
+
+// Nächstes Objekt, mit dem der Spieler interagieren kann (auch vom Renderer für Tooltips genutzt)
+export function findInteractable(s, p) {
+  let best = null, bd = INTERACT_RANGE;
+  for (const pk of s.pickups) {
+    const auto = !pk.price && (pk.kind === 'coin' || pk.kind === 'heart' || pk.kind === 'key');
+    if (auto) continue;
+    const d = Math.hypot(pk.x - p.x, pk.y - p.y);
+    if (d < bd) { bd = d; best = { type: 'pickup', ref: pk }; }
+  }
+  for (const pr of s.props) {
+    if (pr.kind === 'chest' && pr.open) continue;
+    const d = Math.hypot(pr.x - p.x, pr.y - p.y) - 4;
+    if (d < bd) { bd = d; best = { type: 'prop', ref: pr }; }
+  }
+  return best;
+}
+
+// ---------------------------------------------------------------- Räume
+
+function enterRoom(s) {
+  const g = generateRoom(s);
+  s.room = { type: g.type, tiles: g.tiles, cleared: g.type === 'shop', guaranteed: g.guaranteed };
+  s.enemies = []; s.bullets = []; s.pickups = []; s.props = [];
+  for (const e of g.enemies) spawnEnemy(s, e.kind, e.x, e.y);
+  for (const p of g.props) s.props.push({ id: s.nextId++, ...p });
+  for (const p of g.pickups) s.pickups.push({ id: s.nextId++, vx: 0, vy: 0, ...p });
+  if (s.room.cleared) openDoor(s);
+  const n = s.players.length;
+  s.players.forEach((p, i) => {
+    p.x = SPAWN.x + (i - (n - 1) / 2) * 18; p.y = SPAWN.y;
+    if (!p.alive) { p.alive = true; p.hp = 1; }   // Koop: Gefallene kommen im nächsten Raum zurück
+    p.invuln = INVULN; p.dashT = 0; p.cooldown = 0;
+  });
+  s.events.push({ t: 'room', type: g.type, floor: s.floor, index: s.roomIndex });
+}
+
+function openDoor(s) {
+  for (const c of DOOR_COLS) s.room.tiles[c] = T.DOOR_OPEN;
+}
+
+function spawnEnemy(s, kind, x, y, extra) {
+  const def = ENEMIES[kind];
+  const hp = Math.round(def.hp * (1 + 0.35 * (s.floor - 1)));
+  const e = {
+    id: s.nextId++, kind, x, y, r: def.r, hp, maxHp: hp, spawnT: 50, flash: 0,
+    cd: randInt(s, 40, 100), cd2: 70, cd3: 240, mode: 'idle', t: 0, dx: 0, dy: 0,
+    phase: rand(s) * 6.28, strafe: rand(s) < 0.5 ? 1 : -1, summoned: false, dead: false, ...extra,
+  };
+  s.enemies.push(e);
+  return e;
+}
+
+// ---------------------------------------------------------------- Kollision
+
+function solid(tile, flying) {
+  if (tile === T.WALL || tile === T.DOOR) return true;
+  if (tile === T.ROCK || tile === T.CRATE) return !flying;
+  return false;
+}
+function tileAt(s, x, y) {
+  const c = Math.floor(x / TILE), r = Math.floor(y / TILE);
+  if (c < 0 || r < 0 || c >= COLS || r >= ROWS) return T.WALL;
+  return s.room.tiles[r * COLS + c];
+}
+function collides(s, x, y, rad, flying) {
+  const c0 = Math.floor((x - rad) / TILE), c1 = Math.floor((x + rad) / TILE);
+  const r0 = Math.floor((y - rad) / TILE), r1 = Math.floor((y + rad) / TILE);
+  for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
+    if (c < 0 || r < 0 || c >= COLS || r >= ROWS) return true;
+    if (!solid(s.room.tiles[r * COLS + c], flying)) continue;
+    const nx = Math.max(c * TILE, Math.min(x, (c + 1) * TILE));
+    const ny = Math.max(r * TILE, Math.min(y, (r + 1) * TILE));
+    if ((x - nx) ** 2 + (y - ny) ** 2 < rad * rad) return true;
+  }
+  return false;
+}
+function moveCircle(s, e, dx, dy, flying) {
+  let hit = false;
+  if (!collides(s, e.x + dx, e.y, e.r, flying)) e.x += dx; else hit = true;
+  if (!collides(s, e.x, e.y + dy, e.r, flying)) e.y += dy; else hit = true;
+  return hit;
+}
+
+// ---------------------------------------------------------------- Spieler
+
+function cleanInput(i, p) {
+  i = i || {};
+  let mx = +i.mx || 0, my = +i.my || 0;
+  const l = Math.hypot(mx, my);
+  if (l > 1) { mx /= l; my /= l; }
+  return { mx, my, aim: Number.isFinite(i.aim) ? i.aim : p.aim, fire: !!i.fire, dash: !!i.dash, interact: !!i.interact };
+}
+
+function updatePlayer(s, p, raw) {
+  if (!p.alive) return false;
+  const inp = cleanInput(raw, p);
+  const st = playerStats(p);
+  if (p.invuln > 0) p.invuln--;
+  if (p.cooldown > 0) p.cooldown--;
+  if (p.dashCd > 0) p.dashCd--;
+  p.aim = inp.aim;
+
+  if (p.dashT > 0) {
+    p.dashT--;
+    moveCircle(s, p, p.dashDx * DASH_SPEED, p.dashDy * DASH_SPEED, false);
+  } else {
+    if (inp.dash && !p.prevDash && p.dashCd <= 0) {
+      const l = Math.hypot(inp.mx, inp.my);
+      p.dashDx = l > 0.2 ? inp.mx / l : Math.cos(p.aim);
+      p.dashDy = l > 0.2 ? inp.my / l : Math.sin(p.aim);
+      p.dashT = DASH_TICKS; p.dashCd = DASH_CD;
+      s.events.push({ t: 'dash', x: p.x, y: p.y, pid: p.id });
+    }
+    moveCircle(s, p, inp.mx * PLAYER_SPEED * st.speed, inp.my * PLAYER_SPEED * st.speed, false);
+  }
+  p.moving = Math.hypot(inp.mx, inp.my) > 0.1;
+
+  if (inp.fire && p.cooldown <= 0 && p.dashT <= 0) {
+    const w = WEAPONS[p.weapon];
+    for (let i = 0; i < w.count; i++) {
+      const a = p.aim + (rand(s) - 0.5) * (w.spread + st.spread);
+      s.bullets.push({
+        id: s.nextId++, owner: 'p', pid: p.id, weapon: p.weapon,
+        x: p.x + Math.cos(p.aim) * 8, y: p.y + Math.sin(p.aim) * 8,
+        vx: Math.cos(a) * w.speed, vy: Math.sin(a) * w.speed,
+        r: w.size, dmg: w.dmg * st.damage, life: w.life, bounce: w.bounce || 0, explode: w.explode || 0, dead: false,
+      });
+    }
+    p.cooldown = Math.round(w.rate / st.fireRate);
+    s.events.push({ t: 'shot', x: p.x, y: p.y, weapon: p.weapon });
+  }
+
+  if (inp.interact && !p.prevInteract) {
+    const it = findInteractable(s, p);
+    if (it) interact(s, p, it);
+  }
+  p.prevDash = inp.dash; p.prevInteract = inp.interact;
+
+  // Durch die offene Tür gelaufen?
+  return s.room.cleared && p.y < TILE * 0.8;
+}
+
+function interact(s, p, it) {
+  const msg = code => s.events.push({ t: 'msg', pid: p.id, code });
+  if (it.type === 'prop') {
+    const pr = it.ref;
+    if (pr.kind === 'chest') {
+      if (p.keys <= 0) return msg('nokey');
+      p.keys--; pr.open = true;
+      openChest(s, pr);
+    } else if (pr.kind === 'merchant') {
+      if (!p.artifacts.length) return msg('noart');
+      let sum = 0;
+      for (const a of p.artifacts) sum += ARTIFACTS[a].value;
+      s.events.push({ t: 'sell', pid: p.id, count: p.artifacts.length, coins: sum, x: pr.x, y: pr.y });
+      p.coins += sum; p.artifacts = [];
+    }
+    return;
+  }
+  const pk = it.ref;
+  const st = playerStats(p);
+  if (pk.kind === 'heart' && p.hp >= st.maxHp) return msg('hpfull');
+  if (pk.price) {
+    if (p.coins < pk.price) return msg('poor');
+    p.coins -= pk.price;
+  }
+  if (pk.kind === 'artifact') {
+    p.artifacts.push(pk.ref);
+    p.hp = Math.min(p.hp, playerStats(p).maxHp);
+  } else if (pk.kind === 'weapon') {
+    s.pickups.push({ id: s.nextId++, kind: 'weapon', ref: p.weapon, x: p.x, y: p.y, vx: 0, vy: 0 });
+    p.weapon = pk.ref; p.cooldown = 10;
+  } else if (pk.kind === 'upgrade') {
+    p.upgrades.push(pk.ref);
+    if (UPGRADES[pk.ref].mods.maxHp) p.hp += UPGRADES[pk.ref].mods.maxHp;
+  } else if (pk.kind === 'heart') p.hp++;
+  else if (pk.kind === 'key') p.keys++;
+  pk.dead = true;
+  s.events.push({ t: 'pickup', pid: p.id, kind: pk.kind, ref: pk.ref, bought: !!pk.price, x: pk.x, y: pk.y });
+}
+
+// Truhe: Glück oder Pech
+function openChest(s, pr) {
+  const roll = rand(s);
+  let result;
+  if (roll < 0.35) {
+    const ids = Object.keys(WEAPONS).filter(id => WEAPONS[id].price > 0);
+    drop(s, 'weapon', pr.x, pr.y + 12, { ref: pick(s, ids) }, true); result = 'weapon';
+  } else if (roll < 0.6) {
+    for (let i = randInt(s, 8, 12); i > 0; i--) drop(s, 'coin', pr.x, pr.y);
+    result = 'coins';
+  } else if (roll < 0.8) {
+    drop(s, 'upgrade', pr.x, pr.y + 12, { ref: pick(s, Object.keys(UPGRADES)) }, true); result = 'upgrade';
+  } else {
+    for (let i = 0; i < 5; i++)
+      spawnEnemy(s, 'buzzer', pr.x + (rand(s) - 0.5) * 20, pr.y + (rand(s) - 0.5) * 20, { summoned: true, spawnT: 25 });
+    result = 'swarm';
+  }
+  s.events.push({ t: 'chest', x: pr.x, y: pr.y, result });
+}
+
+function hurtPlayer(s, p, dmg) {
+  if (!p.alive || p.invuln > 0 || p.dashT > 0) return false;
+  p.hp -= dmg; p.invuln = INVULN;
+  s.events.push({ t: 'hurt', pid: p.id, x: p.x, y: p.y });
+  if (p.hp <= 0) {
+    p.hp = 0; p.alive = false;
+    s.events.push({ t: 'pdie', pid: p.id, x: p.x, y: p.y });
+    if (!s.players.some(q => q.alive)) { s.status = 'gameover'; s.overTick = s.tick; s.events.push({ t: 'gameover' }); }
+  }
+  return true;
+}
+
+function nearestPlayer(s, x, y) {
+  let best = null, bd = Infinity;
+  for (const p of s.players) {
+    if (!p.alive) continue;
+    const d = (p.x - x) ** 2 + (p.y - y) ** 2;
+    if (d < bd) { bd = d; best = p; }
+  }
+  return best;
+}
+
+// ---------------------------------------------------------------- Beute
+
+function drop(s, kind, x, y, extra, still) {
+  const a = rand(s) * 6.28, v = still ? 0 : 0.6 + rand(s) * 1.4;
+  s.pickups.push({ id: s.nextId++, kind, x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, ...extra });
+}
+
+function randomArtifact(s) {
+  const held = new Set();
+  for (const p of s.players) for (const a of p.artifacts) held.add(a);
+  for (const pk of s.pickups) if (pk.kind === 'artifact') held.add(pk.ref);
+  const all = Object.keys(ARTIFACTS);
+  const free = all.filter(a => !held.has(a));
+  return pick(s, free.length ? free : all);
+}
+
+function damageEnemy(s, e, dmg) {
+  if (e.dead) return;
+  e.hp -= dmg; e.flash = 6;
+  if (e.hp <= 0) killEnemy(s, e, false);
+}
+
+function killEnemy(s, e, noLoot) {
+  e.dead = true;
+  s.stats.kills++;
+  s.events.push({ t: 'die', kind: e.kind, x: e.x, y: e.y });
+  const def = ENEMIES[e.kind];
+  const g = s.room.guaranteed;
+  const remaining = s.enemies.filter(x => !x.dead).length;
+  if (g.length && remaining < g.length) {
+    const kind = g.pop();
+    drop(s, kind, e.x, e.y, kind === 'artifact' ? { ref: randomArtifact(s) } : {});
+  }
+  if (noLoot || e.summoned) return;
+  for (let i = randInt(s, def.coins[0], def.coins[1]); i > 0; i--) drop(s, 'coin', e.x, e.y);
+  if (e.kind === 'boss') {
+    drop(s, 'upgrade', e.x, e.y, { ref: pick(s, Object.keys(UPGRADES)) });
+    drop(s, 'artifact', e.x, e.y, { ref: randomArtifact(s) });
+    drop(s, 'heart', e.x, e.y); drop(s, 'heart', e.x, e.y);
+    return;
+  }
+  const noHearts = s.players.some(p => playerStats(p).noHearts);
+  const roll = rand(s);
+  if (roll < 0.07) { if (!noHearts) drop(s, 'heart', e.x, e.y); }
+  else if (roll < 0.10) drop(s, 'key', e.x, e.y);
+  else if (roll < 0.14) drop(s, 'artifact', e.x, e.y, { ref: randomArtifact(s) });
+}
+
+function explode(s, x, y, rad, dmg, owner) {
+  s.events.push({ t: 'explode', x, y, r: rad });
+  if (owner === 'p') {
+    for (const e of s.enemies) if (!e.dead && e.spawnT <= 0 && Math.hypot(e.x - x, e.y - y) < rad + e.r) damageEnemy(s, e, dmg);
+  } else {
+    for (const p of s.players) if (p.alive && Math.hypot(p.x - x, p.y - y) < rad + p.r) hurtPlayer(s, p, dmg);
+  }
+}
+
+// ---------------------------------------------------------------- Gegner
+
+function enemyShot(s, e, ang, speed) {
+  s.bullets.push({
+    id: s.nextId++, owner: 'e', x: e.x, y: e.y, vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed,
+    r: 3, dmg: 1, life: 260, bounce: 0, explode: 0, dead: false,
+  });
+}
+
+function updateEnemies(s) {
+  for (let i = 0; i < s.enemies.length; i++) {
+    const e = s.enemies[i];
+    if (e.dead) continue;
+    if (e.flash > 0) e.flash--;
+    if (e.spawnT > 0) { e.spawnT--; continue; }
+    const def = ENEMIES[e.kind];
+    const tg = nearestPlayer(s, e.x, e.y);
+    if (!tg) continue;
+    let dx = tg.x - e.x, dy = tg.y - e.y;
+    const d = Math.hypot(dx, dy) || 1;
+    dx /= d; dy /= d;
+    const sp = def.speed, fly = !!def.flying;
+    e.phase += 0.12;
+
+    if (e.kind === 'crawler') {
+      const wob = Math.sin(e.phase) * 0.5;
+      moveCircle(s, e, (dx - dy * wob) * sp, (dy + dx * wob) * sp, fly);
+    } else if (e.kind === 'buzzer') {
+      const wob = Math.sin(e.phase * 1.7) * 0.9;
+      moveCircle(s, e, (dx - dy * wob) * sp, (dy + dx * wob) * sp, fly);
+      if (d < e.r + tg.r + 3) { explode(s, e.x, e.y, 18, 1, 'e'); killEnemy(s, e, true); continue; }
+    } else if (e.kind === 'spitter') {
+      let fx = 0, fy = 0;
+      if (d > 120) { fx = dx; fy = dy; }
+      else if (d < 70) { fx = -dx; fy = -dy; }
+      else { fx = -dy * e.strafe; fy = dx * e.strafe; }
+      if (moveCircle(s, e, fx * sp, fy * sp, fly) && rand(s) < 0.05) e.strafe = -e.strafe;
+      if (--e.cd <= 0 && d < 240) {
+        enemyShot(s, e, Math.atan2(dy, dx), 1.8);
+        e.cd = randInt(s, 80, 130);
+        s.events.push({ t: 'eshot', x: e.x, y: e.y });
+      }
+    } else if (e.kind === 'charger') {
+      if (e.mode === 'idle') {
+        moveCircle(s, e, dx * sp, dy * sp, fly);
+        if (--e.cd <= 0 && d < 170) { e.mode = 'wind'; e.t = 32; e.dx = dx; e.dy = dy; }
+      } else if (e.mode === 'wind') {
+        e.dx = dx; e.dy = dy;
+        if (--e.t <= 0) { e.mode = 'charge'; e.t = 34; }
+      } else {
+        const hit = moveCircle(s, e, e.dx * 3, e.dy * 3, fly);
+        if (--e.t <= 0 || hit) { e.mode = 'idle'; e.cd = 70; }
+      }
+    } else if (e.kind === 'boss') {
+      const rage = e.hp < e.maxHp / 2;
+      moveCircle(s, e, dx * sp * (rage ? 1.5 : 1), dy * sp * (rage ? 1.5 : 1), fly);
+      if (--e.cd <= 0) {
+        const n = rage ? 16 : 12, off = rand(s) * 6.28;
+        for (let k = 0; k < n; k++) enemyShot(s, e, off + (k / n) * 6.283, 1.5);
+        e.cd = rage ? 85 : 115;
+        s.events.push({ t: 'eshot', x: e.x, y: e.y });
+      }
+      if (--e.cd2 <= 0) {
+        const a = Math.atan2(dy, dx);
+        for (const o of [-0.25, 0, 0.25]) enemyShot(s, e, a + o, 2.1);
+        e.cd2 = rage ? 55 : 75;
+      }
+      if (--e.cd3 <= 0) {
+        if (s.enemies.filter(x => !x.dead).length < 7)
+          for (let k = 0; k < 2; k++)
+            spawnEnemy(s, 'buzzer', e.x + (k ? 22 : -22), e.y + 10, { summoned: true, spawnT: 25 });
+        e.cd3 = 330;
+      }
+    }
+
+    for (const p of s.players)
+      if (p.alive && Math.hypot(p.x - e.x, p.y - e.y) < e.r + p.r - 1) hurtPlayer(s, p, 1);
+  }
+
+  // Gegner schieben sich gegenseitig auseinander
+  for (let i = 0; i < s.enemies.length; i++) {
+    const a = s.enemies[i];
+    if (a.dead || a.spawnT > 0) continue;
+    for (let j = i + 1; j < s.enemies.length; j++) {
+      const b = s.enemies[j];
+      if (b.dead || b.spawnT > 0) continue;
+      const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy), min = a.r + b.r;
+      if (d >= min || d < 0.001) continue;
+      const push = (min - d) / 2, ux = dx / d, uy = dy / d;
+      moveCircle(s, a, -ux * push, -uy * push, !!ENEMIES[a.kind].flying);
+      moveCircle(s, b, ux * push, uy * push, !!ENEMIES[b.kind].flying);
+    }
+  }
+}
+
+// ---------------------------------------------------------------- Geschosse
+
+function updateBullets(s) {
+  for (const b of s.bullets) {
+    if (b.dead) continue;
+    const nx = b.x + b.vx, ny = b.y + b.vy;
+    const tile = tileAt(s, nx, ny);
+    if (solid(tile, false)) {
+      if (tile === T.CRATE && b.owner === 'p') {
+        const c = Math.floor(nx / TILE), r = Math.floor(ny / TILE);
+        s.room.tiles[r * COLS + c] = T.FLOOR;
+        s.events.push({ t: 'crate', x: (c + 0.5) * TILE, y: (r + 0.5) * TILE });
+        if (rand(s) < 0.35) drop(s, 'coin', (c + 0.5) * TILE, (r + 0.5) * TILE);
+      }
+      if (b.bounce > 0) {
+        b.bounce--;
+        const hx = solid(tileAt(s, nx, b.y), false), hy = solid(tileAt(s, b.x, ny), false);
+        if (hx) b.vx = -b.vx;
+        if (hy) b.vy = -b.vy;
+        if (!hx && !hy) { b.vx = -b.vx; b.vy = -b.vy; }
+        s.events.push({ t: 'spark', x: b.x, y: b.y });
+        continue;
+      }
+      b.dead = true;
+      if (b.explode) explode(s, b.x, b.y, b.explode, b.dmg, b.owner);
+      else s.events.push({ t: 'spark', x: b.x, y: b.y });
+      continue;
+    }
+    b.x = nx; b.y = ny;
+    if (b.owner === 'p') {
+      for (const e of s.enemies) {
+        if (e.dead || e.spawnT > 0) continue;
+        if (Math.hypot(e.x - b.x, e.y - b.y) < e.r + b.r) {
+          b.dead = true;
+          s.events.push({ t: 'hit', x: b.x, y: b.y });
+          if (b.explode) explode(s, b.x, b.y, b.explode, b.dmg, 'p'); else damageEnemy(s, e, b.dmg);
+          break;
+        }
+      }
+    } else {
+      for (const p of s.players)
+        if (p.alive && Math.hypot(p.x - b.x, p.y - b.y) < p.r + b.r - 1 && hurtPlayer(s, p, b.dmg)) { b.dead = true; break; }
+    }
+    if (!b.dead && --b.life <= 0) {
+      b.dead = true;
+      if (b.explode) explode(s, b.x, b.y, b.explode, b.dmg, b.owner);
+    }
+  }
+}
+
+// ---------------------------------------------------------------- Aufsammeln
+
+function updatePickups(s) {
+  for (const pk of s.pickups) {
+    if (pk.dead) continue;
+    if (pk.vx || pk.vy) {
+      if (solid(tileAt(s, pk.x + pk.vx, pk.y), false)) pk.vx = -pk.vx * 0.5;
+      if (solid(tileAt(s, pk.x, pk.y + pk.vy), false)) pk.vy = -pk.vy * 0.5;
+      pk.x += pk.vx; pk.y += pk.vy;
+      pk.vx *= 0.9; pk.vy *= 0.9;
+      if (Math.abs(pk.vx) + Math.abs(pk.vy) < 0.05) { pk.vx = 0; pk.vy = 0; }
+    }
+    if (pk.price || (pk.kind !== 'coin' && pk.kind !== 'heart' && pk.kind !== 'key')) continue;
+    for (const p of s.players) {
+      if (!p.alive) continue;
+      const st = playerStats(p);
+      if (pk.kind === 'coin' && st.noCoins) continue;
+      if (pk.kind === 'heart' && p.hp >= st.maxHp) continue;
+      const dx = p.x - pk.x, dy = p.y - pk.y, d = Math.hypot(dx, dy) || 1;
+      if (d < p.r + 5) {
+        if (pk.kind === 'coin') p.coins++;
+        else if (pk.kind === 'heart') p.hp++;
+        else p.keys++;
+        pk.dead = true;
+        s.events.push({ t: 'pickup', pid: p.id, kind: pk.kind, x: pk.x, y: pk.y });
+        break;
+      }
+      if (d < 42) { pk.x += (dx / d) * 2.2; pk.y += (dy / d) * 2.2; break; } // Magnet
+    }
+  }
+}
+
+// ---------------------------------------------------------------- Tick
+
+export function step(s, inputs = []) {
+  s.events = [];
+  if (s.status !== 'playing') return s;
+  s.tick++;
+  let advance = false;
+  for (const p of s.players) if (updatePlayer(s, p, inputs[p.id])) advance = true;
+  updateEnemies(s);
+  updateBullets(s);
+  updatePickups(s);
+  s.enemies = s.enemies.filter(e => !e.dead);
+  s.bullets = s.bullets.filter(b => !b.dead);
+  s.pickups = s.pickups.filter(p => !p.dead);
+
+  if (!s.room.cleared && s.enemies.length === 0) {
+    s.room.cleared = true; s.stats.rooms++;
+    openDoor(s);
+    s.events.push({ t: 'clear', type: s.room.type });
+  }
+  if (advance && s.status === 'playing') {
+    s.roomIndex++;
+    if (s.roomIndex >= FLOOR_PLAN.length) { s.roomIndex = 0; s.floor++; }
+    enterRoom(s);
+  }
+  return s;
+}
