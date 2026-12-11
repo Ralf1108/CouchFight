@@ -25,12 +25,18 @@ src/sim/              Spiellogik – kein DOM, kein window, läuft auch in Node
   level.js            Raum-Erzeugung (Kacheln, Gegner, Truhen, Laden)
   game.js             createGame(), step(), findInteractable(); Spieler, Gegner, Geschosse, Gefahrenfelder
   bot.js              Bot-Eingaben (Tests, Demo-Modus)
+src/net/              Mehrspieler online – ebenfalls ohne DOM, siehe MULTIPLAYER.md
+  relay.js            Verbindung zum Relay BlindSwitch
+  codec.js            Binärformat für Eingaben und Schnappschüsse
+  host.js             Host-Seite: Ereignisse sammeln, Eingaben der Mitspieler
+  replica.js          Mitspieler-Seite: Kopie des Zustands mit Vorhersage
 src/client/           Browser-Seite
   main.js             Auswahl (Geräte, Figuren), feste 60-Hz-Schleife, verbindet Eingabe → Simulation → Darstellung
   input.js            Tastatur/Maus, Gamepads, Touch → neutrale Eingabe und Menü-Aktionen
   render.js           Canvas-Darstellung, Partikel, Anzeige, Meldungen, Auswahl-Ansicht
   audio.js            Töne per WebAudio
 test/sim.test.js      Tests der Spiellogik
+test/net.test.js      Tests des Mehrspielers ohne Relay
 server.js             statischer Entwicklungs-Server
 .github/workflows/    Test + Veröffentlichung auf GitHub Pages
 docs/screenshots/     Bilder fürs README
@@ -131,12 +137,14 @@ Gegnerkugeln, mehr Gegner), fasst `teamStats(state)` zusammen.
 
 ### Waffen und Geschosse
 
-Eine Waffe ist ein Eintrag in `WEAPONS`. `shoot()` erzeugt daraus Geschosse; die Lebensdauer ergibt sich aus
+Eine Waffe ist ein Eintrag in `WEAPONS`. `shoot()` zieht einen 16-Bit-Zufallswert und meldet den Schuss als
+Ereignis (Ort, Winkel, Zufallswert); `spawnShot()` baut daraus die Geschosse. So genügt im Netz die kurze
+Meldung, und jeder Mitspieler baut dieselben Geschosse. Die Lebensdauer ergibt sich aus die Lebensdauer ergibt sich aus
 `range / speed` (mal Reichweiten-Faktor des Spielers). Schussarten sind Felder der Waffe:
 
 | Feld | Wirkung | Umsetzung |
 |---|---|---|
-| `count` + `spread` | mehrere Kugeln im Fächer | je Kugel ein zufälliger Winkel |
+| `count` + `spread` | mehrere Kugeln im Fächer | je Kugel ein Winkel aus dem Zufallswert des Schusses |
 | `parallel` | Kugeln nebeneinander | seitlich versetzter Startpunkt |
 | `ring` | rundum | Winkel gleichmäßig über den Kreis |
 | `burst` | Salve | `burstLeft`/`burstT` am Spieler feuern nach |
@@ -173,8 +181,14 @@ Breitensuche auf dem Kachelraster. Er dient den Tests und dem Demo-Modus, nicht 
 ### Hauptschleife (`main.js`)
 
 `requestAnimationFrame` sammelt die vergangene Zeit und rechnet so viele feste Ticks, wie hineinpassen
-(höchstens 100 ms Rückstand). Gezeichnet wird einmal je Bild. Zwei Zustände: `lobby` (Auswahl) und `game`.
+(höchstens 100 ms Rückstand). Gezeichnet wird einmal je Bild. Drei Zustände: `lobby` (Auswahl am Gerät), `online` (Auswahl im Netz-Raum) und `game`.
 `devices[i]` ist das Eingabegerät von `players[i]` und merkt sich die gewählte Figur.
+
+Ein Spiel läuft in einer von drei Rollen: lokal (`step()` mit den Eingaben aller Geräte), als Host (`step()`
+mit eigener Eingabe und den Eingaben aus dem Netz, dazu Schnappschüsse senden) oder als Mitspieler
+(`replica.tick()` statt `step()`, Eingaben senden). Die Auswahl-Ansicht bekommt von `main.js` fertige Karten,
+Knöpfe und Texte (`lobbyUi()`), der Renderer kennt den Unterschied zwischen lokal und online nicht.
+Im Netzspiel nennt `ui.localPid` die eigene Figur für Kamera, Dunkelheit und Hinweise.
 
 ### Eingabe (`input.js`)
 
@@ -205,6 +219,7 @@ Breitensuche auf dem Kachelraster. Er dient den Tests und dem Demo-Modus, nicht 
 `npm test` läuft ohne Browser (`node --test`). Geprüft wird unter anderem: Reproduzierbarkeit, JSON-Kopie,
 Bot-Läufe über viele Seeds in beiden Themen ohne Absturz, Tür und Raumwechsel, Artefakt kaufen/verkaufen,
 Startwerte der Figuren, jede Waffe schießt und die Reichweiten sind gestaffelt, Durchschuss, Preise.
+`test/net.test.js` prüft den Mehrspieler ohne Relay (siehe MULTIPLAYER.md).
 
 Die Darstellung hat keine automatischen Tests. Sie wird per Screenshot im Demo-Modus geprüft
 (siehe CLAUDE.md).
@@ -227,16 +242,19 @@ Danach SPEC.md nachziehen und einen Test ergänzen, wenn neue Logik dazukam.
 `src/` als Seite hochgeladen und auf GitHub Pages ausgerollt. Alle Pfade sind relativ, weil das Spiel dort
 unter `/CouchFight/` liegt.
 
-## Vorbereitung für Netzwerk-Mehrspieler
+## Mehrspieler online
 
-Vorhanden: mehrere Spieler im Zustand, kleine neutrale Eingaben, fester Tick, Seed, serialisierbarer Zustand,
-Ereignisliste, Logik ohne Browser lauffähig.
+Eigene Datei: [MULTIPLAYER.md](MULTIPLAYER.md). Kurz: Der Host rechnet das Spiel mit `step()`, Mitspieler
+schicken Eingaben und zeigen eine Kopie des Zustands. Die Spiellogik stellt dafür bereit:
 
-Offen: Transport und Server. Empfohlen ist ein Server, der `step()` ausführt und Zustände verteilt, mit
-Vorhersage im Client. Reiner Gleichschritt (jeder Client rechnet selbst, nur Eingaben werden getauscht) ist
-über verschiedene Browser riskant, weil `Math.sin`, `Math.cos` und `Math.atan2` nicht überall bitgleich
-rechnen. GitHub Pages liefert nur statische Dateien; ein Spielserver braucht einen anderen Dienst oder
-eine direkte Verbindung zwischen den Browsern.
+| Funktion | Zweck |
+|---|---|
+| `movePlayer(s, p, input)` | Bewegung und Sprint einer Figur; der Mitspieler sagt damit seine eigene Figur vorher |
+| `spawnShot(s, p, weapon, x, y, aim, seed, first)` | Geschosse eines Schusses aus der kurzen Meldung |
+| `enemyBullet(id, x, y, angle, speed)` | Geschoss eines Gegners aus der Meldung |
+| `updateBullets(s)` | fliegt Geschosse; mit `s.replica` ohne Treffer, Schaden und zerbrochene Kartons |
+| `removePlayer(s, pid)` | Spieler hat das Spiel verlassen (`gone`), steht nicht wieder auf |
+| `newPlayer(i, char)` | Spieler-Objekt mit Startwerten |
 
-Zwei Stellen sind heute noch auf ein Gerät zugeschnitten: Die Dunkelheit der „Trüben Linse" wird für alle
-Spieler gemeinsam gezeichnet, und beim Raumwechsel werden alle Spieler mitgenommen.
+Ereignisse fürs Netz: `shot` (mit `pid, aim, seed, first`), `eb` (Gegnerschuss), `bx` (Geschoss hat
+getroffen und verschwindet). Geschoss-Nummern sind 16 Bit breit.

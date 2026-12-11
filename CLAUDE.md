@@ -7,6 +7,7 @@ am Genre-Vorbild „Blazing Beaks"; Name, Figuren, Grafik und Level sind eigene 
 |---|---|
 | [SPEC.md](SPEC.md) | Was das Spiel tut: Regeln, Figuren, Waffen, Artefakte, Gegner, Themen, alle Werte |
 | [IMPLEMENTATION.md](IMPLEMENTATION.md) | Wie es gebaut ist: Aufbau, Zustand, Tick-Ablauf, Darstellung, Eingabe, Erweitern |
+| [MULTIPLAYER.md](MULTIPLAYER.md) | Mehrspieler online: Relay, Raum, Datenformat, Host und Kopie, Testen |
 | [README.md](README.md) | Einstieg für Besucher auf GitHub, mit Screenshots |
 
 ## Arbeitsregeln
@@ -18,14 +19,16 @@ am Genre-Vorbild „Blazing Beaks"; Name, Figuren, Grafik und Level sind eigene 
   Arbeitsweise hierher. Ändert sich etwas Sichtbares, auch README und Screenshots prüfen.
 - Jede Änderung an der Oberfläche auch in Handygröße prüfen (hoch 390×844 und quer 844×390).
 - Keine fremden Inhalte übernehmen (Figuren, Grafik, Namen, Level des Vorbilds) – nur die Mechanik.
+- Ändert sich das Datenformat des Mehrspielers oder die Reihenfolge der Listen in `data.js`, `NET_VERSION`
+  in `src/net/codec.js` hochzählen (sonst treffen sich unverträgliche Stände im selben Raum).
 - `src/sim/` bleibt frei von DOM, `Math.random()` und Uhrzeit; der Zustand bleibt reines JSON
-  (Begründung in IMPLEMENTATION.md, Abschnitt „Regeln für die Spiellogik").
+  (Begründung in IMPLEMENTATION.md, Abschnitt „Regeln für die Spiellogik"). `src/net/` bleibt ebenfalls frei von DOM.
 
 ## Starten und Testen
 
 ```
 npm start        # Dev-Server auf http://localhost:5173 (ES-Module laufen nicht über file://)
-npm test         # Simulationstests (node --test), kein Browser nötig
+npm test         # Tests von Spiellogik und Mehrspieler (node --test), kein Browser und kein Relay nötig
 ```
 
 Kein Build-Schritt, keine Abhängigkeiten. Node wird nur für Dev-Server und Tests gebraucht.
@@ -41,6 +44,10 @@ URL-Parameter zum Prüfen:
 | `?floor=2` | startet in dieser Ebene (2 = Küche) |
 | `?char=brummer` | Figur im Demo-Modus (`polster`, `flitzi`, `brummer`, `kraemer`) |
 | `?lobby=3` | füllt so viele Plätze der Auswahl vor (nur zum Ansehen) |
+| `?mp=1` | geht sofort in den Mehrspieler-Raum |
+| `?room=test1` | anderer Raumname für den Mehrspieler – bei Tests immer setzen |
+| `?relay=ws://…` | andere Relay-Adresse (Vorgabe: lokal `ws://localhost:8090`, sonst Azure) |
+| `?autostart=2` | der Host startet, sobald so viele Spieler im Raum sind |
 
 ### Screenshots
 
@@ -57,6 +64,15 @@ msedge --headless=new --window-size=1280,720 --virtual-time-budget=3000 \
   `auswahl` (`?lobby=4`, 1280×560), `wohnzimmer` (`?demo=1&seed=9&ff=1000`),
   `laden` (`?demo=1&seed=9&char=kraemer&ff=1900`), `kueche-boss` (`?demo=1&seed=6&floor=2&char=brummer&ff=4700`).
   Ändert sich die Spiellogik, verschieben sich diese Zeitpunkte.
+
+### Mehrspieler prüfen
+
+- Lokaler Relay: BlindSwitch aus `D:\Projects\Blindswitch` auf Port 8090 (`http://localhost:8090/healthz`).
+  Den nutzt auch Sandbox Wars – einen laufenden Relay nicht beenden.
+- Mehrere Fenster mit `?mp=1&room=<eigener Name>` öffnen; mit `&demo=1` spielen Bots, das erste Fenster
+  bekommt `&autostart=<Anzahl>`.
+- `--screenshot` von Edge wartet nicht auf das Netz. Für Bilder Edge mit `--headless=new
+  --remote-debugging-port=9333` starten und die Fenster über das DevTools-Protokoll öffnen und aufnehmen.
 
 ## Hosting
 
@@ -75,6 +91,8 @@ msedge --headless=new --window-size=1280,720 --virtual-time-budget=3000 \
   Schlüssel zieht der Magnet heraus, der Rest ist vom Nachbarfeld aus greifbar.
 - Balancing ist ungetestet durch Menschen. Der Test-Bot scheitert meist am Boss, er sammelt allerdings
   jedes Artefakt ein und weicht keinem Geschoss aus.
+- Mehrspieler online: geprüft mit Bots über den lokalen Relay, noch nicht von Hand über das Internet.
+  Weitere Grenzen in MULTIPLAYER.md.
 - Die Figuren unterscheiden sich nur in Startwerten, eine eigene Sonderfähigkeit haben sie noch nicht.
 - Im Browser geprüft wurde nur per Screenshot im Demo-Modus (Edge). Tastatur, Maus, Gamepad und echte
   Touch-Eingabe sind noch nicht von Hand getestet.

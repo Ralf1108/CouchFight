@@ -41,7 +41,14 @@ Wer gierig sammelt, kämpft geschwächt bis zum nächsten Laden. Wer nichts nimm
 | Gamepad | linker Stick | rechter Stick | RT | A | X |
 | Handy | linker Daumen | rechter Daumen | automatisch beim Zielen | Knopf „Sprint" | Knopf „Nimm" |
 
-Für mehrere Spieler: Jedes weitere Gamepad tritt in der Auswahl mit **(A)** bei.
+Für mehrere Spieler an einem Gerät: Jedes weitere Gamepad tritt in der Auswahl mit **(A)** bei.
+
+### Mehrspieler online
+
+- In der Auswahl auf **Mehrspieler online** klicken (Taste **M**).
+- Wer zuerst da ist, ist der **Host** – erkennbar an der gelben Marke auf seiner Karte. Der Host startet.
+- Bis zu vier Spieler, jeder an seinem eigenen Gerät. Es gibt einen gemeinsamen Raum für alle.
+- Wer mitten in einer Runde dazukommt, ist bei der nächsten dabei.
 
 ### Tipps
 
@@ -67,10 +74,11 @@ Praktisch zum Ausprobieren: `?floor=2` startet in der Küche, `?demo=1` lässt e
 
 - [SPEC.md](SPEC.md) – Spielregeln, alle Waffen, Artefakte, Gegner und Werte
 - [IMPLEMENTATION.md](IMPLEMENTATION.md) – Aufbau des Codes und wie man Inhalte ergänzt
+- [MULTIPLAYER.md](MULTIPLAYER.md) – wie der Mehrspieler online funktioniert
 - [CLAUDE.md](CLAUDE.md) – Arbeitsregeln für die Entwicklung mit Claude Code
 
-Die Spiellogik ist von der Darstellung getrennt und rechnet reproduzierbar. Ein Netzwerk-Mehrspielermodus
-ist geplant, aber noch nicht gebaut.
+Die Spiellogik ist von der Darstellung getrennt und rechnet reproduzierbar. Im Mehrspieler rechnet der Host
+das Spiel; die Verbindung läuft über das Relay [BlindSwitch](https://github.com/Ralf1108/Blindswitch).
 
 ## Hinweise
 

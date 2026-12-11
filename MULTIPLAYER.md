@@ -1,0 +1,135 @@
+# CouchFight – Mehrspieler online
+
+Wie der Netz-Mehrspieler gebaut ist. Die Regeln aus Spielersicht stehen in [SPEC.md](SPEC.md)
+(Abschnitt „Mehrspieler online"), der übrige Aufbau in [IMPLEMENTATION.md](IMPLEMENTATION.md).
+
+## Überblick
+
+```
+Mitspieler                         Relay (BlindSwitch)                Host
+input.js ─► Eingabe (5 Bytes/Tick) ─────────────────────────────────► host.js ─► step(state, inputs)
+replica.js ◄── Schnappschuss + Ereignisse (20 je Sekunde) ◄────────── host.js ◄─ state + events
+   │ Kopie des Zustands, gleiche Form
+   ▼
+render.js / audio.js (unverändert)
+```
+
+- **Der Host rechnet das Spiel.** Er ruft `step()` auf wie im lokalen Spiel. Nur er entscheidet über Treffer,
+  Schaden, Beute und Raumwechsel.
+- **Mitspieler schicken nur Eingaben** und zeigen eine Kopie des Zustands (`replica.js`). Die Kopie hat
+  dieselbe Form wie der echte Zustand, deshalb zeichnet `render.js` sie ohne Sonderfall.
+- **Kein Gleichschritt:** Die Browser müssen nicht bitgleich rechnen. Was abweicht, zieht der nächste
+  Schnappschuss gerade.
+
+| Datei | Aufgabe |
+|---|---|
+| `src/net/relay.js` | Verbindung zum Relay: Raum betreten, Rechenaufgabe, Pakete und Nachrichten |
+| `src/net/codec.js` | Binärformat für Eingaben und Schnappschüsse, `NET_VERSION` |
+| `src/net/host.js` | Host: sammelt Ereignisse, verwaltet die Eingaben der Mitspieler, baut Schnappschüsse |
+| `src/net/replica.js` | Mitspieler: Kopie des Zustands, Vorhersage der eigenen Figur, Glättung |
+| `src/client/main.js` | Raum, Auswahl, Rollen (lokal, Host, Mitspieler) |
+
+`src/net/` ist wie `src/sim/` frei von DOM und läuft in Node (nur `WebSocket` wird gebraucht, das Node kennt).
+
+## Relay und Raum
+
+[BlindSwitch](https://github.com/Ralf1108/Blindswitch) reicht Nachrichten zwischen den Mitgliedern eines
+Raums weiter und kennt das Spiel nicht. `relay.js` ist aus dem Schwesterprojekt Sandbox Wars übernommen.
+
+- **Adresse:** von `localhost` aus `ws://localhost:8090`, sonst der Relay auf Azure
+  (`wss://blindswitch.calmbush-df741883.swedencentral.azurecontainerapps.io`). `?relay=` überschreibt beides.
+  Der Azure-Relay nimmt nur Seiten von `ralf1108.github.io` an; lokal braucht man deshalb den eigenen Relay.
+- **Raum:** Es gibt einen gemeinsamen Raum. Die Kennung ist
+  `sha256("CouchFight v<NET_VERSION>" + "\n" + Passwort)`, davon 32 Hexziffern. Raumname und Passwort stehen
+  offen im Quelltext – der Raum ist öffentlich gemeint. `?room=` setzt einen anderen Namen (für Tests,
+  damit man nicht in ein echtes Spiel gerät).
+- **Version:** `NET_VERSION` steckt in der Raumkennung. Stände mit anderem Datenformat landen so in
+  verschiedenen Räumen. Bei jeder Änderung am Format oder an der Reihenfolge der Listen in `data.js`
+  (Waffen, Gegner, Artefakte, Verbesserungen werden als Nummer übertragen) hochzählen.
+- **Neuer Raum:** Ist der Raum leer, verlangt der Relay eine Rechenaufgabe (etwa 2^18 Hashes). `relay.js`
+  löst sie mit eigenem SHA-256 in Häppchen, damit die Seite nicht stehen bleibt.
+- **Host:** Der Relay nennt den Host: das Mitglied, das am längsten im Raum ist. Geht es, rückt das nächste nach.
+- **Grenzen des Relays:** 8 Mitglieder je Raum, 16 kB je Nachricht, 600 Nachrichten und 64 kB je Sekunde
+  und Mitglied (gezählt je Empfänger), ein leerer Raum schließt nach 15 Minuten Stille.
+
+## Auswahl im Raum
+
+Nachrichten als JSON über den Relay:
+
+| Nachricht | Von | Inhalt |
+|---|---|---|
+| `hello` | jedem, nach jeder Änderung der Mitgliederliste und der Figur | `{ char }` |
+| `start` | Host | `{ players: [Peer…], chars: [Figur…] }` – Platz im Spiel = Stelle in der Liste |
+| `busy` | Host, als Antwort auf `hello` während einer Runde | Nachzügler wartet |
+| `lobby` | Host | Runde vorbei, alle zurück in die Auswahl |
+| `sync` | Mitspieler | Kopie passt nicht mehr: Raum und Inventare noch einmal schicken |
+
+Die ersten vier Mitglieder in Beitrittsreihenfolge spielen mit. Jeder Browser stellt genau einen Spieler.
+
+## Datenformat
+
+Binärpakete, erstes Byte ist die Art. Orte in Achtel-Einheiten als 16 Bit.
+
+**Eingaben** (Mitspieler → Host, zwei Ticks je Paket, 30 Pakete je Sekunde): Nummer des ersten Ticks, dann je
+Tick 5 Bytes: Laufrichtung (2), Zielwinkel (2), Tasten (1).
+
+**Schnappschuss** (Host → alle, alle 3 Ticks):
+
+| Teil | Größe | Inhalt |
+|---|---|---|
+| Kopf | 6 Bytes | Tick, Raum geschafft, Runde vorbei, Ebene, Raum |
+| Spieler | 20 Bytes je Spieler | Ort, Zielwinkel, Herzen, Tempo, Sprint, Unverwundbarkeit, Münzen, Schlüssel, Waffe, zuletzt verrechnete Eingabe |
+| Gegner | 12 Bytes je Gegner | Nummer, Art, Ort, Leben als Anteil, Erscheinen, Verhalten, Richtung |
+| Gefahrenfelder | 7 Bytes je Feld | Ort, Größe, Zeit |
+| Beute | 9 Bytes je Stück | nur wenn sich Beute bewegt hat oder dazukam |
+| Schüsse | 12 Bytes je Schuss | Spieler, Waffe, Ort, Winkel, Zufallswert, erste Geschoss-Nummer |
+| Gegnerschüsse | 9 Bytes | Nummer, Ort, Winkel, Tempo |
+| Treffer | 2 Bytes | Nummer des Geschosses, das verschwindet |
+| übrige Ereignisse | JSON | Raumwechsel mit Kacheln, Meldungen, Tode, Inventar … |
+
+**Geschosse stehen nicht im Schnappschuss.** Ein Schuss ist eine Nachricht aus Ort, Winkel und einem
+16-Bit-Zufallswert. `spawnShot()` baut daraus beim Host und bei jedem Mitspieler dieselben Geschosse – auch
+die zehn Kugeln der Konfettikanone kosten so nur 12 Bytes. Danach fliegen sie bei jedem selbst
+(`updateBullets()` mit `state.replica`); der Host meldet nur, welches Geschoss getroffen hat.
+
+Gemessen im Test mit Bots: Der Host sendet bei zwei Spielern rund 2,6 kB/s, bei vier Spielern rund 9 kB/s
+(gezählt je Empfänger), ein Mitspieler rund 0,5 kB/s.
+
+## Kopie beim Mitspieler (`replica.js`)
+
+- **Eigene Figur:** bewegt sich sofort mit `movePlayer()` – derselben Funktion, die der Host benutzt. Jede
+  Eingabe hat eine Nummer; der Schnappschuss nennt die zuletzt verrechnete. Die Kopie übernimmt dann den Ort
+  des Hosts und wendet alle noch offenen Eingaben erneut an. Kleine Abweichungen werden ignoriert, mittlere
+  weich nachgezogen, große (Raumwechsel) gesprungen.
+- **Andere Figuren, Gegner, Beute:** gleiten auf den zuletzt gemeldeten Ort zu.
+- **Schüsse der eigenen Figur** erscheinen erst mit der Antwort des Hosts (eine Laufzeit später).
+- **Ereignisse** landen in `state.events` der Kopie; Partikel, Meldungen und Töne entstehen daraus wie lokal.
+  Funken an Wänden erzeugt die Kopie selbst aus ihren Geschossen.
+- **Verlorener Anschluss:** Passt der Raum der Kopie eine Weile nicht zum Schnappschuss, fordert sie mit
+  `sync` den Raum neu an.
+
+## Host (`host.js`, `main.js`)
+
+- Je Tick wird pro Mitspieler eine Eingabe aus dessen Warteschlange verbraucht; kommt nichts, gilt die
+  letzte weiter. Läuft die Schlange über, wird der Rückstand verworfen.
+- Verlässt ein Mitspieler den Raum, ruft der Host `removePlayer()`: Die Figur verschwindet und steht im
+  nächsten Raum nicht wieder auf.
+- Der Host rechnet in `requestAnimationFrame`. Liegt sein Fenster im Hintergrund, steht das Spiel für alle.
+
+## Testen
+
+- `npm test` enthält `test/net.test.js`: Host und Kopie tauschen ihre Bytes direkt aus, ohne Relay.
+  Geprüft werden Hin- und Rückweg des Formats, dass die Kopie dem Host folgt (Raum, Gegner, Inventar),
+  dass Schüsse auf beiden Seiten dieselben Geschosse ergeben, die Datenmenge und ein Spieler, der geht.
+- Im Browser mit lokalem Relay (`D:\Projects\Blindswitch`, Port 8090): mehrere Fenster mit
+  `?mp=1&room=test1` öffnen. `&demo=1` lässt Bots spielen, `&autostart=2` beim ersten Fenster startet,
+  sobald zwei im Raum sind. Immer einen eigenen Raumnamen nehmen.
+- Oben rechts zeigt das Netzspiel die gesendete und empfangene Datenmenge je Sekunde.
+
+## Grenzen
+
+- Geht der Host, endet die Runde; der Spielstand wandert nicht zum nächsten Host.
+- Wer während einer Runde dazukommt, wartet auf die nächste.
+- Ein Spieler je Browser; lokale Mitspieler am selben Gerät gibt es online nicht.
+- Ein einziger öffentlicher Raum: Wer online geht, trifft alle anderen, die gerade online sind.
+- Von Hand über das Internet gespielt wurde noch nicht; geprüft ist mit Bots über den lokalen Relay.

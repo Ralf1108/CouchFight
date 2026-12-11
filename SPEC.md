@@ -54,6 +54,24 @@ Die Farbe gehört zum Spielerplatz, die Form zur Figur.
 | Brummer | 5 | Streubüchse | 14 % langsamer |
 | Krämer | 4 | Erbsenpistole | Artefakte bringen 25 % mehr, startet mit einem Schlüssel |
 
+## Mehrspieler online
+
+- **Beitreten:** In der Auswahl führt der Knopf „Mehrspieler online" (Taste M, am Gamepad (Y)) in den
+  gemeinsamen Raum. Es gibt genau einen Raum; wer online geht, trifft alle, die gerade online sind.
+- **Host:** Wer zuerst im Raum ist, ist der Host. Seine Karte trägt die gelbe Marke „♛ HOST", die eigene
+  Karte die Marke „DU". Nur der Host sieht den Start-Knopf und startet die Runde – auch allein.
+- **Mitspieler:** Bis zu vier Spieler, die ersten vier im Raum. Jeder Browser stellt einen Spieler und
+  wählt seine Figur auf der eigenen Karte.
+- **Runde:** Alle spielen denselben Lauf gemeinsam, mit den Regeln des lokalen Koop. Die Kamera, die
+  Dunkelheit der Trüben Linse und die Hinweis-Kästen richten sich nach der eigenen Figur.
+- **Nachzügler:** Wer während einer Runde dazukommt, wartet in der Auswahl auf die nächste.
+- **Verlassen:** Geht ein Mitspieler, verschwindet seine Figur und steht nicht wieder auf. Geht der Host,
+  endet die Runde; alle landen in der Auswahl, und der Nächste im Raum wird Host. „Verlassen" oder Esc
+  führt zurück zur lokalen Auswahl.
+- **Ende der Runde:** Der Host bringt alle mit Enter, Klick oder Tippen zurück in die Online-Auswahl.
+
+Technik und Datenformat: [MULTIPLAYER.md](MULTIPLAYER.md).
+
 ## Spieler
 
 | Wert | Größe |
@@ -187,13 +205,14 @@ Gleicher Seed ergibt die gleiche Raumfolge.
 ## Anzeige
 
 Oben links je Spieler: Herzen, Münzen, Schlüssel, Waffe, darunter die getragenen Artefakte als lila Marken.
-Oben rechts: Ebene und Raum. Steht man neben etwas, zeigt ein Kasten Name, Wirkung, Preis und die Taste.
+Oben rechts: Ebene und Raum, im Netzspiel darunter die Datenmenge je Sekunde. Steht man neben etwas, zeigt ein Kasten Name, Wirkung, Preis und die Taste.
 Ereignisse erscheinen als kurze Meldung. Im Hochformat füllt der Raum die obere Bildschirmhälfte und die
 Kamera folgt dem Spieler; unten liegen die Daumenflächen.
 
 ## Noch nicht enthalten
 
-- Netzwerk-Mehrspieler (vorbereitet, siehe CLAUDE.md)
+- Mehrspieler online: Übergabe des laufenden Spiels an einen neuen Host, Einstieg in eine laufende Runde,
+  private Räume
 - weitere Themen, Nebenräume hinter verschlossenen Türen, andere Raumformen
 - eigene Sonderfähigkeit je Figur (bisher nur unterschiedliche Startwerte)
 - Versus-Modus, Bestenliste, Tages-Seed
