@@ -29,6 +29,9 @@ URL-Parameter zum Prüfen:
 | `?demo=1` | ein Bot spielt Spieler 1 |
 | `?ff=1500` | spult im Demo-Modus so viele Ticks vor (60 Ticks = 1 s) |
 | `?touch=1` | erzwingt die Touch-Bedienung am Desktop |
+| `?floor=2` | startet in dieser Ebene (2 = Küche) |
+| `?char=brummer` | Figur im Demo-Modus (`polster`, `flitzi`, `brummer`, `kraemer`) |
+| `?lobby=3` | füllt so viele Plätze der Auswahl vor (nur zum Ansehen) |
 
 Screenshots ohne Handarbeit: Edge headless, z. B.
 `msedge --headless=new --window-size=1280,720 --virtual-time-budget=3000 --screenshot=shots/x.png "http://localhost:5173/?demo=1&seed=9&ff=1000"`.
@@ -49,14 +52,15 @@ Spiellogik und Darstellung sind strikt getrennt, damit später ein Netzwerk-Mehr
 ```
 index.html            Canvas + Einstieg
 src/sim/              Spiellogik – kein DOM, kein window, läuft auch in Node
-  data.js             Spieldaten: Waffen, Artefakte, Verbesserungen, Gegner, Raumfolge
+  data.js             Spieldaten: Figuren, Waffen, Artefakte, Verbesserungen, Gegner, Themen, Raumfolge
+  stats.js            Werte eines Spielers aus Figur + Artefakten + Verbesserungen; Preise, Verkaufswert
   rng.js              deterministischer Zufall, Zustand liegt im Spielzustand
   level.js            Raum-Erzeugung (Kacheln, Gegner, Truhen, Shop)
-  game.js             createGame(), step(), playerStats(), findInteractable()
+  game.js             createGame(), step(), findInteractable(); Spieler, Gegner, Geschosse, Gefahrenfelder
   bot.js              Bot-Eingaben (Tests, Demo-Modus)
 src/client/           Browser-Seite
-  main.js             Lobby, feste 60-Hz-Schleife, verbindet Eingabe → Simulation → Darstellung
-  input.js            Tastatur/Maus, Gamepads, Touch → neutrale Eingabe
+  main.js             Auswahl (Geräte, Figuren), feste 60-Hz-Schleife, verbindet Eingabe → Simulation → Darstellung
+  input.js            Tastatur/Maus, Gamepads, Touch → neutrale Eingabe und Menü-Aktionen
   render.js           Canvas-Darstellung, Partikel, Anzeige, Meldungen
   audio.js            Töne per WebAudio
 test/sim.test.js      Tests der Simulation
@@ -65,7 +69,8 @@ server.js             statischer Dev-Server
 
 Die Schnittstelle der Simulation:
 
-- `createGame({ seed, players })` liefert den Zustand als reines JSON-Objekt.
+- `createGame({ seed, chars, floor })` liefert den Zustand als reines JSON-Objekt. `chars` ist die Figur je
+  Spieler, `floor` die Start-Ebene.
 - `step(state, inputs)` rechnet genau einen Tick (1/60 s). `inputs[i]` gehört zu `players[i]` und hat die Form
   `{ mx, my, aim, fire, dash, interact }` (Bewegung −1…1, Zielwinkel in Radiant, drei Tasten).
 - `state.events` enthält die Ereignisse des letzten Ticks (Treffer, Tod, Aufheben, Meldungen). Darstellung und
@@ -80,6 +85,20 @@ Regeln, die dabei gelten:
 - Die Darstellung verändert den Zustand nie. Texte für Meldungen entstehen im Client; die Simulation
   schickt nur Codes (`msg: 'nokey'`).
 - Tasten mit Flankenerkennung (Sprint, Nehmen) wertet die Simulation selbst aus (`prevDash`, `prevInteract`).
+
+### Neue Inhalte ergänzen
+
+- **Waffe:** Eintrag in `WEAPONS` (`data.js`). Schussarten sind Felder: `count`, `parallel`, `ring`, `burst`,
+  `pierce`, `bounce`, `explode`, `wave`, `homing`, `boom`. `range` ist die Reichweite in Welt-Einheiten.
+  Sonderoptik für das Geschoss in `drawBullets` (`render.js`).
+- **Artefakt/Verbesserung:** Eintrag in `ARTIFACTS`/`UPGRADES` mit `mods`. Die Schlüssel stehen in `stats.js`
+  (multiplizierend, addierend, Schalter). Eine neue Wirkung braucht einen Schlüssel dort und die Stelle in
+  `game.js`, die ihn auswertet. Wirkungen für alle Spieler laufen über `teamStats()`.
+- **Gegner:** Eintrag in `ENEMIES`, Verhalten als Zweig in `updateEnemies`, Aussehen in `drawEnemy`.
+  Bosse tragen `boss: true`.
+- **Thema:** Eintrag in `THEMES` (Gegnerauswahl in drei Stufen, Boss, Hindernisse im Bossraum), Farben in
+  `THEME_GFX` und Hindernis-Optik in `drawObstacle` (`render.js`).
+- **Figur:** Eintrag in `CHARACTERS`, Form in `HERO`/`drawHero`.
 
 ### Vorbereitung für Netzwerk-Mehrspieler
 
@@ -97,7 +116,8 @@ nur statische Dateien aus; ein Spielserver braucht einen anderen Dienst oder ein
 - Die Kamera im Hochformat folgt dem Mittelpunkt aller Spieler; für mehrere Spieler ist das Querformat gedacht.
 - Beute kann unter einem Möbelstück landen, wenn ein fliegender Gegner dort stirbt. Münzen, Herzen und
   Schlüssel zieht der Magnet heraus, der Rest ist vom Nachbarfeld aus greifbar.
-- Balancing ist ungetestet durch Menschen. Der Test-Bot schafft die erste Ebene in 40 Läufen nicht,
-  er sammelt allerdings jedes Artefakt ein.
+- Balancing ist ungetestet durch Menschen. Der Test-Bot scheitert meist am Boss, er sammelt allerdings
+  jedes Artefakt ein und weicht keinem Geschoss aus.
+- Die Figuren unterscheiden sich nur in Startwerten, eine eigene Sonderfähigkeit haben sie noch nicht.
 - Im Browser geprüft wurde nur per Screenshot im Demo-Modus (Edge). Tastatur, Maus, Gamepad und echte
   Touch-Eingabe sind noch nicht von Hand getestet.
