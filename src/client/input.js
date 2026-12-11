@@ -1,0 +1,116 @@
+// Eingabegeräte -> neutrale Eingabe {mx,my,aim,fire,dash,interact} pro Spieler.
+// Geräte: {type:'kb'} | {type:'pad', index} | {type:'touch'}
+export function createInput(canvas, { forceTouch = false } = {}) {
+  const keys = new Set();
+  const mouse = { x: 0, y: 0, down: false };
+  const joins = [];
+  const padPrev = {};
+  const touch = {
+    enabled: forceTouch || 'ontouchstart' in window || navigator.maxTouchPoints > 0,
+    left: null, right: null, held: {}, buttons: [],
+  };
+
+  function layoutButtons() {
+    const w = innerWidth, h = innerHeight, portrait = h > w;
+    const y = portrait ? h - 196 : h * 0.36, r = 30;   // Hochformat: direkt über dem Zielkreuz-Stick
+    touch.buttons = [
+      { id: 'interact', x: w - 48, y, r, label: 'Nimm' },
+      { id: 'dash', x: w - 122, y, r, label: 'Sprint' },
+    ];
+  }
+  layoutButtons();
+  addEventListener('resize', layoutButtons);
+
+  addEventListener('keydown', e => {
+    if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
+    if (!e.repeat && (e.code === 'Enter' || e.code === 'Space')) joins.push({ type: 'kb' });
+    keys.add(e.code);
+  });
+  addEventListener('keyup', e => keys.delete(e.code));
+  addEventListener('blur', () => { keys.clear(); mouse.down = false; });
+  canvas.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+  canvas.addEventListener('mousedown', e => { mouse.x = e.clientX; mouse.y = e.clientY; if (e.button === 0) { mouse.down = true; joins.push({ type: 'kb' }); } });
+  addEventListener('mouseup', e => { if (e.button === 0) mouse.down = false; });
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+  canvas.addEventListener('touchstart', e => {
+    e.preventDefault();
+    touch.enabled = true;
+    joins.push({ type: 'touch' });
+    for (const t of e.changedTouches) {
+      const b = touch.buttons.find(b => Math.hypot(t.clientX - b.x, t.clientY - b.y) < b.r + 12);
+      if (b) { touch.held[t.identifier] = b.id; continue; }
+      const side = t.clientX < innerWidth / 2 ? 'left' : 'right';
+      if (!touch[side]) touch[side] = { id: t.identifier, ox: t.clientX, oy: t.clientY, x: t.clientX, y: t.clientY };
+    }
+  }, { passive: false });
+  canvas.addEventListener('touchmove', e => {
+    e.preventDefault();
+    for (const t of e.changedTouches)
+      for (const side of ['left', 'right'])
+        if (touch[side] && touch[side].id === t.identifier) { touch[side].x = t.clientX; touch[side].y = t.clientY; }
+  }, { passive: false });
+  const end = e => {
+    e.preventDefault();
+    for (const t of e.changedTouches) {
+      delete touch.held[t.identifier];
+      for (const side of ['left', 'right']) if (touch[side] && touch[side].id === t.identifier) touch[side] = null;
+    }
+  };
+  canvas.addEventListener('touchend', end, { passive: false });
+  canvas.addEventListener('touchcancel', end, { passive: false });
+
+  const stick = st => {
+    if (!st) return { x: 0, y: 0, len: 0 };
+    let x = (st.x - st.ox) / 46, y = (st.y - st.oy) / 46;
+    const len = Math.hypot(x, y);
+    if (len > 1) { x /= len; y /= len; }
+    return { x, y, len: Math.min(len, 1) };
+  };
+  const dz = v => (Math.abs(v) < 0.2 ? 0 : v);
+
+  // Welche Geräte haben gerade "Beitreten/Start" gedrückt?
+  function pollJoins() {
+    for (const gp of navigator.getGamepads ? navigator.getGamepads() : []) {
+      if (!gp) continue;
+      const down = !!(gp.buttons[0]?.pressed || gp.buttons[9]?.pressed);
+      if (down && !padPrev[gp.index]) joins.push({ type: 'pad', index: gp.index });
+      padPrev[gp.index] = down;
+    }
+    return joins.splice(0);
+  }
+
+  function sample(device, player, screenToWorld) {
+    const inp = { mx: 0, my: 0, aim: player.aim, fire: false, dash: false, interact: false };
+    if (device.type === 'kb') {
+      inp.mx = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0);
+      inp.my = (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0) - (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0);
+      const w = screenToWorld(mouse.x, mouse.y);
+      inp.aim = Math.atan2(w.y - player.y, w.x - player.x);
+      inp.fire = mouse.down;
+      inp.dash = keys.has('Space') || keys.has('ShiftLeft');
+      inp.interact = keys.has('KeyE') || keys.has('KeyF');
+    } else if (device.type === 'pad') {
+      const gp = navigator.getGamepads()[device.index];
+      if (!gp) return inp;
+      inp.mx = dz(gp.axes[0] || 0); inp.my = dz(gp.axes[1] || 0);
+      const ax = gp.axes[2] || 0, ay = gp.axes[3] || 0, al = Math.hypot(ax, ay);
+      if (al > 0.35) inp.aim = Math.atan2(ay, ax);
+      else if (inp.mx || inp.my) inp.aim = Math.atan2(inp.my, inp.mx);
+      const b = i => !!gp.buttons[i]?.pressed;
+      inp.fire = b(7) || b(5) || al > 0.8;
+      inp.dash = b(0) || b(6) || b(4);
+      inp.interact = b(2) || b(3);
+    } else {
+      const l = stick(touch.left), r = stick(touch.right);
+      inp.mx = l.x; inp.my = l.y;
+      if (r.len > 0.25) { inp.aim = Math.atan2(r.y, r.x); inp.fire = true; }
+      else if (l.len > 0.3) inp.aim = Math.atan2(l.y, l.x);
+      const held = Object.values(touch.held);
+      inp.dash = held.includes('dash'); inp.interact = held.includes('interact');
+    }
+    return inp;
+  }
+
+  return { touch, pollJoins, sample };
+}
