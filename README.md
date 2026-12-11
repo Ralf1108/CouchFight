@@ -1,0 +1,78 @@
+# CouchFight
+
+Ein Twin-Stick-Roguelite für den Browser: Sofakissen-Helden räumen Zimmer für Zimmer eine Wohnung auf –
+allein oder mit bis zu vier Leuten an einem Gerät.
+
+**▶ Jetzt spielen: https://ralf1108.github.io/CouchFight/**
+
+![Kampf im Wohnzimmer](docs/screenshots/wohnzimmer.png)
+
+## Worum es geht
+
+Gegner lassen **Artefakte** fallen. Ein Artefakt bringt nur einen Nachteil, solange du es trägst –
+langsamer laufen, weniger Schaden, eingeschränkte Sicht. Der Trödler im Laden zahlt dafür aber gutes Geld.
+Wer gierig sammelt, kämpft geschwächt bis zum nächsten Laden. Wer nichts nimmt, kann sich dort nichts leisten.
+
+- **4 Figuren** mit eigenen Startwerten: Polster, Flitzi, Brummer, Krämer
+- **14 Waffen** mit eigener Reichweite und Schussart – Salve, Durchschuss, Bumerang, zielsuchend, Flammenstrahl …
+- **17 Artefakte**, 5 Verbesserungen, Truhen mit Glück oder Pech
+- **2 Themen** mit eigenen Gegnern und Endgegner: Wohnzimmer (Wollmaus-König) und Küche (Toaster-Tyrann)
+- Räume werden zufällig erzeugt, jede Runde ist anders
+- Läuft am Rechner und am Handy, hoch wie quer
+
+| Figur wählen | Beim Trödler | Endgegner der Küche |
+|---|---|---|
+| ![Auswahl](docs/screenshots/auswahl.png) | ![Laden](docs/screenshots/laden.png) | ![Toaster-Tyrann](docs/screenshots/kueche-boss.png) |
+
+## So geht's los
+
+1. Seite öffnen und beitreten: **Enter** oder Klick, am Gamepad **(A)**, am Handy tippen.
+2. Figur wählen: **A/D** oder Pfeiltasten, Steuerkreuz, oder auf die Karte tippen.
+3. Starten mit **Enter**, **(A)** oder dem Start-Knopf.
+4. Alle Gegner im Raum besiegen, dann durch die Tür oben in der Mitte.
+5. Im dritten Raum wartet der Trödler: Artefakte verkaufen, Waffen und Herzen kaufen.
+6. Nach dem Endgegner kommt die nächste Ebene mit neuem Thema.
+
+### Steuerung
+
+| | Laufen | Zielen | Schießen | Sprint | Nehmen / Kaufen |
+|---|---|---|---|---|---|
+| Tastatur + Maus | WASD / Pfeile | Maus | linke Maustaste | Leertaste | E |
+| Gamepad | linker Stick | rechter Stick | RT | A | X |
+| Handy | linker Daumen | rechter Daumen | automatisch beim Zielen | Knopf „Sprint" | Knopf „Nimm" |
+
+Für mehrere Spieler: Jedes weitere Gamepad tritt in der Auswahl mit **(A)** bei.
+
+### Tipps
+
+- Der Sprint macht kurz unverwundbar – damit kommst du durch Kugelkränze.
+- Steht ein Kasten über einem Gegenstand, lies ihn: Dort steht, was ein Artefakt kostet und was es bringt.
+- Schlüssel öffnen Truhen. Meist lohnt es sich, manchmal fliegen Knallmotten heraus.
+- Die Reichweite der Waffe entscheidet, wie nah du ran musst. Der Glutpuster trifft nur aus nächster Nähe.
+
+## Lokal starten
+
+Es gibt keinen Build-Schritt und keine Abhängigkeiten. Node wird nur für den kleinen Entwicklungs-Server
+und die Tests gebraucht.
+
+```
+npm start     # http://localhost:5173
+npm test      # Tests der Spiellogik
+```
+
+Praktisch zum Ausprobieren: `?floor=2` startet in der Küche, `?demo=1` lässt einen Bot spielen,
+`?seed=7` erzeugt immer dieselben Räume.
+
+## Mehr dazu
+
+- [SPEC.md](SPEC.md) – Spielregeln, alle Waffen, Artefakte, Gegner und Werte
+- [IMPLEMENTATION.md](IMPLEMENTATION.md) – Aufbau des Codes und wie man Inhalte ergänzt
+- [CLAUDE.md](CLAUDE.md) – Arbeitsregeln für die Entwicklung mit Claude Code
+
+Die Spiellogik ist von der Darstellung getrennt und rechnet reproduzierbar. Ein Netzwerk-Mehrspielermodus
+ist geplant, aber noch nicht gebaut.
+
+## Hinweise
+
+Die Risiko-Mechanik mit den Artefakten ist vom Spiel „Blazing Beaks" inspiriert. Figuren, Grafik, Namen und
+Räume sind eigene. Lizenz: [MIT](LICENSE).
