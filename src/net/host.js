@@ -1,0 +1,76 @@
+// Host-Seite des Netz-Mehrspielers: sammelt, was seit dem letzten Schnappschuss passiert ist, und verwaltet
+// die Eingaben der Mitspieler. Der Host rechnet das Spiel mit step() wie im lokalen Spiel. Ohne DOM.
+import { encodeSnapshot, decodeInputs } from './codec.js';
+
+const round = v => Math.round(v * 10) / 10;
+
+export function createHost(state) {
+  const n = state.players.length;
+  const queues = Array.from({ length: n }, () => []);      // noch nicht verbrauchte Eingaben je Spieler
+  const last = Array.from({ length: n }, () => ({}));      // zuletzt verbrauchte Eingabe (gilt weiter, wenn nichts kommt)
+  const acks = new Array(n).fill(0);
+  const invSig = new Array(n).fill('');
+  let pend = { shots: [], ebullets: [], removals: [], events: [] };
+  let pickSig = '';
+
+  const roomEvent = () => ({
+    t: 'room', type: state.room.type, theme: state.room.theme, floor: state.floor, index: state.roomIndex,
+    cleared: state.room.cleared, tiles: state.room.tiles.join(''),
+    props: state.props.map(p => ({ id: p.id, kind: p.kind, x: p.x, y: p.y, open: !!p.open })),
+  });
+  const invEvent = p => ({ t: 'inv', pid: p.id, artifacts: p.artifacts, upgrades: p.upgrades });
+
+  // Nach createGame() und nach jedem step() aufrufen.
+  function collect() {
+    for (const e of state.events) {
+      if (e.t === 'shot') pend.shots.push(e);
+      else if (e.t === 'eb') pend.ebullets.push(e);
+      else if (e.t === 'bx') pend.removals.push(e.id);
+      else if (e.t === 'hit' || e.t === 'spark') continue;  // erzeugt jeder Mitspieler selbst aus seinen Geschossen
+      else if (e.t === 'room') pend.events.push(roomEvent());
+      else {
+        const c = { ...e };
+        if (typeof c.x === 'number') c.x = round(c.x);
+        if (typeof c.y === 'number') c.y = round(c.y);
+        pend.events.push(c);
+      }
+    }
+    for (const p of state.players) {                         // Artefakte und Verbesserungen nur bei Änderung
+      const sig = p.artifacts.join() + '|' + p.upgrades.join();
+      if (sig !== invSig[p.id]) { invSig[p.id] = sig; pend.events.push(invEvent(p)); }
+    }
+  }
+
+  // Ein Mitspieler hat den Anschluss verloren: Raum und Inventare kommen im nächsten Schnappschuss noch einmal.
+  function resync() {
+    pend.events.push(roomEvent());
+    for (const p of state.players) pend.events.push(invEvent(p));
+    pickSig = '';
+  }
+
+  function pushInputs(pid, bytes) {
+    const q = queues[pid];
+    if (!q) return;
+    for (const it of decodeInputs(bytes)) q.push(it);
+    if (q.length > 8) q.splice(0, q.length - 3);             // Mitspieler läuft voraus: Rückstand verwerfen
+  }
+
+  // Eingabe eines Mitspielers für diesen Tick
+  function inputFor(pid) {
+    const q = queues[pid];
+    if (q.length) { const it = q.shift(); last[pid] = it.inp; acks[pid] = it.seq; }
+    return last[pid];
+  }
+
+  function snapshot() {
+    let sig = String(state.pickups.length);
+    for (const p of state.pickups) sig += ',' + p.id + ':' + Math.round(p.x) + ':' + Math.round(p.y);
+    const pickups = sig !== pickSig;
+    pickSig = sig;
+    const bytes = encodeSnapshot(state, { acks, pickups, ...pend });
+    pend = { shots: [], ebullets: [], removals: [], events: [] };
+    return bytes;
+  }
+
+  return { collect, resync, pushInputs, inputFor, snapshot };
+}

@@ -1,0 +1,127 @@
+// Netz-Mehrspieler ohne Browser und ohne Relay: Host und Mitspieler tauschen ihre Bytes direkt aus.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createGame, step, removePlayer } from '../src/sim/game.js';
+import { botInput } from '../src/sim/bot.js';
+import { createHost } from '../src/net/host.js';
+import { createReplica } from '../src/net/replica.js';
+import { encodeInputs, decodeInputs, encodeSnapshot, decodeSnapshot, quantInput } from '../src/net/codec.js';
+import { roomId, sha256, checkProof, solveProof } from '../src/net/relay.js';
+
+// Spielt eine Runde: Spieler 0 ist der Host, die übrigen sind Mitspieler mit eigener Kopie.
+// delay: Verzögerung je Richtung in Ticks (3 Ticks = 50 ms).
+function session({ seed = 5, chars = ['polster', 'flitzi'], ticks = 1500, delay = 3, floor = 1, onTick }) {
+  const state = createGame({ seed, chars, floor });
+  const host = createHost(state);
+  host.collect();
+  const reps = chars.map((c, i) => (i === 0 ? null : createReplica({ chars, localPid: i })));
+  const toHost = [], toClients = [];
+  const out = chars.map(() => []);
+  let bytesDown = 0, bytesUp = 0, maxErr = 0;
+  for (let t = 0; t < ticks; t++) {
+    while (toHost.length && toHost[0].at <= t) { const m = toHost.shift(); host.pushInputs(m.pid, m.bytes); }
+    while (toClients.length && toClients[0].at <= t) { const m = toClients.shift(); for (const r of reps) if (r) r.apply(m.bytes); }
+    reps.forEach((r, i) => {
+      if (!r) return;
+      out[i].push(r.tick(botInput(r.state, r.state.players[i])));
+      if (out[i].length >= 2) { const bytes = encodeInputs(out[i]); out[i] = []; bytesUp += bytes.length + 4; toHost.push({ at: t + delay, pid: i, bytes }); }
+    });
+    step(state, state.players.map((p, i) => (i === 0 ? botInput(state, p) : host.inputFor(i))));
+    host.collect();
+    if (t % 3 === 0) { const bytes = host.snapshot(); bytesDown += (bytes.length + 4) * (chars.length - 1); toClients.push({ at: t + delay, bytes }); }
+    reps.forEach((r, i) => {       // Vorhersage der eigenen Figur gegen den echten Stand (sie ist dem Host um die Laufzeit voraus)
+      if (t > 10 && r && state.players[i].alive && r.state.players[i].alive && r.state.roomIndex === state.roomIndex)
+        maxErr = Math.max(maxErr, Math.hypot(r.state.players[i].x - state.players[i].x, r.state.players[i].y - state.players[i].y));
+    });
+    if (onTick) onTick(t, state, reps);
+  }
+  // nachlaufen lassen, bis alles angekommen ist
+  for (let t = ticks; t < ticks + delay + 4; t++)
+    while (toClients.length && toClients[0].at <= t) { const m = toClients.shift(); for (const r of reps) if (r) r.apply(m.bytes); }
+  return { state, reps, bytesDown, bytesUp, maxErr, seconds: ticks / 60 };
+}
+
+test('Eingaben und Schnappschuss überstehen Hin- und Rückweg', () => {
+  const list = [{ seq: 65535, inp: quantInput({ mx: 0.5, my: -1, aim: 2.5, fire: true }) }, { seq: 0, inp: quantInput({ aim: -3.1, dash: true, interact: true }) }];
+  const back = decodeInputs(encodeInputs(list));
+  assert.deepEqual(back, list.map(x => ({ seq: x.seq, inp: x.inp })));
+
+  const s = createGame({ seed: 3, chars: ['brummer', 'kraemer'] });
+  for (let i = 0; i < 200; i++) step(s, s.players.map(p => botInput(s, p)));
+  const m = decodeSnapshot(encodeSnapshot(s, { acks: [7, 9], pickups: true, shots: [], ebullets: [], removals: [3], events: [{ t: 'x' }] }));
+  assert.equal(m.players.length, 2);
+  assert.equal(m.players[1].ack, 9);
+  assert.equal(m.players[0].weapon, 'shotgun');
+  assert.ok(Math.abs(m.players[0].x - s.players[0].x) < 0.07);
+  assert.equal(m.enemies.length, s.enemies.length);
+  assert.deepEqual(m.enemies.map(e => e.kind), s.enemies.map(e => e.kind));
+  assert.equal(m.pickups.length, s.pickups.length);
+  assert.deepEqual(m.removals, [3]);
+  assert.deepEqual(m.events, [{ t: 'x' }]);
+});
+
+test('Kopie des Mitspielers folgt dem Host: Raum, Gegner, Inventar, Figuren', () => {
+  const { state, reps, maxErr } = session({ seed: 5, ticks: 2400 });
+  const r = reps[1].state;
+  assert.ok(state.stats.rooms >= 1, 'der Lauf sollte mindestens einen Raum schaffen');
+  assert.equal(r.floor, state.floor);
+  assert.equal(r.roomIndex, state.roomIndex);
+  assert.equal(r.room.type, state.room.type);
+  assert.deepEqual(r.room.tiles, state.room.tiles);
+  assert.equal(r.enemies.length, state.enemies.length);
+  assert.equal(r.pickups.length, state.pickups.length);
+  assert.equal(r.status, state.status);
+  state.players.forEach((p, i) => {
+    const q = r.players[i];
+    assert.equal(q.hp, p.hp); assert.equal(q.coins, p.coins); assert.equal(q.keys, p.keys); assert.equal(q.weapon, p.weapon);
+    assert.deepEqual(q.artifacts, p.artifacts); assert.deepEqual(q.upgrades, p.upgrades);
+    assert.equal(q.alive, p.alive);
+  });
+  // die fremde Figur (der Host) steht bis auf die Glättung am gemeldeten Ort
+  assert.ok(Math.hypot(r.players[0].x - state.players[0].x, r.players[0].y - state.players[0].y) < 12);
+  assert.ok(maxErr < 20, `Vorhersage weicht bis zu ${maxErr.toFixed(1)} Einheiten ab`);
+});
+
+test('Geschosse entstehen beim Mitspieler aus dem Schuss-Ereignis genauso wie beim Host', () => {
+  // gleiche Nachricht -> gleiche Geschosse (Streuung kommt aus dem Zufallswert, nicht aus dem Spielzufall)
+  const a = createGame({ seed: 1, chars: ['brummer'] }), b = createReplica({ chars: ['brummer'], localPid: 0 });
+  a.bullets = [];
+  step(a, [{ aim: 1, fire: true }]);
+  const ev = a.events.find(e => e.t === 'shot');
+  const host = createHost(a); host.collect();
+  b.apply(host.snapshot());
+  const pa = a.bullets.filter(x => x.owner === 'p'), pb = b.state.bullets.filter(x => x.owner === 'p');
+  assert.equal(pb.length, 5);
+  assert.equal(ev.seed >= 0 && ev.seed < 65536, true);
+  pa.forEach((x, i) => {
+    assert.ok(Math.abs(Math.atan2(x.vy, x.vx) - Math.atan2(pb[i].vy, pb[i].vx)) < 0.001, 'Winkel der Kugel ' + i);
+    assert.equal(x.id, pb[i].id);
+  });
+});
+
+test('Datenmenge bleibt klein', () => {
+  const two = session({ seed: 7, chars: ['polster', 'flitzi'], ticks: 1800 });
+  const four = session({ seed: 7, chars: ['polster', 'flitzi', 'brummer', 'kraemer'], ticks: 1800 });
+  const kb = (b, s) => b / s / 1024;
+  const d2 = kb(two.bytesDown, two.seconds), d4 = kb(four.bytesDown, four.seconds), up = kb(two.bytesUp, two.seconds);
+  console.log(`    Host sendet: 2 Spieler ${d2.toFixed(1)} kB/s, 4 Spieler ${d4.toFixed(1)} kB/s (gezählt je Empfänger); Mitspieler sendet ${up.toFixed(2)} kB/s`);
+  assert.ok(d4 < 32, 'der Host muss klar unter den 64 kB/s des Relays bleiben');
+  assert.ok(up < 1);
+});
+
+test('Küche mit vier Spielern läuft, ein Spieler darf gehen', () => {
+  const { state, reps } = session({ seed: 4, chars: ['polster', 'flitzi', 'brummer', 'kraemer'], floor: 2, ticks: 1500, onTick(t, s) { if (t === 300) removePlayer(s, 2); } });
+  assert.equal(state.players[2].gone, true);
+  assert.equal(reps[1].state.players[2].gone, true);
+  assert.equal(reps[1].state.room.theme, 'kitchen');
+  assert.equal(reps[3].state.roomIndex, state.roomIndex);
+});
+
+test('Raumkennung und Rechenaufgabe des Relays', async () => {
+  assert.equal(Buffer.from(sha256(new TextEncoder().encode('abc'))).toString('hex'), 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
+  assert.match(roomId('CouchFight', 'x'), /^[0-9a-f]{32}$/);
+  assert.notEqual(roomId('CouchFight', 'x'), roomId('CouchFight', 'y'));
+  const n = await new Promise(res => solveProof('00112233445566778899aabbccddeeff', 10, res));
+  assert.ok(checkProof('00112233445566778899aabbccddeeff', 10, n));
+  assert.ok(!checkProof('00112233445566778899aabbccddeeff', 30, n));
+});
