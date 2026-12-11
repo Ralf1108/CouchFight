@@ -90,7 +90,7 @@ function spawnEnemy(s, kind, x, y, extra) {
   const e = {
     id: s.nextId++, kind, x, y, r: def.r, hp, maxHp: hp, spawnT: 50, flash: 0,
     cd: randInt(s, 40, 100), cd2: 70, cd3: 240, mode: 'idle', t: 0, dx: 0, dy: 0,
-    phase: rand(s) * 6.28, strafe: rand(s) < 0.5 ? 1 : -1, summoned: false, dead: false, ...extra,
+    phase: rand(s) * 6.28, strafe: rand(s) < 0.5 ? 1 : -1, stuck: 0, detour: 0, summoned: false, dead: false, ...extra,
   };
   s.enemies.push(e);
   return e;
@@ -333,6 +333,22 @@ function enemyShot(s, e, ang, speed) {
   });
 }
 
+// Bodengegner laufen auf ihr Ziel zu. Kommen sie nicht voran (Möbel-Ecke),
+// weichen sie eine Weile seitlich aus.
+function chase(s, e, dx, dy, sp) {
+  const ox = e.x, oy = e.y;
+  if (e.detour > 0) {
+    e.detour--;
+    moveCircle(s, e, (-dy * e.strafe + dx * 0.2) * sp, (dx * e.strafe + dy * 0.2) * sp, false);
+    if (Math.hypot(e.x - ox, e.y - oy) < sp * 0.3) { e.strafe = -e.strafe; }
+    return;
+  }
+  moveCircle(s, e, dx * sp, dy * sp, false);
+  if (Math.hypot(e.x - ox, e.y - oy) < sp * 0.3) {
+    if (++e.stuck > 10) { e.stuck = 0; e.detour = randInt(s, 30, 60); if (rand(s) < 0.5) e.strafe = -e.strafe; }
+  } else if (e.stuck > 0) e.stuck--;
+}
+
 function updateEnemies(s) {
   for (let i = 0; i < s.enemies.length; i++) {
     const e = s.enemies[i];
@@ -350,14 +366,14 @@ function updateEnemies(s) {
 
     if (e.kind === 'crawler') {
       const wob = Math.sin(e.phase) * 0.5;
-      moveCircle(s, e, (dx - dy * wob) * sp, (dy + dx * wob) * sp, fly);
+      chase(s, e, dx - dy * wob, dy + dx * wob, sp);
     } else if (e.kind === 'buzzer') {
       const wob = Math.sin(e.phase * 1.7) * 0.9;
       moveCircle(s, e, (dx - dy * wob) * sp, (dy + dx * wob) * sp, fly);
       if (d < e.r + tg.r + 3) { explode(s, e.x, e.y, 18, 1, 'e'); killEnemy(s, e, true); continue; }
     } else if (e.kind === 'spitter') {
       let fx = 0, fy = 0;
-      if (d > 120) { fx = dx; fy = dy; }
+      if (d > 120) { chase(s, e, dx, dy, sp); }
       else if (d < 70) { fx = -dx; fy = -dy; }
       else { fx = -dy * e.strafe; fy = dx * e.strafe; }
       if (moveCircle(s, e, fx * sp, fy * sp, fly) && rand(s) < 0.05) e.strafe = -e.strafe;
@@ -368,7 +384,7 @@ function updateEnemies(s) {
       }
     } else if (e.kind === 'charger') {
       if (e.mode === 'idle') {
-        moveCircle(s, e, dx * sp, dy * sp, fly);
+        chase(s, e, dx, dy, sp);
         if (--e.cd <= 0 && d < 170) { e.mode = 'wind'; e.t = 32; e.dx = dx; e.dy = dy; }
       } else if (e.mode === 'wind') {
         e.dx = dx; e.dy = dy;

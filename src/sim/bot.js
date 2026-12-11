@@ -1,6 +1,26 @@
 // Einfacher Bot: erzeugt Eingaben aus dem Spielzustand. Für Tests und den Demo-Modus (?demo=1).
-import { W, TILE } from './data.js';
-import { findInteractable } from './game.js';
+import { W, TILE, COLS, ROWS, T } from './data.js';
+import { findInteractable, playerStats } from './game.js';
+
+// Breitensuche auf dem Kachelraster: liefert die Richtung zum nächsten Wegpunkt Richtung Ziel.
+function pathDir(s, p, tx, ty) {
+  const t = s.room.tiles, free = i => t[i] === T.FLOOR || t[i] === T.DOOR_OPEN;
+  const cell = (x, y) => Math.max(0, Math.min(ROWS - 1, Math.floor(y / TILE))) * COLS + Math.max(0, Math.min(COLS - 1, Math.floor(x / TILE)));
+  const start = cell(p.x, p.y), goal = cell(tx, ty);
+  const direct = () => { const d = Math.hypot(tx - p.x, ty - p.y) || 1; return { x: (tx - p.x) / d, y: (ty - p.y) / d }; };
+  if (start === goal) return direct();
+  const next = new Int32Array(COLS * ROWS).fill(-1);   // next[i] = Nachbarkachel, die näher am Ziel liegt
+  const queue = [goal]; next[goal] = goal;
+  for (let q = 0; q < queue.length && next[start] < 0; q++) {
+    const i = queue[q];
+    for (const n of [i - 1, i + 1, i - COLS, i + COLS])
+      if (n >= 0 && n < next.length && next[n] < 0 && (free(n) || n === start)) { next[n] = i; queue.push(n); }
+  }
+  if (next[start] < 0) return direct();
+  const n = next[start], wx = (n % COLS + 0.5) * TILE, wy = (Math.floor(n / COLS) + 0.5) * TILE;
+  const d = Math.hypot(wx - p.x, wy - p.y) || 1;
+  return { x: (wx - p.x) / d, y: (wy - p.y) / d };
+}
 
 export function botInput(s, p) {
   const inp = { mx: 0, my: 0, aim: p.aim, fire: false, dash: false, interact: false };
@@ -14,22 +34,27 @@ export function botInput(s, p) {
   if (e) {
     const dx = (e.x - p.x) / (ed || 1), dy = (e.y - p.y) / (ed || 1);
     inp.aim = Math.atan2(dy, dx); inp.fire = true;
-    const k = ed < 75 ? -1 : ed > 115 ? 1 : 0;
-    inp.mx = dx * k - dy * wob; inp.my = dy * k + dx * wob;
+    if (ed > 115) { const d = pathDir(s, p, e.x, e.y); inp.mx = d.x; inp.my = d.y; }
+    else { const k = ed < 75 ? -1 : 0; inp.mx = dx * k - dy * wob; inp.my = dy * k + dx * wob; }
     inp.dash = ed < 30 && s.tick % 20 === 0;
     return inp;
   }
   // Raum leer: Beute holen, Truhe öffnen, Artefakte verkaufen, dann zur Tür
   let tx = W / 2, ty = 0, td = Infinity;
   const consider = (x, y) => { const d = Math.hypot(x - p.x, y - p.y); if (d < td) { td = d; tx = x; ty = y; } };
-  for (const pk of s.pickups) if (!pk.price && pk.kind !== 'weapon') consider(pk.x, pk.y);
+  const st = playerStats(p);
+  for (const pk of s.pickups) {
+    if (pk.price || pk.kind === 'weapon') continue;
+    if (pk.kind === 'heart' && p.hp >= st.maxHp) continue;   // kann er nicht aufheben
+    if (pk.kind === 'coin' && st.noCoins) continue;
+    consider(pk.x, pk.y);
+  }
   for (const pr of s.props) {
     if (pr.kind === 'chest' && !pr.open && p.keys > 0) consider(pr.x, pr.y);
     if (pr.kind === 'merchant' && p.artifacts.length) consider(pr.x, pr.y);
   }
-  if (td === Infinity && p.y > TILE * 4 && Math.abs(p.x - W / 2) > 6) ty = TILE * 3; // erst vor die Tür
-  const dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy) || 1;
-  inp.mx = dx / d + wob * 0.3; inp.my = dy / d;
+  if (td === Infinity && p.y < TILE * 2) { inp.my = -1; inp.mx = (W / 2 - p.x) / 8; }   // letzter Schritt durch die Tür
+  else { if (td === Infinity) ty = TILE * 1.5; const d = pathDir(s, p, tx, ty); inp.mx = d.x; inp.my = d.y; }
   const it = findInteractable(s, p);
   if (it && !(it.type === 'pickup' && (it.ref.kind === 'weapon' || it.ref.price))) inp.interact = s.tick % 2 === 0;
   return inp;
