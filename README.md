@@ -41,6 +41,8 @@ Wer gierig sammelt, kämpft geschwächt bis zum nächsten Laden. Wer nichts nimm
 | Gamepad | linker Stick | rechter Stick | RT | A | X |
 | Handy | linker Daumen | rechter Daumen | automatisch beim Zielen | Knopf „Sprint" | Knopf „Nimm" |
 
+Oben rechts schaltet ein Knopf ins **Vollbild** (nicht auf dem iPhone).
+
 Für mehrere Spieler an einem Gerät: Jedes weitere Gamepad tritt in der Auswahl mit **(A)** bei.
 
 ### Mehrspieler online

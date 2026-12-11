@@ -35,6 +35,7 @@ src/client/           Browser-Seite
   input.js            Tastatur/Maus, Gamepads, Touch → neutrale Eingabe und Menü-Aktionen
   render.js           Canvas-Darstellung, Partikel, Anzeige, Meldungen, Auswahl-Ansicht
   audio.js            Töne per WebAudio
+  fullscreen.js       Vollbild-Knopf (HTML-Element über dem Canvas)
 test/sim.test.js      Tests der Spiellogik
 test/net.test.js      Tests des Mehrspielers ohne Relay
 server.js             statischer Entwicklungs-Server
@@ -189,6 +190,14 @@ mit eigener Eingabe und den Eingaben aus dem Netz, dazu Schnappschüsse senden) 
 (`replica.tick()` statt `step()`, Eingaben senden). Die Auswahl-Ansicht bekommt von `main.js` fertige Karten,
 Knöpfe und Texte (`lobbyUi()`), der Renderer kennt den Unterschied zwischen lokal und online nicht.
 Im Netzspiel nennt `ui.localPid` die eigene Figur für Kamera, Dunkelheit und Hinweise.
+
+### Vollbild (`fullscreen.js`)
+
+Der Knopf ist das einzige HTML-Bedienelement (`<button id="fs">` in `index.html`). Browser erlauben
+Vollbild nur direkt aus einem Klick oder Tipp heraus; Eingaben auf dem Canvas werden aber erst im nächsten
+Bild ausgewertet, ein gezeichneter Knopf käme zu spät. Ins Vollbild geht die ganze Seite, damit der Knopf
+sichtbar bleibt. `FS_PAD` ist der Platz, den `render.js` oben rechts dafür frei lässt (0, wenn der Browser
+kein Vollbild kann – dann bleibt der Knopf versteckt).
 
 ### Eingabe (`input.js`)
 

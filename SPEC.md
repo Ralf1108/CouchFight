@@ -205,7 +205,9 @@ Gleicher Seed ergibt die gleiche Raumfolge.
 ## Anzeige
 
 Oben links je Spieler: Herzen, Münzen, Schlüssel, Waffe, darunter die getragenen Artefakte als lila Marken.
-Oben rechts: Ebene und Raum, im Netzspiel darunter die Datenmenge je Sekunde. Steht man neben etwas, zeigt ein Kasten Name, Wirkung, Preis und die Taste.
+Oben rechts: Ebene und Raum, im Netzspiel darunter die Datenmenge je Sekunde. Ganz in der Ecke oben rechts
+sitzt in Auswahl und Spiel der Vollbild-Knopf; ein zweiter Klick (oder Esc) verlässt das Vollbild. Auf Geräten
+ohne Vollbild-Unterstützung (iPhone) fehlt der Knopf. Steht man neben etwas, zeigt ein Kasten Name, Wirkung, Preis und die Taste.
 Ereignisse erscheinen als kurze Meldung. Im Hochformat füllt der Raum die obere Bildschirmhälfte und die
 Kamera folgt dem Spieler; unten liegen die Daumenflächen.
 

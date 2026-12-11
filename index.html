@@ -9,10 +9,18 @@
   html, body { margin: 0; height: 100%; background: #16121c; overflow: hidden; overscroll-behavior: none; }
   canvas { display: block; width: 100vw; height: 100vh; height: 100dvh; touch-action: none; cursor: crosshair;
            -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  #fs { position: fixed; top: calc(6px + env(safe-area-inset-top)); right: calc(6px + env(safe-area-inset-right));
+        width: 34px; height: 34px; padding: 7px; margin: 0; border: 1.5px solid rgba(255,255,255,.35); border-radius: 9px;
+        background: rgba(22,18,28,.6); color: #fff; cursor: pointer; touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent; }
+  #fs:hover { background: rgba(255,255,255,.18); }
+  #fs svg { display: block; width: 100%; height: 100%; }
+  #fs[hidden] { display: none; }
 </style>
 </head>
 <body>
 <canvas id="game"></canvas>
+<button id="fs" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d=""/></svg></button>
 <script type="module" src="./src/client/main.js"></script>
 </body>
 </html>

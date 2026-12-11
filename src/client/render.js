@@ -1,4 +1,5 @@
 // Darstellung: liest den Spielzustand nur, verändert ihn nie.
+import { FS_PAD } from './fullscreen.js';
 import { TILE, COLS, ROWS, W, H, T, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, FLOOR_PLAN, CHARACTERS, THEMES } from '../sim/data.js';
 import { playerStats, findInteractable, sellValue, priceFor } from '../sim/game.js';
 
@@ -544,8 +545,8 @@ export function createRenderer(canvas) {
         ax += tw + 4;
       }
     });
-    text(`Ebene ${state.floor} · Raum ${state.roomIndex + 1}/${FLOOR_PLAN.length}`, view.w - 10, 8 + u, u * 0.9, '#ffe9a8', 'right');
-    if (ui.netInfo) text(ui.netInfo, view.w - 10, 8 + u * 2.2, u * 0.65, 'rgba(255,255,255,.6)', 'right', 500);
+    text(`Ebene ${state.floor} · Raum ${state.roomIndex + 1}/${FLOOR_PLAN.length}`, view.w - 10 - FS_PAD, 8 + u, u * 0.9, '#ffe9a8', 'right');
+    if (ui.netInfo) text(ui.netInfo, view.w - 10 - FS_PAD, 8 + u * 2.2, u * 0.65, 'rgba(255,255,255,.6)', 'right', 500);
 
     const roomBottom = view.portrait ? HUD_TOP + H * view.scale : view.h;
     const boss = state.enemies.find(e => ENEMIES[e.kind].boss);

@@ -12,12 +12,14 @@ import { encodeInputs, NET_VERSION, MSG_INPUT, MSG_SNAP } from '../net/codec.js'
 import { createInput } from './input.js';
 import { createRenderer } from './render.js';
 import { createAudio } from './audio.js';
+import { initFullscreen } from './fullscreen.js';
 
 const params = new URLSearchParams(location.search);
 const canvas = document.getElementById('game');
 const input = createInput(canvas, { forceTouch: params.has('touch') });
 const renderer = createRenderer(canvas);
 const audio = createAudio();
+initFullscreen(document.getElementById('fs'));
 const demo = params.has('demo');
 const MAX_PLAYERS = 4;
 const CHAR_IDS = Object.keys(CHARACTERS);
