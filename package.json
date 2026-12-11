@@ -1,0 +1,11 @@
+{
+  "name": "couchfight",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Top-Down Twin-Stick-Roguelite mit Risk/Reward-Artefakten",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/"
+  }
+}
