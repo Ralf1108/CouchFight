@@ -21,16 +21,27 @@ export function createGame({ seed = 1, players = 1, chars = null, floor = 1 } = 
     room: null, players: [], enemies: [], bullets: [], pickups: [], props: [], hazards: [], events: [],
     stats: { kills: 0, rooms: 0 },
   };
-  chars.forEach((c, i) => {
-    const char = CHARACTERS[c] ? c : 'polster', def = CHARACTERS[char];
-    s.players.push({
-      id: i, char, x: 0, y: 0, vx: 0, vy: 0, r: 6, hp: def.hp, alive: true, aim: -Math.PI / 2, moving: false,
-      weapon: def.weapon, cooldown: 0, burstLeft: 0, burstT: 0, dashT: 0, dashCd: 0, dashDx: 0, dashDy: 0, invuln: 0,
-      coins: 0, keys: def.keys || 0, artifacts: [], upgrades: [], prevDash: false, prevInteract: false,
-    });
-  });
+  chars.forEach((c, i) => s.players.push(newPlayer(i, c)));
   enterRoom(s);
   return s;
+}
+
+export function newPlayer(i, c) {
+  const char = CHARACTERS[c] ? c : 'polster', def = CHARACTERS[char];
+  return {
+    id: i, char, x: 0, y: 0, vx: 0, vy: 0, r: 6, hp: def.hp, alive: true, gone: false, aim: -Math.PI / 2, moving: false,
+    weapon: def.weapon, cooldown: 0, burstLeft: 0, burstT: 0, dashT: 0, dashCd: 0, dashDx: 0, dashDy: 0, invuln: 0,
+    coins: 0, keys: def.keys || 0, artifacts: [], upgrades: [], prevDash: false, prevInteract: false,
+  };
+}
+
+// Ein Spieler hat das Spiel verlassen (Netz): Er zählt nicht mehr mit und steht auch im nächsten Raum nicht wieder auf.
+export function removePlayer(s, pid) {
+  const p = s.players[pid];
+  if (!p || p.gone) return;
+  p.gone = true;
+  if (p.alive) { p.alive = false; p.hp = 0; s.events.push({ t: 'pdie', pid: p.id, x: p.x, y: p.y }); }
+  if (s.status === 'playing' && !s.players.some(q => q.alive)) { s.status = 'gameover'; s.overTick = s.tick; s.events.push({ t: 'gameover' }); }
 }
 
 // Nächstes Objekt, mit dem der Spieler interagieren kann (auch vom Renderer für Tooltips genutzt)
@@ -63,7 +74,7 @@ function enterRoom(s) {
   const n = s.players.length;
   s.players.forEach((p, i) => {
     p.x = SPAWN.x + (i - (n - 1) / 2) * 18; p.y = SPAWN.y;
-    if (!p.alive) { p.alive = true; p.hp = 1; }   // Koop: Gefallene kommen im nächsten Raum zurück
+    if (!p.alive && !p.gone) { p.alive = true; p.hp = 1; }   // Koop: Gefallene kommen im nächsten Raum zurück
     p.invuln = INVULN; p.dashT = 0; p.cooldown = 0; p.burstLeft = 0; p.vx = 0; p.vy = 0;
   });
   s.events.push({ t: 'room', type: g.type, theme: g.theme, floor: s.floor, index: s.roomIndex });
@@ -126,19 +137,12 @@ function cleanInput(i, p) {
   return { mx, my, aim: Number.isFinite(i.aim) ? i.aim : p.aim, fire: !!i.fire, dash: !!i.dash, interact: !!i.interact };
 }
 
-function updatePlayer(s, p, raw) {
-  if (!p.alive) return false;
-  const inp = cleanInput(raw, p);
-  const st = playerStats(p);
-  if (p.invuln > 0) p.invuln--;
-  if (p.cooldown > 0) p.cooldown--;
+// Bewegung und Sprint eines Spielers für einen Tick. Eigene Funktion, weil Mitspieler im Netz damit ihre
+// eigene Figur vorhersagen: gleiche Rechnung wie beim Host, nur früher.
+export function movePlayer(s, p, raw) {
+  const inp = cleanInput(raw, p), st = playerStats(p);
   if (p.dashCd > 0) p.dashCd--;
   p.aim = inp.aim;
-  if (st.coinDrain && s.tick % st.coinDrain === 0 && p.coins > 0) {
-    p.coins--;
-    s.events.push({ t: 'drain', pid: p.id, x: p.x, y: p.y });
-  }
-
   if (p.dashT > 0) {
     p.dashT--;
     moveCircle(s, p, p.dashDx * DASH_SPEED, p.dashDy * DASH_SPEED, false);
@@ -157,14 +161,28 @@ function updatePlayer(s, p, raw) {
     moveCircle(s, p, p.vx, p.vy, false);
   }
   p.moving = Math.hypot(inp.mx, inp.my) > 0.1;
+  p.prevDash = inp.dash;
+  return inp;
+}
+
+function updatePlayer(s, p, raw) {
+  if (!p.alive) return false;
+  const st = playerStats(p);
+  if (p.invuln > 0) p.invuln--;
+  if (p.cooldown > 0) p.cooldown--;
+  if (st.coinDrain && s.tick % st.coinDrain === 0 && p.coins > 0) {
+    p.coins--;
+    s.events.push({ t: 'drain', pid: p.id, x: p.x, y: p.y });
+  }
+  const inp = movePlayer(s, p, raw);
 
   const w = WEAPONS[p.weapon];
   if (inp.fire && p.cooldown <= 0 && p.dashT <= 0) {
-    shoot(s, p, w, st);
+    shoot(s, p, w);
     p.cooldown = Math.round(w.rate / st.fireRate);
     p.burstLeft = (w.burst || 1) - 1; p.burstT = 4;      // Salve: die restlichen Schüsse folgen von selbst
   } else if (p.burstLeft > 0 && --p.burstT <= 0) {
-    shoot(s, p, w, st);
+    shoot(s, p, w);
     p.burstLeft--; p.burstT = 4;
   }
 
@@ -172,28 +190,38 @@ function updatePlayer(s, p, raw) {
     const it = findInteractable(s, p);
     if (it) interact(s, p, it);
   }
-  p.prevDash = inp.dash; p.prevInteract = inp.interact;
+  p.prevInteract = inp.interact;
 
   // Durch die offene Tür gelaufen?
   return s.room.cleared && p.y < TILE * 0.8;
 }
 
-function shoot(s, p, w, st) {
+// Baut die Geschosse eines Schusses. Die Streuung kommt aus dem kleinen Zufallswert seed und nicht aus dem
+// Zufall des Spiels: So genügt im Netz eine kurze Nachricht (Ort, Winkel, seed), und Host und Mitspieler
+// bauen daraus dieselben Geschosse. Geschoss-Nummern sind 16 Bit breit.
+export function spawnShot(s, p, weaponId, x, y, aim, seed, first) {
+  const w = WEAPONS[weaponId], st = playerStats(p), r = { rng: seed | 0 };
   const life = Math.max(4, Math.round((w.range / w.speed) * st.range));
   for (let i = 0; i < w.count; i++) {
-    const a = w.ring ? p.aim + (i / w.count) * 6.2832 : p.aim + (rand(s) - 0.5) * (w.spread + st.spread);
+    const a = w.ring ? aim + (i / w.count) * 6.2832 : aim + (rand(r) - 0.5) * (w.spread + st.spread);
     const side = w.parallel ? (i - (w.count - 1) / 2) * w.parallel : 0;
-    const dir = w.ring ? a : p.aim;
+    const dir = w.ring ? a : aim;
     s.bullets.push({
-      id: s.nextId++, owner: 'p', pid: p.id, weapon: p.weapon,
-      x: p.x + Math.cos(dir) * 8 - Math.sin(dir) * side, y: p.y + Math.sin(dir) * 8 + Math.cos(dir) * side,
+      id: (first + i) & 0xFFFF, owner: 'p', pid: p.id, weapon: weaponId,
+      x: x + Math.cos(dir) * 8 - Math.sin(dir) * side, y: y + Math.sin(dir) * 8 + Math.cos(dir) * side,
       vx: Math.cos(a) * w.speed, vy: Math.sin(a) * w.speed,
       r: w.size, dmg: w.dmg * st.damage, life: w.boom ? life * 2 : life, age: 0, half: w.boom ? life : 0,
       bounce: w.bounce || 0, explode: w.explode || 0, pierce: w.pierce || 0, hit: [],
       wave: w.wave || 0, homing: w.homing || 0, boom: !!w.boom, back: false, dead: false,
     });
   }
-  s.events.push({ t: 'shot', x: p.x, y: p.y, weapon: p.weapon });
+}
+
+function shoot(s, p, w) {
+  const seed = randInt(s, 0, 65535), first = s.nextId & 0xFFFF;
+  s.nextId += w.count;
+  spawnShot(s, p, p.weapon, p.x, p.y, p.aim, seed, first);
+  s.events.push({ t: 'shot', pid: p.id, x: p.x, y: p.y, weapon: p.weapon, aim: p.aim, seed, first });
 }
 
 function interact(s, p, it) {
@@ -343,10 +371,15 @@ function explode(s, x, y, rad, dmg, owner) {
 
 function enemyShot(s, e, ang, speed) {
   speed *= teamStats(s).enemyBullet;
-  s.bullets.push({
-    id: s.nextId++, owner: 'e', x: e.x, y: e.y, vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed,
-    r: 3, dmg: 1, life: Math.round(470 / speed), bounce: 0, explode: 0, dead: false,
-  });
+  const id = s.nextId++ & 0xFFFF;
+  s.bullets.push(enemyBullet(id, e.x, e.y, ang, speed));
+  s.events.push({ t: 'eb', id, x: e.x, y: e.y, a: ang, v: speed });
+}
+export function enemyBullet(id, x, y, ang, speed) {
+  return {
+    id, owner: 'e', x, y, vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed,
+    r: 3, dmg: 1, life: Math.round(470 / speed), age: 0, bounce: 0, explode: 0, dead: false,
+  };
 }
 
 // Bodengegner laufen auf ihr Ziel zu. Kommen sie nicht voran (Möbel-Ecke),
@@ -495,7 +528,10 @@ function updateEnemies(s) {
 
 // ---------------------------------------------------------------- Geschosse
 
-function updateBullets(s) {
+// rep (state.replica): Kopie beim Mitspieler. Dort fliegen Geschosse nur; Treffer, Schaden und zerbrochene
+// Kartons entscheidet der Host und meldet sie.
+export function updateBullets(s) {
+  const rep = !!s.replica;
   for (const b of s.bullets) {
     if (b.dead) continue;
     b.age++;
@@ -529,7 +565,7 @@ function updateBullets(s) {
     }
     const tile = tileAt(s, nx, ny);
     if (solid(tile, false)) {
-      if (tile === T.CRATE && b.owner === 'p') {
+      if (tile === T.CRATE && b.owner === 'p' && !rep) {
         const c = Math.floor(nx / TILE), r = Math.floor(ny / TILE);
         s.room.tiles[r * COLS + c] = T.FLOOR;
         s.events.push({ t: 'crate', x: (c + 0.5) * TILE, y: (r + 0.5) * TILE });
@@ -546,23 +582,24 @@ function updateBullets(s) {
         continue;
       }
       b.dead = true;
-      if (b.explode) explode(s, b.x, b.y, b.explode, b.dmg, b.owner);
+      if (b.explode) { if (!rep) explode(s, b.x, b.y, b.explode, b.dmg, b.owner); }
       else s.events.push({ t: 'spark', x: b.x, y: b.y });
       continue;
     }
     b.x = nx; b.y = ny;
+    if (rep) { if (--b.life <= 0) b.dead = true; continue; }
     if (b.owner === 'p') {
       for (const e of s.enemies) {
         if (e.dead || e.spawnT > 0) continue;
         if (Math.hypot(e.x - b.x, e.y - b.y) < e.r + b.r && !b.hit.includes(e.id)) {
           s.events.push({ t: 'hit', x: b.x, y: b.y });
           if (b.explode) explode(s, b.x, b.y, b.explode, b.dmg, 'p'); else damageEnemy(s, e, b.dmg);
-          if (b.pierce > 0) { b.pierce--; b.hit.push(e.id); } else { b.dead = true; break; }
+          if (b.pierce > 0) { b.pierce--; b.hit.push(e.id); } else { b.dead = true; s.events.push({ t: 'bx', id: b.id }); break; }
         }
       }
     } else {
       for (const p of s.players)
-        if (p.alive && Math.hypot(p.x - b.x, p.y - b.y) < p.r + b.r - 1 && hurtPlayer(s, p, b.dmg)) { b.dead = true; break; }
+        if (p.alive && Math.hypot(p.x - b.x, p.y - b.y) < p.r + b.r - 1 && hurtPlayer(s, p, b.dmg)) { b.dead = true; s.events.push({ t: 'bx', id: b.id }); break; }
     }
     if (!b.dead && --b.life <= 0) {
       b.dead = true;
