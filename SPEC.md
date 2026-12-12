@@ -190,7 +190,7 @@ Ein Boss hinterlässt viele Münzen, eine Verbesserung, ein Artefakt und zwei He
 ## Laden
 
 Der dritte Raum jeder Ebene. Keine Gegner, die Tür ist offen. Der Trödler kauft Artefakte. Im Angebot:
-zwei verschiedene Waffen, zwei verschiedene Verbesserungen, ein Herz (8 Münzen) und ein Schlüssel (10 Münzen).
+vier verschiedene Waffen, vier verschiedene Verbesserungen, ein Herz (8 Münzen) und ein Schlüssel (10 Münzen).
 
 | Verbesserung | Wirkung | Preis |
 |---|---|---|
@@ -247,6 +247,8 @@ Oben links je Spieler: Herzen, Münzen, Schlüssel, Waffe, darunter die getragen
 Oben rechts: Ebene und Raum, im Netzspiel darunter die Datenmenge je Sekunde. Ganz in der Ecke oben rechts
 sitzt in Auswahl und Spiel der Vollbild-Knopf; ein zweiter Klick (oder Esc) verlässt das Vollbild. Auf Geräten
 ohne Vollbild-Unterstützung (iPhone) fehlt der Knopf. Steht man neben etwas, zeigt ein Kasten Name, Wirkung, Preis und die Taste.
+Bei Waffen beschreibt er genau, wie sie schießen, und stellt Schaden, Schüsse je Sekunde und Reichweite den
+Werten der eigenen Waffe gegenüber (grün besser, rot schlechter). Artefakte und Verbesserungen sind eingerechnet.
 Ereignisse erscheinen als kurze Meldung. Im Hochformat füllt der Raum die obere Bildschirmhälfte und die
 Kamera folgt dem Spieler; unten liegen die Daumenflächen.
 

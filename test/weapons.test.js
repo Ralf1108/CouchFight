@@ -22,11 +22,11 @@ test('Auswahl: 28 Waffen, 10 Verbesserungen, alle beschrieben', () => {
   const found = Object.values(WEAPONS).filter(w => !w.part);
   assert.equal(found.length, 28);
   assert.equal(Object.keys(UPGRADES).length, 10);
-  for (const w of found) assert.ok(w.desc, w.name);
+  for (const w of found) assert.ok(w.desc && w.how, w.name);
   for (const w of Object.values(WEAPONS)) if (w.part) assert.equal(w.price, 0, 'Splitter dürfen nie in Laden oder Truhe liegen');
 });
 
-test('Laden bietet zwei verschiedene Waffen und zwei verschiedene Verbesserungen', () => {
+test('Laden bietet vier verschiedene Waffen und vier verschiedene Verbesserungen', () => {
   for (let seed = 1; seed < 30; seed++) {
     const s = createGame({ seed });
     s.roomIndex = 1; s.enemies = []; s.room.cleared = true; s.players[0].y = 5;
@@ -34,7 +34,7 @@ test('Laden bietet zwei verschiedene Waffen und zwei verschiedene Verbesserungen
     assert.equal(s.room.type, 'shop');
     for (const kind of ['weapon', 'upgrade']) {
       const refs = s.pickups.filter(p => p.kind === kind).map(p => p.ref);
-      assert.equal(refs.length, 2); assert.notEqual(refs[0], refs[1]);
+      assert.equal(refs.length, 4); assert.equal(new Set(refs).size, 4);
     }
   }
 });

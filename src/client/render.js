@@ -2,6 +2,7 @@
 import { FS_PAD } from './fullscreen.js';
 import { TILE, COLS, ROWS, W, H, T, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, FLOOR_PLAN, CHARACTERS, THEMES } from '../sim/data.js';
 import { playerStats, findInteractable, sellValue, priceFor } from '../sim/game.js';
+import { weaponStats } from '../sim/stats.js';
 
 const PCOL = ['#ff8a5b', '#5bc0ff', '#9be564', '#f7d154'];
 const ROOM_NAME = { combat: 'Kampfraum', shop: 'Trödelladen', boss: 'Bossraum' };
@@ -207,9 +208,9 @@ export function createRenderer(canvas) {
       ctx.closePath(); ctx.fill();
     }
     if (state.room.type === 'shop') {                       // Teppich
-      ctx.fillStyle = 'rgba(120,60,90,.55)'; rr(3.5 * TILE, 4.5 * TILE, 23 * TILE, 4 * TILE, 6); ctx.fill();
+      ctx.fillStyle = 'rgba(120,60,90,.55)'; rr(3.5 * TILE, 4.5 * TILE, 23 * TILE, 7.5 * TILE, 6); ctx.fill();
       ctx.strokeStyle = 'rgba(255,220,160,.5)'; ctx.lineWidth = 1;
-      rr(3.5 * TILE + 3, 4.5 * TILE + 3, 23 * TILE - 6, 4 * TILE - 6, 4); ctx.stroke();
+      rr(3.5 * TILE + 3, 4.5 * TILE + 3, 23 * TILE - 6, 7.5 * TILE - 6, 4); ctx.stroke();
     }
   }
 
@@ -530,6 +531,21 @@ export function createRenderer(canvas) {
   const actionLabel = (dev, verb) =>
     dev?.type === 'pad' ? `[X] ${verb}` : dev?.type === 'touch' ? `„Nimm“ tippen: ${verb}` : `[E] ${verb}`;
 
+  // Werte einer Waffe neben denen der eigenen: [Bezeichnung, neu, eigene, besser (1) / schlechter (-1) / gleich (0)]
+  function weaponTable(p, id) {
+    const a = weaponStats(p, id), b = weaponStats(p, p.weapon);
+    const num = v => String(Math.round(v * 10) / 10).replace('.', ',');
+    const dmg = x => (x.count > 1 ? `${x.count} × ${num(x.dmg)}` : num(x.dmg));
+    const range = x => `${Math.round(x.range)} (${x.range < 70 ? 'sehr kurz' : x.range < 130 ? 'kurz' : x.range < 220 ? 'mittel' : x.range < 350 ? 'weit' : 'sehr weit'})`;
+    const cmp = (x, y) => (Math.abs(x - y) < 0.05 ? 0 : x > y ? 1 : -1);
+    return [
+      ['', 'diese', `deine: ${WEAPONS[p.weapon].name}`, 0],
+      ['Schaden', dmg(a), dmg(b), cmp(a.count * a.dmg, b.count * b.dmg)],
+      ['Schüsse/s', num(a.rate), num(b.rate), cmp(a.rate, b.rate)],
+      ['Reichweite', range(a), range(b), cmp(a.range, b.range)],
+    ];
+  }
+
   function tooltipContent(state, p, it, dev) {
     const o = it.ref;
     if (it.type === 'prop' && o.kind === 'chest')
@@ -546,7 +562,7 @@ export function createRenderer(canvas) {
       const a = ARTIFACTS[o.ref];
       return { title: `Artefakt: ${a.name}`, desc: `Nachteil: ${a.desc}. Beim Trödler ${Math.round(a.value * playerStats(p).sell)} Münzen wert.`, act: actionLabel(dev, 'Nehmen'), col: '#d9a8ff' };
     }
-    if (o.kind === 'weapon') return { title: WEAPONS[o.ref].name, desc: `${WEAPONS[o.ref].desc}. Tauscht gegen: ${WEAPONS[p.weapon].name}`, act: buy('Tauschen'), col: '#ffe9a8' };
+    if (o.kind === 'weapon') return { title: WEAPONS[o.ref].name, desc: WEAPONS[o.ref].how, table: weaponTable(p, o.ref), act: buy('Tauschen'), col: '#ffe9a8' };
     if (o.kind === 'upgrade') return { title: UPGRADES[o.ref].name, desc: UPGRADES[o.ref].desc, act: buy('Nehmen'), col: '#9be564' };
     if (o.kind === 'heart') return { title: 'Herz', desc: 'Heilt ein Herz', act: buy('Nehmen'), col: '#ff9aa8' };
     return { title: 'Schlüssel', desc: 'Öffnet eine Truhe', act: buy('Nehmen'), col: '#ffe9a8' };
@@ -559,14 +575,15 @@ export function createRenderer(canvas) {
       const it = findInteractable(state, p);
       if (!it || seen.has(it.ref.id)) return;
       seen.add(it.ref.id);
-      const { title, desc, act, col } = tooltipContent(state, p, it, ui.devices[i]);
-      const maxW = Math.min(view.w - 24, 300), pad = 8;
+      const { title, desc, act, col, table = [] } = tooltipContent(state, p, it, ui.devices[i]);
+      const maxW = Math.min(view.w - 24, table.length ? 340 : 300), pad = 8, th = table.length ? table.length * u * 1.15 + u * 0.4 : 0;
       const lines = wrap(desc, maxW - pad * 2, u * 0.9);
-      const bh = pad * 2 + u * 1.3 + lines.length * u * 1.15 + u * 1.3;
+      const bh = pad * 2 + u * 1.3 + lines.length * u * 1.15 + th + u * 1.3;
       const sp = worldToScreen(it.ref.x, it.ref.y);
       const bx = Math.max(8, Math.min(view.w - maxW - 8, sp.x - maxW / 2));
       let by = sp.y - 20 * view.scale - bh;
       if (by < HUD_TOP) by = sp.y + 22 * view.scale;
+      by = Math.max(4, Math.min(by, view.h - bh - 4));
       ctx.fillStyle = 'rgba(22,18,28,.92)'; rr(bx, by, maxW, bh, 8); ctx.fill();
       ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.stroke();
       ctx.textAlign = 'left'; ctx.textBaseline = 'top';
@@ -574,7 +591,14 @@ export function createRenderer(canvas) {
       ctx.font = `500 ${u * 0.9}px ${FONT}`; ctx.fillStyle = '#e6e0ee';
       lines.forEach((l, k) => ctx.fillText(l, bx + pad, by + pad + u * 1.3 + k * u * 1.15));
       ctx.font = `700 ${u * 0.9}px ${FONT}`; ctx.fillStyle = '#fff';
-      ctx.fillText(act, bx + pad, by + pad + u * 1.3 + lines.length * u * 1.15 + u * 0.2);
+      ctx.fillText(act, bx + pad, by + pad + u * 1.3 + lines.length * u * 1.15 + th + u * 0.2);
+      table.forEach(([label, a, b, better], k) => {
+        const ty = by + pad + u * 1.5 + (lines.length + k) * u * 1.15;
+        ctx.font = `500 ${u * 0.82}px ${FONT}`; ctx.fillStyle = 'rgba(230,224,238,.65)';
+        ctx.fillText(label, bx + pad, ty); ctx.fillText(b, bx + pad + u * 13, ty, maxW - pad * 2 - u * 13);
+        ctx.font = `700 ${u * 0.82}px ${FONT}`; ctx.fillStyle = better > 0 ? '#9be564' : better < 0 ? '#ff9aa8' : '#fff';
+        ctx.fillText(a, bx + pad + u * 5.4, ty);
+      });
     });
   }
 

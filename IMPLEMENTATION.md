@@ -245,6 +245,9 @@ Die Darstellung hat keine automatischen Tests. Sie wird per Screenshot im Demo-M
 
 ## Inhalte ergänzen
 
+Jede Waffe braucht zwei Texte: `desc` (kurz, für die Meldung beim Aufheben) und `how` (genaue Beschreibung für
+den Hinweis-Kasten). Die Werte im Kasten rechnet `weaponStats()` in `stats.js`.
+
 - **Waffe:** Eintrag in `WEAPONS`. Eigene Geschoss-Optik bei Bedarf in `drawBullets`.
 - **Artefakt/Verbesserung:** Eintrag in `ARTIFACTS`/`UPGRADES` mit `mods`. Eine neue Wirkung braucht einen
   Schlüssel in `stats.js` und die Stelle in `game.js`, die ihn auswertet.

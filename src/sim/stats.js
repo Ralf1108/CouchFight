@@ -1,5 +1,5 @@
 // Abgeleitete Werte eines Spielers aus Figur, Artefakten (Nachteile) und Verbesserungen (Vorteile).
-import { ARTIFACTS, UPGRADES, CHARACTERS } from './data.js';
+import { ARTIFACTS, UPGRADES, CHARACTERS, WEAPONS } from './data.js';
 
 const MUL = ['speed', 'damage', 'fireRate', 'dashCd', 'sell', 'enemyBullet', 'priceMul', 'invuln', 'range', 'magnet'];
 const ADD = ['spread', 'maxHp', 'extraEnemies', 'extraShots', 'leech', 'shield', 'ram'];
@@ -23,6 +23,17 @@ export function playerStats(p) {
   for (const u of p.upgrades) apply(UPGRADES[u].mods);
   st.maxHp = Math.max(1, st.maxHp);
   return st;
+}
+
+// Was eine Waffe in der Hand dieses Spielers leistet, samt Artefakten und Verbesserungen.
+// count: Geschosse je Abzug, dmg: Schaden je Geschoss, rate: Abzüge je Sekunde, range: Reichweite
+export function weaponStats(p, id) {
+  const w = WEAPONS[id], st = playerStats(p);
+  return {
+    count: (w.count + st.extraShots) * (w.burst || 1), dmg: w.dmg * st.damage,
+    rate: 60 / Math.round(w.rate / st.fireRate),
+    range: w.drag ? w.range : w.range * st.range,        // gebremste Geschosse kommen nicht weiter, sie liegen nur länger
+  };
 }
 
 // Was der Trödler für alle getragenen Artefakte zahlt
