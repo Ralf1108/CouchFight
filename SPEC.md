@@ -21,7 +21,7 @@ Grafik und Räume sind eigene: Sofakissen-Helden räumen eine Wohnung auf.
    Karte mit der gewählten Figur. Figur wechseln: A/D oder Pfeiltasten, Steuerkreuz oder Stick am Gamepad,
    Tippen/Klicken auf die linke oder rechte Kartenhälfte. Start: Enter, (A) oder der Start-Knopf.
 2. **Ebene.** Eine Ebene besteht aus drei Räumen und dem Endgegner. Einer der drei ist ein **Spezialraum**
-   (siehe unten), ab Ebene 2 mit 35 % Chance auch zwei; die übrigen sind normale Kampfräume. Der Laden liegt
+   (siehe unten), ab Ebene 2 mit 50 % Chance auch zwei; die übrigen sind normale Kampfräume. Der Laden liegt
    zufällig nach dem ersten, zweiten oder dritten Raum, genau einmal je Ebene, und zählt nicht als Raum.
    Der allererste Raum eines Laufs ist immer ein Kampfraum.
 3. **Raum.** Gegner erscheinen mit knapp einer Sekunde Vorwarnung (roter Kreis). Die Tür oben in der Mitte
@@ -34,21 +34,24 @@ Grafik und Räume sind eigene: Sofakissen-Helden räumen eine Wohnung auf.
    | Stern | lila | Spezialraum |
    | Münze | gelb | Händler |
    | Totenkopf | rot | Endgegner |
+   | Pokal | grün | der Sieg (nach dem letzten Endgegner) |
 
 4. **Nach dem Boss** beginnt die nächste Ebene mit dem nächsten **Thema** (siehe unten). Gegner haben je
    Ebene 35 % mehr Leben, je Raum kommen zwei Gegner dazu.
-5. **Ende.** Sind alle Spieler ausgeknockt, ist die Runde vorbei und es geht zurück zur Auswahl.
+5. **Ende.** Sind alle Spieler ausgeknockt, ist die Runde vorbei. Wer den Endgegner der vierten Ebene besiegt und
+   durch die Tür geht, hat gewonnen. Beides zeigt den Endbildschirm (siehe unten), danach geht es zur Auswahl.
    Es gibt keinen dauerhaften Fortschritt.
 
 ## Themen
 
-Jede Ebene hat ein Thema mit eigener Optik, eigenen Gegnern und eigenem Boss. Nach dem letzten Thema
-beginnt die Reihe von vorn (mit stärkeren Gegnern).
+Jede Ebene hat ein Thema mit eigener Optik, eigenen Gegnern und eigenem Boss. Vier Ebenen ergeben einen ganzen Lauf.
 
 | Ebene | Thema | Boden und Möbel | Gegner | Boss |
 |---|---|---|---|---|
-| 1, 3, 5 … | Wohnzimmer | Parkett, Hocker, Kartons | Staubmaus, Knallmotte, Stachelkaktus, Saugrobo | Wollmaus-König |
-| 2, 4, 6 … | Küche | Fliesen, Kochtöpfe, Mehlsäcke | Teigkrümel, Teigklops, Knallmotte, Popcornmais, Saugrobo | Toaster-Tyrann |
+| 1 | Wohnzimmer | Parkett, Hocker, Kartons | Staubmaus, Knallmotte, Stachelkaktus, Saugrobo | Wollmaus-König |
+| 2 | Küche | Fliesen, Kochtöpfe, Mehlsäcke | Teigkrümel, Teigklops, Knallmotte, Popcornmais, Saugrobo | Toaster-Tyrann |
+| 3 | Badezimmer | Fliesen, Waschzuber, Handtuchstapel | Knallmotte, Teigkrümel, Staubmaus, Popcornmais, Stachelkaktus, Saugrobo, Teigklops | Quietsche-Admiral |
+| 4 | Keller | Beton, Fässer, Holzkisten | Staubmaus, Knallmotte, Teigkrümel, Stachelkaktus, Popcornmais, Teigklops, Saugrobo | Schleudergang |
 
 Je Thema gilt: die leichten Gegner kommen sofort, die mittleren ab dem zweiten Raum, die schweren im dritten
 Raum. Ab Ebene 3 sind alle von Anfang an dabei.
@@ -222,7 +225,7 @@ solange alle Herzen voll sind, und heilt dann beim nächsten Sieg nach einem Tre
 
 ## Spezialräume
 
-Vier Arten. Jeder Lauf hat eine eigene zufällige Reihenfolge, sodass man in vier Ebenen jede mindestens einmal sieht.
+Neun Arten. Jeder Lauf hat eine eigene zufällige Reihenfolge, in einem Lauf kommt keine doppelt vor.
 Im Labyrinth und bei Lava ist der Ausgang rechts von Anfang an offen; erreicht ihn ein Spieler, geht es für alle weiter.
 
 ### Der Boden ist Lava
@@ -244,6 +247,34 @@ immer eine Truhe darin.
 Sekunden, mit Ebene und Mitspielern schneller; höchstens 12 zugleich, je Mitspieler drei mehr). Sie lassen nichts
 fallen. Ist die Zeit um, verschwinden alle, die Tür geht auf, und es gibt ein Artefakt und acht Münzen (plus zwei
 je Spieler).
+
+### Schatzkammer
+
+15 Sekunden lang regnet es Münzen (etwa alle halbe Sekunde eine, acht liegen schon da), und die Tür steht offen. Wer
+geht, behält alles. Wer bleibt, bis die Zeit um ist, wird eingeschlossen: Die Tür fällt zu, und es erscheinen sechs
+Gegner plus zwei je Ebene und Mitspieler. Sie lassen nichts fallen. Sind sie besiegt, geht die Tür wieder auf.
+
+### Fließband
+
+Ein Kampfraum, dessen Boden alle Spieler und Bodengegner schiebt (0,7 Einheiten je Tick). Nebeneinander liegende
+Bahnen laufen gegeneinander, die Pfeile zeigen die Richtung. Alle sechs Sekunden wechselt sie. Wer sprintet, wird
+nicht geschoben.
+
+### Kissenschlacht
+
+Ein Kampfraum, in dem alle Spieler dieselbe zufällige Waffe tragen. Danach bekommt jeder seine eigene zurück. Der
+letzte Gegner lässt sicher ein Artefakt fallen.
+
+### Wackelkontakt
+
+Ein Kampfraum, in dem das Licht in einem Takt von sieben Sekunden ausfällt: knapp vier Sekunden hell, kurzes
+Flackern, gut zwei Sekunden dunkel. Im Dunkeln sieht man nur 62 Einheiten weit.
+
+### Doppelgänger
+
+Je Spieler eine dunkle Kopie mit seiner Figur und seiner Waffe (26 Leben). Sie hält Abstand, sprintet zur Seite und
+schießt das Muster der Waffe mit langsameren Kugeln, aber nicht ganz genau. Sonderwirkungen der Waffe hat sie nicht.
+Zu mehreren schießen die Kopien seltener. Die letzte lässt sicher eine Verbesserung fallen.
 
 ### Labyrinth
 
@@ -285,6 +316,17 @@ auf den Spieler zuläuft. *Spirale*: zwei sich drehende Kugelarme. *Toast-Hagel*
 Spieler, in die nach knapp einer Sekunde eine Scheibe einschlägt (Umkreis 20). Unter halbem Leben drei
 Arme, dichterer Hagel, kürzere Pausen.
 
+**Quietsche-Admiral** (Boss Badezimmer, 170 Leben): springt zweimal dorthin, wo der Spieler gerade steht. Das Zielfeld
+ist markiert (Umkreis 24), bei der Landung spritzen neun Kugeln rundum; in der Luft berührt er niemanden. Danach
+schwenkt er zwei Sekunden lang einen Wasserstrahl. Unter halbem Leben drei Sprünge, zwölf Kugeln und ein zweiter Strahl
+nach hinten.
+
+**Schleudergang** (Boss Keller, 180 Leben): kündigt mit roter Linie an, rast durch den Raum und prallt dreimal ab, jedes
+Mal mit sieben Kugeln rundum. Danach schleudert er drei Kugelarme, erst in die eine, dann in die andere Richtung. Unter
+halbem Leben schneller, vier Abpraller, vier Arme und zwei Staubmäuse dazu.
+
+Die Leben gelten für Ebene 1; mit 35 % mehr je Ebene hat der Schleudergang in Ebene 4 rund 370.
+
 Ein Kampfraum hat 5 Gegner im ersten, 6 im zweiten und 8 im dritten Raum, dazu zwei je weiterer Ebene.
 
 ## Räume
@@ -307,11 +349,18 @@ Werten der eigenen Waffe gegenüber (grün besser, rot schlechter). Artefakte un
 Ereignisse erscheinen als kurze Meldung. Im Hochformat füllt der Raum die obere Bildschirmhälfte und die
 Kamera folgt dem Spieler; unten liegen die Daumenflächen.
 
+## Endbildschirm
+
+Erscheint nach Sieg („Geschafft!", mit Konfetti und Fanfare) und Niederlage („Ausgeknockt!"). Oben stehen Zeit,
+geschaffte Räume, besiegte Endgegner und Gegner des ganzen Laufs. Darunter je Spieler: besiegte Gegner, Schaden, Schüsse
+(Abzüge), kassierte Treffer, wie oft ausgeknockt, gesammelte Münzen, verkaufte Artefakte und Verbesserungen. Zu
+mehreren ist der beste Wert jeder Zeile golden (außer bei Schüssen). Online sehen alle dieselben Zahlen.
+
 ## Noch nicht enthalten
 
 - Mehrspieler online: Übergabe des laufenden Spiels an einen neuen Host, Einstieg in eine laufende Runde,
   private Räume
-- weitere Themen, Nebenräume hinter verschlossenen Türen, andere Raumformen
+- eigene Gegnerarten für Badezimmer und Keller, Nebenräume hinter verschlossenen Türen, andere Raumformen
 - eigene Sonderfähigkeit je Figur (bisher nur unterschiedliche Startwerte)
 - Versus-Modus, Bestenliste, Tages-Seed
 - Musik, Einstellungen, Pause

@@ -11,7 +11,7 @@ export const ROOMS_PER_FLOOR = 3;
 export const SPECIALS = ['maze', 'lava', 'ice', 'swarm', 'treasure', 'belt', 'pillow', 'flicker', 'double'];
 export const SECOND_SPECIAL = 0.5;                       // Chance auf einen zweiten Spezialraum ab Ebene 2
 export const isRun = type => type === 'maze' || type === 'lava';   // Ausgang offen, Gegner kommen laufend nach
-// Was die Tür anzeigt: normal, special, shop oder boss
+// Was die Tür anzeigt: normal, special, shop, boss oder win (nach dem letzten Endgegner)
 export const roomClass = type => (type === 'combat' ? 'normal' : SPECIALS.includes(type) ? 'special' : type);
 
 // Mottenalarm: so lange überleben (Ticks)
@@ -32,7 +32,7 @@ export const MAZE = {
   minPath: 45,                                           // kürzester Weg zum Ausgang in Kacheln
 };
 
-// Jede Ebene hat ein Thema mit eigenen Gegnern und eigenem Boss. Nach dem Boss kommt das nächste Thema.
+// Jede Ebene hat ein Thema mit eigenen Gegnern und eigenem Boss. Nach dem letzten Boss ist das Spiel gewonnen.
 export const THEMES = [
   { id: 'living', name: 'Wohnzimmer', boss: 'boss',
     pool: [['crawler', 'crawler', 'buzzer'], ['spitter', 'spitter'], ['charger', 'charger']],

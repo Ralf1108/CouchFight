@@ -25,6 +25,7 @@ export function createAudio() {
     heal: () => beep(620, 0.2, 'sine', 0.06, 500),
     sell: () => beep(660, 0.25, 'sine', 0.07, 600),
     clear: () => beep(440, 0.35, 'triangle', 0.07, 440),
+    won: () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, 0.4, 'triangle', 0.08), i * 170)),
     msg: () => beep(140, 0.1, 'square', 0.04),
     dash: () => beep(700, 0.08, 'sine', 0.03, -400),
   };

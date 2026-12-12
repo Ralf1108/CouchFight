@@ -192,6 +192,20 @@ Welche Gegner und welcher Boss erscheinen, bestimmt das Thema der Ebene (`themeF
   Schaden gibt es in `updatePlayer`, wenn die Mitte der Figur über Lava liegt und sie nicht sprintet.
 - **Rutschpartie** ändert nur die Trägheit in `movePlayer`; die Vorhersage beim Mitspieler stimmt damit von selbst.
 - **Mottenalarm** zählt `room.left` herunter (`updateSwarm`). Die Kopie beim Mitspieler zählt selbst mit.
+- **Schatzkammer** ist wie der Mottenalarm eine Uhr (`updateTreasure`), beginnt aber mit offener Tür. Das Ereignis `lock`
+  schließt sie auch beim Mitspieler.
+- **Fließband:** `beltDir(room, x, y)` liefert die Schubrichtung aus `room.belt`; `movePlayer` und Renderer nutzen dieselbe
+  Funktion. Ein Wechsel geht als Ereignis `belt` ins Netz.
+- **Kissenschlacht:** `enterRoom` legt die eigene Waffe in `p.kept` ab und gibt sie beim nächsten Raum zurück.
+- **Wackelkontakt** gibt es nur in der Darstellung, der Takt hängt an `state.tick` (`FLICKER`).
+- **Doppelgänger:** Gegnerart `double` mit `e.dup` (Spieler, Figur, Waffe). Fürs Aussehen steht dasselbe in `room.doubles`,
+  weil der Schnappschuss nur die Gegnerart kennt. `doubleShot` übersetzt die Waffe in Gegnerkugeln.
+
+### Ende des Laufs
+
+`endRun(s, 'gameover' | 'won')` setzt den Status und schickt das gleichnamige Ereignis mit `state.stats`. Mitspieler zählen
+selbst nichts mit, sie bekommen die Statistik erst mit diesem Ereignis. Gewonnen ist der Lauf beim Verlassen eines Raums
+mit `room.next === 'win'`, das setzt `enterRoom` beim Boss des letzten Themas. `drawEnd` zeichnet beide Endbildschirme.
 
 ### Labyrinth
 

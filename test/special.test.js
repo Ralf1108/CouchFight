@@ -109,9 +109,9 @@ test('Raumfolge: drei Räume, ein Laden dazwischen, am Ende der Boss', () => {
 
 test('Türschild: room.next stimmt mit dem Raum dahinter überein, auch nach dem Boss', () => {
   const s = createGame({ seed: 12 });
-  for (let k = 0; k < 12; k++) {
+  for (let k = 0; k < 14; k++) {
     const next = s.room.next;
-    s.enemies = []; s.room.cleared = true; s.players[0].y = 0;
+    s.enemies = []; s.room.cleared = true; s.room.left = 0; s.players[0].y = 0;
     step(s, []);
     assert.equal(s.room.type, next);
   }
@@ -168,4 +168,100 @@ test('Mottenalarm: Tür geht erst nach Ablauf der Zeit auf, auch beim Mitspieler
   assert.ok(s.pickups.some(p => p.kind === 'artifact'));
   assert.ok(rep.state.room.cleared);
   assert.equal(rep.state.room.next, s.room.next);
+});
+
+// ---------------------------------------------------------------- weitere Räume, Endgegner, Sieg
+import { THEMES, WEAPONS, TREASURE, ENEMIES } from '../src/sim/data.js';
+
+test('Schatzkammer: rechtzeitig raus geht, sonst fällt die Tür zu, bis alle Gegner besiegt sind', () => {
+  const early = special('treasure', 2);
+  assert.ok(early.room.cleared);
+  early.players[0].y = 5; step(early, [{}]);
+  assert.equal(early.room.type, 'combat');
+  const chars = ['polster', 'flitzi'], s = special('treasure', 2, { chars }), host = createHost(s), rep = createReplica({ chars, localPid: 1 });
+  host.collect(); rep.apply(host.snapshot());
+  s.players[0].y = 20;                                   // steht halb in der Tür
+  for (let i = 0; i < TREASURE.time; i++) { for (const p of s.players) p.invuln = 99; step(s, []); host.collect(); rep.tick({}); if (i % 3 === 2) rep.apply(host.snapshot()); }
+  assert.ok(!s.room.cleared && !rep.state.room.cleared);
+  assert.ok(s.enemies.length >= 8);
+  assert.deepEqual(rep.state.room.tiles, s.room.tiles);
+  assert.ok(!s.room.tiles.includes(T.DOOR_OPEN));
+  const p = s.players[0], y = p.y;
+  for (let i = 0; i < 10; i++) step(s, [{ my: 1 }]);
+  assert.ok(p.y > y + 5, 'steckt nicht in der Tür fest');
+  s.enemies = []; step(s, []);
+  assert.ok(s.room.cleared);
+});
+
+test('Fließband schiebt stehende Spieler, Mitspieler kennt die Richtung', () => {
+  const chars = ['polster', 'flitzi'], s = special('belt', 5, { chars }), host = createHost(s), rep = createReplica({ chars, localPid: 1 });
+  s.enemies.forEach(e => { e.spawnT = 99999; });
+  s.room.tiles = s.room.tiles.map(t => (t === T.ROCK || t === T.CRATE ? T.FLOOR : t));
+  const p = s.players[0], x = p.x, y = p.y, seen = new Set([s.room.belt]);
+  host.collect(); rep.apply(host.snapshot());
+  for (let i = 0; i < 20; i++) step(s, []);
+  assert.ok(Math.hypot(p.x - x, p.y - y) > 8);
+  for (let i = 0; i < 3000; i++) { step(s, []); host.collect(); rep.tick({}); if (i % 3 === 0) { rep.apply(host.snapshot()); assert.equal(rep.state.room.belt, s.room.belt); } seen.add(s.room.belt); }
+  assert.ok(seen.size >= 3);
+});
+
+test('Kissenschlacht: alle haben dieselbe Waffe und bekommen danach ihre eigene zurück', () => {
+  const s = special('pillow', 9, { chars: ['polster', 'flitzi', 'brummer'] });
+  assert.equal(new Set(s.players.map(p => p.weapon)).size, 1);
+  assert.ok(WEAPONS[s.players[0].weapon].price > 0);
+  s.enemies = []; s.room.cleared = true; s.players[0].y = 0; step(s, []);
+  assert.deepEqual(s.players.map(p => p.weapon), ['pistol', 'twin', 'shotgun']);
+});
+
+test('Doppelgänger: einer je Spieler, mit Figur und Waffe, für jede Waffe lauffähig', () => {
+  const s = special('double', 3, { chars: ['polster', 'brummer'] });
+  assert.deepEqual(s.enemies.map(e => e.dup.weapon), ['pistol', 'shotgun']);
+  const host = createHost(s), rep = createReplica({ chars: ['polster', 'brummer'], localPid: 1 });
+  host.collect(); rep.apply(host.snapshot());
+  for (const e of rep.state.enemies) assert.ok(rep.state.room.doubles[e.id]);
+  for (const id of Object.keys(WEAPONS)) {
+    const q = special('double', 4);
+    q.enemies[0].dup.weapon = id;
+    let shot = false;
+    for (let i = 0; i < 600; i++) { q.players[0].invuln = 99; step(q, []); shot ||= q.bullets.some(b => b.owner === 'e'); }
+    assert.ok(shot, id);
+    assert.ok(Number.isFinite(q.enemies[0].x));
+  }
+});
+
+test('Endgegner aller Ebenen bleiben im Raum und wechseln ihre Angriffe', () => {
+  THEMES.forEach((th, i) => {
+    const s = special('boss', 7, { floor: i + 1 }), modes = new Set();
+    assert.equal(s.enemies[0].kind, th.boss);
+    for (let k = 0; k < 4000; k++) {
+      const p = s.players[0]; p.invuln = 99; p.x = 60 + (k % 360); p.y = 200;
+      if (k === 2000) s.enemies[0].hp = s.enemies[0].maxHp * 0.4;
+      step(s, []);
+      const e = s.enemies.find(q => ENEMIES[q.kind].boss);
+      assert.ok(e.x > TILE && e.x < W - TILE && e.y > TILE && e.y < 16 * TILE, th.boss);
+      modes.add(e.mode);
+    }
+    if (i) assert.ok(modes.size >= 3, [...modes].join());
+  });
+});
+
+test('Nach dem letzten Endgegner ist der Lauf gewonnen, Statistik kommt beim Mitspieler an', () => {
+  const chars = ['polster', 'flitzi'], s = createGame({ seed: 3, chars, floor: THEMES.length }), host = createHost(s), rep = createReplica({ chars, localPid: 1 });
+  s.roomIndex = s.plan.length - 2; s.enemies = []; s.room.cleared = true; s.players[0].y = 0; step(s, []);
+  host.collect(); rep.apply(host.snapshot());
+  assert.equal(s.room.type, 'boss');
+  assert.equal(s.room.next, 'win');
+  s.enemies[0].hp = 1; s.enemies[0].spawnT = 0; s.enemies[0].x = s.players[1].x; s.enemies[0].y = s.players[1].y - 40;
+  for (const p of s.players) p.invuln = 999;
+  for (let i = 0; i < 60 && !s.room.cleared; i++) { step(s, [{}, { aim: -Math.PI / 2, fire: true }]); host.collect(); }
+  assert.ok(s.room.cleared);
+  assert.equal(s.stats.bosses, 1);
+  assert.equal(s.stats.players[1].kills, 1);
+  s.players[0].y = 0; step(s, []); host.collect();
+  assert.equal(s.status, 'won');
+  rep.apply(host.snapshot());
+  assert.equal(rep.state.status, 'won');
+  assert.deepEqual(rep.state.stats, JSON.parse(JSON.stringify(s.stats)));
+  const late = createReplica({ chars, localPid: 1 }); host.resync(); late.apply(host.snapshot());
+  assert.equal(late.state.status, 'won');
 });

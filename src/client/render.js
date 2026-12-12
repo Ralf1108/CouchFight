@@ -22,6 +22,7 @@ const ROOM_HINT = {
 const DOOR_SIGN = {
   normal: { name: 'normaler Raum', color: '#8fd0ff' }, special: { name: 'Spezialraum', color: '#d08bff' },
   shop: { name: 'Händler', color: '#f7d154' }, boss: { name: 'Endgegner', color: '#ff5d73' },
+  win: { name: 'dein Sieg', color: '#9be564' },
 };
 const roomLabel = r => (r.type === 'shop' ? 'Laden' : r.type === 'boss' ? 'Endgegner' : `Raum ${r.nr}/${ROOMS_PER_FLOOR}`);
 const MSG = { nokey: 'Dir fehlt ein Schlüssel', noart: 'Du hast keine Artefakte zum Verkaufen', hpfull: 'Deine Herzen sind voll', poor: 'Zu wenig Münzen' };
@@ -248,7 +249,11 @@ export function createRenderer(canvas) {
       for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, q = k % 2 ? 2.2 : 5.2; ctx.lineTo(Math.cos(a) * q, Math.sin(a) * q); }
       ctx.closePath(); ctx.fill();
     } else if (cls === 'shop') coin(0, 0, 4.4);
-    else {
+    else if (cls === 'win') {                               // Pokal
+      ctx.beginPath(); ctx.moveTo(-3.4, -4.2); ctx.lineTo(3.4, -4.2); ctx.quadraticCurveTo(3.2, 1, 0, 1.4); ctx.quadraticCurveTo(-3.2, 1, -3.4, -4.2); ctx.fill();
+      ctx.fillRect(-0.7, 1, 1.4, 2.2); ctx.fillRect(-2.6, 3, 5.2, 1.4);
+      ctx.lineWidth = 1; circle(-3.6, -2.2, 1.5); ctx.stroke(); circle(3.6, -2.2, 1.5); ctx.stroke();
+    } else {
       circle(0, -1, 4.2); ctx.fill(); ctx.fillRect(-2.4, 1.6, 4.8, 3);
       ctx.fillStyle = '#1a1220'; circle(-1.7, -0.9, 1.2); ctx.fill(); circle(1.7, -0.9, 1.2); ctx.fill();
       ctx.fillRect(-0.9, 2.8, 0.6, 1.8); ctx.fillRect(0.4, 2.8, 0.6, 1.8);
@@ -771,7 +776,7 @@ export function createRenderer(canvas) {
         ax += tw + 4;
       }
     });
-    text(`Ebene ${state.floor} · ${roomLabel(state.room)}`, view.w - 10 - FS_PAD, 8 + u, u * 0.9, '#ffe9a8', 'right');
+    text(`Ebene ${state.floor}/${THEMES.length} · ${roomLabel(state.room)}`, view.w - 10 - FS_PAD, 8 + u, u * 0.9, '#ffe9a8', 'right');
     if (ui.netInfo) text(ui.netInfo, view.w - 10 - FS_PAD, 8 + u * 2.2, u * 0.65, 'rgba(255,255,255,.6)', 'right', 500);
 
     const roomBottom = view.portrait ? HUD_TOP + H * view.scale : view.h;
@@ -838,7 +843,7 @@ export function createRenderer(canvas) {
     const maze = state.room.type === 'maze';
     let off = 0;                                            // Wackelkontakt: 0 = Licht an, 1 = aus
     if (state.room.type === 'flicker') {
-      const k = state.tick % FLICKER.period, blink = Math.floor(state.tick / 5) % 2 * 0.8;
+      const k = state.tick % FLICKER.period, blink = Math.floor(state.tick / 13) % 2 * 0.8;   // unter 3 Blitze je Sekunde, schont Lichtempfindliche
       off = k < FLICKER.light ? 0 : k < FLICKER.dark ? blink : k < FLICKER.back ? 1 : blink;
     }
     const sight = p => { const v = playerStats(p).vision; return maze ? (v ? MAZE.visionFog : MAZE.vision) : off ? Math.min(v || 999, FLICKER.vision) : v; };
@@ -862,6 +867,53 @@ export function createRenderer(canvas) {
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(mask, 0, 0); ctx.restore();
   }
 
+  // Endbildschirm nach Sieg oder Niederlage: Überschrift, Lauf in Zahlen, Tabelle je Spieler
+  const STAT_ROWS = [
+    ['Besiegte Gegner', q => q.kills, 1], ['Schaden', q => Math.round(q.dmg), 1], ['Schüsse', q => q.shots, 0], ['Treffer kassiert', q => q.hits, -1],
+    ['Ausgeknockt', q => q.downs, -1], ['Münzen gesammelt', q => q.coins, 1], ['Artefakte verkauft', q => q.sold, 1],
+  ];
+  function drawEnd(state, ui) {
+    const won = state.status === 'won', t = now(), vw = view.w, vh = view.h;
+    ctx.fillStyle = won ? 'rgba(18,14,34,.93)' : 'rgba(10,6,14,.86)'; ctx.fillRect(0, 0, vw, vh);
+    if (won)                                                // Konfetti
+      for (let i = 0; i < 70; i++) {
+        const sp = 40 + (i * 37) % 60, x = ((i * 97.3) % 100) / 100 * vw + Math.sin(t / 700 + i) * 14, y = ((t / 1000) * sp + i * 53) % (vh + 20) - 10;
+        ctx.save(); ctx.translate(x, y); ctx.rotate(t / 400 + i); ctx.globalAlpha = 0.55;
+        ctx.fillStyle = [...PCOL, '#d08bff', '#ff5d73'][i % 6]; ctx.fillRect(-3, -2, 6, 4); ctx.restore();
+      }
+    const st = state.stats, list = state.players.map((p, i) => ({ p, q: st.players[i] })).filter(o => o.q);
+    const n = Math.max(1, list.length), u = Math.max(9.5, Math.min(19, vh / 26, vw / 27)), rowH = u * 1.55;
+    const total = u * 10.2 + (STAT_ROWS.length + 1) * rowH + u * 2.6;
+    let y = Math.max(u * 1.6, (vh - total) / 2 + u * 1.4);
+    text(won ? 'Geschafft!' : 'Ausgeknockt!', vw / 2, y, u * 2.5, won ? '#f7d154' : '#ff5d73', 'center', 800);
+    y += u * 2.2;
+    const sub = won ? 'Alle Endgegner besiegt – die Wohnung ist sauber!' : `${themeName(state.room.theme)}, Ebene ${state.floor} · ${roomLabel(state.room)}`;
+    text(sub, vw / 2, y, u * 0.95, '#ffffff', 'center');
+    y += u * 1.6;
+    const sec = Math.floor(st.ticks / 60), time = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+    text(`Zeit ${time} · Räume ${st.rooms} · Endgegner ${st.bosses}/${THEMES.length} · Gegner ${st.kills}`, vw / 2, y, u * 0.95, '#ffe9a8', 'center');
+    y += u * 1.1;
+    const labelW = u * 9.6, colW = Math.min(u * 6.5, (vw - 24 - labelW) / n), bw = labelW + colW * n, bx = (vw - bw) / 2;
+    const headH = u * 3.4;
+    ctx.fillStyle = 'rgba(255,255,255,.07)'; rr(bx - 8, y, bw + 16, headH + (STAT_ROWS.length + 1) * rowH + u * 0.5, 10); ctx.fill();
+    list.forEach((o, i) => {
+      const cx = bx + labelW + colW * (i + 0.5), k = u / 9;
+      ctx.save(); ctx.translate(cx, y + headH * 0.56); ctx.scale(k, k); drawHero(0, 0, o.p.char, PCOL[o.p.id % 4], 0.4, t / 16); ctx.restore();
+      if (ui.localPid === o.p.id) { ctx.fillStyle = '#fff'; rr(cx - colW * 0.3, y + headH - 2, colW * 0.6, 2, 1); ctx.fill(); }   // das bin ich
+    });
+    y += headH + rowH * 0.6;
+    const rows = [...STAT_ROWS, ['Verbesserungen', (q, p) => p.upgrades.length, 1]];
+    rows.forEach(([label, get, better], r) => {
+      const vals = list.map(o => get(o.q, o.p)), best = better > 0 ? Math.max(...vals) : Math.min(...vals);
+      if (r % 2) { ctx.fillStyle = 'rgba(255,255,255,.045)'; ctx.fillRect(bx - 8, y - rowH / 2, bw + 16, rowH); }
+      text(label, bx, y, u * 0.95, 'rgba(255,255,255,.85)', 'left', 500);
+      // zu mehreren: der beste Wert je Zeile in Gold
+      vals.forEach((v, i) => text(String(v), bx + labelW + colW * (i + 0.5), y, u, n > 1 && better && v === best && vals.some(w => w !== best) ? '#f7d154' : '#fff', 'center', 700));
+      y += rowH;
+    });
+    text(ui.overText || (ui.touch.enabled ? 'Tippen: zurück zur Auswahl' : 'Enter / Klick / (A): zurück zur Auswahl'), vw / 2, Math.min(vh - u * 0.9, y + u * 1.3), u * 0.95, '#ffe9a8', 'center');
+  }
+
   function draw(state, ui) {
     updateCamera(state, ui);
     const d = view.dpr;
@@ -883,14 +935,7 @@ export function createRenderer(canvas) {
     drawTooltips(state, ui);
     drawHud(state, ui);
     drawTouch(ui, state);
-    if (state.status === 'gameover') {
-      ctx.fillStyle = 'rgba(10,6,14,.72)'; ctx.fillRect(0, 0, view.w, view.h);
-      const u = Math.min(view.w / 9, 54);
-      text('Ausgeknockt!', view.w / 2, view.h * 0.36, u, '#ff5d73', 'center', 800);
-      const s = Math.max(12, u * 0.36);
-      text(`Ebene ${state.floor}, ${roomLabel(state.room)} · ${state.stats.kills} Gegner besiegt`, view.w / 2, view.h * 0.36 + u * 1.1, s, '#fff', 'center');
-      text(ui.overText || (ui.touch.enabled ? 'Tippen: zurück zur Auswahl' : 'Enter / Klick / (A): zurück zur Auswahl'), view.w / 2, view.h * 0.36 + u * 1.1 + s * 2, s, '#ffe9a8', 'center');
-    }
+    if (state.status !== 'playing') drawEnd(state, ui);
   }
 
   // Auswahl. main.js gibt vor, was zu sehen ist:

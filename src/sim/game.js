@@ -2,7 +2,7 @@
 //   createGame({seed, players})  -> state (reines JSON, serialisierbar)
 //   step(state, inputs)          -> ein fester Tick (1/60 s); inputs[i] gehört zu players[i]
 // state.events enthält die Ereignisse des letzten Ticks (für Partikel, Ton, Meldungen).
-import { TILE, COLS, ROWS, W, H, T, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, CHARACTERS, MAZE, SWARM, TREASURE, BELT, isRun, themeFor } from './data.js';
+import { TILE, COLS, ROWS, W, H, T, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, CHARACTERS, MAZE, SWARM, TREASURE, BELT, isRun, themeFor, THEMES } from './data.js';
 import { playerStats, sellValue, priceFor, teamStats } from './stats.js';
 import { rand, randInt, pick } from './rng.js';
 import { generateRoom, SPAWN, distField, tileIndex, tileCenter, doorPos, runPool, planFloor, roomNumber, beltDir } from './level.js';
@@ -19,7 +19,11 @@ export function createGame({ seed = 1, players = 1, chars = null, floor = 1 } = 
     tick: 0, seed, rng: seed | 0, nextId: 1,
     floor: Math.max(1, floor | 0), roomIndex: 0, status: 'playing', overTick: 0,
     room: null, players: [], enemies: [], bullets: [], pickups: [], props: [], hazards: [], events: [],
-    stats: { kills: 0, rooms: 0 },
+    stats: {
+      kills: 0, rooms: 0, bosses: 0, ticks: 0,
+      // je Spieler: Siege, Schaden, Schüsse, kassierte Treffer, ausgeknockt, Münzen, verkaufte Artefakte
+      players: chars.map(() => ({ kills: 0, dmg: 0, shots: 0, hits: 0, downs: 0, coins: 0, sold: 0 })),
+    },
   };
   s.plan = planFloor(s.seed, s.floor);
   chars.forEach((c, i) => s.players.push(newPlayer(i, c)));
@@ -42,7 +46,14 @@ export function removePlayer(s, pid) {
   if (!p || p.gone) return;
   p.gone = true;
   if (p.alive) { p.alive = false; p.hp = 0; s.events.push({ t: 'pdie', pid: p.id, x: p.x, y: p.y }); }
-  if (s.status === 'playing' && !s.players.some(q => q.alive)) { s.status = 'gameover'; s.overTick = s.tick; s.events.push({ t: 'gameover' }); }
+  if (s.status === 'playing' && !s.players.some(q => q.alive)) endRun(s, 'gameover');
+}
+
+// Ende des Laufs: 'gameover' oder 'won'. Das Ereignis trägt die Statistik auch zu den Mitspielern.
+function endRun(s, status) {
+  s.status = status; s.overTick = s.tick; s.stats.ticks = s.tick;
+  for (const q of s.stats.players) q.dmg = Math.round(q.dmg);
+  s.events.push({ t: status, stats: s.stats });
 }
 
 // Nächstes Objekt, mit dem der Spieler interagieren kann (auch vom Renderer für Tooltips genutzt)
@@ -69,7 +80,7 @@ function enterRoom(s) {
   const g = generateRoom(s);
   const run = isRun(g.type), at = g.spawn || SPAWN;
   s.room = { type: g.type, theme: g.theme, tiles: g.tiles, cleared: g.type === 'shop' || g.type === 'treasure' || run, guaranteed: g.guaranteed,
-    nr: roomNumber(s.plan, s.roomIndex), next: s.plan[s.roomIndex + 1] || planFloor(s.seed, s.floor + 1)[0], left: g.left || 0 };
+    nr: roomNumber(s.plan, s.roomIndex), next: s.plan[s.roomIndex + 1] || (s.floor >= THEMES.length ? 'win' : planFloor(s.seed, s.floor + 1)[0]), left: g.left || 0 };
   if (g.type === 'swarm') s.room.spawnT = 60;
   if (g.type === 'belt') Object.assign(s.room, { belt: randInt(s, 0, 3), beltT: BELT.every });
   if (g.weapon) { s.room.weapon = g.weapon; for (const p of s.players) { p.kept = p.weapon; p.weapon = g.weapon; } }
@@ -207,6 +218,7 @@ function updatePlayer(s, p, raw) {
   const w = WEAPONS[p.weapon];
   if (inp.fire && p.cooldown <= 0 && p.dashT <= 0) {
     shoot(s, p, w);
+    s.stats.players[p.id].shots++;
     p.cooldown = Math.round(w.rate / st.fireRate);
     p.burstLeft = (w.burst || 1) - 1; p.burstT = 4;      // Salve: die restlichen Schüsse folgen von selbst
   } else if (p.burstLeft > 0 && --p.burstT <= 0) {
@@ -279,6 +291,7 @@ function interact(s, p, it) {
       if (!p.artifacts.length) return msg('noart');
       const sum = sellValue(p);
       s.events.push({ t: 'sell', pid: p.id, count: p.artifacts.length, coins: sum, x: pr.x, y: pr.y });
+      s.stats.players[p.id].sold += p.artifacts.length;
       p.coins += sum; p.artifacts = [];
     }
     return;
@@ -335,12 +348,12 @@ function hurtPlayer(s, p, dmg) {
     s.events.push({ t: 'shield', pid: p.id, x: p.x, y: p.y });
     return true;
   }
-  p.hp -= dmg;
+  p.hp -= dmg; s.stats.players[p.id].hits++;
   s.events.push({ t: 'hurt', pid: p.id, x: p.x, y: p.y });
   if (p.hp <= 0) {
-    p.hp = 0; p.alive = false;
+    p.hp = 0; p.alive = false; s.stats.players[p.id].downs++;
     s.events.push({ t: 'pdie', pid: p.id, x: p.x, y: p.y });
-    if (!s.players.some(q => q.alive)) { s.status = 'gameover'; s.overTick = s.tick; s.events.push({ t: 'gameover' }); }
+    if (!s.players.some(q => q.alive)) endRun(s, 'gameover');
   }
   return true;
 }
@@ -380,8 +393,11 @@ function pushEnemy(e, dx, dy, k) {
 // pid: Spieler, dem der Treffer gehört (für den Herzdieb)
 function damageEnemy(s, e, dmg, pid) {
   if (e.dead) return;
+  const own = s.stats.players[pid];
+  if (own) own.dmg += Math.min(dmg, e.hp);
   e.hp -= dmg; e.flash = 6;
   if (e.hp > 0) return;
+  if (own) own.kills++;
   killEnemy(s, e, false);
   const p = s.players[pid];
   if (!p || !p.alive) return;
@@ -412,6 +428,7 @@ function killEnemy(s, e, noLoot) {
   if (noLoot || e.summoned) return;
   for (let i = randInt(s, def.coins[0], def.coins[1]); i > 0; i--) drop(s, 'coin', e.x, e.y);
   if (def.boss) {
+    s.stats.bosses++;
     drop(s, 'upgrade', e.x, e.y, { ref: pick(s, Object.keys(UPGRADES)) });
     drop(s, 'artifact', e.x, e.y, { ref: randomArtifact(s) });
     drop(s, 'heart', e.x, e.y); drop(s, 'heart', e.x, e.y);
@@ -974,7 +991,7 @@ function updatePickups(s) {
       if (pk.kind === 'heart' && p.hp >= st.maxHp) continue;
       const dx = p.x - pk.x, dy = p.y - pk.y, d = Math.hypot(dx, dy) || 1;
       if (d < p.r + 5) {
-        if (pk.kind === 'coin') p.coins++;
+        if (pk.kind === 'coin') { p.coins++; s.stats.players[p.id].coins++; }
         else if (pk.kind === 'heart') p.hp++;
         else p.keys++;
         pk.dead = true;
@@ -1013,6 +1030,7 @@ export function step(s, inputs = []) {
   }
   if (advance && s.status === 'playing') {
     if (isRun(s.room.type) || (s.room.type === 'treasure' && s.room.left > 0)) s.stats.rooms++;
+    if (s.room.next === 'win') { endRun(s, 'won'); return s; }
     s.roomIndex++;
     if (s.roomIndex >= s.plan.length) { s.roomIndex = 0; s.floor++; s.plan = planFloor(s.seed, s.floor); }
     enterRoom(s);

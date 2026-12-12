@@ -46,6 +46,7 @@ export function createHost(state) {
   function resync() {
     pend.events.push(roomEvent());
     for (const p of state.players) pend.events.push(invEvent(p));
+    if (state.status !== 'playing') pend.events.push({ t: state.status, stats: state.stats });
     pickSig = '';
   }
 

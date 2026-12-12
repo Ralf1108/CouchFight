@@ -44,8 +44,10 @@ URL-Parameter zum Prüfen:
 | `?weapon=rocket` | Startwaffe im lokalen Spiel (Kennungen in `WEAPONS`, `data.js`) |
 | `?up=extra,ram` | Verbesserungen zum Start (Kennungen in `UPGRADES`) |
 | `?shop=1` | startet das lokale Spiel beim Händler, mit 200 Münzen |
-| `?maze=1`, `?lava=1`, `?ice=1`, `?swarm=1` | startet das lokale Spiel in diesem Spezialraum (auch mit `demo`, `floor`) |
-| `?floor=2` | startet in dieser Ebene (2 = Küche) |
+| `?maze=1`, `lava`, `ice`, `swarm`, `treasure`, `belt`, `pillow`, `flicker`, `double` | startet das lokale Spiel in diesem Spezialraum (auch mit `demo`, `floor`) |
+| `?boss=1` | startet beim Endgegner der Ebene (mit `floor`) |
+| `?win=1` | geht (nach `ff`) durch die letzte Tür und zeigt den Siegbildschirm |
+| `?floor=2` | startet in dieser Ebene (1 Wohnzimmer, 2 Küche, 3 Badezimmer, 4 Keller) |
 | `?char=brummer` | Figur im Demo-Modus (`polster`, `flitzi`, `brummer`, `kraemer`) |
 | `?lobby=3` | füllt so viele Plätze der Auswahl vor (nur zum Ansehen) |
 | `?mp=1` | geht sofort in den Mehrspieler-Raum |
@@ -65,9 +67,10 @@ msedge --headless=new --window-size=1280,720 --virtual-time-budget=3000 \
 - Headless-Edge hat eine Mindestfensterbreite von etwa 500 px. Für Handygrößen `shots/frame.html` benutzen
   (lädt das Spiel in einem iframe fester Größe: `?w=390&h=844&u=<url-kodierte Parameter>`).
 - `shots/` ist Arbeitsordner und nicht im Repo. Die Bilder fürs README liegen in `docs/screenshots/`:
-  `auswahl` (`?lobby=4`, 1280×560), `wohnzimmer` (`?demo=1&seed=95&ff=2752`),
-  `laden` (`?demo=1&seed=1&char=kraemer&shop=1`), `kueche-boss` (`?demo=1&seed=2&floor=2&char=brummer&ff=4416`),
-  `labyrinth` (`?demo=1&seed=10&maze=1&ff=330`), `lava` (`?demo=1&seed=8&lava=1&ff=200`).
+  `auswahl` (`?lobby=4`, 1280×560), `wohnzimmer` (`?demo=1&seed=12&ff=2850`),
+  `laden` (`?demo=1&seed=1&char=kraemer&shop=1`), `bad-boss` (`?demo=1&seed=1&floor=3&char=brummer&boss=1&ff=168`),
+  `labyrinth` (`?demo=1&seed=10&maze=1&ff=330`), `lava` (`?demo=1&seed=8&lava=1&ff=200`),
+  `sieg` (Testseite `shots/end.html`: vier Bots spielen Seed 5 bis zum Sieg; einfacher geht es mit `?demo=1&ff=2000&win=1`).
   Ändert sich die Spiellogik, verschieben sich diese Zeitpunkte.
 
 ### Mehrspieler prüfen

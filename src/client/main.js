@@ -78,7 +78,8 @@ function startLocal() {
   }
   // ?shop=1: gleich beim Händler, mit Münzen und vor einer Waffe. ?maze=1, ?lava=1 usw.: gleich in den Spezialraum
   const skipTo = type => {
-    state.plan[1] = type; state.roomIndex = 0; state.enemies = []; state.room.cleared = true; state.room.left = 0; state.players[0].y = 0;
+    if (type === 'boss') state.plan = ['combat', type]; else state.plan[1] = type;
+    state.roomIndex = 0; state.enemies = []; state.room.cleared = true; state.room.left = 0; state.players[0].y = 0;
     step(state, []);
   };
   const special = [...SPECIALS, 'boss'].find(t => params.has(t));   // ?boss=1 mit ?floor=3: direkt zum Endgegner
@@ -229,7 +230,7 @@ function tickGame() {
   }
   renderer.onEvents(state.events);
   audio.onEvents(state.events);
-  if (state.events.some(e => e.t === 'gameover')) overAt = renderer.now();
+  if (state.events.some(e => e.t === 'gameover' || e.t === 'won')) overAt = renderer.now();
 }
 
 // ---------------------------------------------------------------- Menü
@@ -276,7 +277,7 @@ function onlineAct(a) {
 
 function gameAct(a) {
   if (a.act === 'back') return net.role ? leaveOnline() : (mode = 'lobby');
-  if (state.status !== 'gameover' || renderer.now() - overAt < 1200 || (a.act !== 'join' && a.act !== 'tap')) return;
+  if (state.status === 'playing' || renderer.now() - overAt < 1200 || (a.act !== 'join' && a.act !== 'tap')) return;
   if (!net.role) { if (devices.some(d => keyOf(d) === keyOf(a.dev))) mode = 'lobby'; }
   else if (net.role === 'host') endNetGame('');
 }
@@ -355,6 +356,8 @@ if (params.has('mp')) {
     if (i === 90) renderer.reset();            // nur die Effekte der letzten 1,5 s zeigen
     if (i < 90) renderer.onEvents(state.events);
   }
+  // ?win=1: danach durch die letzte Tür, zeigt den Siegbildschirm
+  if (params.has('win') && state.status === 'playing') { state.room.cleared = true; state.room.next = 'win'; state.players[0].y = 0; step(state, []); }
 }
 // ?lobby=3 füllt drei Plätze vor (nur zum Prüfen der Auswahl-Ansicht)
 if (params.has('lobby'))

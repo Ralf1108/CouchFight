@@ -17,7 +17,7 @@ export function createReplica({ chars, localPid }) {
     replica: true, tick: 0, seed: 0, rng: 1, nextId: 1, floor: 1, roomIndex: 0, status: 'playing', overTick: 0,
     room: { type: 'combat', theme: 'living', tiles: new Array(COLS * ROWS).fill(T.WALL), cleared: false, guaranteed: [], nr: 1, next: 'combat', left: 0 },
     players: chars.map((c, i) => newPlayer(i, c)),
-    enemies: [], bullets: [], pickups: [], props: [], hazards: [], events: [], stats: { kills: 0, rooms: 0 },
+    enemies: [], bullets: [], pickups: [], props: [], hazards: [], events: [], stats: { kills: 0, rooms: 0, bosses: 0, ticks: 0, players: [] },
   };
   let seq = 0, unacked = [], incoming = [], ackedDash = false;
   let gotRoom = false, jump = true, mismatch = 0;
@@ -45,8 +45,8 @@ export function createReplica({ chars, localPid }) {
       const p = s.players[e.pid];
       if (p) { p.artifacts = e.artifacts; p.upgrades = e.upgrades; }
       return;
-    } else if (e.t === 'gameover') {
-      s.status = 'gameover';
+    } else if (e.t === 'gameover' || e.t === 'won') {
+      s.status = e.t; s.stats = e.stats;
     } else if (e.t === 'dash' && e.pid === localPid) return; // hat die Vorhersage schon gezeigt
     incoming.push(e);
   }
