@@ -8,14 +8,20 @@ export const T = { FLOOR: 0, WALL: 1, ROCK: 2, CRATE: 3, DOOR: 4, DOOR_OPEN: 5, 
 // Eine Ebene: drei Räume (normal oder spezial), dann der Boss. Der Laden liegt zufällig dazwischen.
 // Die Folge würfelt planFloor() in level.js.
 export const ROOMS_PER_FLOOR = 3;
-export const SPECIALS = ['maze', 'lava', 'ice', 'swarm'];
-export const SECOND_SPECIAL = 0.35;                      // Chance auf einen zweiten Spezialraum ab Ebene 2
+export const SPECIALS = ['maze', 'lava', 'ice', 'swarm', 'treasure', 'belt', 'pillow', 'flicker', 'double'];
+export const SECOND_SPECIAL = 0.5;                       // Chance auf einen zweiten Spezialraum ab Ebene 2
 export const isRun = type => type === 'maze' || type === 'lava';   // Ausgang offen, Gegner kommen laufend nach
 // Was die Tür anzeigt: normal, special, shop oder boss
 export const roomClass = type => (type === 'combat' ? 'normal' : SPECIALS.includes(type) ? 'special' : type);
 
 // Mottenalarm: so lange überleben (Ticks)
 export const SWARM = { time: 1500, every: 48, everyMin: 26, maxAlive: 12, coins: 8 };
+// Schatzkammer: so lange regnet es Münzen und die Tür ist offen. Danach sitzt man mit Gegnern fest.
+export const TREASURE = { time: 900, every: 28 };
+// Fließband: Schub je Tick und Zeit bis zum Richtungswechsel
+export const BELT = { push: 0.7, every: 360 };
+// Wackelkontakt: Ablauf des Lichts in Ticks (hell, flackern, dunkel, flackern) und Sicht im Dunkeln
+export const FLICKER = { period: 420, light: 230, dark: 270, back: 400, vision: 62 };
 
 // Labyrinth und Lava: Zeiten in Ticks. Gegner kommen immer nach, nur die ersten lootKills lassen Beute fallen.
 export const MAZE = {
@@ -159,6 +165,7 @@ export const ENEMIES = {
   popper:   { name: 'Popcornmais',    hp: 6,   speed: 1.6,  r: 6,  coins: [1, 3] },
   boss:     { name: 'Wollmaus-König', hp: 140, speed: 0.35, r: 16, coins: [15, 18], boss: true },
   toaster:  { name: 'Toaster-Tyrann', hp: 190, speed: 0.3,  r: 17, coins: [18, 22], boss: true },
+  double:   { name: 'Doppelgänger',   hp: 26,  speed: 1,    r: 6,  coins: [8, 10] },
 };
 
 export const SHOP_PRICES = { heart: 8, key: 10 };

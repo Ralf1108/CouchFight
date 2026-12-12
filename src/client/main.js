@@ -76,7 +76,7 @@ function startLocal() {
     const st = playerStats(p);
     p.hp = st.maxHp; p.shield = st.shield;
   }
-  // ?shop=1: gleich beim Händler, mit Münzen und vor einer Waffe. ?maze=1, ?lava=1, ?ice=1, ?swarm=1: gleich in den Spezialraum
+  // ?shop=1: gleich beim Händler, mit Münzen und vor einer Waffe. ?maze=1, ?lava=1 usw.: gleich in den Spezialraum
   const skipTo = type => {
     state.plan[1] = type; state.roomIndex = 0; state.enemies = []; state.room.cleared = true; state.room.left = 0; state.players[0].y = 0;
     step(state, []);

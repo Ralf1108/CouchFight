@@ -25,7 +25,7 @@ export function createReplica({ chars, localPid }) {
   function applyEvent(e) {
     if (e.t === 'room') {
       s.floor = e.floor; s.roomIndex = e.index;
-      s.room = { type: e.type, theme: e.theme, tiles: Array.from(e.tiles, Number), cleared: !!e.cleared, guaranteed: [], nr: e.nr, next: e.next, left: e.left };
+      s.room = { type: e.type, theme: e.theme, tiles: Array.from(e.tiles, Number), cleared: !!e.cleared, guaranteed: [], nr: e.nr, next: e.next, left: e.left, belt: e.belt, weapon: e.weapon, doubles: e.doubles };
       s.props = e.props.map(p => ({ ...p }));
       s.enemies = []; s.bullets = []; s.pickups = []; s.hazards = [];
       gotRoom = true; jump = true;                          // neue Startplätze: nicht hingleiten, sondern springen
@@ -34,6 +34,11 @@ export function createReplica({ chars, localPid }) {
     } else if (e.t === 'clear') {
       s.room.cleared = true;
       s.room.tiles = s.room.tiles.map(t => (t === T.DOOR ? T.DOOR_OPEN : t));
+    } else if (e.t === 'lock') {                            // Schatzkammer fällt zu
+      s.room.cleared = false; s.room.left = 0;
+      s.room.tiles = s.room.tiles.map(t => (t === T.DOOR_OPEN ? T.DOOR : t));
+    } else if (e.t === 'belt') {
+      s.room.belt = e.v;
     } else if (e.t === 'chest') {
       for (const pr of s.props) if (pr.kind === 'chest' && Math.hypot(pr.x - e.x, pr.y - e.y) < 4) pr.open = true;
     } else if (e.t === 'inv') {

@@ -1,17 +1,22 @@
 // Darstellung: liest den Spielzustand nur, verändert ihn nie.
 import { FS_PAD } from './input.js';
-import { TILE, COLS, ROWS, W, H, T, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, ROOMS_PER_FLOOR, CHARACTERS, THEMES, MAZE, roomClass } from '../sim/data.js';
+import { TILE, COLS, ROWS, W, H, T, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, ROOMS_PER_FLOOR, CHARACTERS, THEMES, MAZE, FLICKER, roomClass } from '../sim/data.js';
 import { playerStats, findInteractable, sellValue, priceFor } from '../sim/game.js';
 import { weaponStats } from '../sim/stats.js';
-import { doorPos } from '../sim/level.js';
+import { doorPos, beltDir } from '../sim/level.js';
 
 const PCOL = ['#ff8a5b', '#5bc0ff', '#9be564', '#f7d154'];
-const ROOM_NAME = { combat: 'Kampfraum', shop: 'Trödelladen', boss: 'Endgegner', maze: 'Labyrinth', lava: 'Der Boden ist Lava', ice: 'Rutschpartie', swarm: 'Mottenalarm' };
+const ROOM_NAME = { combat: 'Kampfraum', shop: 'Trödelladen', boss: 'Endgegner', maze: 'Labyrinth', lava: 'Der Boden ist Lava', ice: 'Rutschpartie', swarm: 'Mottenalarm',
+  treasure: 'Schatzkammer', belt: 'Fließband', pillow: 'Kissenschlacht', flicker: 'Wackelkontakt', double: 'Doppelgänger' };
 const ROOM_HINT = {
   maze: 'Finde im Dunkeln den Ausgang auf der rechten Seite. Es kommen immer neue Gegner!',
   lava: 'Zum Ausgang nach rechts! Bleib auf den Inseln – mit dem Sprint kommst du über die Lava.',
   ice: 'Frisch gewischt: Hier rutschen alle Spieler. Besiege alle Gegner!',
   swarm: 'Halte durch, bis die Zeit abgelaufen ist!',
+  treasure: 'Münzregen! Geh durch die Tür, bevor sie zufällt – sonst sitzt du mit Gegnern fest.',
+  belt: 'Der Boden schiebt dich und die Gegner, und er wechselt die Richtung.',
+  flicker: 'Das Licht geht immer wieder aus. Merk dir, wo die Gegner stehen!',
+  double: 'Besiege die Kopie von dir. Sie schießt mit deiner Waffe!',
 };
 // Türschild: was hinter der Tür wartet
 const DOOR_SIGN = {
@@ -101,7 +106,10 @@ export function createRenderer(canvas) {
           break;
         case 'room': toast(`${themeName(e.theme)} (Ebene ${e.floor}) · ${ROOM_NAME[e.type]}`, '#ffe9a8');
           if (ROOM_HINT[e.type]) toast(ROOM_HINT[e.type], '#ffb3a8');
+          if (e.weapon) toast(`Alle kämpfen hier mit: ${WEAPONS[e.weapon].name} – ${WEAPONS[e.weapon].desc}`, '#ffb3a8');
           break;
+        case 'lock': toast('Zu gierig! Die Tür ist zu – besiege alle Gegner.', '#ff5d73'); shake = 10; break;
+        case 'belt': toast('Das Fließband wechselt die Richtung', '#8fd0ff'); break;
         case 'newheart': toast('Irgendwo ist ein Herz aufgetaucht', '#ff9aa8'); break;
         case 'drain': burst(e.x, e.y - 6, 5, '#d9a8ff', 1, 1.5, 18); break;
         case 'msg': toast(MSG[e.code] || e.code, '#ffb3a8'); break;
@@ -261,6 +269,17 @@ export function createRenderer(canvas) {
         if (side) ctx.fillRect(x - TILE * 1.2, y, TILE * 2.2, TILE + 0.5); else ctx.fillRect(x, y, TILE + 0.5, TILE * 2.2);
       }
     }
+    if (state.room.type === 'belt') {                       // Pfeile laufen in Schubrichtung
+      ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+      for (let r = 1; r < ROWS - 1; r++) for (let c = 1; c < COLS - 1; c++) {
+        if (t[r * COLS + c] !== T.FLOOR) continue;
+        const x = (c + 0.5) * TILE, y = (r + 0.5) * TILE, b = beltDir(state.room, x, y), k = (c * b.x + r * b.y - state.tick / 14) % 3;
+        ctx.fillStyle = 'rgba(20,24,34,.42)'; ctx.fillRect(c * TILE, r * TILE, TILE + 0.5, TILE + 0.5);
+        ctx.strokeStyle = `rgba(247,209,84,${0.14 + 0.4 * Math.max(0, 1 - Math.abs(((k + 3) % 3) - 1))})`;
+        ctx.beginPath(); ctx.moveTo(x - b.x * 2 + b.y * 4, y - b.y * 2 + b.x * 4); ctx.lineTo(x + b.x * 2, y + b.y * 2);
+        ctx.lineTo(x - b.x * 2 - b.y * 4, y - b.y * 2 - b.x * 4); ctx.stroke();
+      }
+    }
     if (state.room.cleared) {                               // Pfeil zur Tür
       const b = Math.sin(state.tick / 10) * 2, door = doorPos(t);
       ctx.save(); ctx.translate(door.x, door.y); if (door.side) ctx.rotate(Math.PI / 2);
@@ -346,7 +365,7 @@ export function createRenderer(canvas) {
       }
   }
 
-  function drawEnemy(e, tick) {
+  function drawEnemy(e, tick, room) {
     if (e.spawnT > 0) {                                     // Ankündigung, wo gleich ein Gegner erscheint
       const k = Math.max(0, 1 - e.spawnT / 50);
       ctx.strokeStyle = `rgba(255,93,115,${0.4 + k * 0.5})`; ctx.lineWidth = 1;
@@ -365,7 +384,11 @@ export function createRenderer(canvas) {
       eyes(x, y - 0.5, 1.6, 1.1);
       return;
     }
-    shadow(x, y + r * 0.9, r * 1.1);
+    const dup = e.kind === 'double' && room.doubles && room.doubles[e.id & 0xFFFF];
+    if (dup) {                                              // dunkle Kopie eines Spielers mit glühendem Rand
+      ctx.strokeStyle = `${PCOL[dup.pid % 4]}b0`; ctx.lineWidth = 1.4; circle(x, y, r + 5 + wob * 0.6); ctx.stroke();
+      drawHero(x, y, dup.char, white ? '#fff' : '#4a3d5c', Math.atan2(e.dy, e.dx), tick, { moving: true, dash: e.mode === 'charge' });
+    } else shadow(x, y + r * 0.9, r * 1.1);
     if (e.kind === 'crawler' || e.kind === 'boss') {        // Staubmaus / Wollmaus-König: flauschiger Ball
       const boss = e.kind === 'boss', rage = boss && e.hp < e.maxHp / 2;
       ctx.fillStyle = white ? '#fff' : boss ? (rage ? '#8b5a7a' : '#6f6a86') : '#a9a4b8';
@@ -697,9 +720,9 @@ export function createRenderer(canvas) {
     if (ui.netInfo) text(ui.netInfo, view.w - 10 - FS_PAD, 8 + u * 2.2, u * 0.65, 'rgba(255,255,255,.6)', 'right', 500);
 
     const roomBottom = view.portrait ? HUD_TOP + H * view.scale : view.h;
-    if (state.room.left > 0) {                               // Mottenalarm: Restzeit
-      const sec = Math.ceil(state.room.left / 60), ty = worldToScreen(0, TILE * 2.6).y;
-      text(`Noch ${sec} s`, view.w / 2, ty, u * 1.7, sec <= 5 ? '#9be564' : '#ffffff', 'center', 800);
+    if (state.room.left > 0) {                               // Restzeit: Mottenalarm und Schatzkammer
+      const trap = state.room.type === 'treasure', sec = Math.ceil(state.room.left / 60), ty = worldToScreen(0, TILE * 2.6).y;
+      text(trap ? `Tür schließt in ${sec} s` : `Noch ${sec} s`, view.w / 2, ty, u * (trap ? 1.4 : 1.7), sec > 5 ? '#ffffff' : trap ? '#ff5d73' : '#9be564', 'center', 800);
     }
     const boss = state.enemies.find(e => ENEMIES[e.kind].boss);
     if (boss) {
@@ -758,12 +781,17 @@ export function createRenderer(canvas) {
     const me = ui.localPid != null ? state.players[ui.localPid] : null;
     const list = me ? (me.alive ? [me] : []) : state.players.filter(p => p.alive);
     const maze = state.room.type === 'maze';
-    const sight = p => { const v = playerStats(p).vision; return maze ? (v ? MAZE.visionFog : MAZE.vision) : v; };
+    let off = 0;                                            // Wackelkontakt: 0 = Licht an, 1 = aus
+    if (state.room.type === 'flicker') {
+      const k = state.tick % FLICKER.period, blink = Math.floor(state.tick / 5) % 2 * 0.8;
+      off = k < FLICKER.light ? 0 : k < FLICKER.dark ? blink : k < FLICKER.back ? 1 : blink;
+    }
+    const sight = p => { const v = playerStats(p).vision; return maze ? (v ? MAZE.visionFog : MAZE.vision) : off ? Math.min(v || 999, FLICKER.vision) : v; };
     if (!list.some(sight)) return;
     const d = view.dpr;
     mctx.setTransform(1, 0, 0, 1, 0, 0); mctx.globalCompositeOperation = 'source-over';
     mctx.clearRect(0, 0, mask.width, mask.height);
-    mctx.fillStyle = maze ? 'rgb(8,5,14)' : 'rgba(8,5,14,.86)'; mctx.fillRect(0, 0, mask.width, mask.height);
+    mctx.fillStyle = maze ? 'rgb(8,5,14)' : `rgba(8,5,14,${list.some(p => playerStats(p).vision) ? Math.max(0.86, off) : off * 0.98})`; mctx.fillRect(0, 0, mask.width, mask.height);
     mctx.globalCompositeOperation = 'destination-out';
     const lights = list.map(p => ({ x: p.x, y: p.y, v: sight(p) || 150, a: 1 }));
     if (maze) {
@@ -791,7 +819,7 @@ export function createRenderer(canvas) {
     for (const pr of state.props) drawProp(pr, state.tick);
     for (const hz of state.hazards) drawHazard(hz);
     for (const pk of state.pickups) drawPickup(pk, state.tick);
-    for (const e of state.enemies) { drawEnemy(e, state.tick); drawEnemyStatus(e, state.tick); }
+    for (const e of state.enemies) { drawEnemy(e, state.tick, state.room); drawEnemyStatus(e, state.tick); }
     for (const p of state.players) drawPlayer(p, state.tick);
     drawBullets(state);
     drawParticles();

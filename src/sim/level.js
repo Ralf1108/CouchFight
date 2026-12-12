@@ -1,6 +1,6 @@
 // Prozedurale Raum-Erzeugung. Liefert nur Beschreibungen (Kacheln + Spawn-Listen),
 // die game.js dann in den Spielzustand einbaut.
-import { TILE, COLS, ROWS, W, H, T, WEAPONS, UPGRADES, SHOP_PRICES, ENEMIES, MAZE, SWARM, ROOMS_PER_FLOOR, SPECIALS, SECOND_SPECIAL, themeFor } from './data.js';
+import { TILE, COLS, ROWS, W, H, T, WEAPONS, UPGRADES, SHOP_PRICES, ENEMIES, MAZE, SWARM, TREASURE, ROOMS_PER_FLOOR, SPECIALS, SECOND_SPECIAL, themeFor } from './data.js';
 import { teamStats } from './stats.js';
 import { rand, randInt, pick } from './rng.js';
 
@@ -208,6 +208,13 @@ function takeSpot(s, spots) {
   return spots.splice(i, 1)[0];
 }
 
+// Fließband: Schubrichtung an dieser Stelle. room.belt: 0/1 waagerechte Bahnen, 2/3 senkrechte, jeweils abwechselnd.
+export function beltDir(room, x, y) {
+  const v = room.belt, along = v < 2, lane = Math.floor(((along ? y : x) / TILE - 1) / (along ? 3 : 4));
+  const d = (lane + v) % 2 ? -1 : 1;
+  return along ? { x: d, y: 0 } : { x: 0, y: d };
+}
+
 export function generateRoom(s) {
   const type = s.plan[s.roomIndex];
   const theme = themeFor(s.floor);
@@ -235,13 +242,21 @@ export function generateRoom(s) {
     return room;
   }
 
+  if (type === 'treasure') {
+    room.tiles = baseTiles();
+    room.left = TREASURE.time;
+    const free = freeSpots(room.tiles, reachable(room.tiles), 60);
+    for (let k = 0; k < 8; k++) room.pickups.push({ kind: 'coin', ...takeSpot(s, free) });
+    return room;
+  }
+
   // Kampf-/Bossraum: so lange würfeln, bis Tür erreichbar und der Raum nicht zerstückelt ist
   let tiles, seen;
   for (let attempt = 0; attempt < 20; attempt++) {
     tiles = baseTiles();
     if (attempt < 19) {
-      if (type === 'combat') scatter(s, tiles, randInt(s, 3, 6), randInt(s, 4, 9));
-      else if (type === 'ice') scatter(s, tiles, randInt(s, 2, 3), randInt(s, 3, 6));
+      if (type === 'combat' || type === 'pillow' || type === 'flicker') scatter(s, tiles, randInt(s, 3, 6), randInt(s, 4, 9));
+      else if (type !== 'boss') scatter(s, tiles, randInt(s, 2, 3), randInt(s, 3, 6));
       else for (const [c, r] of theme.bossRocks) tiles[idx(c, r)] = T.ROCK;
     }
     seen = reachable(tiles);
@@ -257,6 +272,14 @@ export function generateRoom(s) {
     return room;
   }
 
+  if (type === 'double') {                               // je Spieler eine Kopie mit seiner Figur und Waffe
+    const ps = s.players.filter(p => !p.gone);
+    ps.forEach((p, i) => room.enemies.push({ kind: 'double', x: W / 2 + (i - (ps.length - 1) / 2) * 60, y: 1.55 * TILE, extra: { dup: { pid: p.id, char: p.char, weapon: p.weapon } } }));
+    room.guaranteed = ['upgrade'];
+    return room;
+  }
+  if (type === 'pillow') room.weapon = pick(s, Object.keys(WEAPONS).filter(id => WEAPONS[id].price > 0));
+
   const nth = roomNumber(s.plan, s.roomIndex), depth = [0, 1, 3][nth - 1] ?? 3;
   const first = s.floor === 1 ? s.plan.slice(0, s.roomIndex).filter(t => t === 'combat').length : -1;   // wievielter Kampfraum des Laufs
   // Gegnerauswahl des Themas: leichte sofort, die mittleren ab Raum 2, die schweren in Raum 3
@@ -271,8 +294,8 @@ export function generateRoom(s) {
   }
   // Der allererste Raum zeigt garantiert Artefakt + Schlüssel, der zweite Kampfraum eine Truhe
   if (first === 0 && type === 'combat') room.guaranteed = ['artifact', 'key'];
-  else if (rand(s) < 0.5) room.guaranteed = ['artifact'];
-  if (((first === 1 && type === 'combat') || type === 'ice' || rand(s) < 0.4) && spots.length) {
+  else if (type === 'pillow' || rand(s) < 0.5) room.guaranteed = ['artifact'];
+  if (type !== 'pillow' && ((first === 1 && type === 'combat') || type === 'ice' || rand(s) < 0.4) && spots.length) {
     const p = takeSpot(s, spots);
     room.props.push({ kind: 'chest', x: p.x, y: p.y, open: false });
   }

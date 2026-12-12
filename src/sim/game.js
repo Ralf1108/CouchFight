@@ -2,10 +2,10 @@
 //   createGame({seed, players})  -> state (reines JSON, serialisierbar)
 //   step(state, inputs)          -> ein fester Tick (1/60 s); inputs[i] gehört zu players[i]
 // state.events enthält die Ereignisse des letzten Ticks (für Partikel, Ton, Meldungen).
-import { TILE, COLS, ROWS, W, H, T, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, CHARACTERS, MAZE, SWARM, isRun, themeFor } from './data.js';
+import { TILE, COLS, ROWS, W, H, T, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, CHARACTERS, MAZE, SWARM, TREASURE, BELT, isRun, themeFor } from './data.js';
 import { playerStats, sellValue, priceFor, teamStats } from './stats.js';
 import { rand, randInt, pick } from './rng.js';
-import { generateRoom, SPAWN, distField, tileIndex, tileCenter, doorPos, runPool, planFloor, roomNumber } from './level.js';
+import { generateRoom, SPAWN, distField, tileIndex, tileCenter, doorPos, runPool, planFloor, roomNumber, beltDir } from './level.js';
 
 const PLAYER_SPEED = 1.7, DASH_SPEED = 5, DASH_TICKS = 9, DASH_CD = 55, INVULN = 60;
 const INTERACT_RANGE = 22;
@@ -32,7 +32,7 @@ export function newPlayer(i, c) {
   return {
     id: i, char, x: 0, y: 0, vx: 0, vy: 0, r: 6, hp: def.hp, alive: true, gone: false, aim: -Math.PI / 2, moving: false,
     weapon: def.weapon, cooldown: 0, burstLeft: 0, burstT: 0, dashT: 0, dashCd: 0, dashDx: 0, dashDy: 0, invuln: 0,
-    coins: 0, keys: def.keys || 0, artifacts: [], upgrades: [], shield: 0, leechN: 0, ramHit: [], prevDash: false, prevInteract: false,
+    coins: 0, keys: def.keys || 0, artifacts: [], upgrades: [], shield: 0, leechN: 0, ramHit: [], prevDash: false, prevInteract: false, kept: null,
   };
 }
 
@@ -65,14 +65,20 @@ export function findInteractable(s, p) {
 // ---------------------------------------------------------------- Räume
 
 function enterRoom(s) {
+  for (const p of s.players) if (p.kept) { p.weapon = p.kept; p.kept = null; }   // nach der Kissenschlacht: eigene Waffe zurück
   const g = generateRoom(s);
   const run = isRun(g.type), at = g.spawn || SPAWN;
-  s.room = { type: g.type, theme: g.theme, tiles: g.tiles, cleared: g.type === 'shop' || run, guaranteed: g.guaranteed,
+  s.room = { type: g.type, theme: g.theme, tiles: g.tiles, cleared: g.type === 'shop' || g.type === 'treasure' || run, guaranteed: g.guaranteed,
     nr: roomNumber(s.plan, s.roomIndex), next: s.plan[s.roomIndex + 1] || planFloor(s.seed, s.floor + 1)[0], left: g.left || 0 };
   if (g.type === 'swarm') s.room.spawnT = 60;
+  if (g.type === 'belt') Object.assign(s.room, { belt: randInt(s, 0, 3), beltT: BELT.every });
+  if (g.weapon) { s.room.weapon = g.weapon; for (const p of s.players) { p.kept = p.weapon; p.weapon = g.weapon; } }
   if (run) Object.assign(s.room, { spawnT: MAZE.spawnEvery, heartT: MAZE.heartEvery, hearts: 0, spawned: 0 });
   s.enemies = []; s.bullets = []; s.pickups = []; s.props = []; s.hazards = [];
-  for (const e of g.enemies) spawnEnemy(s, e.kind, e.x, e.y);
+  for (const q of g.enemies) {
+    const e = spawnEnemy(s, q.kind, q.x, q.y, q.extra);
+    if (e.dup) (s.room.doubles ||= {})[e.id & 0xFFFF] = e.dup;   // Aussehen für Renderer und Mitspieler
+  }
   for (const p of g.props) s.props.push({ id: s.nextId++, ...p });
   for (const p of g.pickups) s.pickups.push({ id: s.nextId++, vx: 0, vy: 0, ...p });
   if (s.room.cleared) openDoor(s);
@@ -84,7 +90,7 @@ function enterRoom(s) {
     p.invuln = INVULN; p.dashT = 0; p.cooldown = 0; p.burstLeft = 0; p.vx = 0; p.vy = 0;
     p.shield = playerStats(p).shield; p.ramHit = [];          // Kissenpanzer lädt je Raum neu
   });
-  s.events.push({ t: 'room', type: g.type, theme: g.theme, floor: s.floor, index: s.roomIndex, nr: s.room.nr });
+  s.events.push({ t: 'room', type: g.type, theme: g.theme, floor: s.floor, index: s.roomIndex, nr: s.room.nr, weapon: s.room.weapon });
 }
 
 function openDoor(s) {
@@ -169,6 +175,7 @@ export function movePlayer(s, p, raw) {
     p.vx += (inp.mx * PLAYER_SPEED * st.speed - p.vx) * k;
     p.vy += (inp.my * PLAYER_SPEED * st.speed - p.vy) * k;
     moveCircle(s, p, p.vx, p.vy, false);
+    if (s.room.type === 'belt') { const b = beltDir(s.room, p.x, p.y); moveCircle(s, p, b.x * BELT.push, b.y * BELT.push, false); }
   }
   p.moving = Math.hypot(inp.mx, inp.my) > 0.1;
   p.prevDash = inp.dash;
@@ -400,7 +407,7 @@ function killEnemy(s, e, noLoot) {
   const remaining = s.enemies.filter(x => !x.dead).length;
   if (g.length && remaining < g.length) {
     const kind = g.pop();
-    drop(s, kind, e.x, e.y, kind === 'artifact' ? { ref: randomArtifact(s) } : {});
+    drop(s, kind, e.x, e.y, kind === 'artifact' ? { ref: randomArtifact(s) } : kind === 'upgrade' ? { ref: pick(s, Object.keys(UPGRADES)) } : {});
   }
   if (noLoot || e.summoned) return;
   for (let i = randInt(s, def.coins[0], def.coins[1]); i > 0; i--) drop(s, 'coin', e.x, e.y);
@@ -492,6 +499,50 @@ function updateSwarm(s) {
   }
 }
 
+// Schatzkammer: Münzregen bei offener Tür. Wer zu lange bleibt, wird mit Gegnern eingeschlossen.
+function updateTreasure(s) {
+  const r = s.room;
+  if (r.type !== 'treasure' || r.left <= 0) return;
+  if (--r.left > 0) {
+    if (r.left % TREASURE.every === 0) drop(s, 'coin', TILE * (2 + rand(s) * (COLS - 4)), TILE * (2.5 + rand(s) * (ROWS - 5)), {}, true);
+    return;
+  }
+  r.cleared = false;
+  r.tiles = r.tiles.map(t => (t === T.DOOR_OPEN ? T.DOOR : t));
+  for (const p of s.players) if (p.y < TILE + p.r) p.y = TILE + p.r + 0.5;   // niemand bleibt in der Tür stecken
+  s.events.push({ t: 'lock' });
+  const pool = themeFor(s.floor).pool.flat(), alive = s.players.filter(p => p.alive);
+  let n = 6 + s.floor * 2 + (alive.length - 1) * 2;
+  for (let k = 0; k < 200 && n > 0; k++) {
+    const x = TILE * (2 + rand(s) * (COLS - 4)), y = TILE * (2.5 + rand(s) * (ROWS - 5));
+    if (alive.some(p => Math.hypot(p.x - x, p.y - y) < 70)) continue;
+    spawnEnemy(s, pick(s, pool), x, y, { summoned: true });
+    n--;
+  }
+}
+
+// Fließband: Richtung wechselt regelmäßig
+function updateBelt(s) {
+  const r = s.room;
+  if (r.type !== 'belt' || --r.beltT > 0) return;
+  r.beltT = BELT.every; r.belt = (r.belt + randInt(s, 1, 3)) % 4;
+  s.events.push({ t: 'belt', v: r.belt });
+}
+
+// Der Doppelgänger schießt das Muster seiner Waffe, mit langsameren Kugeln
+function doubleShot(s, e, aim) {
+  const w = WEAPONS[e.dup.weapon], n = Math.min(w.count, 6), v = Math.max(1.2, Math.min(1.9, w.speed * 0.4));
+  const wild = (rand(s) - 0.5) * 0.5;                      // er zielt nicht perfekt
+  for (let i = 0; i < n; i++) {
+    let a = aim + wild;
+    if (w.ring || w.orbit) a += (i / n) * 6.2832;
+    else if (w.angles) a += w.angles[i % w.angles.length];
+    else if (n > 1) a += ((i + 0.5) / n - 0.5) * Math.max(0.25, w.spread);
+    enemyShot(s, e, a, v);
+  }
+  s.events.push({ t: 'eshot', x: e.x, y: e.y });
+}
+
 // Labyrinth und Lava: laufend neue Gegner, ab und zu ein Herz
 function updateRun(s) {
   const r = s.room;
@@ -557,6 +608,7 @@ function updateEnemies(s) {
     const slow = e.slowT > 0 ? (def.boss ? 0.8 : 0.45) : 1;      // festgeklebt
     const sp = def.speed * slow, fly = !!def.flying;
     e.phase += 0.12;
+    if (s.room.type === 'belt' && !fly) { const b = beltDir(s.room, e.x, e.y); moveCircle(s, e, b.x * BELT.push, b.y * BELT.push, fly); }
 
     if (e.kind === 'crawler' || e.kind === 'crumb') {
       const wob = Math.sin(e.phase) * 0.5;
@@ -587,6 +639,29 @@ function updateEnemies(s) {
         const hit = moveCircle(s, e, e.dx * 3 * slow, e.dy * 3 * slow, fly);
         if (--e.t <= 0 || hit) { e.mode = 'idle'; e.cd = 70; }
       }
+    } else if (e.kind === 'double') {                    // kämpft wie ein Spieler: Abstand halten, schießen, sprinten
+      if (e.t > 0) { e.t--; e.mode = 'charge'; moveCircle(s, e, e.kdx * 4, e.kdy * 4, fly); }
+      else {
+        e.mode = 'idle';
+        const see = clearWay(s, e.x, e.y, tg.x, tg.y, 2, false);
+        if (!see || d > 135) chase(s, e, dx, dy, sp);
+        else {
+          const k = d < 75 ? -0.8 : 0, hit = moveCircle(s, e, (dx * k - dy * e.strafe) * sp, (dy * k + dx * e.strafe) * sp, fly);
+          if (hit ? rand(s) < 0.1 : rand(s) < 0.01) e.strafe = -e.strafe;
+        }
+        if (--e.cd2 <= 0) {                                // Sprint zur Seite
+          e.cd2 = randInt(s, 130, 220); e.t = 9;
+          e.kdx = -dy * e.strafe; e.kdy = dx * e.strafe;
+        }
+        if (--e.cd <= 0 && see) {
+          const w = WEAPONS[e.dup.weapon];
+          doubleShot(s, e, Math.atan2(dy, dx));
+          e.salvo = e.salvo > 0 ? e.salvo - 1 : Math.min(3, w.burst || 1) - 1;
+          const many = s.enemies.filter(q => q.dup && !q.dead).length;   // mehrere Kopien schießen seltener
+          e.cd = e.salvo > 0 ? 8 : Math.round(Math.max(75, Math.min(140, w.rate * 3)) * (1 + 0.45 * (many - 1)));
+        }
+      }
+      e.dx = dx; e.dy = dy;
     } else if (e.kind === 'splitter') {
       chase(s, e, dx, dy, sp);
     } else if (e.kind === 'popper') {                    // hüpft ruckartig, platzt regelmäßig in sechs Körner
@@ -853,6 +928,8 @@ export function step(s, inputs = []) {
   for (const p of s.players) if (updatePlayer(s, p, inputs[p.id])) advance = true;
   updateRun(s);
   updateSwarm(s);
+  updateTreasure(s);
+  updateBelt(s);
   updateEnemies(s);
   updateBullets(s);
   updateHazards(s);
@@ -867,7 +944,7 @@ export function step(s, inputs = []) {
     s.events.push({ t: 'clear', type: s.room.type, next: s.room.next });
   }
   if (advance && s.status === 'playing') {
-    if (isRun(s.room.type)) s.stats.rooms++;
+    if (isRun(s.room.type) || (s.room.type === 'treasure' && s.room.left > 0)) s.stats.rooms++;
     s.roomIndex++;
     if (s.roomIndex >= s.plan.length) { s.roomIndex = 0; s.floor++; s.plan = planFloor(s.seed, s.floor); }
     enterRoom(s);
