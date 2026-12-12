@@ -64,7 +64,7 @@ msedge --headless=new --window-size=1280,720 --virtual-time-budget=3000 \
   (lädt das Spiel in einem iframe fester Größe: `?w=390&h=844&u=<url-kodierte Parameter>`).
 - `shots/` ist Arbeitsordner und nicht im Repo. Die Bilder fürs README liegen in `docs/screenshots/`:
   `auswahl` (`?lobby=4`, 1280×560), `wohnzimmer` (`?demo=1&seed=9&ff=1000`),
-  `laden` (`?demo=1&seed=9&char=kraemer&ff=1955`), `kueche-boss` (`?demo=1&seed=6&floor=2&char=brummer&ff=4700`).
+  `laden` (`?demo=1&seed=1&char=kraemer&ff=1815`), `kueche-boss` (`?demo=1&seed=50&floor=2&char=brummer&ff=4014`).
   Ändert sich die Spiellogik, verschieben sich diese Zeitpunkte.
 
 ### Mehrspieler prüfen
