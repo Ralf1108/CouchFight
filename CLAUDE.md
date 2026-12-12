@@ -41,6 +41,8 @@ URL-Parameter zum Prüfen:
 | `?demo=1` | ein Bot spielt Spieler 1 |
 | `?ff=1500` | spult im Demo-Modus so viele Ticks vor (60 Ticks = 1 s) |
 | `?touch=1` | erzwingt die Touch-Bedienung am Desktop |
+| `?weapon=rocket` | Startwaffe im lokalen Spiel (Kennungen in `WEAPONS`, `data.js`) |
+| `?up=extra,ram` | Verbesserungen zum Start (Kennungen in `UPGRADES`) |
 | `?floor=2` | startet in dieser Ebene (2 = Küche) |
 | `?char=brummer` | Figur im Demo-Modus (`polster`, `flitzi`, `brummer`, `kraemer`) |
 | `?lobby=3` | füllt so viele Plätze der Auswahl vor (nur zum Ansehen) |
@@ -62,7 +64,7 @@ msedge --headless=new --window-size=1280,720 --virtual-time-budget=3000 \
   (lädt das Spiel in einem iframe fester Größe: `?w=390&h=844&u=<url-kodierte Parameter>`).
 - `shots/` ist Arbeitsordner und nicht im Repo. Die Bilder fürs README liegen in `docs/screenshots/`:
   `auswahl` (`?lobby=4`, 1280×560), `wohnzimmer` (`?demo=1&seed=9&ff=1000`),
-  `laden` (`?demo=1&seed=9&char=kraemer&ff=1900`), `kueche-boss` (`?demo=1&seed=6&floor=2&char=brummer&ff=4700`).
+  `laden` (`?demo=1&seed=9&char=kraemer&ff=1955`), `kueche-boss` (`?demo=1&seed=6&floor=2&char=brummer&ff=4700`).
   Ändert sich die Spiellogik, verschieben sich diese Zeitpunkte.
 
 ### Mehrspieler prüfen

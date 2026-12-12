@@ -89,8 +89,9 @@ Tick 5 Bytes: Laufrichtung (2), Zielwinkel (2), Tasten (1).
 
 **Geschosse stehen nicht im Schnappschuss.** Ein Schuss ist eine Nachricht aus Ort, Winkel und einem
 16-Bit-Zufallswert. `spawnShot()` baut daraus beim Host und bei jedem Mitspieler dieselben Geschosse – auch
-die zehn Kugeln der Konfettikanone kosten so nur 12 Bytes. Danach fliegen sie bei jedem selbst
+die zwölf Schnipsel der Konfettikanone kosten so nur 12 Bytes. Danach fliegen sie bei jedem selbst
 (`updateBullets()` mit `state.replica`); der Host meldet nur, welches Geschoss getroffen hat.
+Zerplatzt ein Geschoss (Eierwerfer), meldet der Host die Splitter als eigenen Schuss.
 
 Gemessen im Test mit Bots: Der Host sendet bei zwei Spielern rund 2,6 kB/s, bei vier Spielern rund 9 kB/s
 (gezählt je Empfänger), ein Mitspieler rund 0,5 kB/s.

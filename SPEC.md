@@ -115,6 +115,33 @@ eigene Reichweite (der Raum ist 480 Einheiten breit); am Ende der Reichweite ver
 | Wellenreiter | 2,5 | 18 | 300 | fliegt in Schlangenlinie, durchschlägt einen Gegner | 40 |
 | Spürnase | 1,5 | 17 | 320 | lenkt auf den nächsten Gegner (bis 150 Einheiten) | 45 |
 | Bumerang-Bügel | 2,5 | 44 | 150 | fliegt hin und zurück, trifft auf beiden Wegen | 40 |
+| Tackerkanone | 5 × 1,1 | 40 | 130 | Salve aus fünf schnellen Klammern | 35 |
+| Konfettikanone | 12 × 1,1 | 42 | 95 | Breite Wolke aus zwölf Schnipseln | 35 |
+| Silvesterrakete | 7 | 62 | 300 | Startet träge, wird schnell, großer Knall | 55 |
+| Reißzweckenmine | 8 | 48 | 50 | Bleibt liegen und explodiert bei Berührung | 45 |
+| Klebespritze | 1,6 | 16 | 200 | Getroffene Gegner kleben fest und werden langsam | 40 |
+| Chilistreuer | 4 × 0,6 | 22 | 100 | Getroffene Gegner brennen drei Sekunden | 40 |
+| Steckdosenblitz | 1,8 | 20 | 150 | Springt auf zwei weitere Gegner über | 50 |
+| Bratpfanne | 6 | 28 | 34 | Schlag aus nächster Nähe, schleudert Gegner weg | 35 |
+| Schlüsselbund | 3 × 3 | 130 | 32 | Drei Schlüssel kreisen um dich | 45 |
+| Eierwerfer | 2,5 | 36 | 170 | Zerplatzt in sechs Splitter | 45 |
+| Doppelföhn | 2 × 2,2 | 15 | 140 | Schießt gleichzeitig nach vorn und hinten | 35 |
+| Megafon | 2,5 | 32 | 160 | Schallwelle wächst und schiebt Gegner zurück | 45 |
+| Laserpointer | 1,1 | 7 | 450 | Schnell, genau und fast durch den ganzen Raum | 50 |
+| Tellerwurf | 3 | 32 | 420 | Fliegt durch Gegner und prallt dreimal ab | 45 |
+
+Wirkungen im Einzelnen:
+
+- **Kleben** (Klebespritze): zwei Sekunden auf 45 % Tempo, Bosse auf 80 %.
+- **Brennen** (Chilistreuer): drei Sekunden lang alle 20 Ticks 0,6 Schaden. Neue Treffer verlängern, stapeln nicht.
+- **Blitz** (Steckdosenblitz): springt bis zu zweimal über, je höchstens 75 Einheiten weit, mit 70 % Schaden.
+- **Rückstoß** (Bratpfanne, Megafon, Rempler): schiebt normale Gegner weg, Bosse bleiben stehen.
+- **Reißzweckenmine:** liegt sechs Sekunden, dann explodiert sie auch ohne Berührung (Umkreis 36).
+- **Silvesterrakete:** explodiert im Umkreis von 34 und lenkt leicht nach.
+- **Schlüsselbund:** Reichweite ist der Abstand zum Spieler. Die Schlüssel fliegen über Möbel hinweg und treffen
+  denselben Gegner alle 24 Ticks erneut.
+- **Eierwerfer:** sechs Splitter mit je 1,2 Schaden und 48 Reichweite, bei Treffer, Wand oder am Ende des Flugs.
+- **Tellerwurf:** nach jedem Abprall kann er dieselben Gegner noch einmal treffen.
 
 ## Artefakte
 
@@ -163,7 +190,7 @@ Ein Boss hinterlässt viele Münzen, eine Verbesserung, ein Artefakt und zwei He
 ## Laden
 
 Der dritte Raum jeder Ebene. Keine Gegner, die Tür ist offen. Der Trödler kauft Artefakte. Im Angebot:
-eine zufällige Waffe, eine zufällige Verbesserung, ein Herz (8 Münzen) und ein Schlüssel (10 Münzen).
+zwei verschiedene Waffen, zwei verschiedene Verbesserungen, ein Herz (8 Münzen) und ein Schlüssel (10 Münzen).
 
 | Verbesserung | Wirkung | Preis |
 |---|---|---|
@@ -172,6 +199,16 @@ eine zufällige Waffe, eine zufällige Verbesserung, ein Herz (8 Münzen) und ei
 | Scharfschliff | +25 % Schaden | 30 |
 | Schnellfinger | +20 % Feuerrate | 30 |
 | Zusatzherz | +1 maximales Herz, sofort gefüllt | 35 |
+| Zweitlauf | Jeder Schuss hat ein Geschoss mehr | 45 |
+| Herzdieb | Alle 15 Siege heilst du ein Herz | 40 |
+| Magnetgürtel | Beute fliegt aus der 2,5-fachen Entfernung zu dir | 20 |
+| Kissenpanzer | Fängt in jedem Raum einen Treffer ab | 40 |
+| Rempler | Dein Sprint verletzt Gegner und stößt sie weg | 30 |
+
+Verbesserungen gelten bis zum Ende des Laufs und lassen sich mehrfach sammeln. Der Kissenpanzer lädt beim
+Betreten eines Raums neu; ein heller Ring zeigt, dass er bereit ist. Der Herzdieb zählt Siege auch weiter,
+solange alle Herzen voll sind, und heilt dann beim nächsten Sieg nach einem Treffer. Der Rempler macht 5 Schaden
+(mal Schadens-Faktor) und trifft jeden Gegner einmal je Sprint.
 
 ## Gegner
 

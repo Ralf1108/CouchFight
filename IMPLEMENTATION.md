@@ -39,6 +39,7 @@ src/client/           Browser-Seite
   ticker.js           Worker-Takt, damit ein Netzspiel im Hintergrund weiterläuft
 test/sim.test.js      Tests der Spiellogik
 test/net.test.js      Tests des Mehrspielers ohne Relay
+test/weapons.test.js  Wirkungen der Waffen und Verbesserungen, Flug bei Host und Mitspieler gleich
 server.js             statischer Entwicklungs-Server
 .github/workflows/    Test + Veröffentlichung auf GitHub Pages
 docs/screenshots/     Bilder fürs README
@@ -155,6 +156,14 @@ Meldung, und jeder Mitspieler baut dieselben Geschosse. Die Lebensdauer ergibt s
 | `explode` | Flächenschaden | `explode()` bei Treffer, Wand oder Ende |
 | `wave` | Schlangenlinie | seitlicher Versatz mit Kosinus über das Alter |
 | `homing` | lenkt | dreht je Tick um höchstens diesen Winkel zum nächsten Gegner |
+| `angles` | feste Richtungen | Winkel relativ zum Ziel, z. B. vorn und hinten |
+| `jitter` | ungleiches Tempo | Tempo je Kugel aus dem Zufallswert des Schusses |
+| `accel`, `drag` | schneller / langsamer | Faktor auf die Geschwindigkeit je Tick; dazu `life` als feste Flugzeit |
+| `grow` | wächst | Radius nimmt je Tick zu |
+| `orbit` | kreist um den Spieler | Ort folgt aus Winkel und Spieler, keine Wandkollision |
+| `split` | zerplatzt | `splitBullet()` feuert die genannte Waffe als eigenen Schuss (Waffe mit `part: true`) |
+| `slow`, `burn`, `knock` | Wirkung am Gegner | `slowT`, `burnT`, `kx/ky` am Gegner, abgearbeitet in `updateEnemies()` |
+| `chain` | Blitz | `hitEnemy()` sucht den jeweils nächsten Gegner, Ereignis `zap` |
 | `boom` | kommt zurück | doppelte Lebensdauer; ab der Hälfte oder an der Wand Kurs auf den Werfer |
 
 ### Gegner

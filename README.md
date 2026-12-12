@@ -14,8 +14,9 @@ langsamer laufen, weniger Schaden, eingeschränkte Sicht. Der Trödler im Laden 
 Wer gierig sammelt, kämpft geschwächt bis zum nächsten Laden. Wer nichts nimmt, kann sich dort nichts leisten.
 
 - **4 Figuren** mit eigenen Startwerten: Polster, Flitzi, Brummer, Krämer
-- **14 Waffen** mit eigener Reichweite und Schussart – Salve, Durchschuss, Bumerang, zielsuchend, Flammenstrahl …
-- **17 Artefakte**, 5 Verbesserungen, Truhen mit Glück oder Pech
+- **28 Waffen** mit eigener Reichweite und Schussart – Bumerang, Flammenstrahl, Blitzketten, Minen, kreisende
+  Schlüssel, Kleber, Bratpfanne …
+- **17 Artefakte**, 10 Verbesserungen, Truhen mit Glück oder Pech
 - **2 Themen** mit eigenen Gegnern und Endgegner: Wohnzimmer (Wollmaus-König) und Küche (Toaster-Tyrann)
 - Räume werden zufällig erzeugt, jede Runde ist anders
 - Läuft am Rechner und am Handy, hoch wie quer
