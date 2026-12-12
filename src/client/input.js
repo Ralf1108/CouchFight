@@ -131,7 +131,7 @@ export function createInput(canvas, { forceTouch = false } = {}) {
 
 // ---------------------------------------------------------------- Vollbild
 
-// Absichtlich keine eigene Datei: Eine Datei namens fullscreen.js wurde in Firefox mobil nicht geladen, und
+// Absichtlich keine eigene Datei: uBlock Origin hat fullscreen.js in Firefox mobil gesperrt, und
 // fehlt ein einziges Modul, startet das ganze Spiel nicht.
 // Vollbild-Knopf oben rechts. Ein echtes HTML-Element und kein gezeichneter Knopf: Browser erlauben Vollbild
 // nur direkt aus einem Klick oder Tipp heraus, die Canvas-Eingaben werden aber erst im nächsten Bild ausgewertet.

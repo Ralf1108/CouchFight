@@ -274,9 +274,9 @@ Fehlt der Ordner trotzdem, holt `loadFailed()` in `index.html` die Startseite am
 hilft auch das nicht, erscheint eine Meldung statt einer leeren Seite. Sie nennt die Module, die sich nicht laden
 lassen (`findMissing()`) – so fällt auf, wenn ein Werbeblocker eine Datei sperrt.
 
-Der Vollbild-Code lag früher in `fullscreen.js`. In einem Firefox mobil wurde genau diese Datei nicht geladen
-(`NS_ERROR_ABORT`), obwohl der Server sie auslieferte; das Spiel blieb leer. Die Ursache im Browser ist nicht
-geklärt, vermutet wird eine Erweiterung. Neue Module deshalb nicht nach Werbung, Tracking oder Vollbild benennen.
+Der Vollbild-Code lag früher in `fullscreen.js`. In Firefox mobil sperrte die Erweiterung uBlock Origin diese Datei
+(`NS_ERROR_ABORT` in der Konsole), und das Spiel blieb leer. Welche Filterregel griff, ist nicht bekannt. Neue Module
+deshalb nicht nach Werbung, Tracking oder Vollbild benennen.
 
 ## Mehrspieler online
 

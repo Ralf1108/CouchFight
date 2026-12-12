@@ -86,6 +86,8 @@ msedge --headless=new --window-size=1280,720 --virtual-time-budget=3000 \
   „GitHub Actions" gewählt sein.
 - Auf der Seite liegt der Code unter `v-<Commit>/src/` (gegen gemischte Stände im Browser-Cache). Den Einstieg
   `./src/client/main.js` in `index.html` nicht umbenennen, ohne die Action anzupassen.
+- Dateinamen unter `src/` unverfänglich halten (nichts mit Werbung, Tracking, Vollbild): uBlock Origin hat
+  `fullscreen.js` gesperrt, und ohne ein Modul startet das ganze Spiel nicht.
 - Alle Pfade im Spiel sind relativ, damit es unter `/CouchFight/` läuft. Keine externen Dateien oder Schriften.
 
 ## Bekannte Grenzen
