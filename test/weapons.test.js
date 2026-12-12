@@ -29,7 +29,7 @@ test('Auswahl: 28 Waffen, 10 Verbesserungen, alle beschrieben', () => {
 test('Laden bietet vier verschiedene Waffen und vier verschiedene Verbesserungen', () => {
   for (let seed = 1; seed < 30; seed++) {
     const s = createGame({ seed });
-    s.roomIndex = 1; s.enemies = []; s.room.cleared = true; s.players[0].y = 5;
+    s.plan[1] = 'shop'; s.enemies = []; s.room.cleared = true; s.players[0].y = 5;
     step(s, [{}]);
     assert.equal(s.room.type, 'shop');
     for (const kind of ['weapon', 'upgrade']) {

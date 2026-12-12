@@ -15,7 +15,7 @@ const newer = (a, b) => { const d = (a - b) & 0xFFFF; return d > 0 && d < 0x8000
 export function createReplica({ chars, localPid }) {
   const s = {
     replica: true, tick: 0, seed: 0, rng: 1, nextId: 1, floor: 1, roomIndex: 0, status: 'playing', overTick: 0,
-    room: { type: 'combat', theme: 'living', tiles: new Array(COLS * ROWS).fill(T.WALL), cleared: false, guaranteed: [] },
+    room: { type: 'combat', theme: 'living', tiles: new Array(COLS * ROWS).fill(T.WALL), cleared: false, guaranteed: [], nr: 1, next: 'combat', left: 0 },
     players: chars.map((c, i) => newPlayer(i, c)),
     enemies: [], bullets: [], pickups: [], props: [], hazards: [], events: [], stats: { kills: 0, rooms: 0 },
   };
@@ -25,7 +25,7 @@ export function createReplica({ chars, localPid }) {
   function applyEvent(e) {
     if (e.t === 'room') {
       s.floor = e.floor; s.roomIndex = e.index;
-      s.room = { type: e.type, theme: e.theme, tiles: Array.from(e.tiles, Number), cleared: !!e.cleared, guaranteed: [] };
+      s.room = { type: e.type, theme: e.theme, tiles: Array.from(e.tiles, Number), cleared: !!e.cleared, guaranteed: [], nr: e.nr, next: e.next, left: e.left };
       s.props = e.props.map(p => ({ ...p }));
       s.enemies = []; s.bullets = []; s.pickups = []; s.hazards = [];
       gotRoom = true; jump = true;                          // neue Startplätze: nicht hingleiten, sondern springen
@@ -142,6 +142,7 @@ export function createReplica({ chars, localPid }) {
     }
     for (const p of s.pickups) if (p.tx !== undefined) { p.x += (p.tx - p.x) * SMOOTH; p.y += (p.ty - p.y) * SMOOTH; }
     for (const h of s.hazards) if (h.t > 1) h.t--;
+    if (s.room.left > 0 && s.status === 'playing') s.room.left--;   // Uhr des Mottenalarms
     updateBullets(s);
     s.bullets = s.bullets.filter(b => !b.dead);
     return { seq, inp };

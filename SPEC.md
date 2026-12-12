@@ -20,11 +20,21 @@ Grafik und Räume sind eigene: Sofakissen-Helden räumen eine Wohnung auf.
 1. **Auswahl.** Jedes Eingabegerät tritt mit einem Tastendruck bei, bis zu vier Spieler. Jeder Platz ist eine
    Karte mit der gewählten Figur. Figur wechseln: A/D oder Pfeiltasten, Steuerkreuz oder Stick am Gamepad,
    Tippen/Klicken auf die linke oder rechte Kartenhälfte. Start: Enter, (A) oder der Start-Knopf.
-2. **Ebene.** Eine Ebene besteht aus sechs Räumen in fester Reihenfolge:
-   Kampf, Kampf, Laden, Labyrinth, Kampf, Boss.
+2. **Ebene.** Eine Ebene besteht aus drei Räumen und dem Endgegner. Einer der drei ist ein **Spezialraum**
+   (siehe unten), ab Ebene 2 mit 35 % Chance auch zwei; die übrigen sind normale Kampfräume. Der Laden liegt
+   zufällig nach dem ersten, zweiten oder dritten Raum, genau einmal je Ebene, und zählt nicht als Raum.
+   Der allererste Raum eines Laufs ist immer ein Kampfraum.
 3. **Raum.** Gegner erscheinen mit knapp einer Sekunde Vorwarnung (roter Kreis). Die Tür oben in der Mitte
-   öffnet sich, wenn kein Gegner mehr lebt (Ausnahme: das Labyrinth, siehe unten). Wer durchläuft, nimmt alle Spieler mit; liegen gebliebene
+   öffnet sich, wenn kein Gegner mehr lebt (Ausnahmen: siehe Spezialräume). Das Schild auf der
+   Tür zeigt schon vorher, was dahinter liegt. Wer durchläuft, nimmt alle Spieler mit; liegen gebliebene
    Beute verfällt.
+   | Schild | Farbe | Dahinter |
+   |---|---|---|
+   | gekreuzte Schwerter | blau | normaler Kampfraum |
+   | Stern | lila | Spezialraum |
+   | Münze | gelb | Händler |
+   | Totenkopf | rot | Endgegner |
+
 4. **Nach dem Boss** beginnt die nächste Ebene mit dem nächsten **Thema** (siehe unten). Gegner haben je
    Ebene 35 % mehr Leben, je Raum kommen zwei Gegner dazu.
 5. **Ende.** Sind alle Spieler ausgeknockt, ist die Runde vorbei und es geht zurück zur Auswahl.
@@ -40,8 +50,8 @@ beginnt die Reihe von vorn (mit stärkeren Gegnern).
 | 1, 3, 5 … | Wohnzimmer | Parkett, Hocker, Kartons | Staubmaus, Knallmotte, Stachelkaktus, Saugrobo | Wollmaus-König |
 | 2, 4, 6 … | Küche | Fliesen, Kochtöpfe, Mehlsäcke | Teigkrümel, Teigklops, Knallmotte, Popcornmais, Saugrobo | Toaster-Tyrann |
 
-Je Thema gilt: die leichten Gegner kommen sofort, die mittleren ab dem zweiten Raum, die schweren im letzten
-Kampfraum. Ab Ebene 3 sind alle von Anfang an dabei.
+Je Thema gilt: die leichten Gegner kommen sofort, die mittleren ab dem zweiten Raum, die schweren im dritten
+Raum. Ab Ebene 3 sind alle von Anfang an dabei.
 
 ## Figuren
 
@@ -189,7 +199,7 @@ Ein Boss hinterlässt viele Münzen, eine Verbesserung, ein Artefakt und zwei He
 
 ## Laden
 
-Der dritte Raum jeder Ebene. Keine Gegner, die Tür ist offen. Der Trödler kauft Artefakte. Im Angebot:
+Kommt einmal je Ebene an zufälliger Stelle zwischen den Räumen. Keine Gegner, die Tür ist offen. Der Trödler kauft Artefakte. Im Angebot:
 vier verschiedene Waffen, vier verschiedene Verbesserungen, ein Herz (8 Münzen) und ein Schlüssel (10 Münzen).
 
 | Verbesserung | Wirkung | Preis |
@@ -210,11 +220,35 @@ Betreten eines Raums neu; ein heller Ring zeigt, dass er bereit ist. Der Herzdie
 solange alle Herzen voll sind, und heilt dann beim nächsten Sieg nach einem Treffer. Der Rempler macht 5 Schaden
 (mal Schadens-Faktor) und trifft jeden Gegner einmal je Sprint.
 
-## Labyrinth
+## Spezialräume
 
-Der vierte Raum jeder Ebene, gleich nach dem Laden. Ziel ist nicht, alle Gegner zu besiegen, sondern
-durchzukommen: Start ist links, der Ausgang liegt in der rechten Wand und ist von Anfang an offen. Erreicht
-ihn ein Spieler, geht es für alle weiter.
+Vier Arten. Jeder Lauf hat eine eigene zufällige Reihenfolge, sodass man in vier Ebenen jede mindestens einmal sieht.
+Im Labyrinth und bei Lava ist der Ausgang rechts von Anfang an offen; erreicht ihn ein Spieler, geht es für alle weiter.
+
+### Der Boden ist Lava
+
+24 Inseln (3 × 3 Kacheln) in einem Lavasee. Schmale Stege verbinden alle Inseln, der Weg zu Fuß ist aber oft ein
+Umweg: Mit dem Sprint kommt man direkt über die Lava. Wer darin steht, verliert ein Herz und hat danach die übliche
+Sekunde Schutz, um herauszukommen. Bodengegner bleiben auf Inseln und Stegen, Knallmotten fliegen darüber.
+Zu Beginn drei Gegner (je weiterer Ebene einer mehr), Nachschub und Herzen wie im Labyrinth. Auf vier Inseln
+liegen je zwei Münzen. Der Ausgang liegt nie auf Höhe des Starts.
+
+### Rutschpartie
+
+Ein Kampfraum mit frisch gewischtem Boden: Alle Spieler gleiten nach, die Gegner nicht. Weniger Möbel, dafür steht
+immer eine Truhe darin.
+
+### Mottenalarm
+
+25 Sekunden überleben, die Restzeit steht oben. Laufend kommen Knallmotten und leichte Gegner vom Rand (alle 0,8
+Sekunden, mit Ebene und Mitspielern schneller; höchstens 12 zugleich, je Mitspieler drei mehr). Sie lassen nichts
+fallen. Ist die Zeit um, verschwinden alle, die Tür geht auf, und es gibt ein Artefakt und acht Münzen (plus zwei
+je Spieler).
+
+### Labyrinth
+
+Ziel ist nicht, alle Gegner zu besiegen, sondern
+durchzukommen: Start ist links, der Ausgang liegt in der rechten Wand.
 
 - **Sicht:** Nur ein Umkreis von 78 Einheiten ist zu sehen (mit „Trüber Linse" 52), der Rest ist schwarz. Der
   Ausgang und Herzen leuchten durch die Dunkelheit. Lokal hat jeder Spieler seinen Lichtkreis, online sieht
@@ -251,12 +285,12 @@ auf den Spieler zuläuft. *Spirale*: zwei sich drehende Kugelarme. *Toast-Hagel*
 Spieler, in die nach knapp einer Sekunde eine Scheibe einschlägt (Umkreis 20). Unter halbem Leben drei
 Arme, dichterer Hagel, kürzere Pausen.
 
-Ein Kampfraum hat 5 Gegner plus einen je vorherigem Raum der Ebene (das Labyrinth zählt nicht) plus zwei je weiterer Ebene.
+Ein Kampfraum hat 5 Gegner im ersten, 6 im zweiten und 8 im dritten Raum, dazu zwei je weiterer Ebene.
 
 ## Räume
 
 30 × 17 Kacheln zu je 16 Einheiten, außen Wand, Tür oben in der Mitte, Start unten in der Mitte.
-Im Labyrinth liegt der Start links und die Tür rechts. Kampfräume bekommen 3–6 Gruppen fester Hindernisse und 4–9 zerstörbare. Startplatz und Weg zur Tür
+Im Labyrinth und bei Lava liegt der Start links und die Tür rechts. Kampfräume bekommen 3–6 Gruppen fester Hindernisse und 4–9 zerstörbare. Startplatz und Weg zur Tür
 bleiben frei. Ein Raum wird neu gewürfelt, wenn die Tür nicht erreichbar ist oder weniger als 90 % des
 Bodens zusammenhängen. Bossräume haben eine feste Anordnung je Thema.
 
@@ -265,7 +299,7 @@ Gleicher Seed ergibt die gleiche Raumfolge.
 ## Anzeige
 
 Oben links je Spieler: Herzen, Münzen, Schlüssel, Waffe, darunter die getragenen Artefakte als lila Marken.
-Oben rechts: Ebene und Raum, im Netzspiel darunter die Datenmenge je Sekunde. Ganz in der Ecke oben rechts
+Oben rechts: Ebene und Raum (1 bis 3, Laden oder Endgegner), im Netzspiel darunter die Datenmenge je Sekunde. Ganz in der Ecke oben rechts
 sitzt in Auswahl und Spiel der Vollbild-Knopf; ein zweiter Klick (oder Esc) verlässt das Vollbild. Auf Geräten
 ohne Vollbild-Unterstützung (iPhone) fehlt der Knopf. Steht man neben etwas, zeigt ein Kasten Name, Wirkung, Preis und die Taste.
 Bei Waffen beschreibt er genau, wie sie schießen, und stellt Schaden, Schüsse je Sekunde und Reichweite den

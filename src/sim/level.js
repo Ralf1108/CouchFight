@@ -1,6 +1,6 @@
 // Prozedurale Raum-Erzeugung. Liefert nur Beschreibungen (Kacheln + Spawn-Listen),
 // die game.js dann in den Spielzustand einbaut.
-import { TILE, COLS, ROWS, W, H, T, FLOOR_PLAN, WEAPONS, UPGRADES, SHOP_PRICES, ENEMIES, MAZE, themeFor } from './data.js';
+import { TILE, COLS, ROWS, W, H, T, WEAPONS, UPGRADES, SHOP_PRICES, ENEMIES, MAZE, SWARM, ROOMS_PER_FLOOR, SPECIALS, SECOND_SPECIAL, themeFor } from './data.js';
 import { teamStats } from './stats.js';
 import { rand, randInt, pick } from './rng.js';
 
@@ -9,6 +9,22 @@ export const SPAWN = { x: W / 2, y: (ROWS - 2.5) * TILE };
 const SPAWN_C = 15, SPAWN_R = ROWS - 3;
 
 const idx = (c, r) => r * COLS + c;
+
+// Raumfolge einer Ebene. Hängt nur von Seed und Ebene ab, damit die Boss-Tür schon die nächste Ebene kennt.
+export function planFloor(seed, floor) {
+  const order = { rng: seed | 0 }, rest = [...SPECIALS], perm = [];
+  while (rest.length) perm.push(takeSpot(order, rest));  // je Lauf eine feste Reihenfolge: nie zweimal dasselbe hintereinander
+  const r = { rng: (seed ^ Math.imul(floor, 0x9E3779B1)) | 0 };
+  const plan = new Array(ROOMS_PER_FLOOR).fill('combat');
+  const at = randInt(r, floor === 1 ? 1 : 0, ROOMS_PER_FLOOR - 1);   // der allererste Raum ist immer normal
+  plan[at] = perm[(floor - 1) % perm.length];
+  if (floor > 1 && rand(r) < SECOND_SPECIAL) plan[(at + randInt(r, 1, ROOMS_PER_FLOOR - 1)) % ROOMS_PER_FLOOR] = perm[(floor + 1) % perm.length];
+  plan.splice(randInt(r, 1, ROOMS_PER_FLOOR), 0, 'shop');
+  plan.push('boss');
+  return plan;
+}
+// Wievielter der drei Räume ist das? (Laden und Boss zählen nicht mit)
+export const roomNumber = (plan, index) => plan.slice(0, index + 1).filter(t => t !== 'shop' && t !== 'boss').length;
 
 function baseTiles() {
   const t = new Array(COLS * ROWS).fill(T.FLOOR);
@@ -124,8 +140,41 @@ function carveMaze(s) {
   return { tiles: t, spawn };
 }
 
-// Gegner fürs Labyrinth: leichte und mittlere des Themas, die durch die Gänge passen
-export const mazePool = s => [...themeFor(s.floor).pool[0], ...themeFor(s.floor).pool[1]].filter(k => ENEMIES[k].r <= 7);
+// Gegner für Labyrinth und Lava: leichte und mittlere des Themas, die durch die Gänge passen
+export const runPool = s => [...themeFor(s.floor).pool[0], ...themeFor(s.floor).pool[1], ...(s.plan[s.roomIndex] === 'lava' ? ['buzzer', 'buzzer'] : [])]
+  .filter(k => ENEMIES[k].r <= 7);
+
+// Der Boden ist Lava: 6 x 4 Inseln (3 x 3 Kacheln). Schmale Stege verbinden alle miteinander, wer sprintet,
+// kommt auch quer über die Lava. Start links, Ausgang rechts.
+function generateLava(s, room) {
+  const nc = 6, nr = 4, t = baseTiles().map(v => (v === T.FLOOR ? T.LAVA : T.WALL));
+  const cx = c => 1 + c * 5, cy = r => 1 + r * 4;
+  const fill = (c0, cn, r0, rn) => { for (let r = r0; r < r0 + rn; r++) for (let c = c0; c < c0 + cn; c++) t[idx(c, r)] = T.FLOOR; };
+  for (let c = 0; c < nc; c++) for (let r = 0; r < nr; r++) fill(cx(c), 3, cy(r), 3);
+  const bridge = (c, r, right) => { const o = randInt(s, 0, 1); if (right) fill(cx(c) + 3, 2, cy(r) + o, 2); else fill(cx(c) + o, 2, cy(r) + 3, 1); };
+  const sr = randInt(s, 0, nr - 1), seen = new Set([sr * nc]), edge = [[0, sr]];
+  while (edge.length) {                                  // zufälliger Baum über alle Inseln
+    const k = edge.length - 1, [c, r] = edge[k];
+    const next = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([a, b]) => c + a >= 0 && c + a < nc && r + b >= 0 && r + b < nr && !seen.has((r + b) * nc + c + a));
+    if (!next.length) { edge.pop(); continue; }
+    const [a, b] = pick(s, next);
+    bridge(Math.min(c, c + a), Math.min(r, r + b), a !== 0);
+    seen.add((r + b) * nc + c + a); edge.push([c + a, r + b]);
+  }
+  const er = cy(pick(s, [0, 1, 2, 3].filter(r => Math.abs(r - sr) >= 2)));   // nie einfach geradeaus
+  for (let r = er; r < er + 3; r++) t[idx(COLS - 1, r)] = T.DOOR;
+  room.tiles = t; room.gap = 14;
+  room.spawn = { x: (cx(0) + 1.5) * TILE, y: (cy(sr) + 1.5) * TILE };
+  const isles = [];
+  for (let c = 1; c < nc; c++) for (let r = 0; r < nr; r++) isles.push({ x: (cx(c) + 1.5) * TILE, y: (cy(r) + 1.5) * TILE });
+  for (let k = 3 + s.floor - 1 + teamStats(s).extraEnemies; k > 0 && isles.length > 4; k--)
+    room.enemies.push({ kind: pick(s, runPool(s)), ...takeSpot(s, isles) });
+  for (let k = 0; k < 4; k++) {
+    const p = takeSpot(s, isles);
+    if (p) for (const o of [-5, 5]) room.pickups.push({ kind: 'coin', x: p.x + o, y: p.y });
+  }
+  return room;
+}
 
 function generateMaze(s, room) {
   let best = null, bestLen = -1;
@@ -138,7 +187,7 @@ function generateMaze(s, room) {
   room.tiles = best.tiles; room.spawn = best.spawn;
   const spots = [], ends = [];
   best.tiles.forEach((t, i) => { if (t === T.FLOOR && best.dist[i] >= 9) spots.push(tileCenter(i)); });
-  const pool = mazePool(s);
+  const pool = runPool(s);
   for (let k = MAZE.startEnemies + s.floor - 1 + teamStats(s).extraEnemies; k > 0 && spots.length; k--)
     room.enemies.push({ kind: pick(s, pool), ...takeSpot(s, spots) });
   // Sackgassen: Zellen mit nur einem Zugang. In drei davon liegen Münzen.
@@ -160,7 +209,7 @@ function takeSpot(s, spots) {
 }
 
 export function generateRoom(s) {
-  const type = FLOOR_PLAN[s.roomIndex];
+  const type = s.plan[s.roomIndex];
   const theme = themeFor(s.floor);
   const room = { type, theme: theme.id, tiles: null, enemies: [], props: [], pickups: [], guaranteed: [] };
 
@@ -178,6 +227,13 @@ export function generateRoom(s) {
   }
 
   if (type === 'maze') return generateMaze(s, room);
+  if (type === 'lava') return generateLava(s, room);
+  if (type === 'swarm') {                                // freie Fläche mit etwas Deckung, Gegner kommen laufend
+    room.tiles = baseTiles();
+    for (const [c, r] of theme.bossRocks) room.tiles[idx(c, r)] = T.ROCK;
+    room.left = SWARM.time;
+    return room;
+  }
 
   // Kampf-/Bossraum: so lange würfeln, bis Tür erreichbar und der Raum nicht zerstückelt ist
   let tiles, seen;
@@ -185,6 +241,7 @@ export function generateRoom(s) {
     tiles = baseTiles();
     if (attempt < 19) {
       if (type === 'combat') scatter(s, tiles, randInt(s, 3, 6), randInt(s, 4, 9));
+      else if (type === 'ice') scatter(s, tiles, randInt(s, 2, 3), randInt(s, 3, 6));
       else for (const [c, r] of theme.bossRocks) tiles[idx(c, r)] = T.ROCK;
     }
     seen = reachable(tiles);
@@ -200,22 +257,22 @@ export function generateRoom(s) {
     return room;
   }
 
-  const progress = (s.floor - 1) * FLOOR_PLAN.length + s.roomIndex;
-  // Gegnerauswahl des Themas: leichte sofort, die übrigen ab Raum 2 bzw. dem letzten Kampfraum
-  const stage = s.roomIndex + (s.floor > 2 ? 9 : 0);
+  const nth = roomNumber(s.plan, s.roomIndex), depth = [0, 1, 3][nth - 1] ?? 3;
+  const first = s.floor === 1 ? s.plan.slice(0, s.roomIndex).filter(t => t === 'combat').length : -1;   // wievielter Kampfraum des Laufs
+  // Gegnerauswahl des Themas: leichte sofort, die mittleren ab Raum 2, die schweren in Raum 3
+  const stage = depth + (s.floor > 2 ? 9 : 0);
   const pool = [...theme.pool[0]];
   if (stage >= 1) pool.push(...theme.pool[1]);
   if (stage >= 3) pool.push(...theme.pool[2]);
-  const nth = FLOOR_PLAN.slice(0, s.roomIndex).filter(t => t !== 'maze').length;   // das Labyrinth zählt nicht mit
-  const count = 5 + Math.min(nth, 4) + (s.floor - 1) * 2 + teamStats(s).extraEnemies;
+  const count = 5 + depth + (s.floor - 1) * 2 + teamStats(s).extraEnemies;
   for (let i = 0; i < count && spots.length; i++) {
     const p = takeSpot(s, spots);
     room.enemies.push({ kind: pick(s, pool), x: p.x, y: p.y });
   }
-  // Der allererste Raum zeigt garantiert Artefakt + Schlüssel, der zweite eine Truhe
-  if (progress === 0) room.guaranteed = ['artifact', 'key'];
+  // Der allererste Raum zeigt garantiert Artefakt + Schlüssel, der zweite Kampfraum eine Truhe
+  if (first === 0 && type === 'combat') room.guaranteed = ['artifact', 'key'];
   else if (rand(s) < 0.5) room.guaranteed = ['artifact'];
-  if ((progress === 1 || rand(s) < 0.4) && spots.length) {
+  if (((first === 1 && type === 'combat') || type === 'ice' || rand(s) < 0.4) && spots.length) {
     const p = takeSpot(s, spots);
     room.props.push({ kind: 'chest', x: p.x, y: p.y, open: false });
   }

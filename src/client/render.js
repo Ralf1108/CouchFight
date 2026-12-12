@@ -1,12 +1,24 @@
 // Darstellung: liest den Spielzustand nur, verändert ihn nie.
 import { FS_PAD } from './input.js';
-import { TILE, COLS, ROWS, W, H, T, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, FLOOR_PLAN, CHARACTERS, THEMES, MAZE } from '../sim/data.js';
+import { TILE, COLS, ROWS, W, H, T, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, ROOMS_PER_FLOOR, CHARACTERS, THEMES, MAZE, roomClass } from '../sim/data.js';
 import { playerStats, findInteractable, sellValue, priceFor } from '../sim/game.js';
 import { weaponStats } from '../sim/stats.js';
 import { doorPos } from '../sim/level.js';
 
 const PCOL = ['#ff8a5b', '#5bc0ff', '#9be564', '#f7d154'];
-const ROOM_NAME = { combat: 'Kampfraum', shop: 'Trödelladen', maze: 'Labyrinth', boss: 'Bossraum' };
+const ROOM_NAME = { combat: 'Kampfraum', shop: 'Trödelladen', boss: 'Endgegner', maze: 'Labyrinth', lava: 'Der Boden ist Lava', ice: 'Rutschpartie', swarm: 'Mottenalarm' };
+const ROOM_HINT = {
+  maze: 'Finde im Dunkeln den Ausgang auf der rechten Seite. Es kommen immer neue Gegner!',
+  lava: 'Zum Ausgang nach rechts! Bleib auf den Inseln – mit dem Sprint kommst du über die Lava.',
+  ice: 'Frisch gewischt: Hier rutschen alle Spieler. Besiege alle Gegner!',
+  swarm: 'Halte durch, bis die Zeit abgelaufen ist!',
+};
+// Türschild: was hinter der Tür wartet
+const DOOR_SIGN = {
+  normal: { name: 'normaler Raum', color: '#8fd0ff' }, special: { name: 'Spezialraum', color: '#d08bff' },
+  shop: { name: 'Händler', color: '#f7d154' }, boss: { name: 'Endgegner', color: '#ff5d73' },
+};
+const roomLabel = r => (r.type === 'shop' ? 'Laden' : r.type === 'boss' ? 'Endgegner' : `Raum ${r.nr}/${ROOMS_PER_FLOOR}`);
 const MSG = { nokey: 'Dir fehlt ein Schlüssel', noart: 'Du hast keine Artefakte zum Verkaufen', hpfull: 'Deine Herzen sind voll', poor: 'Zu wenig Münzen' };
 const CHEST_MSG = { weapon: 'Truhe: eine Waffe!', coins: 'Truhe: Münzregen!', upgrade: 'Truhe: eine Verbesserung!', swarm: 'Truhe: Pech – Knallmotten!' };
 // Farben je Thema
@@ -84,11 +96,13 @@ export function createRenderer(canvas) {
         case 'hurt': shake = Math.max(shake, 8); burst(e.x, e.y, 10, '#ff5d73', 1.8, 2); break;
         case 'pdie': burst(e.x, e.y, 30, PCOL[e.pid % 4], 2.2, 3, 40); break;
         case 'dash': burst(e.x, e.y, 6, '#ffffff', 0.8, 1.5, 14); break;
-        case 'clear': toast(e.type === 'boss' ? 'Boss besiegt! Die Tür ist offen' : 'Raum geschafft – die Tür oben ist offen', '#9be564'); break;
-        case 'room': toast(`${themeName(e.theme)} (Ebene ${e.floor}) · ${ROOM_NAME[e.type]} ${e.index + 1}/${FLOOR_PLAN.length}`, '#ffe9a8');
-          if (e.type === 'maze') toast('Finde im Dunkeln den Ausgang auf der rechten Seite. Es kommen immer neue Gegner!', '#ffb3a8');
+        case 'clear': toast(e.type === 'boss' ? 'Boss besiegt!' : e.type === 'swarm' ? 'Durchgehalten!' : 'Raum geschafft!', '#9be564');
+          toast(`Die Tür oben ist offen. Dahinter: ${DOOR_SIGN[roomClass(e.next)].name}`, DOOR_SIGN[roomClass(e.next)].color);
           break;
-        case 'mazeheart': toast('Irgendwo im Labyrinth leuchtet ein Herz', '#ff9aa8'); break;
+        case 'room': toast(`${themeName(e.theme)} (Ebene ${e.floor}) · ${ROOM_NAME[e.type]}`, '#ffe9a8');
+          if (ROOM_HINT[e.type]) toast(ROOM_HINT[e.type], '#ffb3a8');
+          break;
+        case 'newheart': toast('Irgendwo ist ein Herz aufgetaucht', '#ff9aa8'); break;
         case 'drain': burst(e.x, e.y - 6, 5, '#d9a8ff', 1, 1.5, 18); break;
         case 'msg': toast(MSG[e.code] || e.code, '#ffb3a8'); break;
         case 'sell':
@@ -180,7 +194,41 @@ export function createRenderer(canvas) {
     }
   }
 
+  function drawLava(x, y, c, r, tick) {
+    const a = Math.sin(tick / 38 + c * 0.9 + r * 1.7), b = Math.sin(tick / 27 + c * 2.1 - r);
+    ctx.fillStyle = `rgb(${196 + a * 22},${58 + a * 20},22)`; ctx.fillRect(x, y, TILE + 0.5, TILE + 0.5);
+    ctx.fillStyle = `rgba(255,190,70,${0.28 + b * 0.22})`; circle(x + 8 + a * 4, y + 8 + b * 4, 2.6 + b * 1.4); ctx.fill();
+  }
+
+  // Schild auf der Tür: Schwerter = normal, Stern = spezial, Münze = Händler, Totenkopf = Endgegner
+  function drawDoorSign(x, y, type, tick, open) {
+    const cls = roomClass(type), col = DOOR_SIGN[cls].color;
+    ctx.save(); ctx.translate(x, y);
+    if (open) { ctx.globalAlpha = 0.3 + Math.sin(tick / 12) * 0.12; ctx.fillStyle = col; circle(0, 0, 11); ctx.fill(); ctx.globalAlpha = 1; }
+    ctx.fillStyle = '#1a1220'; circle(0, 0, 7.4); ctx.fill();
+    ctx.strokeStyle = col; ctx.lineWidth = 1.3; ctx.stroke();
+    ctx.fillStyle = col;
+    if (cls === 'normal') {
+      ctx.lineCap = 'round';
+      for (const m of [-1, 1]) {
+        ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-3.4 * m, 3.6); ctx.lineTo(3.6 * m, -3.8); ctx.stroke();
+        ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-3.6 * m, 0.9); ctx.lineTo(-0.9 * m, 3.4); ctx.stroke();
+      }
+    } else if (cls === 'special') {
+      ctx.beginPath();
+      for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, q = k % 2 ? 2.2 : 5.2; ctx.lineTo(Math.cos(a) * q, Math.sin(a) * q); }
+      ctx.closePath(); ctx.fill();
+    } else if (cls === 'shop') coin(0, 0, 4.4);
+    else {
+      circle(0, -1, 4.2); ctx.fill(); ctx.fillRect(-2.4, 1.6, 4.8, 3);
+      ctx.fillStyle = '#1a1220'; circle(-1.7, -0.9, 1.2); ctx.fill(); circle(1.7, -0.9, 1.2); ctx.fill();
+      ctx.fillRect(-0.9, 2.8, 0.6, 1.8); ctx.fillRect(0.4, 2.8, 0.6, 1.8);
+    }
+    ctx.restore();
+  }
+
   function drawTiles(state) {
+    const sign = DOOR_SIGN[roomClass(state.room.next)];
     const t = state.room.tiles, theme = state.room.theme, g = THEME_GFX[theme] || THEME_GFX.living;
     for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
       const x = c * TILE, y = r * TILE, v = t[r * COLS + c];
@@ -188,11 +236,18 @@ export function createRenderer(canvas) {
         ctx.fillStyle = (c + r) % 2 ? g.floorA : g.floorB; ctx.fillRect(x, y, TILE + 0.5, TILE + 0.5);
         ctx.fillStyle = 'rgba(0,0,0,.10)'; ctx.fillRect(x, y + TILE - 1, TILE, 1);
         if (theme === 'kitchen') ctx.fillRect(x + TILE - 1, y, 1, TILE);
+        if (state.room.type === 'ice') {                    // nasser, spiegelnder Boden
+          ctx.fillStyle = (c + r) % 2 ? '#7fb4d0' : '#75a9c6'; ctx.fillRect(x, y, TILE + 0.5, TILE + 0.5);
+          if ((c * 7 + r * 5) % 11 === 0) { ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.moveTo(x + 3, y + 12); ctx.lineTo(x + 10, y + 3); ctx.lineTo(x + 12, y + 3); ctx.lineTo(x + 5, y + 12); ctx.fill(); }
+        }
       }
       if (v === T.WALL) {
         ctx.fillStyle = g.wall; ctx.fillRect(x, y, TILE + 0.5, TILE + 0.5);
         ctx.fillStyle = g.wallMid; ctx.fillRect(x + 1, y + 1, TILE - 2, TILE - 5);
         ctx.fillStyle = g.wallHi; ctx.fillRect(x + 1, y + 1, TILE - 2, 2);
+      } else if (v === T.LAVA) {
+        drawLava(x, y, c, r, state.tick);
+        if (t[(r - 1) * COLS + c] === T.FLOOR) { ctx.fillStyle = 'rgba(40,12,10,.55)'; ctx.fillRect(x, y, TILE + 0.5, 4); }   // Kante der Insel
       } else if (v === T.ROCK || v === T.CRATE) {
         drawObstacle(theme, v, x, y);
       } else if (v === T.DOOR) {
@@ -201,7 +256,7 @@ export function createRenderer(canvas) {
         ctx.fillStyle = '#20151a'; ctx.fillRect(x + 7, y + 2, 2, TILE - 2);
       } else if (v === T.DOOR_OPEN) {
         const side = c === COLS - 1, gr = side ? ctx.createLinearGradient(x + TILE, 0, x - TILE * 1.2, 0) : ctx.createLinearGradient(0, y, 0, y + TILE * 2.2);
-        gr.addColorStop(0, '#fff6cf'); gr.addColorStop(0.45, 'rgba(255,233,168,.55)'); gr.addColorStop(1, 'rgba(255,233,168,0)');
+        gr.addColorStop(0, '#fff6e6'); gr.addColorStop(0.4, sign.color + 'a0'); gr.addColorStop(1, sign.color + '00');
         ctx.fillStyle = gr;
         if (side) ctx.fillRect(x - TILE * 1.2, y, TILE * 2.2, TILE + 0.5); else ctx.fillRect(x, y, TILE + 0.5, TILE * 2.2);
       }
@@ -209,10 +264,12 @@ export function createRenderer(canvas) {
     if (state.room.cleared) {                               // Pfeil zur Tür
       const b = Math.sin(state.tick / 10) * 2, door = doorPos(t);
       ctx.save(); ctx.translate(door.x, door.y); if (door.side) ctx.rotate(Math.PI / 2);
-      ctx.fillStyle = '#ffe9a8'; ctx.beginPath();
+      ctx.fillStyle = sign.color; ctx.beginPath();
       ctx.moveTo(0, TILE + b); ctx.lineTo(-6, TILE * 1.7 + b); ctx.lineTo(6, TILE * 1.7 + b);
       ctx.closePath(); ctx.fill(); ctx.restore();
     }
+    const dp = doorPos(t);
+    drawDoorSign(dp.x, dp.y, state.room.next, state.tick, state.room.cleared);
     if (state.room.type === 'shop') {                       // Teppich
       ctx.fillStyle = 'rgba(120,60,90,.55)'; rr(3.5 * TILE, 4.5 * TILE, 23 * TILE, 7.5 * TILE, 6); ctx.fill();
       ctx.strokeStyle = 'rgba(255,220,160,.5)'; ctx.lineWidth = 1;
@@ -636,10 +693,14 @@ export function createRenderer(canvas) {
         ax += tw + 4;
       }
     });
-    text(`Ebene ${state.floor} · Raum ${state.roomIndex + 1}/${FLOOR_PLAN.length}`, view.w - 10 - FS_PAD, 8 + u, u * 0.9, '#ffe9a8', 'right');
+    text(`Ebene ${state.floor} · ${roomLabel(state.room)}`, view.w - 10 - FS_PAD, 8 + u, u * 0.9, '#ffe9a8', 'right');
     if (ui.netInfo) text(ui.netInfo, view.w - 10 - FS_PAD, 8 + u * 2.2, u * 0.65, 'rgba(255,255,255,.6)', 'right', 500);
 
     const roomBottom = view.portrait ? HUD_TOP + H * view.scale : view.h;
+    if (state.room.left > 0) {                               // Mottenalarm: Restzeit
+      const sec = Math.ceil(state.room.left / 60), ty = worldToScreen(0, TILE * 2.6).y;
+      text(`Noch ${sec} s`, view.w / 2, ty, u * 1.7, sec <= 5 ? '#9be564' : '#ffffff', 'center', 800);
+    }
     const boss = state.enemies.find(e => ENEMIES[e.kind].boss);
     if (boss) {
       const bw = Math.min(view.w * 0.6, 360), bx = (view.w - bw) / 2, by = view.portrait ? roomBottom + 22 : view.h - 20;
@@ -744,7 +805,7 @@ export function createRenderer(canvas) {
       const u = Math.min(view.w / 9, 54);
       text('Ausgeknockt!', view.w / 2, view.h * 0.36, u, '#ff5d73', 'center', 800);
       const s = Math.max(12, u * 0.36);
-      text(`Ebene ${state.floor}, Raum ${state.roomIndex + 1} · ${state.stats.kills} Gegner besiegt`, view.w / 2, view.h * 0.36 + u * 1.1, s, '#fff', 'center');
+      text(`Ebene ${state.floor}, ${roomLabel(state.room)} · ${state.stats.kills} Gegner besiegt`, view.w / 2, view.h * 0.36 + u * 1.1, s, '#fff', 'center');
       text(ui.overText || (ui.touch.enabled ? 'Tippen: zurück zur Auswahl' : 'Enter / Klick / (A): zurück zur Auswahl'), view.w / 2, view.h * 0.36 + u * 1.1 + s * 2, s, '#ffe9a8', 'center');
     }
   }

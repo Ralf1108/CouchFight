@@ -1,0 +1,171 @@
+// Raumfolge und Spezialräume: Labyrinth, Lava, Rutschpartie, Mottenalarm
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createGame, step } from '../src/sim/game.js';
+import { botInput } from '../src/sim/bot.js';
+import { distField, doorPos, tileIndex, planFloor, roomNumber } from '../src/sim/level.js';
+import { MAZE, SWARM, SPECIALS, T, W, TILE } from '../src/sim/data.js';
+import { createHost } from '../src/net/host.js';
+import { createReplica } from '../src/net/replica.js';
+
+const maze = (seed, opt) => special('maze', seed, opt);
+function special(type, seed, opt = {}) {
+  const s = createGame({ seed, ...opt });
+  s.plan = ['combat', type, 'combat', 'shop', 'boss']; s.roomIndex = 0; s.room.type = 'combat'; s.room.left = 0; s.enemies = []; s.room.cleared = true; s.players[0].y = 0;
+  step(s, []);
+  assert.equal(s.room.type, type);
+  return s;
+}
+
+test('Labyrinth: Ausgang rechts, offen und von jedem Startplatz erreichbar', () => {
+  for (let seed = 1; seed <= 80; seed++) {
+    const s = maze(seed, { chars: ['polster', 'flitzi', 'brummer', 'kraemer'], floor: 1 + (seed % 3) });
+    const door = doorPos(s.room.tiles);
+    assert.ok(door.side);
+    assert.ok(!s.room.tiles.includes(T.DOOR));
+    const exit = distField(s.room.tiles, [tileIndex(door.x, door.y)]);
+    for (const p of s.players) {
+      assert.ok(p.x < TILE * 5);
+      assert.ok(exit[tileIndex(p.x, p.y)] >= MAZE.minPath - 8, 'Weg zu kurz, Seed ' + seed);
+    }
+    s.room.tiles.forEach((t, i) => { if (t === T.FLOOR) assert.ok(exit[i] >= 0, 'abgeschnittene Kachel'); });
+  }
+});
+
+test('Labyrinth: Gegner kommen nach, Herzen erscheinen, beides begrenzt', () => {
+  let hearts = 0;
+  for (let seed = 1; seed <= 10; seed++) {
+    const s = maze(seed);
+    let spawned = 0, here = 0;
+    for (let i = 0; i < 60 * 60; i++) {
+      s.players[0].hp = 4; s.players[0].invuln = 99;
+      if (i % 600 === 599) { s.enemies = []; }
+      const before = s.nextId;
+      step(s, [{}]);
+      spawned += s.enemies.filter(e => e.id >= before).length;
+      here += s.events.filter(e => e.t === 'newheart').length;
+      assert.ok(s.enemies.length <= MAZE.maxAlive);
+    }
+    assert.ok(spawned >= 8, `nur ${spawned} Gegner nachgekommen`);
+    assert.ok(here <= MAZE.maxHearts);
+    hearts += here;
+  }
+  assert.ok(hearts > 5);
+});
+
+test('Labyrinth: durch den Ausgang geht es in den nächsten Raum, auch mit lebenden Gegnern', () => {
+  const s = maze(4), door = doorPos(s.room.tiles), p = s.players[0];
+  assert.ok(s.enemies.length > 0);
+  p.x = W - TILE * 1.5; p.y = door.y;
+  for (let i = 0; i < 60 && s.room.type === 'maze'; i++) step(s, [{ mx: 1 }]);
+  assert.equal(s.room.type, 'combat');
+  assert.equal(s.stats.rooms, 1);
+});
+
+test('Labyrinth: Mitspieler sieht dieselben Wände, Gegner und denselben Raumwechsel', () => {
+  const s = maze(6, { chars: ['polster', 'flitzi'] }), host = createHost(s), rep = createReplica({ chars: ['polster', 'flitzi'], localPid: 1 });
+  host.collect(); rep.apply(host.snapshot());
+  let checked = 0;
+  for (let i = 1; i < 60 * 60 && s.room.type === 'maze'; i++) {
+    for (const p of s.players) p.hp = 3;
+    step(s, s.players.map(p => botInput(s, p)));
+    host.collect(); rep.tick({});
+    if (i % 3) continue;
+    rep.apply(host.snapshot());
+    if (s.room.type !== rep.state.room.type) continue;
+    assert.deepEqual(rep.state.room.tiles, s.room.tiles);
+    assert.deepEqual(rep.state.enemies.map(e => e.id), s.enemies.map(e => e.id & 65535));
+    checked++;
+  }
+  assert.ok(checked > 20);
+  assert.equal(s.room.type, 'combat');
+  rep.apply(host.snapshot());
+  assert.equal(rep.state.room.type, 'combat');
+});
+
+test('Raumfolge: drei Räume, ein Laden dazwischen, am Ende der Boss', () => {
+  const shopAt = new Set(), kinds = new Set();
+  for (let seed = 1; seed <= 200; seed++) {
+    let before = null;
+    for (let floor = 1; floor <= 5; floor++) {
+      const plan = planFloor(seed, floor);
+      assert.deepEqual(plan, planFloor(seed, floor));
+      assert.equal(plan.length, 5);
+      assert.equal(plan[4], 'boss');
+      assert.equal(plan.filter(t => t === 'shop').length, 1);
+      assert.notEqual(plan[0], 'shop');
+      assert.equal(roomNumber(plan, 4), 3);
+      const sp = plan.filter(t => SPECIALS.includes(t));
+      assert.ok(sp.length >= 1 && sp.length <= 2 && new Set(sp).size === sp.length);
+      if (before) assert.ok(!sp.some(t => before === t), 'Hauptraum wiederholt sich nicht sofort');
+      if (floor === 1) { assert.equal(plan[0], 'combat'); assert.equal(sp.length, 1); }
+      before = sp.length === 1 ? sp[0] : null;
+      shopAt.add(plan.indexOf('shop')); sp.forEach(t => kinds.add(t));
+    }
+  }
+  assert.deepEqual([...shopAt].sort(), [1, 2, 3]);
+  assert.equal(kinds.size, SPECIALS.length);
+});
+
+test('Türschild: room.next stimmt mit dem Raum dahinter überein, auch nach dem Boss', () => {
+  const s = createGame({ seed: 12 });
+  for (let k = 0; k < 12; k++) {
+    const next = s.room.next;
+    s.enemies = []; s.room.cleared = true; s.players[0].y = 0;
+    step(s, []);
+    assert.equal(s.room.type, next);
+  }
+  assert.equal(s.floor, 3);
+});
+
+test('Lava: Stege verbinden alles, Lava verletzt, Sprint nicht, Bodengegner bleiben auf den Inseln', () => {
+  for (let seed = 1; seed <= 40; seed++) {
+    const s = special('lava', seed, { chars: ['polster', 'flitzi', 'brummer', 'kraemer'], floor: 1 + (seed % 2) });
+    const door = doorPos(s.room.tiles), exit = distField(s.room.tiles, [tileIndex(door.x, door.y)]);
+    s.room.tiles.forEach((t, i) => { if (t === T.FLOOR) assert.ok(exit[i] >= 0); });
+    for (const p of s.players) assert.equal(s.room.tiles[tileIndex(p.x, p.y)], T.FLOOR);
+    for (let i = 0; i < 900 && s.status === 'playing'; i++) {
+      step(s, []);
+      for (const e of s.enemies) if (e.kind !== 'buzzer') assert.equal(s.room.tiles[tileIndex(e.x, e.y)], T.FLOOR, e.kind);
+    }
+  }
+  const s = special('lava', 1), p = s.players[0];
+  s.enemies = []; s.room.tiles = s.room.tiles.map(t => (t === T.FLOOR ? T.LAVA : t));
+  p.invuln = 0; p.x = 100; p.y = 100;
+  step(s, [{ mx: 1, dash: true }]);
+  step(s, [{ mx: 1, dash: true }]);
+  assert.equal(p.hp, 4);
+  for (let i = 0; i < 20; i++) step(s, [{}]);
+  assert.equal(p.hp, 3);
+});
+
+test('Rutschpartie: Spieler gleiten nach', () => {
+  const glide = type => {
+    const s = special(type, 3), p = s.players[0];
+    s.room.tiles = s.room.tiles.map(t => (t === T.ROCK || t === T.CRATE ? T.FLOOR : t));
+    for (let i = 0; i < 40; i++) step(s, [{ mx: 1 }]);
+    const x = p.x;
+    for (let i = 0; i < 40; i++) step(s, [{}]);
+    return p.x - x;
+  };
+  assert.ok(glide('ice') > 10);
+  assert.ok(glide('combat') < 0.01);
+});
+
+test('Mottenalarm: Tür geht erst nach Ablauf der Zeit auf, auch beim Mitspieler', () => {
+  const chars = ['polster', 'flitzi'], s = special('swarm', 8, { chars }), host = createHost(s), rep = createReplica({ chars, localPid: 1 });
+  host.collect(); rep.apply(host.snapshot());
+  let most = 0;
+  for (let i = 1; i <= SWARM.time + 6; i++) {
+    for (const p of s.players) p.invuln = 99;
+    assert.equal(s.room.cleared, i > SWARM.time, 'Tick ' + i);
+    step(s, []); host.collect(); rep.tick({});
+    most = Math.max(most, s.enemies.length);
+    if (i % 3 === 0) { rep.apply(host.snapshot()); assert.ok(Math.abs(rep.state.room.left - s.room.left) <= 3); }
+  }
+  assert.ok(most >= 8);
+  assert.equal(s.enemies.length, 0);
+  assert.ok(s.pickups.some(p => p.kind === 'artifact'));
+  assert.ok(rep.state.room.cleared);
+  assert.equal(rep.state.room.next, s.room.next);
+});

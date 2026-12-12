@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createGame, step, playerStats, findInteractable } from '../src/sim/game.js';
 import { botInput } from '../src/sim/bot.js';
-import { ARTIFACTS, T, FLOOR_PLAN } from '../src/sim/data.js';
+import { ARTIFACTS, T } from '../src/sim/data.js';
 
 function run(seed, ticks, players = 1) {
   const s = createGame({ seed, players });
@@ -60,7 +60,7 @@ test('Artefakt schwächt, Händler kauft es ab', () => {
   assert.equal(playerStats(p).speed, 1);
 });
 
-test('erster Raum liefert garantiert Artefakt und Schlüssel, Raum 3 ist der Shop', () => {
+test('erster Raum liefert garantiert Artefakt und Schlüssel', () => {
   const s = createGame({ seed: 11 });
   const seen = new Set();
   for (const e of [...s.enemies]) { e.spawnT = 0; e.hp = 0.1; }
@@ -72,7 +72,6 @@ test('erster Raum liefert garantiert Artefakt und Schlüssel, Raum 3 ist der Sho
   }
   assert.ok(s.room.cleared);
   assert.ok(seen.has('artifact') && seen.has('key'), [...seen].join(','));
-  assert.equal(FLOOR_PLAN[2], 'shop');
 });
 
 // ---------------------------------------------------------------- Figuren, Waffen, Themen

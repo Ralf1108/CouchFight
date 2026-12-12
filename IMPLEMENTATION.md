@@ -39,7 +39,7 @@ src/client/           Browser-Seite
 test/sim.test.js      Tests der Spiellogik
 test/net.test.js      Tests des Mehrspielers ohne Relay
 test/weapons.test.js  Wirkungen der Waffen und Verbesserungen, Flug bei Host und Mitspieler gleich
-test/maze.test.js     Labyrinth: Ausgang erreichbar, Nachschub, Herzen, Raumwechsel, Kopie beim Mitspieler
+test/special.test.js  Raumfolge, Türschild, Labyrinth, Lava, Rutschpartie, Mottenalarm, auch beim Mitspieler
 server.js             statischer Entwicklungs-Server
 .github/workflows/    Test + Veröffentlichung auf GitHub Pages
 docs/screenshots/     Bilder fürs README
@@ -108,7 +108,7 @@ und Fehler mit einem Seed nachstellen.
 ### Ablauf eines Ticks
 
 1. Spieler: Zeitgeber, Bewegung oder Sprint, Schießen (inklusive Rest einer Salve), Nehmen/Kaufen.
-2. Im Labyrinth: Nachschub an Gegnern und Herzen. Gegner: Verhalten je Art, Berührungsschaden, gegenseitiges Wegschieben.
+2. In Spezialräumen: Nachschub an Gegnern und Herzen. Gegner: Verhalten je Art, Berührungsschaden, gegenseitiges Wegschieben.
 3. Geschosse: Lenken, Bewegung, Wand, Treffer.
 4. Gefahrenfelder: herunterzählen, bei null explodieren.
 5. Beute: ausrollen, Magnet, automatisches Aufheben.
@@ -181,17 +181,29 @@ mindestens 90 % des Bodens zusammenhängen – sonst wird neu gewürfelt (höchs
 ohne Hindernisse). Gegner und Truhen kommen nur auf erreichbare Felder mit Abstand zum Startplatz.
 Welche Gegner und welcher Boss erscheinen, bestimmt das Thema der Ebene (`themeFor(floor)`).
 
+### Raumfolge und Spezialräume
+
+- `planFloor(seed, floor)` würfelt die Raumfolge einer Ebene unabhängig vom Spielzufall. Deshalb kennt die
+  Boss-Tür schon den ersten Raum der nächsten Ebene. Die Folge steht in `state.plan`; `room.nr` (1 bis 3) und
+  `room.next` (Art des nächsten Raums, fürs Türschild) stehen im Raum und gehen mit dem Raum-Ereignis ins Netz.
+- Neue Spezialräume: Kennung in `SPECIALS` (`data.js`), Zweig in `generateRoom`, Name und Hinweis in `ROOM_NAME` und
+  `ROOM_HINT` (`render.js`). `isRun(type)` fasst die Räume mit offenem Ausgang und Nachschub zusammen (`updateRun`).
+- **Lava** ist eine Kachelart. `solid()` sperrt sie nur für Bodengegner (`'walk'`), Spieler und Geschosse dürfen darüber.
+  Schaden gibt es in `updatePlayer`, wenn die Mitte der Figur über Lava liegt und sie nicht sprintet.
+- **Rutschpartie** ändert nur die Trägheit in `movePlayer`; die Vorhersage beim Mitspieler stimmt damit von selbst.
+- **Mottenalarm** zählt `room.left` herunter (`updateSwarm`). Die Kopie beim Mitspieler zählt selbst mit.
+
 ### Labyrinth
 
 - **Erzeugung:** `carveMaze` in `level.js` gräbt per Tiefensuche 9 × 5 Zellen aus einem vollen Raum und öffnet
   danach vier zufällige Wände. `generateMaze` würfelt neu, bis der Weg lang genug ist (`MAZE.minPath`).
 - **Tür:** `doorPos(tiles)` liefert Ort und Seite der Tür aus den Kacheln. Renderer und Bot nutzen das, deshalb
   braucht der Netzcode kein eigenes Feld für den Ausgang.
-- **Nachschub:** `updateMaze` in `game.js` zählt in `state.room` herunter (`spawnT`, `heartT`, `spawned`, `hearts`).
+- **Nachschub:** `updateRun` in `game.js` zählt in `state.room` herunter (`spawnT`, `heartT`, `spawned`, `hearts`).
   Der Raum gilt von Anfang an als geschafft (`cleared`), damit der Ausgang offen ist.
 - **Wegsuche:** `distField` rechnet je Tick einmal den Abstand aller Kacheln zum nächsten Spieler. Ein Gegner ohne
   freie Bahn (`clearWay`) läuft zur Nachbarkachel mit kleinerem Abstand und gilt so lange als weit entfernt,
-  schießt also nicht. Gegner mit Radius über 7 passen nicht sicher durch und sind ausgeschlossen (`mazePool`).
+  schießt also nicht. Gegner mit Radius über 7 passen nicht sicher durch und sind ausgeschlossen (`runPool`).
 - **Dunkelheit:** `drawDarkness` legt im Labyrinth eine deckende Maske mit Löchern für Spieler, Ausgang und Herzen an.
 
 ### Bot (`bot.js`)

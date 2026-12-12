@@ -18,8 +18,8 @@ Wer gierig sammelt, kämpft geschwächt bis zum nächsten Laden. Wer nichts nimm
   Schlüssel, Kleber, Bratpfanne …
 - **17 Artefakte**, 10 Verbesserungen, Truhen mit Glück oder Pech
 - **2 Themen** mit eigenen Gegnern und Endgegner: Wohnzimmer (Wollmaus-König) und Küche (Toaster-Tyrann)
-- In jeder Ebene ein **dunkles Labyrinth**: Du siehst nur dein Umfeld, musst auf die andere Seite, und es
-  kommen ständig Gegner nach
+- **4 Spezialräume**: dunkles Labyrinth, Der Boden ist Lava, Rutschpartie und Mottenalarm
+- Das Schild auf der Tür verrät, was dahinter wartet: normaler Raum, Spezialraum, Händler oder Endgegner
 - Räume werden zufällig erzeugt, jede Runde ist anders
 - Läuft am Rechner und am Handy, hoch wie quer
 
@@ -27,18 +27,19 @@ Wer gierig sammelt, kämpft geschwächt bis zum nächsten Laden. Wer nichts nimm
 |---|---|
 | ![Auswahl](docs/screenshots/auswahl.png) | ![Laden](docs/screenshots/laden.png) |
 
-| Im Labyrinth | Endgegner der Küche |
-|---|---|
-| ![Labyrinth](docs/screenshots/labyrinth.png) | ![Toaster-Tyrann](docs/screenshots/kueche-boss.png) |
+| Im Labyrinth | Der Boden ist Lava | Endgegner der Küche |
+|---|---|---|
+| ![Labyrinth](docs/screenshots/labyrinth.png) | ![Lava](docs/screenshots/lava.png) | ![Toaster-Tyrann](docs/screenshots/kueche-boss.png) |
 
 ## So geht's los
 
 1. Seite öffnen und beitreten: **Enter** oder Klick, am Gamepad **(A)**, am Handy tippen.
 2. Figur wählen: **A/D** oder Pfeiltasten, Steuerkreuz, oder auf die Karte tippen.
 3. Starten mit **Enter**, **(A)** oder dem Start-Knopf.
-4. Alle Gegner im Raum besiegen, dann durch die Tür oben in der Mitte.
-5. Im dritten Raum wartet der Trödler: Artefakte verkaufen, Waffen und Herzen kaufen.
-6. Danach kommt das Labyrinth: Der Ausgang ist rechts und schon offen. Leuchtende Herzen heilen.
+4. Alle Gegner im Raum besiegen, dann durch die Tür. In Spezialräumen gilt, was die Meldung am Anfang sagt.
+5. Nach drei Räumen kommt der Endgegner. Irgendwo dazwischen wartet der Trödler: Artefakte verkaufen, Waffen
+   und Herzen kaufen.
+6. Türschilder: Schwerter = normaler Raum, Stern = Spezialraum, Münze = Händler, Totenkopf = Endgegner.
 7. Nach dem Endgegner kommt die nächste Ebene mit neuem Thema.
 
 ### Steuerung
@@ -77,7 +78,7 @@ npm start     # http://localhost:5173
 npm test      # Tests der Spiellogik
 ```
 
-Praktisch zum Ausprobieren: `?floor=2` startet in der Küche, `?maze=1` im Labyrinth, `?demo=1` lässt einen Bot spielen,
+Praktisch zum Ausprobieren: `?floor=2` startet in der Küche, `?maze=1`, `?lava=1`, `?ice=1` und `?swarm=1` in einem Spezialraum, `?demo=1` lässt einen Bot spielen,
 `?seed=7` erzeugt immer dieselben Räume.
 
 ## Mehr dazu

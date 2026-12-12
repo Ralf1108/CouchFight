@@ -3,12 +3,21 @@ export const TILE = 16, COLS = 30, ROWS = 17;
 export const W = COLS * TILE, H = ROWS * TILE; // 480 x 272 Welt-Einheiten
 export const TICK_RATE = 60;
 
-export const T = { FLOOR: 0, WALL: 1, ROCK: 2, CRATE: 3, DOOR: 4, DOOR_OPEN: 5 };
+export const T = { FLOOR: 0, WALL: 1, ROCK: 2, CRATE: 3, DOOR: 4, DOOR_OPEN: 5, LAVA: 6 };
 
-// Raumfolge einer Ebene: drei Kampfräume, dazwischen Laden und Labyrinth, am Ende der Boss.
-export const FLOOR_PLAN = ['combat', 'combat', 'shop', 'maze', 'combat', 'boss'];
+// Eine Ebene: drei Räume (normal oder spezial), dann der Boss. Der Laden liegt zufällig dazwischen.
+// Die Folge würfelt planFloor() in level.js.
+export const ROOMS_PER_FLOOR = 3;
+export const SPECIALS = ['maze', 'lava', 'ice', 'swarm'];
+export const SECOND_SPECIAL = 0.35;                      // Chance auf einen zweiten Spezialraum ab Ebene 2
+export const isRun = type => type === 'maze' || type === 'lava';   // Ausgang offen, Gegner kommen laufend nach
+// Was die Tür anzeigt: normal, special, shop oder boss
+export const roomClass = type => (type === 'combat' ? 'normal' : SPECIALS.includes(type) ? 'special' : type);
 
-// Labyrinth: Zeiten in Ticks. Gegner kommen immer nach, nur die ersten lootKills lassen Beute fallen.
+// Mottenalarm: so lange überleben (Ticks)
+export const SWARM = { time: 1500, every: 48, everyMin: 26, maxAlive: 12, coins: 8 };
+
+// Labyrinth und Lava: Zeiten in Ticks. Gegner kommen immer nach, nur die ersten lootKills lassen Beute fallen.
 export const MAZE = {
   vision: 78, visionFog: 52,                             // Sichtweite, mit „Trüber Linse" noch weniger
   startEnemies: 4, spawnEvery: 210, spawnMin: 110,       // Nachschub, je Ebene und Mitspieler etwas schneller

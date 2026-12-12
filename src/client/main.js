@@ -4,7 +4,7 @@
 // oder als Mitspieler (zeigt eine Kopie des Zustands, die der Host füttert).
 import { createGame, step, removePlayer, playerStats } from '../sim/game.js';
 import { botInput } from '../sim/bot.js';
-import { TICK_RATE, FLOOR_PLAN, CHARACTERS, WEAPONS, UPGRADES } from '../sim/data.js';
+import { TICK_RATE, SPECIALS, CHARACTERS, WEAPONS, UPGRADES } from '../sim/data.js';
 import { connect, roomId } from '../net/relay.js';
 import { createHost } from '../net/host.js';
 import { createReplica } from '../net/replica.js';
@@ -76,12 +76,13 @@ function startLocal() {
     const st = playerStats(p);
     p.hp = st.maxHp; p.shield = st.shield;
   }
-  // ?shop=1: gleich beim Händler, mit Münzen und vor einer Waffe. ?maze=1: gleich ins Labyrinth
+  // ?shop=1: gleich beim Händler, mit Münzen und vor einer Waffe. ?maze=1, ?lava=1, ?ice=1, ?swarm=1: gleich in den Spezialraum
   const skipTo = type => {
-    state.roomIndex = FLOOR_PLAN.indexOf(type) - 1; state.enemies = []; state.room.cleared = true; state.players[0].y = 0;
+    state.plan[1] = type; state.roomIndex = 0; state.enemies = []; state.room.cleared = true; state.room.left = 0; state.players[0].y = 0;
     step(state, []);
   };
-  if (params.has('maze')) skipTo('maze');
+  const special = SPECIALS.find(t => params.has(t));
+  if (special) skipTo(special);
   else if (params.has('shop')) {
     skipTo('shop');
     const w = state.pickups.filter(p => p.kind === 'weapon')[1];
