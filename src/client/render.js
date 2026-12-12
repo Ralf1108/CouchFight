@@ -1,11 +1,12 @@
 // Darstellung: liest den Spielzustand nur, verändert ihn nie.
 import { FS_PAD } from './input.js';
-import { TILE, COLS, ROWS, W, H, T, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, FLOOR_PLAN, CHARACTERS, THEMES } from '../sim/data.js';
+import { TILE, COLS, ROWS, W, H, T, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, FLOOR_PLAN, CHARACTERS, THEMES, MAZE } from '../sim/data.js';
 import { playerStats, findInteractable, sellValue, priceFor } from '../sim/game.js';
 import { weaponStats } from '../sim/stats.js';
+import { doorPos } from '../sim/level.js';
 
 const PCOL = ['#ff8a5b', '#5bc0ff', '#9be564', '#f7d154'];
-const ROOM_NAME = { combat: 'Kampfraum', shop: 'Trödelladen', boss: 'Bossraum' };
+const ROOM_NAME = { combat: 'Kampfraum', shop: 'Trödelladen', maze: 'Labyrinth', boss: 'Bossraum' };
 const MSG = { nokey: 'Dir fehlt ein Schlüssel', noart: 'Du hast keine Artefakte zum Verkaufen', hpfull: 'Deine Herzen sind voll', poor: 'Zu wenig Münzen' };
 const CHEST_MSG = { weapon: 'Truhe: eine Waffe!', coins: 'Truhe: Münzregen!', upgrade: 'Truhe: eine Verbesserung!', swarm: 'Truhe: Pech – Knallmotten!' };
 // Farben je Thema
@@ -84,7 +85,10 @@ export function createRenderer(canvas) {
         case 'pdie': burst(e.x, e.y, 30, PCOL[e.pid % 4], 2.2, 3, 40); break;
         case 'dash': burst(e.x, e.y, 6, '#ffffff', 0.8, 1.5, 14); break;
         case 'clear': toast(e.type === 'boss' ? 'Boss besiegt! Die Tür ist offen' : 'Raum geschafft – die Tür oben ist offen', '#9be564'); break;
-        case 'room': toast(`${themeName(e.theme)} (Ebene ${e.floor}) · ${ROOM_NAME[e.type]} ${e.index + 1}/${FLOOR_PLAN.length}`, '#ffe9a8'); break;
+        case 'room': toast(`${themeName(e.theme)} (Ebene ${e.floor}) · ${ROOM_NAME[e.type]} ${e.index + 1}/${FLOOR_PLAN.length}`, '#ffe9a8');
+          if (e.type === 'maze') toast('Finde im Dunkeln den Ausgang auf der rechten Seite. Es kommen immer neue Gegner!', '#ffb3a8');
+          break;
+        case 'mazeheart': toast('Irgendwo im Labyrinth leuchtet ein Herz', '#ff9aa8'); break;
         case 'drain': burst(e.x, e.y - 6, 5, '#d9a8ff', 1, 1.5, 18); break;
         case 'msg': toast(MSG[e.code] || e.code, '#ffb3a8'); break;
         case 'sell':
@@ -196,16 +200,18 @@ export function createRenderer(canvas) {
         ctx.fillStyle = '#5a3a2a'; ctx.fillRect(x + 1, y + 2, TILE - 2, TILE - 2);
         ctx.fillStyle = '#20151a'; ctx.fillRect(x + 7, y + 2, 2, TILE - 2);
       } else if (v === T.DOOR_OPEN) {
-        const gr = ctx.createLinearGradient(0, y, 0, y + TILE * 2.2);
+        const side = c === COLS - 1, gr = side ? ctx.createLinearGradient(x + TILE, 0, x - TILE * 1.2, 0) : ctx.createLinearGradient(0, y, 0, y + TILE * 2.2);
         gr.addColorStop(0, '#fff6cf'); gr.addColorStop(0.45, 'rgba(255,233,168,.55)'); gr.addColorStop(1, 'rgba(255,233,168,0)');
-        ctx.fillStyle = gr; ctx.fillRect(x, y, TILE + 0.5, TILE * 2.2);
+        ctx.fillStyle = gr;
+        if (side) ctx.fillRect(x - TILE * 1.2, y, TILE * 2.2, TILE + 0.5); else ctx.fillRect(x, y, TILE + 0.5, TILE * 2.2);
       }
     }
     if (state.room.cleared) {                               // Pfeil zur Tür
-      const b = Math.sin(state.tick / 10) * 2;
+      const b = Math.sin(state.tick / 10) * 2, door = doorPos(t);
+      ctx.save(); ctx.translate(door.x, door.y); if (door.side) ctx.rotate(Math.PI / 2);
       ctx.fillStyle = '#ffe9a8'; ctx.beginPath();
-      ctx.moveTo(W / 2, TILE * 1.5 + b); ctx.lineTo(W / 2 - 6, TILE * 2.2 + b); ctx.lineTo(W / 2 + 6, TILE * 2.2 + b);
-      ctx.closePath(); ctx.fill();
+      ctx.moveTo(0, TILE + b); ctx.lineTo(-6, TILE * 1.7 + b); ctx.lineTo(6, TILE * 1.7 + b);
+      ctx.closePath(); ctx.fill(); ctx.restore();
     }
     if (state.room.type === 'shop') {                       // Teppich
       ctx.fillStyle = 'rgba(120,60,90,.55)'; rr(3.5 * TILE, 4.5 * TILE, 23 * TILE, 7.5 * TILE, 6); ctx.fill();
@@ -685,20 +691,28 @@ export function createRenderer(canvas) {
     }
   }
 
-  // "Trübe Linse": alles außerhalb des Sichtkreises wird abgedunkelt
+  // „Trübe Linse“ und Labyrinth: alles außerhalb des Sichtkreises wird abgedunkelt. Im Labyrinth ist es ganz
+  // schwarz, nur der Ausgang und Herzen leuchten.
   function drawDarkness(state, ui) {
     const me = ui.localPid != null ? state.players[ui.localPid] : null;
     const list = me ? (me.alive ? [me] : []) : state.players.filter(p => p.alive);
-    if (!list.some(p => playerStats(p).vision)) return;
+    const maze = state.room.type === 'maze';
+    const sight = p => { const v = playerStats(p).vision; return maze ? (v ? MAZE.visionFog : MAZE.vision) : v; };
+    if (!list.some(sight)) return;
     const d = view.dpr;
     mctx.setTransform(1, 0, 0, 1, 0, 0); mctx.globalCompositeOperation = 'source-over';
     mctx.clearRect(0, 0, mask.width, mask.height);
-    mctx.fillStyle = 'rgba(8,5,14,.86)'; mctx.fillRect(0, 0, mask.width, mask.height);
+    mctx.fillStyle = maze ? 'rgb(8,5,14)' : 'rgba(8,5,14,.86)'; mctx.fillRect(0, 0, mask.width, mask.height);
     mctx.globalCompositeOperation = 'destination-out';
-    for (const p of list) {
-      const v = playerStats(p).vision || 150, sp = worldToScreen(p.x, p.y), rad = v * view.scale * d;
+    const lights = list.map(p => ({ x: p.x, y: p.y, v: sight(p) || 150, a: 1 }));
+    if (maze) {
+      lights.push({ ...doorPos(state.room.tiles), v: 34, a: 0.7 });
+      for (const pk of state.pickups) if (pk.kind === 'heart') lights.push({ x: pk.x, y: pk.y, v: 18, a: 0.8 });
+    }
+    for (const l of lights) {
+      const sp = worldToScreen(l.x, l.y), rad = l.v * view.scale * d;
       const g = mctx.createRadialGradient(sp.x * d, sp.y * d, rad * 0.35, sp.x * d, sp.y * d, rad);
-      g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      g.addColorStop(0, `rgba(0,0,0,${l.a})`); g.addColorStop(1, 'rgba(0,0,0,0)');
       mctx.fillStyle = g; mctx.beginPath(); mctx.arc(sp.x * d, sp.y * d, rad, 0, 6.2832); mctx.fill();
     }
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(mask, 0, 0); ctx.restore();

@@ -18,12 +18,18 @@ Wer gierig sammelt, kämpft geschwächt bis zum nächsten Laden. Wer nichts nimm
   Schlüssel, Kleber, Bratpfanne …
 - **17 Artefakte**, 10 Verbesserungen, Truhen mit Glück oder Pech
 - **2 Themen** mit eigenen Gegnern und Endgegner: Wohnzimmer (Wollmaus-König) und Küche (Toaster-Tyrann)
+- In jeder Ebene ein **dunkles Labyrinth**: Du siehst nur dein Umfeld, musst auf die andere Seite, und es
+  kommen ständig Gegner nach
 - Räume werden zufällig erzeugt, jede Runde ist anders
 - Läuft am Rechner und am Handy, hoch wie quer
 
-| Figur wählen | Beim Trödler | Endgegner der Küche |
-|---|---|---|
-| ![Auswahl](docs/screenshots/auswahl.png) | ![Laden](docs/screenshots/laden.png) | ![Toaster-Tyrann](docs/screenshots/kueche-boss.png) |
+| Figur wählen | Beim Trödler |
+|---|---|
+| ![Auswahl](docs/screenshots/auswahl.png) | ![Laden](docs/screenshots/laden.png) |
+
+| Im Labyrinth | Endgegner der Küche |
+|---|---|
+| ![Labyrinth](docs/screenshots/labyrinth.png) | ![Toaster-Tyrann](docs/screenshots/kueche-boss.png) |
 
 ## So geht's los
 
@@ -32,7 +38,8 @@ Wer gierig sammelt, kämpft geschwächt bis zum nächsten Laden. Wer nichts nimm
 3. Starten mit **Enter**, **(A)** oder dem Start-Knopf.
 4. Alle Gegner im Raum besiegen, dann durch die Tür oben in der Mitte.
 5. Im dritten Raum wartet der Trödler: Artefakte verkaufen, Waffen und Herzen kaufen.
-6. Nach dem Endgegner kommt die nächste Ebene mit neuem Thema.
+6. Danach kommt das Labyrinth: Der Ausgang ist rechts und schon offen. Leuchtende Herzen heilen.
+7. Nach dem Endgegner kommt die nächste Ebene mit neuem Thema.
 
 ### Steuerung
 
@@ -70,7 +77,7 @@ npm start     # http://localhost:5173
 npm test      # Tests der Spiellogik
 ```
 
-Praktisch zum Ausprobieren: `?floor=2` startet in der Küche, `?demo=1` lässt einen Bot spielen,
+Praktisch zum Ausprobieren: `?floor=2` startet in der Küche, `?maze=1` im Labyrinth, `?demo=1` lässt einen Bot spielen,
 `?seed=7` erzeugt immer dieselben Räume.
 
 ## Mehr dazu

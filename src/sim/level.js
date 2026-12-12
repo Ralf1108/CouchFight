@@ -1,6 +1,6 @@
 // Prozedurale Raum-Erzeugung. Liefert nur Beschreibungen (Kacheln + Spawn-Listen),
 // die game.js dann in den Spielzustand einbaut.
-import { TILE, COLS, ROWS, W, H, T, FLOOR_PLAN, WEAPONS, UPGRADES, SHOP_PRICES, themeFor } from './data.js';
+import { TILE, COLS, ROWS, W, H, T, FLOOR_PLAN, WEAPONS, UPGRADES, SHOP_PRICES, ENEMIES, MAZE, themeFor } from './data.js';
 import { teamStats } from './stats.js';
 import { rand, randInt, pick } from './rng.js';
 
@@ -65,6 +65,95 @@ function freeSpots(t, seen, minDist) {
   return out;
 }
 
+// Schritte von jeder freien Kachel zur nächsten Startkachel (-1 = nicht erreichbar)
+export function distField(tiles, starts) {
+  const dist = new Array(COLS * ROWS).fill(-1), queue = [];
+  for (const i of starts) if (dist[i] < 0) { dist[i] = 0; queue.push(i); }
+  for (let q = 0; q < queue.length; q++) {
+    const i = queue[q], c = i % COLS;
+    for (const j of [c > 0 ? i - 1 : -1, c < COLS - 1 ? i + 1 : -1, i - COLS, i + COLS])
+      if (j >= 0 && j < dist.length && dist[j] < 0 && (tiles[j] === T.FLOOR || tiles[j] === T.DOOR_OPEN)) { dist[j] = dist[i] + 1; queue.push(j); }
+  }
+  return dist;
+}
+export const tileIndex = (x, y) =>
+  Math.max(0, Math.min(ROWS - 1, Math.floor(y / TILE))) * COLS + Math.max(0, Math.min(COLS - 1, Math.floor(x / TILE)));
+export const tileCenter = i => ({ x: (i % COLS + 0.5) * TILE, y: (Math.floor(i / COLS) + 0.5) * TILE });
+
+// Mitte der Tür. side: true, wenn sie in der rechten Wand liegt (Labyrinth) und nicht oben.
+export function doorPos(tiles) {
+  let x = 0, y = 0, n = 0;
+  tiles.forEach((t, i) => { if (t === T.DOOR || t === T.DOOR_OPEN) { const p = tileCenter(i); x += p.x; y += p.y; n++; } });
+  return n ? { x: x / n, y: y / n, side: x / n > W - TILE } : { x: W / 2, y: TILE / 2, side: false };
+}
+
+// Labyrinth: 9 x 5 Zellen, Gänge zwei Kacheln breit (Randspalten und mittlere Zeile drei), Wände eine Kachel.
+// Start in der linken Spalte, Ausgang in der rechten Wand.
+const span = sizes => { let at = 1; return sizes.map(n => { const o = { at, n }; at += n + 1; return o; }); };
+const MZ_C = span([3, 2, 2, 2, 2, 2, 2, 2, 3]), MZ_R = span([2, 2, 3, 2, 2]);
+
+function carveMaze(s) {
+  const nc = MZ_C.length, nr = MZ_R.length, t = new Array(COLS * ROWS).fill(T.WALL);
+  const fill = (c0, cn, r0, rn) => { for (let r = r0; r < r0 + rn; r++) for (let c = c0; c < c0 + cn; c++) t[idx(c, r)] = T.FLOOR; };
+  // Wand zwischen einer Zelle und ihrer rechten bzw. unteren Nachbarin öffnen
+  const open = (c, r, right) => (right ? fill(MZ_C[c].at + MZ_C[c].n, 1, MZ_R[r].at, MZ_R[r].n) : fill(MZ_C[c].at, MZ_C[c].n, MZ_R[r].at + MZ_R[r].n, 1));
+  for (const c of MZ_C) for (const r of MZ_R) fill(c.at, c.n, r.at, r.n);
+  const seen = new Array(nc * nr).fill(false), stack = [[0, randInt(s, 0, nr - 1)]];
+  seen[stack[0][1] * nc] = true;
+  while (stack.length) {                                 // Tiefensuche: lange, gewundene Gänge
+    const [c, r] = stack[stack.length - 1];
+    const next = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dc, dr]) => {
+      const a = c + dc, b = r + dr;
+      return a >= 0 && b >= 0 && a < nc && b < nr && !seen[b * nc + a];
+    });
+    if (!next.length) { stack.pop(); continue; }
+    const [dc, dr] = pick(s, next);
+    open(Math.min(c, c + dc), Math.min(r, r + dr), dc !== 0);
+    seen[(r + dr) * nc + c + dc] = true;
+    stack.push([c + dc, r + dr]);
+  }
+  for (let k = 0; k < 4; k++) {                          // ein paar Querverbindungen, damit man ausweichen kann
+    if (rand(s) < 0.5) open(randInt(s, 1, nc - 3), randInt(s, 0, nr - 1), true);
+    else open(randInt(s, 1, nc - 2), randInt(s, 0, nr - 2), false);
+  }
+  const sr = randInt(s, 0, nr - 2);                      // Startplatz: zwei Zellen übereinander, Platz für vier
+  open(0, sr, false);
+  const spawn = { x: (MZ_C[0].at + MZ_C[0].n / 2) * TILE, y: (MZ_R[sr].at + MZ_R[sr].n + 0.5) * TILE };
+  const er = MZ_R[randInt(s, 0, nr - 1)];
+  for (let r = er.at; r < er.at + er.n; r++) t[idx(COLS - 1, r)] = T.DOOR;
+  return { tiles: t, spawn };
+}
+
+// Gegner fürs Labyrinth: leichte und mittlere des Themas, die durch die Gänge passen
+export const mazePool = s => [...themeFor(s.floor).pool[0], ...themeFor(s.floor).pool[1]].filter(k => ENEMIES[k].r <= 7);
+
+function generateMaze(s, room) {
+  let best = null, bestLen = -1;
+  for (let k = 0; k < 20 && bestLen < MAZE.minPath; k++) {   // zu kurze Wege verwerfen
+    const m = carveMaze(s), d = doorPos(m.tiles);
+    m.dist = distField(m.tiles, [tileIndex(m.spawn.x, m.spawn.y)]);
+    const len = m.dist[tileIndex(d.x - TILE, d.y)];
+    if (len > bestLen) { best = m; bestLen = len; }
+  }
+  room.tiles = best.tiles; room.spawn = best.spawn;
+  const spots = [], ends = [];
+  best.tiles.forEach((t, i) => { if (t === T.FLOOR && best.dist[i] >= 9) spots.push(tileCenter(i)); });
+  const pool = mazePool(s);
+  for (let k = MAZE.startEnemies + s.floor - 1 + teamStats(s).extraEnemies; k > 0 && spots.length; k--)
+    room.enemies.push({ kind: pick(s, pool), ...takeSpot(s, spots) });
+  // Sackgassen: Zellen mit nur einem Zugang. In drei davon liegen Münzen.
+  MZ_C.forEach((c, ci) => MZ_R.forEach((r, ri) => {
+    const free = (a, b) => best.tiles[idx(a, b)] !== T.WALL;
+    const ways = free(c.at - 1, r.at) + free(c.at + c.n, r.at) + free(c.at, r.at - 1) + free(c.at, r.at + r.n);
+    if (ways === 1 && ci > 0) ends.push({ x: (c.at + c.n / 2) * TILE, y: (r.at + r.n / 2) * TILE });
+  }));
+  for (let k = 0; k < 3 && ends.length; k++) {
+    const p = takeSpot(s, ends);
+    for (const o of [-7, 0, 7]) room.pickups.push({ kind: 'coin', x: p.x + o, y: p.y + (o ? 3 : -4) });
+  }
+  return room;
+}
+
 function takeSpot(s, spots) {
   const i = Math.floor(rand(s) * spots.length);
   return spots.splice(i, 1)[0];
@@ -87,6 +176,8 @@ export function generateRoom(s) {
     rows.forEach((row, r) => row.forEach((it, i) => room.pickups.push({ ...it, x: (10.5 + i * 3.3) * TILE, y: (6.25 + r * 3.5) * TILE })));
     return room;
   }
+
+  if (type === 'maze') return generateMaze(s, room);
 
   // Kampf-/Bossraum: so lange würfeln, bis Tür erreichbar und der Raum nicht zerstückelt ist
   let tiles, seen;
@@ -115,7 +206,8 @@ export function generateRoom(s) {
   const pool = [...theme.pool[0]];
   if (stage >= 1) pool.push(...theme.pool[1]);
   if (stage >= 3) pool.push(...theme.pool[2]);
-  const count = 5 + Math.min(s.roomIndex, 4) + (s.floor - 1) * 2 + teamStats(s).extraEnemies;
+  const nth = FLOOR_PLAN.slice(0, s.roomIndex).filter(t => t !== 'maze').length;   // das Labyrinth zählt nicht mit
+  const count = 5 + Math.min(nth, 4) + (s.floor - 1) * 2 + teamStats(s).extraEnemies;
   for (let i = 0; i < count && spots.length; i++) {
     const p = takeSpot(s, spots);
     room.enemies.push({ kind: pick(s, pool), x: p.x, y: p.y });

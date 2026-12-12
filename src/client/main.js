@@ -4,7 +4,7 @@
 // oder als Mitspieler (zeigt eine Kopie des Zustands, die der Host füttert).
 import { createGame, step, removePlayer, playerStats } from '../sim/game.js';
 import { botInput } from '../sim/bot.js';
-import { TICK_RATE, CHARACTERS, WEAPONS, UPGRADES } from '../sim/data.js';
+import { TICK_RATE, FLOOR_PLAN, CHARACTERS, WEAPONS, UPGRADES } from '../sim/data.js';
 import { connect, roomId } from '../net/relay.js';
 import { createHost } from '../net/host.js';
 import { createReplica } from '../net/replica.js';
@@ -76,10 +76,14 @@ function startLocal() {
     const st = playerStats(p);
     p.hp = st.maxHp; p.shield = st.shield;
   }
-  // ?shop=1: gleich beim Händler, mit Münzen und vor einer Waffe
-  if (params.has('shop')) {
-    state.roomIndex = 1; state.enemies = []; state.room.cleared = true; state.players[0].y = 0;
+  // ?shop=1: gleich beim Händler, mit Münzen und vor einer Waffe. ?maze=1: gleich ins Labyrinth
+  const skipTo = type => {
+    state.roomIndex = FLOOR_PLAN.indexOf(type) - 1; state.enemies = []; state.room.cleared = true; state.players[0].y = 0;
     step(state, []);
+  };
+  if (params.has('maze')) skipTo('maze');
+  else if (params.has('shop')) {
+    skipTo('shop');
     const w = state.pickups.filter(p => p.kind === 'weapon')[1];
     state.players.forEach((p, i) => { p.coins = 200; p.x = w.x + i * 18; p.y = w.y + 12; p.invuln = 0; });
   }

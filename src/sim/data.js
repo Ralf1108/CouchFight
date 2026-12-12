@@ -5,8 +5,17 @@ export const TICK_RATE = 60;
 
 export const T = { FLOOR: 0, WALL: 1, ROCK: 2, CRATE: 3, DOOR: 4, DOOR_OPEN: 5 };
 
-// Raumfolge einer Ebene: drei Kampfräume, dazwischen der Laden, am Ende der Boss.
-export const FLOOR_PLAN = ['combat', 'combat', 'shop', 'combat', 'boss'];
+// Raumfolge einer Ebene: drei Kampfräume, dazwischen Laden und Labyrinth, am Ende der Boss.
+export const FLOOR_PLAN = ['combat', 'combat', 'shop', 'maze', 'combat', 'boss'];
+
+// Labyrinth: Zeiten in Ticks. Gegner kommen immer nach, nur die ersten lootKills lassen Beute fallen.
+export const MAZE = {
+  vision: 78, visionFog: 52,                             // Sichtweite, mit „Trüber Linse" noch weniger
+  startEnemies: 4, spawnEvery: 210, spawnMin: 110,       // Nachschub, je Ebene und Mitspieler etwas schneller
+  maxAlive: 6, lootKills: 14,
+  heartEvery: 600, heartChance: 0.6, maxHearts: 3,       // alle 10 s kann ein Herz erscheinen
+  minPath: 45,                                           // kürzester Weg zum Ausgang in Kacheln
+};
 
 // Jede Ebene hat ein Thema mit eigenen Gegnern und eigenem Boss. Nach dem Boss kommt das nächste Thema.
 export const THEMES = [

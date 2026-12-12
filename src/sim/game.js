@@ -2,10 +2,10 @@
 //   createGame({seed, players})  -> state (reines JSON, serialisierbar)
 //   step(state, inputs)          -> ein fester Tick (1/60 s); inputs[i] gehört zu players[i]
 // state.events enthält die Ereignisse des letzten Ticks (für Partikel, Ton, Meldungen).
-import { TILE, COLS, ROWS, W, H, T, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, FLOOR_PLAN, CHARACTERS } from './data.js';
+import { TILE, COLS, ROWS, W, H, T, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, FLOOR_PLAN, CHARACTERS, MAZE } from './data.js';
 import { playerStats, sellValue, priceFor, teamStats } from './stats.js';
 import { rand, randInt, pick } from './rng.js';
-import { generateRoom, SPAWN, DOOR_COLS } from './level.js';
+import { generateRoom, SPAWN, distField, tileIndex, tileCenter, doorPos, mazePool } from './level.js';
 
 const PLAYER_SPEED = 1.7, DASH_SPEED = 5, DASH_TICKS = 9, DASH_CD = 55, INVULN = 60;
 const INTERACT_RANGE = 22;
@@ -65,7 +65,9 @@ export function findInteractable(s, p) {
 
 function enterRoom(s) {
   const g = generateRoom(s);
-  s.room = { type: g.type, theme: g.theme, tiles: g.tiles, cleared: g.type === 'shop', guaranteed: g.guaranteed };
+  const maze = g.type === 'maze', at = g.spawn || SPAWN;
+  s.room = { type: g.type, theme: g.theme, tiles: g.tiles, cleared: g.type === 'shop' || maze, guaranteed: g.guaranteed };
+  if (maze) Object.assign(s.room, { spawnT: MAZE.spawnEvery, heartT: MAZE.heartEvery, hearts: 0, spawned: 0 });
   s.enemies = []; s.bullets = []; s.pickups = []; s.props = []; s.hazards = [];
   for (const e of g.enemies) spawnEnemy(s, e.kind, e.x, e.y);
   for (const p of g.props) s.props.push({ id: s.nextId++, ...p });
@@ -73,7 +75,8 @@ function enterRoom(s) {
   if (s.room.cleared) openDoor(s);
   const n = s.players.length;
   s.players.forEach((p, i) => {
-    p.x = SPAWN.x + (i - (n - 1) / 2) * 18; p.y = SPAWN.y;
+    const off = (i - (n - 1) / 2) * 18;                       // nebeneinander, im Labyrinth untereinander
+    p.x = at.x + (maze ? 0 : off); p.y = at.y + (maze ? off : 0);
     if (!p.alive && !p.gone) { p.alive = true; p.hp = 1; }   // Koop: Gefallene kommen im nächsten Raum zurück
     p.invuln = INVULN; p.dashT = 0; p.cooldown = 0; p.burstLeft = 0; p.vx = 0; p.vy = 0;
     p.shield = playerStats(p).shield; p.ramHit = [];          // Kissenpanzer lädt je Raum neu
@@ -82,7 +85,7 @@ function enterRoom(s) {
 }
 
 function openDoor(s) {
-  for (const c of DOOR_COLS) s.room.tiles[c] = T.DOOR_OPEN;
+  s.room.tiles = s.room.tiles.map(t => (t === T.DOOR ? T.DOOR_OPEN : t));
 }
 
 function spawnEnemy(s, kind, x, y, extra) {
@@ -204,7 +207,7 @@ function updatePlayer(s, p, raw) {
   p.prevInteract = inp.interact;
 
   // Durch die offene Tür gelaufen?
-  return s.room.cleared && p.y < TILE * 0.8;
+  return s.room.cleared && (p.y < TILE * 0.8 || p.x > W - TILE * 0.8);
 }
 
 // Baut die Geschosse eines Schusses. Die Streuung kommt aus dem kleinen Zufallswert seed und nicht aus dem
@@ -446,7 +449,49 @@ function chase(s, e, dx, dy, sp) {
   } else if (e.stuck > 0) e.stuck--;
 }
 
+// Freie Bahn für einen Kreis mit Radius r? Geprüft werden zwei parallele Linien.
+function clearWay(s, x, y, x2, y2, r) {
+  const d = Math.hypot(x2 - x, y2 - y) || 1, ux = (x2 - x) / d, uy = (y2 - y) / d;
+  for (let k = 0; k <= d; k += 5)
+    for (const o of [-r, r]) if (solid(tileAt(s, x + ux * k - uy * o, y + uy * k + ux * o), false)) return false;
+  return true;
+}
+
+// Abstand jeder Kachel zum nächsten lebenden Spieler
+const playerField = s => distField(s.room.tiles, s.players.filter(p => p.alive).map(p => tileIndex(p.x, p.y)));
+
+// Labyrinth: laufend neue Gegner, ab und zu ein Herz
+function updateMaze(s) {
+  const r = s.room;
+  if (r.type !== 'maze') return;
+  const spot = ok => {
+    const c = [];
+    r.tiles.forEach((t, i) => { if (t === T.FLOOR && ok(i)) c.push(i); });
+    return c.length ? tileCenter(pick(s, c)) : null;
+  };
+  if (--r.spawnT <= 0) {
+    const n = s.players.filter(p => p.alive).length;
+    r.spawnT = Math.max(MAZE.spawnMin, MAZE.spawnEvery - (s.floor - 1) * 15 - (n - 1) * 25);
+    if (s.enemies.length < MAZE.maxAlive + s.floor - 1 + (n - 1) * 2) {
+      const near = playerField(s), door = doorPos(r.tiles), exit = distField(r.tiles, [tileIndex(door.x, door.y)]);
+      const way = Math.min(...near.map((d, i) => (d < 0 ? Infinity : d + exit[i])));
+      const inRange = i => near[i] >= 7 && near[i] <= 18;
+      // meistens auf dem Weg zum Ausgang, sonst irgendwo in der Nähe
+      const p = (rand(s) < 0.6 && spot(i => inRange(i) && near[i] + exit[i] <= way + 2)) || spot(inRange) || spot(i => near[i] >= 7);
+      if (p) spawnEnemy(s, pick(s, mazePool(s)), p.x, p.y, { summoned: ++r.spawned > MAZE.lootKills });
+    }
+  }
+  if (--r.heartT <= 0) {
+    r.heartT = MAZE.heartEvery;
+    if (r.hearts < MAZE.maxHearts && rand(s) < MAZE.heartChance) {
+      const near = playerField(s), p = spot(i => near[i] >= 5);
+      if (p) { r.hearts++; drop(s, 'heart', p.x, p.y, {}, true); s.events.push({ t: 'mazeheart', x: p.x, y: p.y }); }
+    }
+  }
+}
+
 function updateEnemies(s) {
+  const field = s.room.type === 'maze' ? playerField(s) : null;
   for (let i = 0; i < s.enemies.length; i++) {
     const e = s.enemies[i];
     if (e.dead) continue;
@@ -463,8 +508,18 @@ function updateEnemies(s) {
     const tg = nearestPlayer(s, e.x, e.y);
     if (!tg) continue;
     let dx = tg.x - e.x, dy = tg.y - e.y;
-    const d = Math.hypot(dx, dy) || 1;
+    let d = Math.hypot(dx, dy) || 1;
     dx /= d; dy /= d;
+    if (field && d > 20 && !clearWay(s, e.x, e.y, tg.x, tg.y, e.r - 1)) {   // Labyrinth: den Gängen folgen
+      const i = tileIndex(e.x, e.y);
+      let to = -1;
+      for (const j of [i - 1, i + 1, i - COLS, i + COLS]) if (field[j] >= 0 && field[j] < field[i]) { to = j; break; }
+      if (to >= 0) {
+        const c = tileCenter(to), l = Math.hypot(c.x - e.x, c.y - e.y) || 1;
+        dx = (c.x - e.x) / l; dy = (c.y - e.y) / l;
+      }
+      d = 999;                                             // sieht niemanden: nicht schießen
+    }
     const slow = e.slowT > 0 ? (def.boss ? 0.8 : 0.45) : 1;      // festgeklebt
     const sp = def.speed * slow, fly = !!def.flying;
     e.phase += 0.12;
@@ -762,6 +817,7 @@ export function step(s, inputs = []) {
   s.tick++;
   let advance = false;
   for (const p of s.players) if (updatePlayer(s, p, inputs[p.id])) advance = true;
+  updateMaze(s);
   updateEnemies(s);
   updateBullets(s);
   updateHazards(s);
@@ -776,6 +832,7 @@ export function step(s, inputs = []) {
     s.events.push({ t: 'clear', type: s.room.type });
   }
   if (advance && s.status === 'playing') {
+    if (s.room.type === 'maze') s.stats.rooms++;
     s.roomIndex++;
     if (s.roomIndex >= FLOOR_PLAN.length) { s.roomIndex = 0; s.floor++; }
     enterRoom(s);

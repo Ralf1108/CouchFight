@@ -20,10 +20,10 @@ Grafik und Räume sind eigene: Sofakissen-Helden räumen eine Wohnung auf.
 1. **Auswahl.** Jedes Eingabegerät tritt mit einem Tastendruck bei, bis zu vier Spieler. Jeder Platz ist eine
    Karte mit der gewählten Figur. Figur wechseln: A/D oder Pfeiltasten, Steuerkreuz oder Stick am Gamepad,
    Tippen/Klicken auf die linke oder rechte Kartenhälfte. Start: Enter, (A) oder der Start-Knopf.
-2. **Ebene.** Eine Ebene besteht aus fünf Räumen in fester Reihenfolge:
-   Kampf, Kampf, Laden, Kampf, Boss.
+2. **Ebene.** Eine Ebene besteht aus sechs Räumen in fester Reihenfolge:
+   Kampf, Kampf, Laden, Labyrinth, Kampf, Boss.
 3. **Raum.** Gegner erscheinen mit knapp einer Sekunde Vorwarnung (roter Kreis). Die Tür oben in der Mitte
-   öffnet sich, wenn kein Gegner mehr lebt. Wer durchläuft, nimmt alle Spieler mit; liegen gebliebene
+   öffnet sich, wenn kein Gegner mehr lebt (Ausnahme: das Labyrinth, siehe unten). Wer durchläuft, nimmt alle Spieler mit; liegen gebliebene
    Beute verfällt.
 4. **Nach dem Boss** beginnt die nächste Ebene mit dem nächsten **Thema** (siehe unten). Gegner haben je
    Ebene 35 % mehr Leben, je Raum kommen zwei Gegner dazu.
@@ -210,6 +210,27 @@ Betreten eines Raums neu; ein heller Ring zeigt, dass er bereit ist. Der Herzdie
 solange alle Herzen voll sind, und heilt dann beim nächsten Sieg nach einem Treffer. Der Rempler macht 5 Schaden
 (mal Schadens-Faktor) und trifft jeden Gegner einmal je Sprint.
 
+## Labyrinth
+
+Der vierte Raum jeder Ebene, gleich nach dem Laden. Ziel ist nicht, alle Gegner zu besiegen, sondern
+durchzukommen: Start ist links, der Ausgang liegt in der rechten Wand und ist von Anfang an offen. Erreicht
+ihn ein Spieler, geht es für alle weiter.
+
+- **Sicht:** Nur ein Umkreis von 78 Einheiten ist zu sehen (mit „Trüber Linse" 52), der Rest ist schwarz. Der
+  Ausgang und Herzen leuchten durch die Dunkelheit. Lokal hat jeder Spieler seinen Lichtkreis, online sieht
+  jeder nur seinen eigenen.
+- **Gänge:** Jedes Mal neu erzeugt, zwei Kacheln breit, mit einigen Querverbindungen. Die Wände sind nicht
+  zerstörbar, auch fliegende Gegner kommen nicht darüber. Der kürzeste Weg misst mindestens etwa 45 Kacheln.
+- **Gegner:** Zu Beginn vier (je weiterer Ebene einer mehr). Danach kommt alle 3,5 Sekunden einer nach, mit
+  jeder Ebene und jedem Mitspieler etwas schneller (mindestens 110 Ticks Abstand), solange höchstens sechs
+  leben (je Ebene einer, je Mitspieler zwei mehr). Meist erscheinen sie auf dem Weg zum Ausgang, 7 bis 18
+  Kacheln vom Spieler entfernt. Sie finden den Weg durch die Gänge und schießen nur, wenn sie freie Bahn haben.
+  Es sind die leichten und mittleren Gegner des Themas ohne Teigklops und Saugrobo, die zu breit sind.
+- **Beute:** Nur die ersten 14 nachgekommenen Gegner lassen etwas fallen, endlos sammeln lohnt also nicht. In bis
+  zu drei Sackgassen liegen je drei Münzen.
+- **Herzen:** Alle 10 Sekunden erscheint mit 60 % Chance irgendwo ein Herz, höchstens drei je Labyrinth. Eine
+  Meldung kündigt es an.
+
 ## Gegner
 
 | Gegner | Leben | Verhalten |
@@ -230,12 +251,12 @@ auf den Spieler zuläuft. *Spirale*: zwei sich drehende Kugelarme. *Toast-Hagel*
 Spieler, in die nach knapp einer Sekunde eine Scheibe einschlägt (Umkreis 20). Unter halbem Leben drei
 Arme, dichterer Hagel, kürzere Pausen.
 
-Ein Kampfraum hat 5 Gegner plus einen je Raumnummer plus zwei je weiterer Ebene.
+Ein Kampfraum hat 5 Gegner plus einen je vorherigem Raum der Ebene (das Labyrinth zählt nicht) plus zwei je weiterer Ebene.
 
 ## Räume
 
 30 × 17 Kacheln zu je 16 Einheiten, außen Wand, Tür oben in der Mitte, Start unten in der Mitte.
-Kampfräume bekommen 3–6 Gruppen fester Hindernisse und 4–9 zerstörbare. Startplatz und Weg zur Tür
+Im Labyrinth liegt der Start links und die Tür rechts. Kampfräume bekommen 3–6 Gruppen fester Hindernisse und 4–9 zerstörbare. Startplatz und Weg zur Tür
 bleiben frei. Ein Raum wird neu gewürfelt, wenn die Tür nicht erreichbar ist oder weniger als 90 % des
 Bodens zusammenhängen. Bossräume haben eine feste Anordnung je Thema.
 

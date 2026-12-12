@@ -1,6 +1,7 @@
 // Einfacher Bot: erzeugt Eingaben aus dem Spielzustand. Für Tests und den Demo-Modus (?demo=1).
 import { W, TILE, COLS, ROWS, T } from './data.js';
 import { findInteractable, playerStats } from './game.js';
+import { doorPos } from './level.js';
 
 // Breitensuche auf dem Kachelraster: liefert die Richtung zum nächsten Wegpunkt Richtung Ziel.
 function pathDir(s, p, tx, ty) {
@@ -31,6 +32,17 @@ export function botInput(s, p) {
     if (d < ed) { ed = d; e = x; }
   }
   const wob = Math.sin(s.tick / 40);
+  if (s.room.type === 'maze') {                          // zum Ausgang durchschlagen, bei Bedarf über ein Herz
+    const door = doorPos(s.room.tiles), low = p.hp < playerStats(p).maxHp && s.pickups.find(k => k.kind === 'heart');
+    const d = low ? pathDir(s, p, low.x, low.y) : pathDir(s, p, door.x, door.y);
+    inp.mx = d.x; inp.my = d.y;
+    if (e && ed < 110) {
+      inp.aim = Math.atan2(e.y - p.y, e.x - p.x); inp.fire = true;
+      if (ed < 45 && e.spawnT <= 0) { inp.mx = -Math.cos(inp.aim); inp.my = -Math.sin(inp.aim); }
+      inp.dash = ed < 30 && s.tick % 20 === 0;
+    }
+    return inp;
+  }
   if (e) {
     const dx = (e.x - p.x) / (ed || 1), dy = (e.y - p.y) / (ed || 1);
     inp.aim = Math.atan2(dy, dx); inp.fire = true;
