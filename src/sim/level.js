@@ -81,14 +81,14 @@ export function generateRoom(s) {
     room.props.push({ kind: 'merchant', x: 6.5 * TILE, y });
     const weaponIds = Object.keys(WEAPONS).filter(id => WEAPONS[id].price > 0);
     const upIds = Object.keys(UPGRADES);
-    const wid = pick(s, weaponIds), uid = pick(s, upIds);
+    const two = ids => { const a = pick(s, ids); return [a, pick(s, ids.filter(id => id !== a))]; };
     const items = [
-      { kind: 'weapon', ref: wid, price: WEAPONS[wid].price },
-      { kind: 'upgrade', ref: uid, price: UPGRADES[uid].price },
+      ...two(weaponIds).map(ref => ({ kind: 'weapon', ref, price: WEAPONS[ref].price })),
+      ...two(upIds).map(ref => ({ kind: 'upgrade', ref, price: UPGRADES[ref].price })),
       { kind: 'heart', price: SHOP_PRICES.heart },
       { kind: 'key', price: SHOP_PRICES.key },
     ];
-    items.forEach((it, i) => room.pickups.push({ ...it, x: (12.5 + i * 3.5) * TILE, y }));
+    items.forEach((it, i) => room.pickups.push({ ...it, x: (10.5 + i * 2.8) * TILE, y }));
     return room;
   }
 

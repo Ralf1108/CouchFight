@@ -1,0 +1,126 @@
+// Wirkungen der Waffen und Verbesserungen
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createGame, step } from '../src/sim/game.js';
+import { WEAPONS, UPGRADES, ENEMIES, T } from '../src/sim/data.js';
+import { createHost } from '../src/net/host.js';
+import { createReplica } from '../src/net/replica.js';
+
+// Leerer Raum, Spieler links in der Mitte, Gegner an festen Orten
+function arena(weapon, enemies = [], upgrades = []) {
+  const s = createGame({ seed: 3 }), p = s.players[0], proto = s.enemies[0];
+  s.room.tiles = s.room.tiles.map(t => (t === T.ROCK || t === T.CRATE ? T.FLOOR : t));
+  s.room.guaranteed = [];
+  s.enemies = enemies.map((e, i) => ({ ...proto, id: 5000 + i, kind: 'splitter', r: ENEMIES.splitter.r, hp: 500, maxHp: 500, spawnT: 0, kx: 0, ky: 0, ...e }));
+  p.x = 100; p.y = 136; p.weapon = weapon; p.upgrades = upgrades; p.invuln = 0;
+  return { s, p };
+}
+const run = (s, n, inp = {}) => { for (let i = 0; i < n; i++) step(s, [{ aim: 0, ...inp }]); };
+const fire = s => step(s, [{ aim: 0, fire: true }]);
+
+test('Auswahl: 28 Waffen, 10 Verbesserungen, alle beschrieben', () => {
+  const found = Object.values(WEAPONS).filter(w => !w.part);
+  assert.equal(found.length, 28);
+  assert.equal(Object.keys(UPGRADES).length, 10);
+  for (const w of found) assert.ok(w.desc, w.name);
+  for (const w of Object.values(WEAPONS)) if (w.part) assert.equal(w.price, 0, 'Splitter dürfen nie in Laden oder Truhe liegen');
+});
+
+test('Laden bietet zwei verschiedene Waffen und zwei verschiedene Verbesserungen', () => {
+  for (let seed = 1; seed < 30; seed++) {
+    const s = createGame({ seed });
+    s.roomIndex = 1; s.enemies = []; s.room.cleared = true; s.players[0].y = 5;
+    step(s, [{}]);
+    assert.equal(s.room.type, 'shop');
+    for (const kind of ['weapon', 'upgrade']) {
+      const refs = s.pickups.filter(p => p.kind === kind).map(p => p.ref);
+      assert.equal(refs.length, 2); assert.notEqual(refs[0], refs[1]);
+    }
+  }
+});
+
+test('Klebespritze bremst, Chilistreuer brennt nach', () => {
+  const a = arena('glue', [{ x: 150, y: 136 }]); fire(a.s); run(a.s, 20);
+  assert.ok(a.s.enemies[0].slowT > 0);
+  const b = arena('chili', [{ x: 150, y: 136 }]); fire(b.s); run(b.s, 30);
+  const hp = b.s.enemies[0].hp; run(b.s, 60);
+  assert.ok(b.s.enemies[0].hp < hp, 'verliert ohne weitere Treffer Leben');
+});
+
+test('Steckdosenblitz springt über, Bratpfanne stößt weg', () => {
+  const a = arena('spark', [{ x: 150, y: 136 }, { x: 190, y: 160 }, { x: 230, y: 136 }]); fire(a.s); run(a.s, 12);
+  assert.ok(a.s.enemies.every(e => e.hp < 500));
+  const b = arena('pan', [{ x: 124, y: 136 }]); fire(b.s); run(b.s, 8);
+  assert.ok(b.s.enemies[0].x > 132, 'steht bei ' + b.s.enemies[0].x);
+});
+
+test('Mine bleibt liegen und explodiert bei Berührung, Ei zerplatzt in Splitter', () => {
+  const a = arena('mine'); fire(a.s); run(a.s, 100);
+  assert.equal(a.s.bullets.length, 1);
+  const m = a.s.bullets[0];
+  a.s.enemies = [{ ...arena('mine', [{ x: m.x + 20, y: m.y }]).s.enemies[0] }];
+  run(a.s, 60);
+  assert.ok(a.s.enemies[0].hp < 500); assert.equal(a.s.bullets.length, 0);
+  const b = arena('egg'); fire(b.s);
+  let shells = 0;
+  for (let i = 0; i < 80; i++) { run(b.s, 1); shells = Math.max(shells, b.s.bullets.filter(x => x.weapon === 'shell').length); }
+  assert.equal(shells, 6);
+});
+
+test('Schlüsselbund kreist, Doppelföhn schießt in zwei Richtungen, Rakete beschleunigt', () => {
+  const a = arena('keys'); fire(a.s); run(a.s, 40);
+  assert.equal(a.s.bullets.length, 3);
+  for (const b of a.s.bullets) assert.ok(Math.abs(Math.hypot(b.x - a.p.x, b.y - a.p.y) - 32) < 0.01);
+  const d = arena('dual'); fire(d.s);
+  assert.ok(d.s.bullets.some(b => b.vx > 0) && d.s.bullets.some(b => b.vx < 0));
+  const r = arena('rocket'); fire(r.s); const v = r.s.bullets[0].vx; run(r.s, 25);
+  assert.ok(r.s.bullets[0].vx > v * 3);
+});
+
+test('Zweitlauf, Kissenpanzer, Herzdieb, Rempler, Magnetgürtel', () => {
+  const a = arena('pistol', [], ['extra', 'extra']); fire(a.s);
+  assert.equal(a.s.bullets.length, 3);
+
+  const b = arena('pistol', [{ x: 104, y: 136 }], ['pillow']); b.p.shield = 1; const hp = b.p.hp;
+  run(b.s, 1);
+  assert.equal(b.p.hp, hp); assert.equal(b.p.shield, 0);
+  b.p.invuln = 0; run(b.s, 1);
+  assert.equal(b.p.hp, hp - 1);
+
+  const c = arena('pistol', [{ x: 130, y: 136, hp: 1, kind: 'crawler' }, { x: 400, y: 60 }], ['leech']); c.p.hp = 2; c.p.leechN = 14;
+  fire(c.s); run(c.s, 10);
+  assert.equal(c.p.hp, 3);
+
+  const d = arena('pistol', [{ x: 125, y: 136 }], ['ram']);
+  step(d.s, [{ aim: 0, mx: 1, dash: true }]); run(d.s, 6);
+  assert.equal(d.s.enemies[0].hp, 495, 'ein Treffer je Sprint');
+
+  const coin = { id: 9000, kind: 'coin', x: 180, y: 136, vx: 0, vy: 0 };
+  const e = arena('pistol', [{ x: 400, y: 60 }], ['magnet']); e.s.pickups = [{ ...coin }]; run(e.s, 1);
+  const f = arena('pistol', [{ x: 400, y: 60 }]); f.s.pickups = [{ ...coin }]; run(f.s, 1);
+  assert.ok(e.s.pickups[0].x < 180); assert.equal(f.s.pickups[0].x, 180);
+});
+
+test('Jede Waffe fliegt beim Mitspieler wie beim Host, auch mit Zweitlauf', () => {
+  for (const id of Object.keys(WEAPONS).filter(w => !WEAPONS[w].part)) {
+    const { s, p } = arena(id, [], ['extra']), host = createHost(s);
+    s.enemies = [{ ...arena(id, [{ x: 440, y: 40 }]).s.enemies[0], spawnT: 9999 }];
+    const r = createReplica({ chars: ['polster'], localPid: 0 });
+    host.resync(); host.collect(); r.apply(host.snapshot());
+    let before = new Map();                             // Host einen Tick früher: so weit hinkt die Kopie hier nach
+    for (let t = 0; t < 70; t++) {
+      step(s, [{ aim: 0.3, fire: t === 0 }]); host.collect(); r.apply(host.snapshot());
+      const mine = new Map(r.state.bullets.filter(b => !b.dead).map(b => [b.id, b])), now = new Map(s.bullets.map(b => [b.id, { ...b }]));
+      for (const [k, b] of now) if (before.has(k)) assert.ok(mine.has(k), `${id} Tick ${t}: ${b.weapon} fehlt beim Mitspieler`);
+      for (const [k, b] of mine) {
+        const h = before.get(k) || now.get(k);
+        assert.ok(h, `${id} Tick ${t}: ${b.weapon} gibt es nur beim Mitspieler`);
+        assert.equal(b.weapon, h.weapon);
+        assert.ok(Math.hypot(b.x - h.x, b.y - h.y) < 10, `${id} Tick ${t}: ${Math.hypot(b.x - h.x, b.y - h.y).toFixed(1)} daneben`);
+      }
+      r.tick({});
+      before = now;
+    }
+    assert.equal(p.alive, true);
+  }
+});

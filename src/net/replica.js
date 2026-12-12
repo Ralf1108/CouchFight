@@ -89,7 +89,7 @@ export function createReplica({ chars, localPid }) {
     m.players.forEach((d, i) => {
       const p = s.players[i];
       if (!p) return;
-      p.hp = d.hp; p.alive = d.alive; p.gone = d.gone; p.coins = d.coins; p.keys = d.keys; p.weapon = d.weapon;
+      p.hp = d.hp; p.alive = d.alive; p.gone = d.gone; p.coins = d.coins; p.keys = d.keys; p.weapon = d.weapon; p.shield = d.shield;
       p.invuln = d.invuln; p.cooldown = d.cooldown;
       if (i === localPid) { if (d.alive) reconcile(p, d); return; }
       p.tx = d.x; p.ty = d.y; p.aim = d.aim; p.moving = d.moving; p.dashT = d.dashT;
@@ -100,7 +100,7 @@ export function createReplica({ chars, localPid }) {
     s.enemies = m.enemies.filter(d => ENEMIES[d.kind]).map(d => {
       let e = byId.get(d.id);
       if (!e) e = { id: d.id, kind: d.kind, x: d.x, y: d.y, r: ENEMIES[d.kind].r, maxHp: 255, flash: 0, dead: false };
-      e.tx = d.x; e.ty = d.y; e.hp = d.hp; e.spawnT = d.spawnT; e.mode = d.mode; e.t = d.t;
+      e.tx = d.x; e.ty = d.y; e.hp = d.hp; e.spawnT = d.spawnT; e.mode = d.mode; e.t = d.t; e.slowT = d.slowT; e.burnT = d.burnT;
       e.dx = Math.cos(d.dir); e.dy = Math.sin(d.dir);
       if (d.flash) e.flash = 6;
       return e;

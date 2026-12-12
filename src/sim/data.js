@@ -30,22 +30,41 @@ export const CHARACTERS = {
 // Waffen. range = Reichweite in Welt-Einheiten (Raum: 480 breit), rate = Ticks zwischen zwei Schüssen.
 // Schussarten: count (mehrere Kugeln), parallel (nebeneinander), ring (rundum), burst (Salve),
 // pierce (durchschlägt Gegner), bounce (prallt ab), explode (Radius), wave (Schlangenlinie),
-// homing (lenkt auf Gegner), boom (kommt zurück).
+// homing (lenkt auf Gegner), boom (kommt zurück), angles (feste Richtungen relativ zum Ziel), jitter (Tempo streut),
+// accel / drag (wird schneller / langsamer), grow (wächst je Tick), life (feste Flugzeit statt range / speed),
+// orbit (kreist in diesem Abstand um den Spieler), split (zerplatzt in die genannte Waffe).
+// Treffer-Wirkungen: slow (klebt, Ticks), burn (brennt, Ticks), chain (springt auf so viele Gegner über), knock (Rückstoß).
+// part: nur Splitter einer anderen Waffe, nie zu finden. Neue Waffen ans Ende (Nummer im Netz, siehe NET_VERSION).
 export const WEAPONS = {
-  pistol:  { name: 'Erbsenpistole',     dmg: 2,   rate: 15, speed: 4.2, range: 190, count: 1, spread: 0.05, size: 2,   color: '#fff3b0', price: 0 },
-  shotgun: { name: 'Streubüchse',       dmg: 1.5, rate: 38, speed: 4.4, range: 95,  count: 5, spread: 0.55, size: 2,   color: '#ffd27a', price: 30 },
-  smg:     { name: 'Rattermax',         dmg: 1,   rate: 6,  speed: 4.6, range: 150, count: 1, spread: 0.2,  size: 1.5, color: '#fff3b0', price: 35 },
-  twin:    { name: 'Zwillingsschleuder', dmg: 1.3, rate: 14, speed: 4.2, range: 165, count: 2, spread: 0.04, size: 1.8, color: '#b9f6ff', parallel: 3.5, price: 30 },
-  burst:   { name: 'Dreierpack',        dmg: 2,   rate: 34, speed: 4.8, range: 230, count: 1, spread: 0.03, size: 2,   color: '#ffe066', burst: 3, price: 35 },
-  needle:  { name: 'Nadelwerfer',       dmg: 3,   rate: 26, speed: 6,   range: 430, count: 1, spread: 0.01, size: 1.5, color: '#e8f1ff', pierce: 3, price: 40 },
-  bouncer: { name: 'Flummiwerfer',      dmg: 2,   rate: 22, speed: 3.4, range: 560, count: 1, spread: 0.08, size: 3,   color: '#7df9ff', bounce: 4, price: 40 },
-  cannon:  { name: 'Korkenkanone',      dmg: 5,   rate: 50, speed: 3.0, range: 240, count: 1, spread: 0.03, size: 4,   color: '#ff9b42', explode: 26, price: 45 },
-  bubble:  { name: 'Seifenblaser',      dmg: 4,   rate: 30, speed: 1.7, range: 270, count: 1, spread: 0.15, size: 5,   color: '#c9b8ff', price: 35 },
-  flame:   { name: 'Glutpuster',        dmg: 0.7, rate: 3,  speed: 2.8, range: 58,  count: 1, spread: 0.45, size: 3,   color: '#ff7a3d', pierce: 99, price: 45 },
-  ring:    { name: 'Rundumschlag',      dmg: 2,   rate: 40, speed: 3.6, range: 105, count: 10, spread: 0,   size: 2,   color: '#ff9de1', ring: true, price: 35 },
-  wave:    { name: 'Wellenreiter',      dmg: 2.5, rate: 18, speed: 3.4, range: 300, count: 1, spread: 0.02, size: 2.5, color: '#8dffb0', wave: 2.6, pierce: 1, price: 40 },
-  homing:  { name: 'Spürnase',          dmg: 1.5, rate: 17, speed: 3.0, range: 320, count: 1, spread: 0.3,  size: 2,   color: '#ff8fa3', homing: 0.09, price: 45 },
-  boom:    { name: 'Bumerang-Bügel',    dmg: 2.5, rate: 44, speed: 3.8, range: 150, count: 1, spread: 0.02, size: 3.5, color: '#f7d154', boom: true, pierce: 99, price: 40 },
+  pistol:  { name: 'Erbsenpistole',     dmg: 2,   rate: 15, speed: 4.2, range: 190, count: 1, spread: 0.05, size: 2,   color: '#fff3b0', desc: 'Einzelschuss, verlässlich', price: 0 },
+  shotgun: { name: 'Streubüchse',       dmg: 1.5, rate: 38, speed: 4.4, range: 95,  count: 5, spread: 0.55, size: 2,   color: '#ffd27a', desc: 'Fächer aus fünf Kugeln, nur nah', price: 30 },
+  smg:     { name: 'Rattermax',         dmg: 1,   rate: 6,  speed: 4.6, range: 150, count: 1, spread: 0.2,  size: 1.5, color: '#fff3b0', desc: 'Dauerfeuer, ungenau', price: 35 },
+  twin:    { name: 'Zwillingsschleuder', dmg: 1.3, rate: 14, speed: 4.2, range: 165, count: 2, spread: 0.04, size: 1.8, color: '#b9f6ff', parallel: 3.5, desc: 'Zwei Kugeln nebeneinander', price: 30 },
+  burst:   { name: 'Dreierpack',        dmg: 2,   rate: 34, speed: 4.8, range: 230, count: 1, spread: 0.03, size: 2,   color: '#ffe066', burst: 3, desc: 'Salve aus drei Schüssen', price: 35 },
+  needle:  { name: 'Nadelwerfer',       dmg: 3,   rate: 26, speed: 6,   range: 430, count: 1, spread: 0.01, size: 1.5, color: '#e8f1ff', pierce: 3, desc: 'Schnell und weit, durchschlägt Gegner', price: 40 },
+  bouncer: { name: 'Flummiwerfer',      dmg: 2,   rate: 22, speed: 3.4, range: 560, count: 1, spread: 0.08, size: 3,   color: '#7df9ff', bounce: 4, desc: 'Prallt viermal ab', price: 40 },
+  cannon:  { name: 'Korkenkanone',      dmg: 5,   rate: 50, speed: 3.0, range: 240, count: 1, spread: 0.03, size: 4,   color: '#ff9b42', explode: 26, desc: 'Explodiert beim Aufprall', price: 45 },
+  bubble:  { name: 'Seifenblaser',      dmg: 4,   rate: 30, speed: 1.7, range: 270, count: 1, spread: 0.15, size: 5,   color: '#c9b8ff', desc: 'Große, sehr langsame Blase', price: 35 },
+  flame:   { name: 'Glutpuster',        dmg: 0.7, rate: 3,  speed: 2.8, range: 58,  count: 1, spread: 0.45, size: 3,   color: '#ff7a3d', pierce: 99, desc: 'Flammenstrahl aus nächster Nähe', price: 45 },
+  ring:    { name: 'Rundumschlag',      dmg: 2,   rate: 40, speed: 3.6, range: 105, count: 10, spread: 0,   size: 2,   color: '#ff9de1', ring: true, desc: 'Zehn Kugeln rundum', price: 35 },
+  wave:    { name: 'Wellenreiter',      dmg: 2.5, rate: 18, speed: 3.4, range: 300, count: 1, spread: 0.02, size: 2.5, color: '#8dffb0', wave: 2.6, pierce: 1, desc: 'Fliegt in Schlangenlinie', price: 40 },
+  homing:  { name: 'Spürnase',          dmg: 1.5, rate: 17, speed: 3.0, range: 320, count: 1, spread: 0.3,  size: 2,   color: '#ff8fa3', homing: 0.09, desc: 'Lenkt auf Gegner', price: 45 },
+  boom:    { name: 'Bumerang-Bügel',    dmg: 2.5, rate: 44, speed: 3.8, range: 150, count: 1, spread: 0.02, size: 3.5, color: '#f7d154', boom: true, pierce: 99, desc: 'Fliegt hin und zurück', price: 40 },
+  tacker:  { name: 'Tackerkanone',      dmg: 1.1, rate: 40, speed: 5.2, range: 130, count: 1, spread: 0.1,  size: 1.4, color: '#d5dbe6', burst: 5, desc: 'Salve aus fünf schnellen Klammern', price: 35 },
+  confetti: { name: 'Konfettikanone',   dmg: 1.1, rate: 42, speed: 4.6, range: 95,  count: 12, spread: 1.3, size: 1.8, color: '#ff9de1', jitter: 0.5, desc: 'Breite Wolke aus zwölf Schnipseln', price: 35 },
+  rocket:  { name: 'Silvesterrakete',   dmg: 7,   rate: 62, speed: 1.2, range: 300, count: 1, spread: 0.05, size: 3,   color: '#ff5d5d', accel: 1.06, life: 64, homing: 0.03, explode: 34, desc: 'Startet träge, wird schnell, großer Knall', price: 55 },
+  mine:    { name: 'Reißzweckenmine',   dmg: 8,   rate: 48, speed: 4,   range: 50,  count: 1, spread: 0.1,  size: 4,   color: '#ff4f6d', drag: 0.92, life: 360, explode: 36, desc: 'Bleibt liegen und explodiert bei Berührung', price: 45 },
+  glue:    { name: 'Klebespritze',      dmg: 1.6, rate: 16, speed: 3.8, range: 200, count: 1, spread: 0.06, size: 2.6, color: '#f4f7d0', slow: 120, desc: 'Getroffene Gegner kleben fest und werden langsam', price: 40 },
+  chili:   { name: 'Chilistreuer',      dmg: 0.6, rate: 22, speed: 3.8, range: 100, count: 4, spread: 0.5,  size: 1.6, color: '#ff5a2b', burn: 180, desc: 'Getroffene Gegner brennen drei Sekunden', price: 40 },
+  spark:   { name: 'Steckdosenblitz',   dmg: 1.8, rate: 20, speed: 6,   range: 150, count: 1, spread: 0.08, size: 2,   color: '#8fe3ff', chain: 2, desc: 'Springt auf zwei weitere Gegner über', price: 50 },
+  pan:     { name: 'Bratpfanne',        dmg: 6,   rate: 28, speed: 3.2, range: 34,  count: 1, spread: 0,    size: 8,   color: '#aeb6c4', knock: 4, pierce: 99, desc: 'Schlag aus nächster Nähe, schleudert Gegner weg', price: 35 },
+  keys:    { name: 'Schlüsselbund',     dmg: 3,   rate: 130, speed: 3.6, range: 32, count: 3, spread: 0,    size: 3,   color: '#ffe9a8', orbit: 32, life: 130, pierce: 99, desc: 'Drei Schlüssel kreisen um dich', price: 45 },
+  egg:     { name: 'Eierwerfer',        dmg: 2.5, rate: 36, speed: 3.2, range: 170, count: 1, spread: 0.04, size: 3.4, color: '#fff6e0', split: 'shell', desc: 'Zerplatzt in sechs Splitter', price: 45 },
+  dual:    { name: 'Doppelföhn',        dmg: 2.2, rate: 15, speed: 4.2, range: 140, count: 2, spread: 0.06, size: 2.2, color: '#ffb3d9', angles: [0, Math.PI], desc: 'Schießt gleichzeitig nach vorn und hinten', price: 35 },
+  mega:    { name: 'Megafon',           dmg: 2.5, rate: 32, speed: 3,   range: 160, count: 1, spread: 0,    size: 3,   color: '#b6a5ff', grow: 0.16, knock: 1.5, pierce: 99, desc: 'Schallwelle wächst und schiebt Gegner zurück', price: 45 },
+  laser:   { name: 'Laserpointer',      dmg: 1.1, rate: 7,  speed: 9,   range: 450, count: 1, spread: 0,    size: 1.2, color: '#ff3b5c', desc: 'Schnell, genau und fast durch den ganzen Raum', price: 50 },
+  plate:   { name: 'Tellerwurf',        dmg: 3,   rate: 32, speed: 3.8, range: 420, count: 1, spread: 0.03, size: 3.6, color: '#eaf2ff', bounce: 3, pierce: 99, desc: 'Fliegt durch Gegner und prallt dreimal ab', price: 45 },
+  shell:   { name: 'Eierschale',        dmg: 1.2, rate: 1,  speed: 3.6, range: 48,  count: 6, spread: 0,    size: 1.5, color: '#fff6e0', ring: true, part: true, desc: '', price: 0 },
 };
 
 // Artefakte: bringen NUR Nachteile, solange man sie trägt – dafür zahlt der Händler gut.
@@ -76,6 +95,11 @@ export const UPGRADES = {
   heart:  { name: 'Zusatzherz',   desc: '+1 maximales Herz', price: 35, mods: { maxHp: 1 } },
   rapid:  { name: 'Schnellfinger', desc: '+20 % Feuerrate', price: 30, mods: { fireRate: 1.2 } },
   scope:  { name: 'Fernrohr',     desc: '+30 % Reichweite', price: 25, mods: { range: 1.3 } },
+  extra:  { name: 'Zweitlauf',    desc: 'Jeder Schuss hat ein Geschoss mehr', price: 45, mods: { extraShots: 1 } },
+  leech:  { name: 'Herzdieb',     desc: 'Alle 15 Siege heilst du ein Herz', price: 40, mods: { leech: 1 } },
+  magnet: { name: 'Magnetgürtel', desc: 'Beute fliegt aus der 2,5-fachen Entfernung zu dir', price: 20, mods: { magnet: 2.5 } },
+  pillow: { name: 'Kissenpanzer', desc: 'Fängt in jedem Raum einen Treffer ab', price: 40, mods: { shield: 1 } },
+  ram:    { name: 'Rempler',      desc: 'Dein Sprint verletzt Gegner und stößt sie weg', price: 30, mods: { ram: 5 } },
 };
 
 export const ENEMIES = {

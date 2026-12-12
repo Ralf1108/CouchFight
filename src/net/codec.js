@@ -7,7 +7,7 @@ import { ENEMIES, WEAPONS, ARTIFACTS, UPGRADES } from '../sim/data.js';
 
 // Teil der Raumkennung: Stände mit unterschiedlichem Format treffen sich nicht im selben Raum.
 // Bei jeder Änderung an diesem Format oder an den Listen unten hochzählen.
-export const NET_VERSION = 1;
+export const NET_VERSION = 2;
 export const MSG_INPUT = 1, MSG_SNAP = 2;
 
 const KINDS = Object.keys(ENEMIES), WEAPON_IDS = Object.keys(WEAPONS);
@@ -95,7 +95,7 @@ export function encodeSnapshot(s, net) {
   w.u8(s.players.length);
   s.players.forEach((p, i) => {                                  // 20 Bytes je Spieler
     w.u16(pos(p.x)); w.u16(pos(p.y)); w.u8(ang8(p.aim)); w.u8(clamp(p.hp, 0, 255));
-    w.u8((p.alive ? 1 : 0) | (p.moving ? 2 : 0) | (p.gone ? 4 : 0));
+    w.u8((p.alive ? 1 : 0) | (p.moving ? 2 : 0) | (p.gone ? 4 : 0) | (p.shield > 0 ? 8 : 0));
     w.i8(p.vx * 40); w.i8(p.vy * 40);
     w.u8(clamp(p.dashT, 0, 255)); w.u8(clamp(p.dashCd, 0, 255)); w.u8(ang8(Math.atan2(p.dashDy, p.dashDx)));
     w.u8(clamp(p.invuln, 0, 255)); w.u8(clamp(p.cooldown, 0, 255));
@@ -108,7 +108,7 @@ export function encodeSnapshot(s, net) {
   for (const e of en) {                                          // 12 Bytes je Gegner
     w.u16(e.id); w.u8(KINDS.indexOf(e.kind)); w.u16(pos(e.x)); w.u16(pos(e.y));
     w.u8(clamp(Math.ceil((e.hp / e.maxHp) * 255), 0, 255)); w.u8(clamp(e.spawnT, 0, 255));
-    w.u8(Math.max(0, MODES.indexOf(e.mode)) | (e.flash > 0 ? 8 : 0));
+    w.u8(Math.max(0, MODES.indexOf(e.mode)) | (e.flash > 0 ? 8 : 0) | (e.slowT > 0 ? 16 : 0) | (e.burnT > 0 ? 32 : 0));
     w.u8(clamp(e.t, 0, 255)); w.u8(ang8(Math.atan2(e.dy, e.dx)));
   }
 
@@ -156,7 +156,7 @@ export function decodeSnapshot(bytes) {
   for (let n = r.u8(); n > 0; n--) {
     const p = { x: r.u16() / 8, y: r.u16() / 8, aim: unang8(r.u8()), hp: r.u8() };
     const f = r.u8();
-    p.alive = !!(f & 1); p.moving = !!(f & 2); p.gone = !!(f & 4);
+    p.alive = !!(f & 1); p.moving = !!(f & 2); p.gone = !!(f & 4); p.shield = f & 8 ? 1 : 0;
     p.vx = r.i8() / 40; p.vy = r.i8() / 40;
     p.dashT = r.u8(); p.dashCd = r.u8(); p.dashAng = unang8(r.u8());
     p.invuln = r.u8(); p.cooldown = r.u8();
@@ -168,7 +168,7 @@ export function decodeSnapshot(bytes) {
   for (let n = r.u8(); n > 0; n--) {
     const e = { id: r.u16(), kind: KINDS[r.u8()], x: r.u16() / 8, y: r.u16() / 8, hp: r.u8(), spawnT: r.u8() };
     const f = r.u8();
-    e.mode = MODES[f & 7] || 'idle'; e.flash = !!(f & 8);
+    e.mode = MODES[f & 7] || 'idle'; e.flash = !!(f & 8); e.slowT = f & 16 ? 1 : 0; e.burnT = f & 32 ? 1 : 0;
     e.t = r.u8(); e.dir = unang8(r.u8());
     m.enemies.push(e);
   }

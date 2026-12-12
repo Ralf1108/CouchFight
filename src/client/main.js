@@ -2,9 +2,9 @@
 // Drei Zustände: 'lobby' (Auswahl am Gerät), 'online' (Auswahl im Netz-Raum), 'game'.
 // Ein Spiel läuft lokal (alle Spieler an diesem Gerät), als Host (rechnet das Spiel, andere schicken Eingaben)
 // oder als Mitspieler (zeigt eine Kopie des Zustands, die der Host füttert).
-import { createGame, step, removePlayer } from '../sim/game.js';
+import { createGame, step, removePlayer, playerStats } from '../sim/game.js';
 import { botInput } from '../sim/bot.js';
-import { TICK_RATE, CHARACTERS } from '../sim/data.js';
+import { TICK_RATE, CHARACTERS, WEAPONS, UPGRADES } from '../sim/data.js';
 import { connect, roomId } from '../net/relay.js';
 import { createHost } from '../net/host.js';
 import { createReplica } from '../net/replica.js';
@@ -70,6 +70,13 @@ function cycleChar(dev, dir) {
 
 function startLocal() {
   state = createGame({ seed: seedNow(), chars: devices.map(d => d.char), floor: startFloor() });
+  // ?weapon=rocket und ?up=extra,ram: Startausrüstung zum Ausprobieren (nur im lokalen Spiel)
+  for (const p of state.players) {
+    if (WEAPONS[params.get('weapon')]) p.weapon = params.get('weapon');
+    p.upgrades = (params.get('up') || '').split(',').filter(u => UPGRADES[u]);
+    const st = playerStats(p);
+    p.hp = st.maxHp; p.shield = st.shield;
+  }
   net.role = null;
   renderer.reset();
   renderer.onEvents(state.events);

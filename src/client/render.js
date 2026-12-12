@@ -75,6 +75,9 @@ export function createRenderer(canvas) {
           particles.push({ ring: true, x: e.x, y: e.y, r: e.r, life: 16, max: 16 });
           burst(e.x, e.y, 14, '#ff9b42', 2.2, 2.5, 20); shake = Math.max(shake, 6);
           break;
+        case 'zap': particles.push({ zap: true, x: e.x, y: e.y, x2: e.x2, y2: e.y2, life: 9, max: 9 }); break;
+        case 'shield': burst(e.x, e.y, 16, '#cfe6ff', 1.8, 2.5, 24); toast('Kissenpanzer: Treffer abgefangen', '#cfe6ff'); break;
+        case 'heal': burst(e.x, e.y, 10, '#ff5d73', 1.2, 2, 26); toast('Herzdieb: +1 Herz', '#ff9aa8'); break;
         case 'crate': burst(e.x, e.y, 8, '#c9a26b', 1.4, 2.5, 22); break;
         case 'hurt': shake = Math.max(shake, 8); burst(e.x, e.y, 10, '#ff5d73', 1.8, 2); break;
         case 'pdie': burst(e.x, e.y, 30, PCOL[e.pid % 4], 2.2, 3, 40); break;
@@ -94,7 +97,7 @@ export function createRenderer(canvas) {
         case 'pickup':
           if (e.kind === 'artifact') toast(`Artefakt genommen: ${ARTIFACTS[e.ref].name} – ${ARTIFACTS[e.ref].desc}`, '#d9a8ff');
           else if (e.kind === 'upgrade') toast(`${UPGRADES[e.ref].name}: ${UPGRADES[e.ref].desc}`, '#9be564');
-          else if (e.kind === 'weapon') toast(`Neue Waffe: ${WEAPONS[e.ref].name}`, '#ffe9a8');
+          else if (e.kind === 'weapon') toast(`Neue Waffe: ${WEAPONS[e.ref].name} – ${WEAPONS[e.ref].desc}`, '#ffe9a8');
           else if (e.kind === 'key') toast('Schlüssel – öffnet eine Truhe', '#ffe9a8');
           burst(e.x, e.y, 5, e.kind === 'coin' ? '#f7d154' : '#ffffff', 1, 1.5, 14);
           break;
@@ -255,12 +258,28 @@ export function createRenderer(canvas) {
       ctx.fillStyle = '#9be564'; ctx.fillRect(x - 1.2, y - 4, 2.4, 8); ctx.fillRect(x - 4, y - 1.2, 8, 2.4);
     } else if (pk.kind === 'weapon') {
       ctx.fillStyle = '#20202c'; rr(x - 7, y - 2.5, 13, 4, 1); ctx.fill(); ctx.fillRect(x - 6, y, 3.5, 5);
-      ctx.fillStyle = '#ffe9a8'; ctx.fillRect(x + 4, y - 2.5, 2, 4);
+      ctx.fillStyle = WEAPONS[pk.ref].color; ctx.fillRect(x + 3, y - 2.5, 3.5, 4);
     }
     if (pk.price) {
       ctx.font = `600 6px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#f7d154';
       ctx.fillText(pk.price, pk.x + 3, pk.y + 17.5); coin(pk.x - 6, pk.y + 17, 2);
     }
+  }
+
+  // Kleber und Feuer auf einem Gegner
+  function drawEnemyStatus(e, tick) {
+    if (e.spawnT > 0) return;
+    if (e.slowT > 0) {
+      ctx.fillStyle = 'rgba(244,247,208,.75)';
+      ctx.beginPath(); ctx.ellipse(e.x, e.y + e.r * 0.9, e.r * 1.25, e.r * 0.45, 0, 0, 6.2832); ctx.fill();
+      circle(e.x - e.r * 0.5, e.y - e.r * 0.6, e.r * 0.28); ctx.fill();
+    }
+    if (e.burnT > 0)
+      for (let i = 0; i < 3; i++) {
+        const k = ((tick + i * 7 + e.id) % 21) / 21;
+        ctx.fillStyle = k < 0.5 ? `rgba(255,200,90,${1 - k * 0.5})` : `rgba(255,90,43,${1.2 - k})`;
+        circle(e.x + (i - 1) * e.r * 0.65, e.y - e.r * (0.3 + k * 1.2), 3.4 * (1 - k) + 1); ctx.fill();
+      }
   }
 
   function drawEnemy(e, tick) {
@@ -399,6 +418,10 @@ export function createRenderer(canvas) {
     if (!p.alive) return;
     if (p.invuln > 0 && p.dashT <= 0 && Math.floor(tick / 4) % 2) return;
     drawHero(p.x, p.y, p.char, PCOL[p.id % 4], p.aim, tick, { moving: p.moving, dash: p.dashT > 0, cooldown: p.cooldown });
+    if (p.shield > 0) {                                     // Kissenpanzer ist geladen
+      ctx.strokeStyle = `rgba(207,230,255,${0.55 + Math.sin(tick / 12) * 0.2})`; ctx.lineWidth = 1.2;
+      circle(p.x, p.y, p.r + 5); ctx.stroke();
+    }
   }
 
   function drawBullets(state) {
@@ -422,6 +445,39 @@ export function createRenderer(canvas) {
       } else if (b.weapon === 'flame') {
         const k = Math.min(1, b.age / 14);
         ctx.fillStyle = k < 0.5 ? '#ffd27a' : col; circle(b.x, b.y, b.r * (0.7 + k * 0.9)); ctx.fill();
+      } else if (b.weapon === 'confetti') {                 // bunte Schnipsel
+        ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.age * 0.35 + b.id);
+        ctx.fillStyle = ['#ff9de1', '#f7d154', '#8dffb0', '#7df9ff', '#ff8a5b'][b.id % 5]; ctx.fillRect(-2, -1.2, 4, 2.4);
+        ctx.restore();
+      } else if (b.weapon === 'rocket') {
+        ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(Math.atan2(b.vy, b.vx));
+        ctx.fillStyle = b.age % 6 < 3 ? '#ffd27a' : '#ff9b42'; ctx.beginPath(); ctx.moveTo(-4, -1.8); ctx.lineTo(-10, 0); ctx.lineTo(-4, 1.8); ctx.fill();
+        ctx.fillStyle = col; rr(-5, -2, 8, 4, 1); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(3, -2); ctx.lineTo(6.5, 0); ctx.lineTo(3, 2); ctx.fill();
+        ctx.restore();
+      } else if (b.weapon === 'mine') {                     // Reißzwecke, blinkt
+        ctx.fillStyle = 'rgba(0,0,0,.3)'; circle(b.x, b.y + 1.5, b.r); ctx.fill();
+        ctx.fillStyle = b.age % 40 < 8 ? '#fff' : col; circle(b.x, b.y, b.r); ctx.fill();
+        ctx.fillStyle = '#e8ecf4'; circle(b.x, b.y, b.r * 0.4); ctx.fill();
+      } else if (b.weapon === 'pan') {
+        ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(Math.atan2(b.vy, b.vx));
+        ctx.strokeStyle = '#6b4a34'; ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-b.r - 6, 0); ctx.lineTo(-b.r, 0); ctx.stroke();
+        ctx.fillStyle = '#3a3f4b'; circle(0, 0, b.r); ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = 1.4; ctx.stroke();
+        ctx.restore();
+      } else if (b.weapon === 'keys') {
+        key(b.x, b.y, 4.5);
+      } else if (b.weapon === 'egg') {
+        ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.age * 0.25);
+        ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(0, 0, b.r * 1.25, b.r, 0, 0, 6.2832); ctx.fill();
+        ctx.restore();
+      } else if (b.weapon === 'mega') {                     // wachsende Schallwelle
+        const a = Math.atan2(b.vy, b.vx);
+        ctx.strokeStyle = col; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+        for (const k of [1, 0.65]) { ctx.beginPath(); ctx.arc(b.x - b.vx * 2, b.y - b.vy * 2, b.r * k + 3, a - 0.9, a + 0.9); ctx.stroke(); }
+      } else if (b.weapon === 'plate') {
+        ctx.fillStyle = '#9fb2cf'; circle(b.x, b.y + 0.8, b.r); ctx.fill();
+        ctx.fillStyle = col; circle(b.x, b.y, b.r); ctx.fill();
+        ctx.strokeStyle = '#7ea6e0'; ctx.lineWidth = 0.7; circle(b.x, b.y, b.r * 0.6); ctx.stroke();
       } else {
         ctx.strokeStyle = col; ctx.globalAlpha *= 0.45; ctx.lineWidth = b.r; ctx.lineCap = 'round';
         const tail = b.weapon === 'needle' ? 3 : 1.5;
@@ -436,7 +492,12 @@ export function createRenderer(canvas) {
   function drawParticles() {
     for (const p of particles) {
       const k = p.life / p.max;
-      if (p.ring) {
+      if (p.zap) {                                          // Blitz zwischen zwei Gegnern
+        ctx.strokeStyle = `rgba(160,235,255,${k})`; ctx.lineWidth = 1.6; ctx.lineJoin = 'round';
+        ctx.beginPath(); ctx.moveTo(p.x, p.y);
+        for (let i = 1; i < 5; i++) ctx.lineTo(p.x + (p.x2 - p.x) * i / 5 + (Math.random() - 0.5) * 8, p.y + (p.y2 - p.y) * i / 5 + (Math.random() - 0.5) * 8);
+        ctx.lineTo(p.x2, p.y2); ctx.stroke();
+      } else if (p.ring) {
         ctx.strokeStyle = `rgba(255,190,90,${k})`; ctx.lineWidth = 2 * k + 0.5;
         circle(p.x, p.y, p.r * (1.1 - k * 0.6)); ctx.stroke();
       } else {
@@ -485,7 +546,7 @@ export function createRenderer(canvas) {
       const a = ARTIFACTS[o.ref];
       return { title: `Artefakt: ${a.name}`, desc: `Nachteil: ${a.desc}. Beim Trödler ${Math.round(a.value * playerStats(p).sell)} Münzen wert.`, act: actionLabel(dev, 'Nehmen'), col: '#d9a8ff' };
     }
-    if (o.kind === 'weapon') return { title: WEAPONS[o.ref].name, desc: `Tauscht gegen deine ${WEAPONS[p.weapon].name}`, act: buy('Tauschen'), col: '#ffe9a8' };
+    if (o.kind === 'weapon') return { title: WEAPONS[o.ref].name, desc: `${WEAPONS[o.ref].desc}. Tauscht gegen: ${WEAPONS[p.weapon].name}`, act: buy('Tauschen'), col: '#ffe9a8' };
     if (o.kind === 'upgrade') return { title: UPGRADES[o.ref].name, desc: UPGRADES[o.ref].desc, act: buy('Nehmen'), col: '#9be564' };
     if (o.kind === 'heart') return { title: 'Herz', desc: 'Heilt ein Herz', act: buy('Nehmen'), col: '#ff9aa8' };
     return { title: 'Schlüssel', desc: 'Öffnet eine Truhe', act: buy('Nehmen'), col: '#ffe9a8' };
@@ -631,7 +692,7 @@ export function createRenderer(canvas) {
     for (const pr of state.props) drawProp(pr, state.tick);
     for (const hz of state.hazards) drawHazard(hz);
     for (const pk of state.pickups) drawPickup(pk, state.tick);
-    for (const e of state.enemies) drawEnemy(e, state.tick);
+    for (const e of state.enemies) { drawEnemy(e, state.tick); drawEnemyStatus(e, state.tick); }
     for (const p of state.players) drawPlayer(p, state.tick);
     drawBullets(state);
     drawParticles();

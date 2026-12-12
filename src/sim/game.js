@@ -31,7 +31,7 @@ export function newPlayer(i, c) {
   return {
     id: i, char, x: 0, y: 0, vx: 0, vy: 0, r: 6, hp: def.hp, alive: true, gone: false, aim: -Math.PI / 2, moving: false,
     weapon: def.weapon, cooldown: 0, burstLeft: 0, burstT: 0, dashT: 0, dashCd: 0, dashDx: 0, dashDy: 0, invuln: 0,
-    coins: 0, keys: def.keys || 0, artifacts: [], upgrades: [], prevDash: false, prevInteract: false,
+    coins: 0, keys: def.keys || 0, artifacts: [], upgrades: [], shield: 0, leechN: 0, ramHit: [], prevDash: false, prevInteract: false,
   };
 }
 
@@ -76,6 +76,7 @@ function enterRoom(s) {
     p.x = SPAWN.x + (i - (n - 1) / 2) * 18; p.y = SPAWN.y;
     if (!p.alive && !p.gone) { p.alive = true; p.hp = 1; }   // Koop: Gefallene kommen im nächsten Raum zurück
     p.invuln = INVULN; p.dashT = 0; p.cooldown = 0; p.burstLeft = 0; p.vx = 0; p.vy = 0;
+    p.shield = playerStats(p).shield; p.ramHit = [];          // Kissenpanzer lädt je Raum neu
   });
   s.events.push({ t: 'room', type: g.type, theme: g.theme, floor: s.floor, index: s.roomIndex });
 }
@@ -175,6 +176,16 @@ function updatePlayer(s, p, raw) {
     s.events.push({ t: 'drain', pid: p.id, x: p.x, y: p.y });
   }
   const inp = movePlayer(s, p, raw);
+  if (st.ram) {                                          // Rempler: Sprint trifft jeden Gegner einmal
+    if (p.dashT <= 0) p.ramHit = [];
+    else for (const e of s.enemies) {
+      if (e.dead || e.spawnT > 0 || p.ramHit.includes(e.id) || Math.hypot(e.x - p.x, e.y - p.y) > e.r + p.r + 3) continue;
+      p.ramHit.push(e.id);
+      s.events.push({ t: 'hit', x: e.x, y: e.y });
+      pushEnemy(e, p.dashDx, p.dashDy, 3);
+      damageEnemy(s, e, st.ram * st.damage, p.id);
+    }
+  }
 
   const w = WEAPONS[p.weapon];
   if (inp.fire && p.cooldown <= 0 && p.dashT <= 0) {
@@ -201,27 +212,42 @@ function updatePlayer(s, p, raw) {
 // bauen daraus dieselben Geschosse. Geschoss-Nummern sind 16 Bit breit.
 export function spawnShot(s, p, weaponId, x, y, aim, seed, first) {
   const w = WEAPONS[weaponId], st = playerStats(p), r = { rng: seed | 0 };
-  const life = Math.max(4, Math.round((w.range / w.speed) * st.range));
-  for (let i = 0; i < w.count; i++) {
-    const a = w.ring ? aim + (i / w.count) * 6.2832 : aim + (rand(r) - 0.5) * (w.spread + st.spread);
+  const n = shotCount(w, st);
+  const life = Math.max(4, Math.round((w.life || w.range / w.speed) * (w.orbit ? 1 : st.range)));
+  for (let i = 0; i < n; i++) {
+    let a = aim;
+    if (w.ring || w.orbit) a += (i / n) * 6.2832;
+    else {
+      a += (rand(r) - 0.5) * (w.spread + st.spread);
+      if (w.angles) a += w.angles[i % w.angles.length];
+      const k = i - w.count;                             // zusätzliche Geschosse (Zweitlauf) fliegen schräg daneben
+      if (k >= 0) a += (k % 2 ? -0.16 : 0.16) * (Math.floor(k / 2) + 1);
+    }
+    const sp = w.jitter ? w.speed * (1 - rand(r) * w.jitter) : w.speed;
     const side = w.parallel ? (i - (w.count - 1) / 2) * w.parallel : 0;
-    const dir = w.ring ? a : aim;
+    const dir = w.ring || w.angles || w.orbit ? a : aim, off = w.orbit ? w.orbit * st.range : w.part ? 2 : 8;
     s.bullets.push({
       id: (first + i) & 0xFFFF, owner: 'p', pid: p.id, weapon: weaponId,
-      x: x + Math.cos(dir) * 8 - Math.sin(dir) * side, y: y + Math.sin(dir) * 8 + Math.cos(dir) * side,
-      vx: Math.cos(a) * w.speed, vy: Math.sin(a) * w.speed,
+      x: x + Math.cos(dir) * off - Math.sin(dir) * side, y: y + Math.sin(dir) * off + Math.cos(dir) * side,
+      vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
       r: w.size, dmg: w.dmg * st.damage, life: w.boom ? life * 2 : life, age: 0, half: w.boom ? life : 0,
       bounce: w.bounce || 0, explode: w.explode || 0, pierce: w.pierce || 0, hit: [],
       wave: w.wave || 0, homing: w.homing || 0, boom: !!w.boom, back: false, dead: false,
+      accel: w.accel || 0, drag: w.drag || 0, grow: w.grow || 0, orbit: w.orbit ? w.orbit * st.range : 0, ang: a,
+      slow: w.slow || 0, burn: w.burn || 0, chain: w.chain || 0, knock: w.knock || 0, split: w.split || '',
     });
   }
 }
+const shotCount = (w, st) => w.count + (w.part ? 0 : st.extraShots);
 
 function shoot(s, p, w) {
+  fireShot(s, p, p.weapon, p.x, p.y, p.aim, shotCount(w, playerStats(p)));
+}
+function fireShot(s, p, weapon, x, y, aim, n) {
   const seed = randInt(s, 0, 65535), first = s.nextId & 0xFFFF;
-  s.nextId += w.count;
-  spawnShot(s, p, p.weapon, p.x, p.y, p.aim, seed, first);
-  s.events.push({ t: 'shot', pid: p.id, x: p.x, y: p.y, weapon: p.weapon, aim: p.aim, seed, first });
+  s.nextId += n;
+  spawnShot(s, p, weapon, x, y, aim, seed, first);
+  s.events.push({ t: 'shot', pid: p.id, x, y, weapon, aim, seed, first });
 }
 
 function interact(s, p, it) {
@@ -257,6 +283,7 @@ function interact(s, p, it) {
   } else if (pk.kind === 'upgrade') {
     p.upgrades.push(pk.ref);
     if (UPGRADES[pk.ref].mods.maxHp) p.hp += UPGRADES[pk.ref].mods.maxHp;
+    if (UPGRADES[pk.ref].mods.shield) p.shield += UPGRADES[pk.ref].mods.shield;
   } else if (pk.kind === 'heart') p.hp++;
   else if (pk.kind === 'key') p.keys++;
   pk.dead = true;
@@ -285,7 +312,13 @@ function openChest(s, pr) {
 
 function hurtPlayer(s, p, dmg) {
   if (!p.alive || p.invuln > 0 || p.dashT > 0) return false;
-  p.hp -= dmg; p.invuln = Math.round(INVULN * playerStats(p).invuln);
+  p.invuln = Math.round(INVULN * playerStats(p).invuln);
+  if (p.shield > 0) {                                    // Kissenpanzer fängt den Treffer ab
+    p.shield--;
+    s.events.push({ t: 'shield', pid: p.id, x: p.x, y: p.y });
+    return true;
+  }
+  p.hp -= dmg;
   s.events.push({ t: 'hurt', pid: p.id, x: p.x, y: p.y });
   if (p.hp <= 0) {
     p.hp = 0; p.alive = false;
@@ -321,10 +354,25 @@ function randomArtifact(s) {
   return pick(s, free.length ? free : all);
 }
 
-function damageEnemy(s, e, dmg) {
+// Rückstoß: klingt in updateEnemies() über ein paar Ticks aus. Bosse stehen fest.
+function pushEnemy(e, dx, dy, k) {
+  if (ENEMIES[e.kind].boss) return;
+  e.kx = (e.kx || 0) + dx * k; e.ky = (e.ky || 0) + dy * k;
+}
+
+// pid: Spieler, dem der Treffer gehört (für den Herzdieb)
+function damageEnemy(s, e, dmg, pid) {
   if (e.dead) return;
   e.hp -= dmg; e.flash = 6;
-  if (e.hp <= 0) killEnemy(s, e, false);
+  if (e.hp > 0) return;
+  killEnemy(s, e, false);
+  const p = s.players[pid];
+  if (!p || !p.alive) return;
+  const st = playerStats(p);
+  if (st.leech && ++p.leechN >= 15 / st.leech && p.hp < st.maxHp) {
+    p.leechN = 0; p.hp++;
+    s.events.push({ t: 'heal', pid: p.id, x: p.x, y: p.y });
+  }
 }
 
 function killEnemy(s, e, noLoot) {
@@ -358,10 +406,10 @@ function killEnemy(s, e, noLoot) {
   else if (roll < 0.14) drop(s, 'artifact', e.x, e.y, { ref: randomArtifact(s) });
 }
 
-function explode(s, x, y, rad, dmg, owner) {
+function explode(s, x, y, rad, dmg, owner, pid) {
   s.events.push({ t: 'explode', x, y, r: rad });
   if (owner === 'p') {
-    for (const e of s.enemies) if (!e.dead && e.spawnT <= 0 && Math.hypot(e.x - x, e.y - y) < rad + e.r) damageEnemy(s, e, dmg);
+    for (const e of s.enemies) if (!e.dead && e.spawnT <= 0 && Math.hypot(e.x - x, e.y - y) < rad + e.r) damageEnemy(s, e, dmg, pid);
   } else {
     for (const p of s.players) if (p.alive && Math.hypot(p.x - x, p.y - y) < rad + p.r) hurtPlayer(s, p, dmg);
   }
@@ -405,12 +453,20 @@ function updateEnemies(s) {
     if (e.flash > 0) e.flash--;
     if (e.spawnT > 0) { e.spawnT--; continue; }
     const def = ENEMIES[e.kind];
+    if (e.burnT > 0 && --e.burnT % 20 === 0) { damageEnemy(s, e, 0.6, e.burnPid); if (e.dead) continue; }
+    if (e.slowT > 0) e.slowT--;
+    if (e.kx || e.ky) {
+      moveCircle(s, e, e.kx, e.ky, !!def.flying);
+      e.kx *= 0.75; e.ky *= 0.75;
+      if (Math.abs(e.kx) + Math.abs(e.ky) < 0.1) { e.kx = 0; e.ky = 0; }
+    }
     const tg = nearestPlayer(s, e.x, e.y);
     if (!tg) continue;
     let dx = tg.x - e.x, dy = tg.y - e.y;
     const d = Math.hypot(dx, dy) || 1;
     dx /= d; dy /= d;
-    const sp = def.speed, fly = !!def.flying;
+    const slow = e.slowT > 0 ? (def.boss ? 0.8 : 0.45) : 1;      // festgeklebt
+    const sp = def.speed * slow, fly = !!def.flying;
     e.phase += 0.12;
 
     if (e.kind === 'crawler' || e.kind === 'crumb') {
@@ -439,7 +495,7 @@ function updateEnemies(s) {
         e.dx = dx; e.dy = dy;
         if (--e.t <= 0) { e.mode = 'charge'; e.t = 34; }
       } else {
-        const hit = moveCircle(s, e, e.dx * 3, e.dy * 3, fly);
+        const hit = moveCircle(s, e, e.dx * 3 * slow, e.dy * 3 * slow, fly);
         if (--e.t <= 0 || hit) { e.mode = 'idle'; e.cd = 70; }
       }
     } else if (e.kind === 'splitter') {
@@ -528,6 +584,40 @@ function updateEnemies(s) {
 
 // ---------------------------------------------------------------- Geschosse
 
+// Treffer eines Spieler-Geschosses samt Wirkungen
+function hitEnemy(s, b, e) {
+  s.events.push({ t: 'hit', x: b.x, y: b.y });
+  b.hit.push(e.id);
+  if (b.explode) return explode(s, b.x, b.y, b.explode, b.dmg, 'p', b.pid);
+  const ex = e.x, ey = e.y;
+  if (b.slow) e.slowT = b.slow;
+  if (b.burn) { e.burnT = b.burn; e.burnPid = b.pid; }
+  if (b.knock) {
+    const o = b.orbit ? s.players[b.pid] : null, dx = o ? ex - o.x : b.vx, dy = o ? ey - o.y : b.vy, l = Math.hypot(dx, dy) || 1;
+    pushEnemy(e, dx / l, dy / l, b.knock);
+  }
+  damageEnemy(s, e, b.dmg, b.pid);
+  let fx = ex, fy = ey;                                  // Blitz springt von Gegner zu Gegner
+  for (let k = 0; k < b.chain; k++) {
+    let next = null, nd = 75;
+    for (const q of s.enemies) {
+      if (q.dead || q.spawnT > 0 || b.hit.includes(q.id)) continue;
+      const d = Math.hypot(q.x - fx, q.y - fy);
+      if (d < nd) { nd = d; next = q; }
+    }
+    if (!next) break;
+    b.hit.push(next.id);
+    s.events.push({ t: 'zap', x: Math.round(fx), y: Math.round(fy), x2: Math.round(next.x), y2: Math.round(next.y) });
+    fx = next.x; fy = next.y;
+    damageEnemy(s, next, b.dmg * 0.7, b.pid);
+  }
+}
+
+// Geschoss zerplatzt in Splitter. Die Splitter sind ein eigener Schuss und gehen so auch ins Netz.
+function splitBullet(s, b) {
+  fireShot(s, s.players[b.pid], b.split, b.x, b.y, Math.atan2(b.vy, b.vx), WEAPONS[b.split].count);
+}
+
 // rep (state.replica): Kopie beim Mitspieler. Dort fliegen Geschosse nur; Treffer, Schaden und zerbrochene
 // Kartons entscheidet der Host und meldet sie.
 export function updateBullets(s) {
@@ -535,6 +625,9 @@ export function updateBullets(s) {
   for (const b of s.bullets) {
     if (b.dead) continue;
     b.age++;
+    if (b.grow) b.r += b.grow;
+    if (b.drag) { b.vx *= b.drag; b.vy *= b.drag; }
+    if (b.accel && Math.hypot(b.vx, b.vy) < 6) { b.vx *= b.accel; b.vy *= b.accel; }
     const sp = Math.hypot(b.vx, b.vy) || 1;
     if (b.homing) {                                      // dreht sich zum nächsten Gegner
       let tg = null, td = 150;
@@ -558,43 +651,55 @@ export function updateBullets(s) {
       if (d < 9) { b.dead = true; continue; }
       b.vx = (dx / d) * sp; b.vy = (dy / d) * sp;
     }
-    let nx = b.x + b.vx, ny = b.y + b.vy;
-    if (b.wave) {                                        // Schlangenlinie quer zur Flugrichtung
-      const off = Math.cos(b.age * 0.42) * b.wave;
-      nx += (-b.vy / sp) * off; ny += (b.vx / sp) * off;
-    }
-    const tile = tileAt(s, nx, ny);
-    if (solid(tile, false)) {
-      if (tile === T.CRATE && b.owner === 'p' && !rep) {
-        const c = Math.floor(nx / TILE), r = Math.floor(ny / TILE);
-        s.room.tiles[r * COLS + c] = T.FLOOR;
-        s.events.push({ t: 'crate', x: (c + 0.5) * TILE, y: (r + 0.5) * TILE });
-        if (rand(s) < 0.35) drop(s, 'coin', (c + 0.5) * TILE, (r + 0.5) * TILE);
+    if (b.orbit) {                                       // kreist um den Spieler, Wände stören nicht
+      const o = s.players[b.pid];
+      if (!o.alive) { b.dead = true; continue; }
+      b.ang += 0.12;
+      b.x = o.x + Math.cos(b.ang) * b.orbit; b.y = o.y + Math.sin(b.ang) * b.orbit;
+      if (b.age % 24 === 0) b.hit = [];                  // darf denselben Gegner wieder treffen
+    } else {
+      let nx = b.x + b.vx, ny = b.y + b.vy;
+      if (b.wave) {                                        // Schlangenlinie quer zur Flugrichtung
+        const off = Math.cos(b.age * 0.42) * b.wave;
+        nx += (-b.vy / sp) * off; ny += (b.vx / sp) * off;
       }
-      if (b.boom && !b.back) { b.back = true; b.hit = []; b.life = Math.max(b.life, b.half); continue; }
-      if (b.bounce > 0) {
-        b.bounce--;
-        const hx = solid(tileAt(s, nx, b.y), false), hy = solid(tileAt(s, b.x, ny), false);
-        if (hx) b.vx = -b.vx;
-        if (hy) b.vy = -b.vy;
-        if (!hx && !hy) { b.vx = -b.vx; b.vy = -b.vy; }
-        s.events.push({ t: 'spark', x: b.x, y: b.y });
+      const tile = tileAt(s, nx, ny);
+      if (solid(tile, false)) {
+        if (tile === T.CRATE && b.owner === 'p' && !rep) {
+          const c = Math.floor(nx / TILE), r = Math.floor(ny / TILE);
+          s.room.tiles[r * COLS + c] = T.FLOOR;
+          s.events.push({ t: 'crate', x: (c + 0.5) * TILE, y: (r + 0.5) * TILE });
+          if (rand(s) < 0.35) drop(s, 'coin', (c + 0.5) * TILE, (r + 0.5) * TILE);
+        }
+        if (b.boom && !b.back) { b.back = true; b.hit = []; b.life = Math.max(b.life, b.half); continue; }
+        if (b.bounce > 0) {
+          b.bounce--; b.hit = [];
+          const hx = solid(tileAt(s, nx, b.y), false), hy = solid(tileAt(s, b.x, ny), false);
+          if (hx) b.vx = -b.vx;
+          if (hy) b.vy = -b.vy;
+          if (!hx && !hy) { b.vx = -b.vx; b.vy = -b.vy; }
+          s.events.push({ t: 'spark', x: b.x, y: b.y });
+          continue;
+        }
+        b.dead = true;
+        if (b.explode) { if (!rep) explode(s, b.x, b.y, b.explode, b.dmg, b.owner, b.pid); }
+        else s.events.push({ t: 'spark', x: b.x, y: b.y });
+        if (b.split && !rep) splitBullet(s, b);
         continue;
       }
-      b.dead = true;
-      if (b.explode) { if (!rep) explode(s, b.x, b.y, b.explode, b.dmg, b.owner); }
-      else s.events.push({ t: 'spark', x: b.x, y: b.y });
-      continue;
+      b.x = nx; b.y = ny;
     }
-    b.x = nx; b.y = ny;
     if (rep) { if (--b.life <= 0) b.dead = true; continue; }
     if (b.owner === 'p') {
       for (const e of s.enemies) {
         if (e.dead || e.spawnT > 0) continue;
         if (Math.hypot(e.x - b.x, e.y - b.y) < e.r + b.r && !b.hit.includes(e.id)) {
-          s.events.push({ t: 'hit', x: b.x, y: b.y });
-          if (b.explode) explode(s, b.x, b.y, b.explode, b.dmg, 'p'); else damageEnemy(s, e, b.dmg);
-          if (b.pierce > 0) { b.pierce--; b.hit.push(e.id); } else { b.dead = true; s.events.push({ t: 'bx', id: b.id }); break; }
+          hitEnemy(s, b, e);
+          if (b.pierce > 0) { b.pierce--; continue; }
+          b.dead = true;
+          s.events.push({ t: 'bx', id: b.id });
+          if (b.split) splitBullet(s, b);
+          break;
         }
       }
     } else {
@@ -603,7 +708,8 @@ export function updateBullets(s) {
     }
     if (!b.dead && --b.life <= 0) {
       b.dead = true;
-      if (b.explode) explode(s, b.x, b.y, b.explode, b.dmg, b.owner);
+      if (b.explode) explode(s, b.x, b.y, b.explode, b.dmg, b.owner, b.pid);
+      if (b.split) splitBullet(s, b);
     }
   }
 }
@@ -643,7 +749,7 @@ function updatePickups(s) {
         s.events.push({ t: 'pickup', pid: p.id, kind: pk.kind, x: pk.x, y: pk.y });
         break;
       }
-      if (d < 42) { pk.x += (dx / d) * 2.2; pk.y += (dy / d) * 2.2; break; } // Magnet
+      if (d < 42 * st.magnet) { pk.x += (dx / d) * 2.2; pk.y += (dy / d) * 2.2; break; } // Magnet
     }
   }
 }

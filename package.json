@@ -6,6 +6,6 @@
   "description": "Top-Down Twin-Stick-Roguelite mit Risk/Reward-Artefakten",
   "scripts": {
     "start": "node server.js",
-    "test": "node --test test/sim.test.js test/net.test.js"
+    "test": "node --test test/sim.test.js test/net.test.js test/weapons.test.js"
   }
 }
