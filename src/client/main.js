@@ -81,7 +81,7 @@ function startLocal() {
     state.plan[1] = type; state.roomIndex = 0; state.enemies = []; state.room.cleared = true; state.room.left = 0; state.players[0].y = 0;
     step(state, []);
   };
-  const special = SPECIALS.find(t => params.has(t));
+  const special = [...SPECIALS, 'boss'].find(t => params.has(t));   // ?boss=1 mit ?floor=3: direkt zum Endgegner
   if (special) skipTo(special);
   else if (params.has('shop')) {
     skipTo('shop');

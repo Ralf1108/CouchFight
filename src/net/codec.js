@@ -13,7 +13,7 @@ export const MSG_INPUT = 1, MSG_SNAP = 2;
 const KINDS = Object.keys(ENEMIES), WEAPON_IDS = Object.keys(WEAPONS);
 const ART_IDS = Object.keys(ARTIFACTS), UP_IDS = Object.keys(UPGRADES);
 const PICKUPS = ['coin', 'heart', 'key', 'artifact', 'weapon', 'upgrade'];
-const MODES = ['idle', 'wind', 'charge', 'rest', 'spiral', 'mortar'];
+const MODES = ['idle', 'wind', 'charge', 'rest', 'spiral', 'mortar', 'leap', 'spray'];   // höchstens 8 (drei Bits)
 const REFS = { artifact: ART_IDS, weapon: WEAPON_IDS, upgrade: UP_IDS };
 const TAU = Math.PI * 2;
 

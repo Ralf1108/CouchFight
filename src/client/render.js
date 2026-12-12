@@ -30,8 +30,10 @@ const CHEST_MSG = { weapon: 'Truhe: eine Waffe!', coins: 'Truhe: Münzregen!', u
 const THEME_GFX = {
   living:  { floorA: '#6e4c3b', floorB: '#674636', wall: '#2f3a57', wallMid: '#3c4a6e', wallHi: '#4b5b85' },
   kitchen: { floorA: '#46555f', floorB: '#3b4851', wall: '#3f6660', wallMid: '#5f948c', wallHi: '#a9d6cd' },
+  bath:    { floorA: '#5d8ea3', floorB: '#507f94', wall: '#7c5a78', wallMid: '#a67d9f', wallHi: '#dcbcd4' },
+  cellar:  { floorA: '#4a4a4f', floorB: '#434348', wall: '#4d2f29', wallMid: '#7a4a3c', wallHi: '#9c6653' },
 };
-const DIE_COLOR = { buzzer: '#f7d154', splitter: '#e8d9b5', crumb: '#e8d9b5', popper: '#fff3b0', toaster: '#b9c4cf' };
+const DIE_COLOR = { buzzer: '#f7d154', splitter: '#e8d9b5', crumb: '#e8d9b5', popper: '#fff3b0', toaster: '#b9c4cf', duck: '#ffd93b', washer: '#e6ebf0', double: '#7d6a96' };
 const themeName = id => (THEMES.find(t => t.id === id) || THEMES[0]).name;
 const FONT = 'system-ui, "Segoe UI", Roboto, sans-serif';
 const HUD_TOP = 52; // Platz für die Anzeige über dem Raum im Hochformat (CSS-Pixel)
@@ -189,6 +191,25 @@ export function createRenderer(canvas) {
       ctx.fillStyle = '#efe8d8'; rr(x + 2.5, y + 3, 11, 10.5, 4); ctx.fill();
       ctx.fillStyle = '#a5946f'; ctx.fillRect(x + 5, y + 3.5, 6, 1.5);
       ctx.fillStyle = '#b9ab8a'; ctx.fillRect(x + 5.5, y + 7.5, 5, 1); ctx.fillRect(x + 5.5, y + 9.5, 5, 1);
+    } else if (theme === 'bath' && v === T.ROCK) {          // Waschzuber mit Schaum
+      shadow(x + 8, y + 14, 8);
+      ctx.fillStyle = '#c9d3dc'; rr(x + 1, y + 4, 14, 11, 5); ctx.fill();
+      ctx.fillStyle = '#f2f6fa'; rr(x + 1, y + 2, 14, 10, 5); ctx.fill();
+      ctx.fillStyle = '#8fd3ea'; ctx.beginPath(); ctx.ellipse(x + 8, y + 6.5, 5.4, 3.2, 0, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = '#ffffff'; circle(x + 6, y + 5.8, 1.7); ctx.fill(); circle(x + 9, y + 6.8, 1.3); ctx.fill();
+    } else if (theme === 'bath') {                          // Stapel Handtücher
+      shadow(x + 8, y + 14, 7);
+      ['#e58fa8', '#f5e6c8', '#79c2b5'].forEach((col, i) => { ctx.fillStyle = col; rr(x + 2.5, y + 10.5 - i * 3.6, 11, 4, 1.8); ctx.fill(); });
+    } else if (theme === 'cellar' && v === T.ROCK) {        // Fass
+      shadow(x + 8, y + 14, 8);
+      ctx.fillStyle = '#3f5f57'; rr(x + 2, y + 3, 12, 12, 3); ctx.fill();
+      ctx.fillStyle = '#2c443e'; ctx.fillRect(x + 2, y + 7, 12, 1.4); ctx.fillRect(x + 2, y + 11, 12, 1.4);
+      ctx.fillStyle = '#5f8a7f'; ctx.beginPath(); ctx.ellipse(x + 8, y + 3.6, 6, 2.6, 0, 0, 6.2832); ctx.fill();
+    } else if (theme === 'cellar') {                        // Holzkiste
+      shadow(x + 8, y + 14, 7);
+      ctx.fillStyle = '#7d5a34'; ctx.fillRect(x + 2, y + 3, 12, 12);
+      ctx.strokeStyle = '#b98a55'; ctx.lineWidth = 1.5; ctx.strokeRect(x + 2.8, y + 3.8, 10.4, 10.4);
+      ctx.beginPath(); ctx.moveTo(x + 3, y + 4); ctx.lineTo(x + 13, y + 14); ctx.stroke();
     } else if (v === T.ROCK) {                              // Hocker
       shadow(x + 8, y + 14, 8);
       ctx.fillStyle = '#7d2f48'; rr(x + 1, y + 3, 14, 12, 4); ctx.fill();
@@ -243,7 +264,7 @@ export function createRenderer(canvas) {
       if (v !== T.WALL) {                                   // Boden: Parkett bzw. Fliesen
         ctx.fillStyle = (c + r) % 2 ? g.floorA : g.floorB; ctx.fillRect(x, y, TILE + 0.5, TILE + 0.5);
         ctx.fillStyle = 'rgba(0,0,0,.10)'; ctx.fillRect(x, y + TILE - 1, TILE, 1);
-        if (theme === 'kitchen') ctx.fillRect(x + TILE - 1, y, 1, TILE);
+        if (theme === 'kitchen' || theme === 'bath') ctx.fillRect(x + TILE - 1, y, 1, TILE);
         if (state.room.type === 'ice') {                    // nasser, spiegelnder Boden
           ctx.fillStyle = (c + r) % 2 ? '#7fb4d0' : '#75a9c6'; ctx.fillRect(x, y, TILE + 0.5, TILE + 0.5);
           if ((c * 7 + r * 5) % 11 === 0) { ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.moveTo(x + 3, y + 12); ctx.lineTo(x + 10, y + 3); ctx.lineTo(x + 12, y + 3); ctx.lineTo(x + 5, y + 12); ctx.fill(); }
@@ -297,11 +318,12 @@ export function createRenderer(canvas) {
   }
 
   // Angekündigter Einschlag (Toast-Hagel des Küchen-Bosses)
-  function drawHazard(h) {
+  function drawHazard(h, theme) {
     const k = 1 - h.t / h.max;
     ctx.fillStyle = `rgba(255,70,70,${0.10 + k * 0.22})`; circle(h.x, h.y, h.r); ctx.fill();
     ctx.strokeStyle = `rgba(255,93,115,${0.5 + k * 0.5})`; ctx.lineWidth = 1.2; ctx.stroke();
     ctx.fillStyle = `rgba(255,93,115,${0.25 + k * 0.3})`; circle(h.x, h.y, h.r * k); ctx.fill();
+    if (theme !== 'kitchen') return;                        // Sprung der Ente: nur das Zielfeld
     const fy = h.y - (1 - k) * 110;                         // die Scheibe fällt von oben herab
     ctx.fillStyle = '#9c6a2e'; rr(h.x - 5.5, fy - 5.5, 11, 11, 2.5); ctx.fill();
     ctx.fillStyle = '#e0b06a'; rr(h.x - 4, fy - 4, 8, 8, 1.5); ctx.fill();
@@ -458,6 +480,39 @@ export function createRenderer(canvas) {
       ctx.moveTo(x + 10 + sh, y - r * 0.42); ctx.lineTo(x + 3 + sh, y - r * 0.26);
       ctx.stroke();
       ctx.fillStyle = e.mode === 'spiral' ? '#ff5d73' : '#3a3f4a'; rr(x + r - 2 + sh, y - 2, 4, 8, 1.5); ctx.fill();
+    }
+    if (e.kind === 'duck') {                                // Quietsche-Admiral: Badeente mit Admiralshut
+      const rage = e.hp < e.maxHp / 2, up = e.mode === 'leap' ? Math.sin((Math.max(0, Math.min(50, e.t)) / 50) * Math.PI) * 46 : wob * 0.8;
+      const m = e.dx < 0 ? -1 : 1;
+      ctx.save(); ctx.translate(x, y - up); ctx.scale(m, 1);
+      ctx.fillStyle = white ? '#fff' : rage ? '#ffb03b' : '#ffd93b';
+      ctx.beginPath(); ctx.moveTo(-r * 1.25, -r * 0.25); ctx.quadraticCurveTo(-r * 0.9, r * 0.1, -r * 0.5, 0);
+      ctx.ellipse(0, r * 0.3, r * 1.05, r * 0.68, 0, Math.PI * 1.15, Math.PI * 3.1); ctx.fill();
+      circle(r * 0.35, -r * 0.5, r * 0.62); ctx.fill();
+      ctx.fillStyle = white ? '#fff' : rage ? '#e08a1e' : '#eebb1c'; ctx.beginPath(); ctx.ellipse(-r * 0.2, r * 0.3, r * 0.5, r * 0.3, 0.2, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = '#ff7a2f'; rr(r * 0.8, -r * 0.55, r * 0.62, e.mode === 'spray' ? r * 0.5 : r * 0.28, 3); ctx.fill();
+      ctx.fillStyle = '#fff'; circle(r * 0.5, -r * 0.62, r * 0.2); ctx.fill(); ctx.fillStyle = '#1a1420'; circle(r * 0.56, -r * 0.6, r * 0.11); ctx.fill();
+      ctx.fillStyle = '#27386b'; ctx.beginPath(); ctx.moveTo(-r * 0.5, -r * 0.92); ctx.quadraticCurveTo(r * 0.35, -r * 1.85, r * 1.2, -r * 0.92); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#f7d154'; ctx.fillRect(-r * 0.5, -r * 1.0, r * 1.7, 2); circle(r * 0.35, -r * 1.2, 2); ctx.fill();
+      ctx.restore();
+    } else if (e.kind === 'washer') {                       // Schleudergang: Waschmaschine mit Trommel
+      const rage = e.hp < e.maxHp / 2, sh = e.mode === 'rest' ? 0 : Math.sin(tick * 1.7) * 1.1, X = x + sh;
+      if (e.mode === 'wind') {
+        ctx.strokeStyle = 'rgba(255,93,115,.6)'; ctx.lineWidth = 1.6; ctx.setLineDash([5, 4]);
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + e.dx * 130, y + e.dy * 130); ctx.stroke(); ctx.setLineDash([]);
+      }
+      ctx.fillStyle = white ? '#fff' : rage ? '#e9b3ab' : '#e6ebf0'; rr(X - r, y - r, r * 2, r * 1.95, 4); ctx.fill();
+      ctx.fillStyle = white ? '#fff' : rage ? '#c98078' : '#b4bfca'; rr(X - r, y - r, r * 2, r * 0.45, 4); ctx.fill();
+      ctx.fillStyle = rage ? '#ff3b4f' : '#5bc0ff'; circle(X + r * 0.65, y - r * 0.78, 2); ctx.fill();
+      ctx.fillStyle = '#5a6673'; circle(X, y + r * 0.22, r * 0.66); ctx.fill();
+      ctx.fillStyle = '#9fd8ee'; circle(X, y + r * 0.22, r * 0.53); ctx.fill();
+      const spin = tick * (e.mode === 'spiral' || e.mode === 'charge' ? 0.4 : 0.05);
+      ['#ff8a5b', '#b6a5ff', '#9be564'].forEach((col, i) => {
+        const a = spin + i * 2.094; ctx.fillStyle = col; circle(X + Math.cos(a) * r * 0.36, y + r * 0.22 + Math.sin(a) * r * 0.36, 2.6); ctx.fill();
+      });
+      eyes(X, y + r * 0.12, r * 0.22, r * 0.17);
+      ctx.strokeStyle = '#1a1420'; ctx.lineWidth = 1.6; ctx.lineCap = 'round'; ctx.beginPath();
+      ctx.moveTo(X - 9, y - r * 0.32); ctx.lineTo(X - 2.5, y - r * 0.16); ctx.moveTo(X + 9, y - r * 0.32); ctx.lineTo(X + 2.5, y - r * 0.16); ctx.stroke();
     }
     if (e.hp < e.maxHp && !ENEMIES[e.kind].boss) {
       ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(x - 7, y - r - 6, 14, 2);
@@ -817,7 +872,7 @@ export function createRenderer(canvas) {
     ctx.setTransform(d * view.scale, 0, 0, d * view.scale, (-view.camX * view.scale + sx) * d, (-view.camY * view.scale + sy) * d);
     drawTiles(state);
     for (const pr of state.props) drawProp(pr, state.tick);
-    for (const hz of state.hazards) drawHazard(hz);
+    for (const hz of state.hazards) drawHazard(hz, state.room.theme);
     for (const pk of state.pickups) drawPickup(pk, state.tick);
     for (const e of state.enemies) { drawEnemy(e, state.tick, state.room); drawEnemyStatus(e, state.tick); }
     for (const p of state.players) drawPlayer(p, state.tick);

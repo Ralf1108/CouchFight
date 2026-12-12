@@ -40,6 +40,12 @@ export const THEMES = [
   { id: 'kitchen', name: 'Küche', boss: 'toaster',
     pool: [['crumb', 'crumb', 'splitter', 'buzzer'], ['popper', 'popper', 'splitter'], ['charger', 'popper']],
     bossRocks: [[5, 4], [24, 4], [5, 12], [24, 12], [14, 8], [15, 8]] },
+  { id: 'bath', name: 'Badezimmer', boss: 'duck',
+    pool: [['buzzer', 'crumb', 'crawler'], ['popper', 'spitter'], ['charger', 'splitter']],
+    bossRocks: [[6, 8], [23, 8], [10, 4], [19, 4], [10, 12], [19, 12]] },
+  { id: 'cellar', name: 'Keller', boss: 'washer',
+    pool: [['crawler', 'buzzer', 'crumb'], ['spitter', 'popper', 'splitter'], ['charger', 'charger']],
+    bossRocks: [[6, 4], [23, 4], [6, 12], [23, 12]] },
 ];
 export const themeFor = floor => THEMES[(floor - 1) % THEMES.length];
 
@@ -166,6 +172,8 @@ export const ENEMIES = {
   boss:     { name: 'Wollmaus-König', hp: 140, speed: 0.35, r: 16, coins: [15, 18], boss: true },
   toaster:  { name: 'Toaster-Tyrann', hp: 190, speed: 0.3,  r: 17, coins: [18, 22], boss: true },
   double:   { name: 'Doppelgänger',   hp: 26,  speed: 1,    r: 6,  coins: [8, 10] },
+  duck:     { name: 'Quietsche-Admiral', hp: 170, speed: 0.4, r: 16, coins: [20, 24], boss: true, flying: true },
+  washer:   { name: 'Schleudergang',  hp: 180, speed: 0.3,  r: 17, coins: [22, 26], boss: true },
 };
 
 export const SHOP_PRICES = { heart: 8, key: 10 };

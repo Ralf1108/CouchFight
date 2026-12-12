@@ -103,7 +103,7 @@ function spawnEnemy(s, kind, x, y, extra) {
   const e = {
     id: s.nextId++, kind, x, y, r: def.r, hp, maxHp: hp, spawnT: 50, flash: 0,
     cd: randInt(s, 40, 100), cd2: 70, cd3: 240, mode: 'idle', t: 0, dx: 0, dy: 0,
-    phase: rand(s) * 6.28, strafe: rand(s) < 0.5 ? 1 : -1, stuck: 0, detour: 0, next: 'spiral', ang: 0, summoned: false, dead: false, ...extra,
+    phase: rand(s) * 6.28, strafe: rand(s) < 0.5 ? 1 : -1, stuck: 0, detour: 0, next: 'spiral', ang: 0, n: 0, summoned: false, dead: false, ...extra,
   };
   s.enemies.push(e);
   return e;
@@ -704,6 +704,73 @@ function updateEnemies(s) {
         }
         if (e.t <= 0) { e.mode = 'rest'; e.t = rage ? 45 : 80; }
       }
+    } else if (e.kind === 'duck') {                      // Boss des Badezimmers: Sprünge mit Platscher, dann Wasserstrahl
+      const rage = e.hp < e.maxHp / 2;
+      const leap = () => {                                 // landet dort, wo der Spieler jetzt steht
+        const tx = Math.max(TILE * 2.5, Math.min(W - TILE * 2.5, tg.x)), ty = Math.max(TILE * 2.5, Math.min(H - TILE * 2.5, tg.y));
+        e.mode = 'leap'; e.t = 50; e.lx = (tx - e.x) / 50; e.ly = (ty - e.y) / 50; e.dx = dx; e.dy = dy;
+        s.hazards.push({ id: s.nextId++, x: tx, y: ty, r: 24, t: 50, max: 50 });
+      };
+      e.t--;
+      if (e.mode === 'idle') { e.mode = 'rest'; e.t = 50; e.next = 'leap'; }
+      if (e.mode === 'rest') {
+        moveCircle(s, e, dx * sp, dy * sp, fly);
+        if (e.t <= 0) {
+          if (e.next === 'leap') { e.next = 'spray'; e.n = rage ? 3 : 2; leap(); }
+          else { e.next = 'leap'; e.mode = 'spray'; e.t = 120; e.strafe = -e.strafe; e.ang = Math.atan2(dy, dx) - e.strafe * 0.9; }
+        }
+      } else if (e.mode === 'leap') {
+        e.x += e.lx; e.y += e.ly;
+        if (e.t <= 0) {
+          const n = rage ? 12 : 9, off = rand(s) * 6.28;
+          for (let k = 0; k < n; k++) enemyShot(s, e, off + (k / n) * 6.2832, 1.5);
+          if (--e.n > 0) leap(); else { e.mode = 'rest'; e.t = rage ? 55 : 85; }
+        }
+      } else {
+        e.ang += e.strafe * 0.015;
+        e.dx = Math.cos(e.ang); e.dy = Math.sin(e.ang);
+        if (e.t % 6 === 0) enemyShot(s, e, e.ang, 2.2);
+        if (rage && e.t % 6 === 3) enemyShot(s, e, e.ang + Math.PI, 2.2);
+        if (e.t % 24 === 0) s.events.push({ t: 'eshot', x: e.x, y: e.y });
+        if (e.t <= 0) { e.mode = 'rest'; e.t = rage ? 45 : 75; }
+      }
+    } else if (e.kind === 'washer') {                    // Boss des Kellers: rast durch den Raum und prallt ab, dann Schleudern
+      const rage = e.hp < e.maxHp / 2;
+      e.t--;
+      if (e.mode === 'idle') { e.mode = 'rest'; e.t = 50; e.next = 'charge'; }
+      if (e.mode === 'rest') {
+        moveCircle(s, e, dx * sp, dy * sp, fly);
+        if (e.t <= 0) {
+          if (e.next === 'charge') { e.next = 'spiral'; e.mode = 'wind'; e.t = 50; }
+          else {
+            e.next = 'charge'; e.mode = 'spiral'; e.t = 170; e.ang = rand(s) * 6.28;
+            if (rage && s.enemies.filter(q => !q.dead).length < 6)
+              for (const o of [-24, 24]) spawnEnemy(s, 'crawler', Math.max(24, Math.min(W - 24, e.x + o)), e.y, { summoned: true, spawnT: 35 });
+          }
+        }
+      } else if (e.mode === 'wind') {
+        e.dx = dx; e.dy = dy;
+        if (e.t <= 0) { e.mode = 'charge'; e.n = rage ? 4 : 3; e.t = 200; }
+      } else if (e.mode === 'charge') {
+        const v = rage ? 3.5 : 2.9, hx = moveCircle(s, e, e.dx * v, 0, fly), hy = moveCircle(s, e, 0, e.dy * v, fly);
+        if (hx) e.dx = -e.dx;
+        if (hy) e.dy = -e.dy;
+        if (hx || hy) {
+          const off = rand(s) * 6.28;
+          for (let k = 0; k < 7; k++) enemyShot(s, e, off + (k / 7) * 6.2832, 1.4);
+          s.events.push({ t: 'eshot', x: e.x, y: e.y });
+          e.n--;
+        }
+        if (e.n <= 0 || e.t <= 0) { e.mode = 'rest'; e.t = rage ? 60 : 90; }
+      } else {
+        if (e.t % 8 === 0) {                               // dreht erst links-, dann rechtsherum
+          const arms = rage ? 4 : 3;
+          for (let k = 0; k < arms; k++) enemyShot(s, e, e.ang + (k / arms) * 6.2832, 1.5);
+          e.ang += e.t > 85 ? 0.2 : -0.2;
+          if (e.t % 24 === 0) s.events.push({ t: 'eshot', x: e.x, y: e.y });
+        }
+        if (e.t <= 0) { e.mode = 'rest'; e.t = rage ? 50 : 80; }
+      }
     } else if (e.kind === 'boss') {
       const rage = e.hp < e.maxHp / 2;
       moveCircle(s, e, dx * sp * (rage ? 1.5 : 1), dy * sp * (rage ? 1.5 : 1), fly);
@@ -726,6 +793,7 @@ function updateEnemies(s) {
       }
     }
 
+    if (e.mode === 'leap' && e.t > 6 && e.t < 46) continue;   // in der Luft: berührt niemanden
     for (const p of s.players)
       if (p.alive && Math.hypot(p.x - e.x, p.y - e.y) < e.r + p.r - 1) hurtPlayer(s, p, 1);
   }
