@@ -1,5 +1,5 @@
 // Darstellung: liest den Spielzustand nur, verändert ihn nie.
-import { FS_PAD } from './fullscreen.js';
+import { FS_PAD } from './input.js';
 import { TILE, COLS, ROWS, W, H, T, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, FLOOR_PLAN, CHARACTERS, THEMES } from '../sim/data.js';
 import { playerStats, findInteractable, sellValue, priceFor } from '../sim/game.js';
 import { weaponStats } from '../sim/stats.js';

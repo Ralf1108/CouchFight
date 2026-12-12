@@ -36,6 +36,20 @@ function showFailed() {
   d.style.cssText = 'position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;color:#ffe9a8;font:600 18px system-ui,sans-serif';
   d.textContent = 'Das Spiel konnte nicht geladen werden. Bitte prüfe die Verbindung und lade die Seite neu.';
   document.body.appendChild(d);
+  findMissing(document.querySelector('script[type=module]').src, {}).then(function (bad) {
+    if (bad.length) d.textContent = 'Das Spiel konnte nicht geladen werden. Nicht ladbar: ' + bad.join(', ') +
+      '. Wenn die Verbindung steht, sperrt vielleicht ein Werbeblocker oder eine Erweiterung diese Dateien.';
+  });
+}
+// Geht alle Module durch und liefert die Namen derer, die sich nicht laden lassen.
+function findMissing(url, seen) {
+  if (seen[url]) return Promise.resolve([]);
+  seen[url] = true;
+  return fetch(url).then(function (r) { if (!r.ok) throw r.status; return r.text(); }).then(function (text) {
+    var next = [], re = /^(?:import|export)[^'"]*from '([^']+)'/gm, m;
+    while ((m = re.exec(text))) next.push(findMissing(new URL(m[1], url).href, seen));
+    return Promise.all(next).then(function (l) { return [].concat.apply([], l); });
+  }, function () { return [url.split('/').pop()]; });
 }
 </script>
 <script type="module" src="./src/client/main.js" onerror="loadFailed()"></script>

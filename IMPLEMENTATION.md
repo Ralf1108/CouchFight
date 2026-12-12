@@ -35,7 +35,6 @@ src/client/           Browser-Seite
   input.js            Tastatur/Maus, Gamepads, Touch → neutrale Eingabe und Menü-Aktionen
   render.js           Canvas-Darstellung, Partikel, Anzeige, Meldungen, Auswahl-Ansicht
   audio.js            Töne per WebAudio
-  fullscreen.js       Vollbild-Knopf (HTML-Element über dem Canvas)
   ticker.js           Worker-Takt, damit ein Netzspiel im Hintergrund weiterläuft
 test/sim.test.js      Tests der Spiellogik
 test/net.test.js      Tests des Mehrspielers ohne Relay
@@ -201,7 +200,7 @@ mit eigener Eingabe und den Eingaben aus dem Netz, dazu Schnappschüsse senden) 
 Knöpfe und Texte (`lobbyUi()`), der Renderer kennt den Unterschied zwischen lokal und online nicht.
 Im Netzspiel nennt `ui.localPid` die eigene Figur für Kamera, Dunkelheit und Hinweise.
 
-### Vollbild (`fullscreen.js`)
+### Vollbild (in `input.js`)
 
 Der Knopf ist das einzige HTML-Bedienelement (`<button id="fs">` in `index.html`). Browser erlauben
 Vollbild nur direkt aus einem Klick oder Tipp heraus; Eingaben auf dem Canvas werden aber erst im nächsten
@@ -272,7 +271,12 @@ relativ, deshalb genügt die eine Änderung am Einstieg.
 Nur `index.html` selbst kann noch aus dem Cache kommen und auf einen älteren Ordner zeigen. Dagegen gibt es zwei
 Sicherungen: Die Action liefert die Ordner der letzten 30 Commits mit aus, die alte Startseite läuft also weiter.
 Fehlt der Ordner trotzdem, holt `loadFailed()` in `index.html` die Startseite am Cache vorbei und lädt einmal neu;
-hilft auch das nicht, erscheint eine Meldung statt einer leeren Seite.
+hilft auch das nicht, erscheint eine Meldung statt einer leeren Seite. Sie nennt die Module, die sich nicht laden
+lassen (`findMissing()`) – so fällt auf, wenn ein Werbeblocker eine Datei sperrt.
+
+Der Vollbild-Code lag früher in `fullscreen.js`. In einem Firefox mobil wurde genau diese Datei nicht geladen
+(`NS_ERROR_ABORT`), obwohl der Server sie auslieferte; das Spiel blieb leer. Die Ursache im Browser ist nicht
+geklärt, vermutet wird eine Erweiterung. Neue Module deshalb nicht nach Werbung, Tracking oder Vollbild benennen.
 
 ## Mehrspieler online
 

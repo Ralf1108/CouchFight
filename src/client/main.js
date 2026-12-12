@@ -9,10 +9,9 @@ import { connect, roomId } from '../net/relay.js';
 import { createHost } from '../net/host.js';
 import { createReplica } from '../net/replica.js';
 import { encodeInputs, NET_VERSION, MSG_INPUT, MSG_SNAP } from '../net/codec.js';
-import { createInput } from './input.js';
+import { createInput, initFullscreen } from './input.js';
 import { createRenderer } from './render.js';
 import { createAudio } from './audio.js';
-import { initFullscreen } from './fullscreen.js';
 
 const params = new URLSearchParams(location.search);
 const canvas = document.getElementById('game');
