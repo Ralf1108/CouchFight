@@ -77,6 +77,13 @@ function startLocal() {
     const st = playerStats(p);
     p.hp = st.maxHp; p.shield = st.shield;
   }
+  // ?shop=1: gleich beim Händler, mit Münzen und vor einer Waffe
+  if (params.has('shop')) {
+    state.roomIndex = 1; state.enemies = []; state.room.cleared = true; state.players[0].y = 0;
+    step(state, []);
+    const w = state.pickups.filter(p => p.kind === 'weapon')[1];
+    state.players.forEach((p, i) => { p.coins = 200; p.x = w.x + i * 18; p.y = w.y + 12; p.invuln = 0; });
+  }
   net.role = null;
   renderer.reset();
   renderer.onEvents(state.events);

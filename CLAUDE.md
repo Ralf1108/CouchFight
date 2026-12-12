@@ -43,6 +43,7 @@ URL-Parameter zum Prüfen:
 | `?touch=1` | erzwingt die Touch-Bedienung am Desktop |
 | `?weapon=rocket` | Startwaffe im lokalen Spiel (Kennungen in `WEAPONS`, `data.js`) |
 | `?up=extra,ram` | Verbesserungen zum Start (Kennungen in `UPGRADES`) |
+| `?shop=1` | startet das lokale Spiel beim Händler, mit 200 Münzen |
 | `?floor=2` | startet in dieser Ebene (2 = Küche) |
 | `?char=brummer` | Figur im Demo-Modus (`polster`, `flitzi`, `brummer`, `kraemer`) |
 | `?lobby=3` | füllt so viele Plätze der Auswahl vor (nur zum Ansehen) |
@@ -64,7 +65,7 @@ msedge --headless=new --window-size=1280,720 --virtual-time-budget=3000 \
   (lädt das Spiel in einem iframe fester Größe: `?w=390&h=844&u=<url-kodierte Parameter>`).
 - `shots/` ist Arbeitsordner und nicht im Repo. Die Bilder fürs README liegen in `docs/screenshots/`:
   `auswahl` (`?lobby=4`, 1280×560), `wohnzimmer` (`?demo=1&seed=9&ff=1000`),
-  `laden` (`?demo=1&seed=1&char=kraemer&ff=1815`), `kueche-boss` (`?demo=1&seed=50&floor=2&char=brummer&ff=4014`).
+  `laden` (`?demo=1&seed=1&char=kraemer&shop=1`), `kueche-boss` (`?demo=1&seed=47&floor=2&char=brummer&ff=4813`).
   Ändert sich die Spiellogik, verschieben sich diese Zeitpunkte.
 
 ### Mehrspieler prüfen
