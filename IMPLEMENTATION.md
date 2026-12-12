@@ -275,8 +275,10 @@ hilft auch das nicht, erscheint eine Meldung statt einer leeren Seite. Sie nennt
 lassen (`findMissing()`) – so fällt auf, wenn ein Werbeblocker eine Datei sperrt.
 
 Der Vollbild-Code lag früher in `fullscreen.js`. In Firefox mobil sperrte die Erweiterung uBlock Origin diese Datei
-(`NS_ERROR_ABORT` in der Konsole), und das Spiel blieb leer. Welche Filterregel griff, ist nicht bekannt. Neue Module
-deshalb nicht nach Werbung, Tracking oder Vollbild benennen.
+(`NS_ERROR_ABORT` in der Konsole), und das Spiel blieb leer. Die Regel steht in der uBlock-Liste „Badware risks"
+(`filters/badware.txt`) und lautet `||github.io/*/fullscreen.js`: Sie trifft jede Seite auf GitHub Pages mit einer
+Datei dieses Namens. Neue Module deshalb nicht nach Werbung, Tracking oder Vollbild benennen und im Zweifel die Liste
+nach `github.io` durchsuchen.
 
 ## Mehrspieler online
 
