@@ -267,8 +267,12 @@ unter `/CouchFight/` liegt.
 Der Code landet auf der Seite in einem Ordner je Commit (`v-<Commit>/src/`), und die Action trägt ihn in
 `index.html` ein. Grund: Browser speichern Dateien von GitHub Pages 10 Minuten zwischen. Mit festen Adressen
 mischten sie nach einem Push alte und neue Module, und das Spiel startete nicht. Module laden sich gegenseitig
-relativ, deshalb genügt die eine Änderung am Einstieg. Höchstens `index.html` selbst kann noch bis zu
-10 Minuten alt sein.
+relativ, deshalb genügt die eine Änderung am Einstieg.
+
+Nur `index.html` selbst kann noch aus dem Cache kommen und auf einen älteren Ordner zeigen. Dagegen gibt es zwei
+Sicherungen: Die Action liefert die Ordner der letzten 30 Commits mit aus, die alte Startseite läuft also weiter.
+Fehlt der Ordner trotzdem, holt `loadFailed()` in `index.html` die Startseite am Cache vorbei und lädt einmal neu;
+hilft auch das nicht, erscheint eine Meldung statt einer leeren Seite.
 
 ## Mehrspieler online
 

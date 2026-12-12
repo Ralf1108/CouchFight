@@ -21,6 +21,23 @@
 <body>
 <canvas id="game"></canvas>
 <button id="fs" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d=""/></svg></button>
-<script type="module" src="./src/client/main.js"></script>
+<script>
+// Das Spiel ließ sich nicht laden: meist eine veraltete Startseite aus dem Browser-Cache, deren Code es auf dem
+// Server nicht mehr gibt. Dann die Startseite am Cache vorbei holen und neu laden, höchstens einmal je 20 s.
+function loadFailed() {
+  var last = 0, now = Date.now();
+  try { last = +sessionStorage.getItem('cf-reload') || 0; sessionStorage.setItem('cf-reload', now); } catch (e) { last = now; }
+  if (now - last > 20000)
+    return fetch(location.href, { cache: 'reload' }).then(function () { location.reload(); }, showFailed);
+  showFailed();
+}
+function showFailed() {
+  var d = document.createElement('div');
+  d.style.cssText = 'position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;color:#ffe9a8;font:600 18px system-ui,sans-serif';
+  d.textContent = 'Das Spiel konnte nicht geladen werden. Bitte prüfe die Verbindung und lade die Seite neu.';
+  document.body.appendChild(d);
+}
+</script>
+<script type="module" src="./src/client/main.js" onerror="loadFailed()"></script>
 </body>
 </html>
