@@ -36,11 +36,13 @@ export function weaponStats(p, id) {
   };
 }
 
-// Was der Trödler für alle getragenen Artefakte zahlt
-export function sellValue(p) {
-  let sum = 0;
-  for (const a of p.artifacts) sum += ARTIFACTS[a].value;
-  return Math.round(sum * playerStats(p).sell);
+// Was der Trödler jedem Spieler für die Artefakte des Teams zahlt (ohne list: für alle getragenen).
+// Ein Krämer im Team verbessert den Preis für alle.
+export function sellValue(s, list = s.players[0].artifacts) {
+  let sum = 0, sell = 1;
+  for (const a of list) sum += ARTIFACTS[a].value;
+  for (const p of s.players) if (!p.gone) sell = Math.max(sell, playerStats(p).sell);
+  return Math.round(sum * sell);
 }
 
 // Was dieser Spieler für eine Ware im Laden zahlt (0 = liegt frei herum)
@@ -56,7 +58,7 @@ export function teamStats(s) {
     if (st.noHearts) t.noHearts = true;
     if (st.revenge) t.revenge = true;
     t.enemyBullet = Math.max(t.enemyBullet, st.enemyBullet);
-    t.extraEnemies += st.extraEnemies;
+    t.extraEnemies = Math.max(t.extraEnemies, st.extraEnemies);   // alle tragen dieselben Artefakte
   }
   return t;
 }

@@ -21,8 +21,8 @@ export function createGame({ seed = 1, players = 1, chars = null, floor = 1 } = 
     room: null, players: [], enemies: [], bullets: [], pickups: [], props: [], hazards: [], events: [],
     stats: {
       kills: 0, rooms: 0, bosses: 0, ticks: 0,
-      // je Spieler: Siege, Schaden, Schüsse, kassierte Treffer, ausgeknockt, Münzen, verkaufte Artefakte
-      players: chars.map(() => ({ kills: 0, dmg: 0, shots: 0, hits: 0, downs: 0, coins: 0, sold: 0 })),
+      // je Spieler: Siege, Schaden, Schüsse, kassierte Treffer, ausgeknockt, Münzen, aufgehobene Artefakte
+      players: chars.map(() => ({ kills: 0, dmg: 0, shots: 0, hits: 0, downs: 0, coins: 0, arts: 0 })),
     },
   };
   s.plan = planFloor(s.seed, s.floor);
@@ -31,6 +31,7 @@ export function createGame({ seed = 1, players = 1, chars = null, floor = 1 } = 
   return s;
 }
 
+// artifacts: gehören dem ganzen Team. Jeder Spieler führt dieselbe Liste, so genügt playerStats(p) für alle Werte.
 export function newPlayer(i, c) {
   const char = CHARACTERS[c] ? c : 'polster', def = CHARACTERS[char];
   return {
@@ -289,10 +290,10 @@ function interact(s, p, it) {
       openChest(s, pr);
     } else if (pr.kind === 'merchant') {
       if (!p.artifacts.length) return msg('noart');
-      const sum = sellValue(p);
-      s.events.push({ t: 'sell', pid: p.id, count: p.artifacts.length, coins: sum, x: pr.x, y: pr.y });
-      s.stats.players[p.id].sold += p.artifacts.length;
-      p.coins += sum; p.artifacts = [];
+      const sum = sellValue(s), team = s.players.filter(q => !q.gone);
+      s.events.push({ t: 'sell', pid: p.id, count: p.artifacts.length, coins: sum, team: team.length, x: pr.x, y: pr.y });
+      for (const q of team) q.coins += sum;              // jeder bekommt den vollen Betrag
+      for (const q of s.players) q.artifacts = [];
     }
     return;
   }
@@ -305,8 +306,11 @@ function interact(s, p, it) {
     p.coins -= price;
   }
   if (pk.kind === 'artifact') {
-    p.artifacts.push(pk.ref);
-    p.hp = Math.min(p.hp, playerStats(p).maxHp);
+    s.stats.players[p.id].arts++;
+    for (const q of s.players) {                         // der Nachteil trifft alle
+      q.artifacts.push(pk.ref);
+      q.hp = Math.min(q.hp, playerStats(q).maxHp);
+    }
   } else if (pk.kind === 'weapon') {
     s.pickups.push({ id: s.nextId++, kind: 'weapon', ref: p.weapon, x: p.x, y: p.y, vx: 0, vy: 0 });
     p.weapon = pk.ref; p.cooldown = 10;
@@ -317,7 +321,7 @@ function interact(s, p, it) {
   } else if (pk.kind === 'heart') p.hp++;
   else if (pk.kind === 'key') p.keys++;
   pk.dead = true;
-  s.events.push({ t: 'pickup', pid: p.id, kind: pk.kind, ref: pk.ref, bought: !!pk.price, x: pk.x, y: pk.y });
+  s.events.push({ t: 'pickup', pid: p.id, kind: pk.kind, ref: pk.ref, bought: !!pk.price, team: s.players.filter(q => !q.gone).length, x: pk.x, y: pk.y });
 }
 
 // Truhe: Glück oder Pech
@@ -376,8 +380,7 @@ function drop(s, kind, x, y, extra, still) {
 }
 
 function randomArtifact(s) {
-  const held = new Set();
-  for (const p of s.players) for (const a of p.artifacts) held.add(a);
+  const held = new Set(s.players[0].artifacts);
   for (const pk of s.pickups) if (pk.kind === 'artifact') held.add(pk.ref);
   const all = Object.keys(ARTIFACTS);
   const free = all.filter(a => !held.has(a));

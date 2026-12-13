@@ -12,6 +12,7 @@ allein oder mit bis zu vier Leuten an einem Gerät.
 Gegner lassen **Artefakte** fallen. Ein Artefakt bringt nur einen Nachteil, solange du es trägst –
 langsamer laufen, weniger Schaden, eingeschränkte Sicht. Der Trödler im Laden zahlt dafür aber gutes Geld.
 Wer gierig sammelt, kämpft geschwächt bis zum nächsten Laden. Wer nichts nimmt, kann sich dort nichts leisten.
+Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim Verkauf bekommt jeder das volle Geld.
 
 - **4 Figuren** mit eigenen Startwerten: Polster, Flitzi, Brummer, Krämer
 - **28 Waffen** mit eigener Reichweite und Schussart – Bumerang, Flammenstrahl, Blitzketten, Minen, kreisende
@@ -65,6 +66,8 @@ Für mehrere Spieler an einem Gerät: Jedes weitere Gamepad tritt in der Auswahl
 
 - In der Auswahl auf **Mehrspieler online** klicken (Taste **M**).
 - Wer zuerst da ist, ist der **Host** – erkennbar an der gelben Marke auf seiner Karte. Der Host startet.
+- Dann seht ihr das erste Level. Es geht los, sobald jeder **Bereit** bestätigt hat: Finger auf dem Display halten,
+  am PC Leertaste oder Maus, am Gamepad (A).
 - Bis zu vier Spieler, jeder an seinem eigenen Gerät. Es gibt einen gemeinsamen Raum für alle.
 - Wer mitten in einer Runde dazukommt, ist bei der nächsten dabei.
 

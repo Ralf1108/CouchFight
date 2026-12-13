@@ -65,7 +65,7 @@ Die Farbe gehört zum Spielerplatz, die Form zur Figur.
 | Polster | 4 | Erbsenpistole | ausgewogen |
 | Flitzi | 3 | Zwillingsschleuder | 20 % schneller, Sprint lädt in 60 % der Zeit |
 | Brummer | 5 | Streubüchse | 14 % langsamer |
-| Krämer | 4 | Erbsenpistole | Artefakte bringen 25 % mehr, startet mit einem Schlüssel |
+| Krämer | 4 | Erbsenpistole | Artefakte bringen 25 % mehr (für das ganze Team), startet mit einem Schlüssel |
 
 ## Mehrspieler online
 
@@ -75,6 +75,9 @@ Die Farbe gehört zum Spielerplatz, die Form zur Figur.
   Karte die Marke „DU". Nur der Host sieht den Start-Knopf und startet die Runde – auch allein.
 - **Mitspieler:** Bis zu vier Spieler, die ersten vier im Raum. Jeder Browser stellt einen Spieler und
   wählt seine Figur auf der eigenen Karte.
+- **Bereit-Runde:** Nach dem Start sehen alle das erste Level, es steht aber noch still. Jeder bestätigt „Bereit", indem er
+  etwa eine Dreiviertelsekunde den Finger auf dem Display, die Maus, die Leertaste oder (A) gedrückt hält. Ein Kasten
+  zeigt, auf wen noch gewartet wird. Sind alle bereit, geht es sofort los.
 - **Runde:** Alle spielen denselben Lauf gemeinsam, mit den Regeln des lokalen Koop. Die Kamera, die
   Dunkelheit der Trüben Linse und die Hinweis-Kästen richten sich nach der eigenen Figur.
 - **Keine Pause:** Eine Online-Runde läuft immer weiter, auch wenn jemand das Fenster wechselt oder
@@ -97,7 +100,7 @@ Technik und Datenformat: [MULTIPLAYER.md](MULTIPLAYER.md).
 | Aufheben | Münzen, Herzen, Schlüssel automatisch (Magnet ab 42 Einheiten); alles andere mit „Nehmen" in 22 Einheiten Nähe |
 
 Jeder Treffer kostet ein Herz. Im Koop steht ein ausgeknockter Spieler im nächsten Raum mit einem Herz
-wieder auf. Münzen, Schlüssel, Waffe und Artefakte hat jeder Spieler für sich.
+wieder auf. Münzen, Schlüssel, Waffe und Verbesserungen hat jeder Spieler für sich, Artefakte gehören dem ganzen Team.
 
 ### Steuerung
 
@@ -158,7 +161,10 @@ Wirkungen im Einzelnen:
 
 ## Artefakte
 
-Jedes Artefakt wirkt, solange es getragen wird. Der Trödler kauft alle auf einmal.
+Jedes Artefakt wirkt, solange es getragen wird. Zu mehreren gehört es dem Team: Egal wer es aufhebt, der Nachteil
+trifft **alle**. Verkaufen kann jeder; der Trödler kauft alle auf einmal, und **jeder** Spieler bekommt den vollen
+Betrag. Ist ein Krämer dabei, steigt der Preis für alle um 25 % (auch zwei Krämer bringen nicht mehr). Wer das Spiel
+verlassen hat, bekommt nichts, seine Artefakte bleiben beim Team.
 
 | Artefakt | Nachteil | Wert |
 |---|---|---|
@@ -171,16 +177,16 @@ Jedes Artefakt wirkt, solange es getragen wird. Der Trödler kauft alle auf einm
 | Trübe Linse | Sicht nur noch im Umkreis von 70 Einheiten | 35 |
 | Rutschsocken | man schlittert wie auf Eis | 35 |
 | Wadenkrampf | kein Sprint | 35 |
-| Herzloser Fluch | Gegner lassen keine Herzen fallen (gilt für alle) | 35 |
-| Scharfe Brise | gegnerische Geschosse fliegen 35 % schneller (gilt für alle) | 35 |
+| Herzloser Fluch | Gegner lassen keine Herzen fallen | 35 |
+| Scharfe Brise | gegnerische Geschosse fliegen 35 % schneller | 35 |
 | Löchriger Beutel | keine Münzen aufheben | 40 |
 | Dünne Haut | nach einem Treffer nur 15 statt 60 Ticks geschützt | 40 |
-| Zornige Brut | besiegte Gegner schießen im Sterben vier Kugeln (gilt für alle) | 40 |
-| Lockvogel | zwei Gegner mehr in jedem Raum (gilt für alle) | 40 |
+| Zornige Brut | besiegte Gegner schießen im Sterben vier Kugeln | 40 |
+| Lockvogel | zwei Gegner mehr in jedem Raum, unabhängig von der Spielerzahl | 40 |
 | Glasherz | ein Herz weniger | 45 |
-| Münzmotte | frisst alle 4 Sekunden eine Münze | 45 |
+| Münzmotte | frisst jedem alle 4 Sekunden eine Münze | 45 |
 
-Mit dem Löchrigen Beutel bekommt man beim Verkauf trotzdem Geld. Ein Artefakt, das gerade jemand trägt
+Mit dem Löchrigen Beutel bekommt man beim Verkauf trotzdem Geld. Ein Artefakt, das das Team schon trägt
 oder das im Raum liegt, fällt nicht noch einmal, solange andere frei sind.
 
 ## Beute
@@ -202,8 +208,9 @@ Ein Boss hinterlässt viele Münzen, eine Verbesserung, ein Artefakt und zwei He
 
 ## Laden
 
-Kommt einmal je Ebene an zufälliger Stelle zwischen den Räumen. Keine Gegner, die Tür ist offen. Der Trödler kauft Artefakte. Im Angebot:
-vier verschiedene Waffen, vier verschiedene Verbesserungen, ein Herz (8 Münzen) und ein Schlüssel (10 Münzen).
+Kommt einmal je Ebene an zufälliger Stelle zwischen den Räumen. Keine Gegner, die Tür ist offen. Der Trödler kauft Artefakte. Im Angebot
+sind drei Reihen: vier Waffen und ein Herz, vier Verbesserungen und ein Schlüssel, zwei Waffen, zwei Verbesserungen und
+noch ein Herz. Alle sechs Waffen und alle sechs Verbesserungen sind verschieden. Ein Herz kostet 8, ein Schlüssel 10 Münzen.
 
 | Verbesserung | Wirkung | Preis |
 |---|---|---|
@@ -340,7 +347,8 @@ Gleicher Seed ergibt die gleiche Raumfolge.
 
 ## Anzeige
 
-Oben links je Spieler: Herzen, Münzen, Schlüssel, Waffe, darunter die getragenen Artefakte als lila Marken.
+Oben links je Spieler: Herzen, Münzen, Schlüssel, Waffe. Unter allen Spielern stehen einmal gesammelt die Artefakte des
+Teams als lila Marken (höchstens drei Zeilen, dann „+3“).
 Oben rechts: Ebene und Raum (1 bis 3, Laden oder Endgegner), im Netzspiel darunter die Datenmenge je Sekunde. Ganz in der Ecke oben rechts
 sitzt in Auswahl und Spiel der Vollbild-Knopf; ein zweiter Klick (oder Esc) verlässt das Vollbild. Auf Geräten
 ohne Vollbild-Unterstützung (iPhone) fehlt der Knopf. Direkt darunter schaltet ein Knopf mit Note die Musik aus und an
@@ -377,7 +385,7 @@ Unter halbem Leben des Endgegners wird seine Musik 12 % schneller, und (wie er s
 
 Erscheint nach Sieg („Geschafft!", mit Konfetti und Fanfare) und Niederlage („Ausgeknockt!"). Oben stehen Zeit,
 geschaffte Räume, besiegte Endgegner und Gegner des ganzen Laufs. Darunter je Spieler: besiegte Gegner, Schaden, Schüsse
-(Abzüge), kassierte Treffer, wie oft ausgeknockt, gesammelte Münzen, verkaufte Artefakte und Verbesserungen. Zu
+(Abzüge), kassierte Treffer, wie oft ausgeknockt, gesammelte Münzen, aufgehobene Artefakte und Verbesserungen. Zu
 mehreren ist der beste Wert jeder Zeile golden (außer bei Schüssen). Online sehen alle dieselben Zahlen.
 
 ## Noch nicht enthalten

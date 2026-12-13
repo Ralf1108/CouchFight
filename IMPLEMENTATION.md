@@ -129,6 +129,10 @@ Kachel am Zielort; beim Abprallen wird je Achse geprüft, welche Seite getroffen
 
 ### Werte und Artefakte (`stats.js`)
 
+Artefakte gehören dem Team. Trotzdem führt jeder Spieler dieselbe Liste in `p.artifacts`: So genügt `playerStats(p)` für
+alle Werte, auch beim Mitspieler im Netz. Geändert wird sie nur in `interact()` (aufheben, verkaufen), immer für alle
+zugleich. `sellValue(s)` ist der Betrag, den **jeder** bekommt.
+
 `playerStats(p)` beginnt mit Grundwerten und wendet nacheinander die `mods` der Figur, der Artefakte und der
 Verbesserungen an. Es gibt drei Sorten von Schlüsseln:
 

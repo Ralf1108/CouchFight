@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createGame, step, playerStats, findInteractable } from '../src/sim/game.js';
+import { removePlayer } from '../src/sim/game.js';
+import { teamStats } from '../src/sim/stats.js';
 import { botInput } from '../src/sim/bot.js';
 import { ARTIFACTS, T } from '../src/sim/data.js';
 
@@ -86,8 +88,33 @@ test('Figuren starten mit eigenen Werten', () => {
   assert.equal(brummer.weapon, 'shotgun');
   assert.equal(kraemer.keys, 1);
   assert.ok(playerStats(flitzi).speed > playerStats(polster).speed);
-  kraemer.artifacts.push('lead'); polster.artifacts.push('lead');
-  assert.ok(sellValue(kraemer) > sellValue(polster));
+  for (const p of s.players) p.artifacts.push('lead');
+  assert.equal(sellValue(s), Math.round(ARTIFACTS.lead.value * 1.25), 'der Krämer verbessert den Preis für alle');
+  kraemer.gone = true;
+  assert.equal(sellValue(s), ARTIFACTS.lead.value);
+});
+
+test('Artefakte gelten fürs ganze Team, beim Verkauf bekommt jeder den vollen Betrag', () => {
+  const s = createGame({ seed: 5, chars: ['polster', 'flitzi', 'brummer'] });
+  const [a, b, c] = s.players;
+  s.enemies = [];
+  s.pickups.push({ id: 998, kind: 'artifact', ref: 'glass', x: a.x, y: a.y, vx: 0, vy: 0 });
+  step(s, [{ interact: true }]);
+  for (const p of s.players) assert.deepEqual(p.artifacts, ['glass']);
+  assert.deepEqual(s.players.map(p => p.hp), [3, 2, 4], 'Glasherz nimmt jedem ein Herz');
+  assert.deepEqual(s.stats.players.map(p => p.arts), [1, 0, 0]);
+  removePlayer(s, 2);
+  s.players.forEach(p => { p.x = 100; p.y = 100; });
+  s.props.push({ id: 1000, kind: 'merchant', x: 100, y: 100 });
+  step(s, [{}, { interact: true }]);                       // ein anderer verkauft
+  for (const p of s.players) assert.deepEqual(p.artifacts, []);
+  assert.deepEqual([a.coins, b.coins, c.coins], [45, 45, 0], 'wer gegangen ist, bekommt nichts');
+});
+
+test('Lockvogel bringt zwei Gegner mehr, egal wie viele mitspielen', () => {
+  const s = createGame({ seed: 5, players: 4 });
+  for (const p of s.players) p.artifacts.push('lure');
+  assert.equal(teamStats(s).extraEnemies, 2);
 });
 
 test('jede Waffe schießt und hat ihre eigene Reichweite', () => {
