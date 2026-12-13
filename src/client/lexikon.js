@@ -156,6 +156,12 @@ function pillowScene(id) {
   return sc;
 }
 
+function springScene(id) {                                   // vierfach, damit man das Abprallen oft genug sieht
+  const sc = monsterScene('popper', 'kitchen', p => { for (let k = 0; k < 4; k++) give(p, id); });
+  sc.labels = [{ x: CX, y: CY + 35, text: '4 × gesammelt' }];
+  return sc;
+}
+
 // Ein echter Raum, in dem der Test-Bot spielt. Die Kamera folgt ihm, bei overview ist der ganze Raum zu sehen.
 function roomScene(type, floor = 1, overview = false, seed = 11) {
   const sc = { cam: { x: 0, y: 0, w: 300, h: 180 } };
@@ -211,6 +217,7 @@ const SKILL_SCENE = {
   breath: compare('shoot'), moth: badge({ icon: 'coin', text: '−1' }), lure: badge({ icon: 'enemy', text: '+2' }),
   swift: compare('run'), sharp: compare('shoot'), heart: badge({ icon: 'heart', text: '+1' }), rapid: compare('shoot'), scope: compare('shoot'),
   extra: compare('shoot'), leech: badge({ icon: 'enemy', text: '× 15', then: 'heart' }), magnet: coinsScene, pillow: pillowScene, ram: ramScene,
+  spring: springScene,
 };
 const skillEntry = (id, def, tag) => ({ id, name: def.name, text: def.desc.replaceAll(' %', '\u00a0%') + '.', scene: () => SKILL_SCENE[id](id), facts: [], tags: [tag] });
 

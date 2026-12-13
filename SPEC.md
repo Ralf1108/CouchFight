@@ -226,11 +226,14 @@ noch ein Herz. Alle sechs Waffen und alle sechs Verbesserungen sind verschieden.
 | Magnetgürtel | Beute fliegt aus der 2,5-fachen Entfernung zu dir | 20 |
 | Kissenpanzer | Fängt in jedem Raum einen Treffer ab | 40 |
 | Rempler | Dein Sprint verletzt Gegner und stößt sie weg | 30 |
+| Federkern | Jeder Treffer prallt mit 20 % Chance wirkungslos ab | 40 |
 
 Verbesserungen gelten bis zum Ende des Laufs und lassen sich mehrfach sammeln. Der Kissenpanzer lädt beim
 Betreten eines Raums neu; ein heller Ring zeigt, dass er bereit ist. Der Herzdieb zählt Siege auch weiter,
 solange alle Herzen voll sind, und heilt dann beim nächsten Sieg nach einem Treffer. Der Rempler macht 5 Schaden
-(mal Schadens-Faktor) und trifft jeden Gegner einmal je Sprint.
+(mal Schadens-Faktor) und trifft jeden Gegner einmal je Sprint. Der Federkern gilt für Berührung, Schüsse und
+Explosionen, nicht für Lava. Mehrere wirken nacheinander (2 Stück 36 %, 3 Stück 49 %, nie 100 %). Nach dem Abprallen ist
+man so lange geschützt wie nach einem echten Treffer, und ein geladener Kissenpanzer bleibt dabei erhalten.
 
 ## Spezialräume
 
@@ -371,7 +374,7 @@ Der Knopf „Lexikon" im Hauptmenü (Taste L, am Gamepad (X)) öffnet ein Nachsc
 | Seite | Inhalt |
 |---|---|
 | Waffen | alle 28 mit Wirkung, Schaden, Schüssen je Sekunde, Reichweite und Preis |
-| Skills | 10 Verbesserungen und 17 Artefakte, mit Preis bzw. Verkaufswert |
+| Skills | 11 Verbesserungen und 17 Artefakte, mit Preis bzw. Verkaufswert |
 | Monster | 8 Gegner mit Leben, Tempo, Fundort und Münzen |
 | Endgegner | die 4 Endgegner mit Angriffen und dem Leben auf ihrer Ebene |
 | Level | 4 Ebenen, Kampfraum, Trödelladen und 9 Spezialräume |

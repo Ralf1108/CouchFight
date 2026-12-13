@@ -1,7 +1,7 @@
 // Wirkungen der Waffen und Verbesserungen
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createGame, step } from '../src/sim/game.js';
+import { createGame, step, enemyBullet } from '../src/sim/game.js';
 import { WEAPONS, UPGRADES, ENEMIES, T } from '../src/sim/data.js';
 import { createHost } from '../src/net/host.js';
 import { createReplica } from '../src/net/replica.js';
@@ -18,10 +18,10 @@ function arena(weapon, enemies = [], upgrades = []) {
 const run = (s, n, inp = {}) => { for (let i = 0; i < n; i++) step(s, [{ aim: 0, ...inp }]); };
 const fire = s => step(s, [{ aim: 0, fire: true }]);
 
-test('Auswahl: 28 Waffen, 10 Verbesserungen, alle beschrieben', () => {
+test('Auswahl: 28 Waffen, 11 Verbesserungen, alle beschrieben', () => {
   const found = Object.values(WEAPONS).filter(w => !w.part);
   assert.equal(found.length, 28);
-  assert.equal(Object.keys(UPGRADES).length, 10);
+  assert.equal(Object.keys(UPGRADES).length, 11);
   for (const w of found) assert.ok(w.desc && w.how, w.name);
   for (const w of Object.values(WEAPONS)) if (w.part) assert.equal(w.price, 0, 'Splitter dürfen nie in Laden oder Truhe liegen');
 });
@@ -77,6 +77,34 @@ test('Schlüsselbund kreist, Doppelföhn schießt in zwei Richtungen, Rakete bes
   assert.ok(d.s.bullets.some(b => b.vx > 0) && d.s.bullets.some(b => b.vx < 0));
   const r = arena('rocket'); fire(r.s); const v = r.s.bullets[0].vx; run(r.s, 25);
   assert.ok(r.s.bullets[0].vx > v * 3);
+});
+
+test('Federkern: Berührung und Schüsse prallen mit der angegebenen Chance ab, Lava nicht', () => {
+  const rate = (n, shot) => {
+    const { s, p } = arena('pistol', shot ? [{ x: 400, y: 60 }] : [{ x: 104, y: 136 }], new Array(n).fill('spring'));
+    let dodged = 0, tries = 0;
+    for (let i = 0; i < 4000; i++) {
+      p.invuln = 0; p.hp = 4; p.x = 100; p.y = 136;
+      s.enemies[0].x = shot ? 400 : 104; s.enemies[0].y = shot ? 60 : 136;
+      s.bullets = shot ? [enemyBullet(9000 + i, 100, 136, 0, 1)] : [];
+      step(s, [{ aim: 0 }]);
+      const hit = s.events.some(e => e.t === 'hurt'), off = s.events.find(e => e.t === 'dodge');
+      assert.ok(!(hit && off), 'nie beides');
+      if (hit || off) tries++;
+      if (off) { dodged++; assert.equal(p.hp, 4); assert.equal(off.shot, !!shot); assert.ok(p.invuln > 0, 'kurz geschützt, sonst zählt die nächste Berührung sofort'); if (shot) assert.ok(!s.bullets.some(b => b.id === 9000 + i)); }
+    }
+    assert.ok(tries > 3900);
+    return dodged / tries;
+  };
+  for (const shot of [false, true]) {
+    assert.equal(rate(0, shot), 0);
+    assert.ok(Math.abs(rate(1, shot) - 0.2) < 0.03);
+    assert.ok(Math.abs(rate(3, shot) - 0.488) < 0.03);       // 1 - 0,8³: mehrere wirken zusammen, nie 100 %
+  }
+  const { s, p } = arena('pistol', [{ x: 400, y: 60 }], new Array(20).fill('spring'));
+  s.room.tiles = s.room.tiles.map(t => (t === T.FLOOR ? T.LAVA : t));
+  step(s, [{ aim: 0 }]);
+  assert.ok(s.events.some(e => e.t === 'hurt') && p.hp === 3, 'Lava trifft immer');
 });
 
 test('Zweitlauf, Kissenpanzer, Herzdieb, Rempler, Magnetgürtel', () => {

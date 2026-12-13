@@ -17,7 +17,7 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 - **4 Figuren** mit eigenen Startwerten: Polster, Flitzi, Brummer, Krämer
 - **28 Waffen** mit eigener Reichweite und Schussart – Bumerang, Flammenstrahl, Blitzketten, Minen, kreisende
   Schlüssel, Kleber, Bratpfanne …
-- **17 Artefakte**, 10 Verbesserungen, Truhen mit Glück oder Pech
+- **17 Artefakte**, 11 Verbesserungen, Truhen mit Glück oder Pech
 - **4 Ebenen** mit eigenem Aussehen und Endgegner: Wohnzimmer (Wollmaus-König), Küche (Toaster-Tyrann), Badezimmer
   (Quietsche-Admiral) und Keller (Schleudergang) – am Ende wartet der Siegbildschirm mit Statistik
 - **9 Spezialräume**: dunkles Labyrinth, Der Boden ist Lava, Rutschpartie, Mottenalarm, Schatzkammer, Fließband,

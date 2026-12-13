@@ -100,6 +100,11 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
           break;
         case 'zap': particles.push({ zap: true, x: e.x, y: e.y, x2: e.x2, y2: e.y2, life: 9, max: 9 }); break;
         case 'shield': burst(e.x, e.y, 16, '#cfe6ff', 1.8, 2.5, 24); toast('Kissenpanzer: Treffer abgefangen', '#cfe6ff'); break;
+        case 'dodge':                                       // Federkern: der Schuss fliegt sichtbar davon
+          particles.push({ word: 'Abgeprallt!', x: e.x, y: e.y - 13, life: 40, max: 40 });
+          burst(e.x + Math.cos(e.a) * 7, e.y + Math.sin(e.a) * 7, 7, '#b5ee88', 1.4, 1.8, 16);
+          if (e.shot) { const a = e.a + (Math.random() - 0.5) * 1.2; particles.push({ shot: true, x: e.x + Math.cos(e.a) * 8, y: e.y + Math.sin(e.a) * 8, vx: Math.cos(a) * 3.2, vy: Math.sin(a) * 3.2, life: 22, max: 22 }); }
+          break;
         case 'heal': burst(e.x, e.y, 10, '#ff5d73', 1.2, 2, 26); toast('Herzdieb: +1 Herz', '#ff9aa8'); break;
         case 'crate': burst(e.x, e.y, 8, '#c9a26b', 1.4, 2.5, 22); break;
         case 'hurt': shake = Math.max(shake, 8); burst(e.x, e.y, 10, '#ff5d73', 1.8, 2); break;
@@ -645,6 +650,12 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
         ctx.beginPath(); ctx.moveTo(p.x, p.y);
         for (let i = 1; i < 5; i++) ctx.lineTo(p.x + (p.x2 - p.x) * i / 5 + (Math.random() - 0.5) * 8, p.y + (p.y2 - p.y) * i / 5 + (Math.random() - 0.5) * 8);
         ctx.lineTo(p.x2, p.y2); ctx.stroke();
+      } else if (p.word) {
+        ctx.globalAlpha = Math.min(1, k * 2); text(p.word, p.x, p.y - (1 - k) * 9, 7, '#b5ee88', 'center', 800); ctx.globalAlpha = 1;
+      } else if (p.shot) {
+        ctx.globalAlpha = k; ctx.fillStyle = '#ff2e63'; circle(p.x, p.y, 3); ctx.fill();
+        ctx.fillStyle = '#ffd0da'; circle(p.x, p.y, 1.4); ctx.fill(); ctx.globalAlpha = 1;
+        p.x += p.vx; p.y += p.vy;
       } else if (p.ring) {
         ctx.strokeStyle = `rgba(255,190,90,${k})`; ctx.lineWidth = 2 * k + 0.5;
         circle(p.x, p.y, p.r * (1.1 - k * 0.6)); ctx.stroke();

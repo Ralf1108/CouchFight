@@ -344,9 +344,15 @@ function openChest(s, pr) {
   s.events.push({ t: 'chest', x: pr.x, y: pr.y, result });
 }
 
-function hurtPlayer(s, p, dmg) {
+// from: was den Spieler trifft (Ort, bei Schüssen auch shot). Ohne from (Lava) hilft der Federkern nicht.
+function hurtPlayer(s, p, dmg, from) {
   if (!p.alive || p.invuln > 0 || p.dashT > 0) return false;
-  p.invuln = Math.round(INVULN * playerStats(p).invuln);
+  const st = playerStats(p);
+  p.invuln = Math.round(INVULN * st.invuln);             // auch nach dem Abprallen: Berührung prüft jeden Tick neu
+  if (from && st.hitChance < 1 && rand(s) >= st.hitChance) {
+    s.events.push({ t: 'dodge', pid: p.id, x: p.x, y: p.y, a: Math.round(Math.atan2(from.y - p.y, from.x - p.x) * 100) / 100, shot: !!from.shot });
+    return true;
+  }
   if (p.shield > 0) {                                    // Kissenpanzer fängt den Treffer ab
     p.shield--;
     s.events.push({ t: 'shield', pid: p.id, x: p.x, y: p.y });
@@ -448,7 +454,7 @@ function explode(s, x, y, rad, dmg, owner, pid) {
   if (owner === 'p') {
     for (const e of s.enemies) if (!e.dead && e.spawnT <= 0 && Math.hypot(e.x - x, e.y - y) < rad + e.r) damageEnemy(s, e, dmg, pid);
   } else {
-    for (const p of s.players) if (p.alive && Math.hypot(p.x - x, p.y - y) < rad + p.r) hurtPlayer(s, p, dmg);
+    for (const p of s.players) if (p.alive && Math.hypot(p.x - x, p.y - y) < rad + p.r) hurtPlayer(s, p, dmg, { x, y });
   }
 }
 
@@ -846,7 +852,7 @@ function updateEnemies(s) {
 
     if (e.mode === 'leap' && e.t > 6 && e.t < 46) continue;   // in der Luft: berührt niemanden
     for (const p of s.players)
-      if (p.alive && Math.hypot(p.x - e.x, p.y - e.y) < e.r + p.r - 1) hurtPlayer(s, p, 1);
+      if (p.alive && Math.hypot(p.x - e.x, p.y - e.y) < e.r + p.r - 1) hurtPlayer(s, p, 1, e);
   }
 
   // Gegner schieben sich gegenseitig auseinander
@@ -987,7 +993,7 @@ export function updateBullets(s) {
       }
     } else {
       for (const p of s.players)
-        if (p.alive && Math.hypot(p.x - b.x, p.y - b.y) < p.r + b.r - 1 && hurtPlayer(s, p, b.dmg)) { b.dead = true; s.events.push({ t: 'bx', id: b.id }); break; }
+        if (p.alive && Math.hypot(p.x - b.x, p.y - b.y) < p.r + b.r - 1 && hurtPlayer(s, p, b.dmg, { x: b.x, y: b.y, shot: true })) { b.dead = true; s.events.push({ t: 'bx', id: b.id }); break; }
     }
     if (!b.dead && --b.life <= 0) {
       b.dead = true;

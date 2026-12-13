@@ -161,6 +161,7 @@ export const UPGRADES = {
   magnet: { name: 'Magnetgürtel', desc: 'Beute fliegt aus der 2,5-fachen Entfernung zu dir', price: 20, mods: { magnet: 2.5 } },
   pillow: { name: 'Kissenpanzer', desc: 'Fängt in jedem Raum einen Treffer ab', price: 40, mods: { shield: 1 } },
   ram:    { name: 'Rempler',      desc: 'Dein Sprint verletzt Gegner und stößt sie weg', price: 30, mods: { ram: 5 } },
+  spring: { name: 'Federkern',    desc: 'Jeder Treffer prallt mit 20 % Chance wirkungslos ab', price: 40, mods: { hitChance: 0.8 } },
 };
 
 export const ENEMIES = {
