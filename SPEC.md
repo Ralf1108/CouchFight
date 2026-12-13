@@ -142,6 +142,8 @@ wieder auf. Münzen, Schlüssel, Waffe und Verbesserungen hat jeder Spieler für
 | Gamepad | linker Stick | rechter Stick | RT / RB oder Stick voll durchdrücken | A / LT / LB | X / Y |
 | Touch | linker Daumen | rechter Daumen | automatisch beim Zielen | Knopf „Sprint" | Knopf „Benutzen" |
 
+Der Mauszeiger ist ein eigenes Fadenkreuz (40 Pixel, heller Ring mit dunklem Rand, in `index.html`), damit man es auf jedem Boden sieht.
+
 ## Waffen
 
 Munition ist unbegrenzt. Man trägt eine Waffe. Getauscht wird nie von selbst: erst auf die Waffe am Boden stellen, dann „Benutzen" drücken. Die alte landet ein Stück hinter dem Spieler (20 Einheiten, entgegen der Zielrichtung), damit ein zweiter Druck nicht zurücktauscht. Jede Waffe hat ihre
