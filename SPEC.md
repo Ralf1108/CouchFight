@@ -128,7 +128,7 @@ Technik und Datenformat: [MULTIPLAYER.md](MULTIPLAYER.md).
 | Lauftempo | 1,7 Einheiten je Tick (Raum: 480 × 272 Einheiten) |
 | Sprint | 9 Ticks mit Tempo 5, dabei unverwundbar, danach 55 Ticks Pause |
 | Nach einem Treffer | 60 Ticks unverwundbar |
-| Aufheben | Münzen, Herzen, Schlüssel automatisch (Magnet ab 42 Einheiten); alles andere mit „Benutzen" in 22 Einheiten Nähe |
+| Aufheben | Münzen, Herzen, Schlüssel automatisch (Magnet ab 42 Einheiten); alles andere mit „Benutzen" in 22 Einheiten Nähe. Freie Waffen am Boden nur, wenn man darauf steht (11 Einheiten); Waffen im Laden wie bisher |
 
 Jeder Treffer kostet ein Herz. Im Koop steht ein ausgeknockter Spieler im nächsten Raum mit einem Herz
 wieder auf. Münzen, Schlüssel, Waffe und Verbesserungen hat jeder Spieler für sich, Artefakte gehören dem ganzen Team.
@@ -143,7 +143,7 @@ wieder auf. Münzen, Schlüssel, Waffe und Verbesserungen hat jeder Spieler für
 
 ## Waffen
 
-Munition ist unbegrenzt. Man trägt eine Waffe; beim Tausch bleibt die alte liegen. Jede Waffe hat ihre
+Munition ist unbegrenzt. Man trägt eine Waffe. Getauscht wird nie von selbst: erst auf die Waffe am Boden stellen, dann „Benutzen" drücken. Die alte landet ein Stück hinter dem Spieler (20 Einheiten, entgegen der Zielrichtung), damit ein zweiter Druck nicht zurücktauscht. Jede Waffe hat ihre
 eigene Reichweite (der Raum ist 480 Einheiten breit); am Ende der Reichweite verblasst das Geschoss.
 
 | Waffe | Schaden | Pause (Ticks) | Reichweite | Schussart | Preis |

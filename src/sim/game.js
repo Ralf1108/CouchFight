@@ -10,6 +10,8 @@ import { generateRoom, SPAWN, distField, tileIndex, tileCenter, doorPos, runPool
 
 const PLAYER_SPEED = 1.7, DASH_SPEED = 5, DASH_TICKS = 9, DASH_CD = 55, INVULN = 60;
 const INTERACT_RANGE = 22;
+const WEAPON_RANGE = 11;      // freie Waffen am Boden: nur, wer darauf steht – sonst tauscht man sie aus Versehen
+const WEAPON_DROP = 20;       // so weit hinter dem Spieler landet die alte Waffe (außerhalb von WEAPON_RANGE)
 
 export { playerStats, sellValue, priceFor };
 
@@ -65,6 +67,7 @@ export function findInteractable(s, p) {
     const auto = !pk.price && (pk.kind === 'coin' || pk.kind === 'heart' || pk.kind === 'key');
     if (auto) continue;
     const d = Math.hypot(pk.x - p.x, pk.y - p.y);
+    if (pk.kind === 'weapon' && !pk.price && d >= WEAPON_RANGE) continue;
     if (d < bd) { bd = d; best = { type: 'pickup', ref: pk }; }
   }
   for (const pr of s.props) {
@@ -320,7 +323,9 @@ function interact(s, p, it) {
       q.hp = Math.min(q.hp, playerStats(q).maxHp);
     }
   } else if (pk.kind === 'weapon') {
-    s.pickups.push({ id: s.nextId++, kind: 'weapon', ref: p.weapon, x: p.x, y: p.y, vx: 0, vy: 0 });
+    // die alte Waffe fällt hinter den Spieler, damit der nächste Druck auf „Benutzen" nicht gleich zurücktauscht
+    const clamp = (v, max) => Math.max(TILE * 1.5, Math.min(max - TILE * 1.5, v));
+    s.pickups.push({ id: s.nextId++, kind: 'weapon', ref: p.weapon, x: clamp(p.x - Math.cos(p.aim) * WEAPON_DROP, W), y: clamp(p.y - Math.sin(p.aim) * WEAPON_DROP, H), vx: 0, vy: 0 });
     p.weapon = pk.ref; p.cooldown = 10;
   } else if (pk.kind === 'upgrade') {
     p.upgrades.push(pk.ref);

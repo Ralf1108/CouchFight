@@ -32,6 +32,30 @@ test('Möbel: bereit, benutzen, nachladen', () => {
   s.pickups.push({ id: 999, kind: 'weapon', ref: 'rocket', x: p.x, y: p.y, vx: 0, vy: 0 });
   p.x = gearSpot(s.room, 0).x; p.y = gearSpot(s.room, 0).y + 16; s.pickups[0].x = p.x; s.pickups[0].y = p.y;
   assert.equal(findInteractable(s, p).type, 'pickup');     // Beute geht vor
+  s.pickups[0].x = p.x + 14;                               // Waffe daneben statt darunter: das Möbel ist dran
+  assert.equal(findInteractable(s, p).type, 'gear');
+});
+
+test('Waffe am Boden: nur wer darauf steht, tauscht – und die alte landet außer Reichweite', () => {
+  const { s, p } = scene('toilet');
+  s.room.furni = []; s.room.gear = {};
+  p.x = 200; p.y = 150; p.aim = 0;
+  const old = p.weapon;
+  s.pickups.push({ id: 999, kind: 'weapon', ref: 'rocket', x: p.x + 16, y: p.y, vx: 0, vy: 0 });
+  assert.equal(findInteractable(s, p), null);              // daneben: kein Angebot
+  step(s, [{ mx: 0, my: 0, aim: 0, interact: true }]);
+  assert.equal(p.weapon, old);
+  step(s, [{ mx: 0, my: 0, aim: 0 }]);
+  s.pickups[0].x = p.x + 4;                                // darauf
+  assert.equal(findInteractable(s, p).ref.ref, 'rocket');
+  step(s, [{ mx: 0, my: 0, aim: 0, interact: true }]);
+  assert.equal(p.weapon, 'rocket');
+  const dropped = s.pickups.find(k => k.kind === 'weapon' && !k.dead);
+  assert.equal(dropped.ref, old);
+  assert.equal(findInteractable(s, p), null);              // die alte liegt hinter dem Spieler
+  step(s, [{ mx: 0, my: 0, aim: 0 }]);
+  step(s, [{ mx: 0, my: 0, aim: 0, interact: true }]);     // noch einmal drücken tauscht nicht zurück
+  assert.equal(p.weapon, 'rocket');
 });
 
 test('Möbel: jedes hat die beschriebene Wirkung und verletzt nie einen Mitspieler', () => {
