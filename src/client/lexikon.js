@@ -316,9 +316,9 @@ const THEME_TEXT = {
   cellar: 'Heizkessel, Werkbank, Weinregal und Einmachgläser. Die letzte Ebene mit den zähesten Gegnern. Danach wartet der Sieg.',
 };
 Object.assign(THEME_TEXT, {
-  kids: 'Hochbett, Spielzeugkiste, Bauklötze und Schaukelpferd. Die zweite mögliche erste Ebene: flinke Krümel und hüpfender Mais zwischen dem Spielzeug.',
-  garden: 'Grill, Rasensprenger, Planschbecken und Liegestühle. Draußen fliegt viel: Knallmotten und schießende Kakteen.',
-  attic: 'Überseekoffer, Grammofon, Kleiderschrank und Umzugskartons. Staubig, eng gestellt und mit Gegnern aller Art.',
+  kids: 'Hochbett, Spielzeugkiste, Bauklötze und Schaukelpferd. Die zweite mögliche erste Ebene: flinke Krümel, hüpfender Mais und springende Stinkesocken zwischen dem Spielzeug.',
+  garden: 'Grill, Rasensprenger, Planschbecken und Liegestühle. Draußen fliegt viel: Knallmotten, Seifenblasen und die Stacheln der Kakteen.',
+  attic: 'Überseekoffer, Grammofon, Kleiderschrank und Umzugskartons. Staubig, eng gestellt und mit Gegnern aller Art, darunter Staubgespenster, die neben dir auftauchen.',
   garage: 'Werkbank, Kompressor, eine alte Rostlaube und Benzinkanister. Die zweite mögliche letzte Ebene mit den zähesten Gegnern.',
 });
 const ROOM_TEXT = {

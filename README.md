@@ -1,7 +1,7 @@
 # CouchFight
 
 Ein Twin-Stick-Roguelite für den Browser: Sofakissen-Helden räumen Zimmer für Zimmer eine Wohnung auf –
-allein oder mit bis zu vier Leuten an einem Gerät.
+allein, mit bis zu vier Leuten an einem Gerät oder online.
 
 **▶ Jetzt spielen: https://ralf1108.github.io/CouchFight/**
 
@@ -18,6 +18,7 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 - **38 Waffen** mit eigener Reichweite und Schussart – Bumerang, Flammenstrahl, Blitzketten, Minen, kreisende
   Schlüssel, Kleber, Bratpfanne …
 - **21 Artefakte**, 14 Verbesserungen, Truhen mit Glück oder Pech
+- **15 Gegnerarten**, vom Stachelkaktus über das Staubgespenst bis zum fliehenden Sparschwein
 - **4 Ebenen, 8 Themen, 8 Endgegner:** Jede Ebene zeigt eines von zwei Themen, also Wohnzimmer oder Kinderzimmer,
   Küche oder Garten, Badezimmer oder Dachboden, Keller oder Garage. Jedes hat eigene Möbel und einen eigenen Endgegner,
   vom Wollmaus-König bis zu Magnet-Magnus – am Ende wartet der Siegbildschirm mit Statistik
@@ -26,6 +27,7 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 - **Eigene Musik** für jeden Spezialraum und jeden Endgegner, live im Browser erzeugt
 - Das Schild auf der Tür verrät, was dahinter wartet: normaler Raum, Spezialraum, Händler oder Endgegner
 - Räume werden zufällig erzeugt, jede Runde ist anders
+- **Der Laden zeigt, was er verkauft:** Jede Waffe trägt ihr Schussbild, jede Verbesserung ein Sinnbild; im Schild läuft eine kleine Vorschau
 - **Möbel helfen mit:** Was leuchtet, kannst du benutzen. Der Herd spuckt Flammen, die Toilette läuft über, der Kühlschrank friert Gegner ein
 - **Lexikon** im Hauptmenü: alle Waffen, Skills, Monster, Endgegner und Räume, jeweils mit kleiner Spielszene
 - Läuft am Rechner und am Handy, hoch wie quer
@@ -36,15 +38,35 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 |---|---|
 | ![Auswahl](docs/screenshots/auswahl.png) | ![Laden](docs/screenshots/laden.png) |
 
+### Acht Themen
+
+| Kinderzimmer | Dachboden |
+|---|---|
+| ![Kinderzimmer](docs/screenshots/kinderzimmer.png) | ![Dachboden](docs/screenshots/dachboden.png) |
+
+### Acht Endgegner
+
+| Quietsche-Admiral im Badezimmer | Zwergenkönig Zipfel im Garten | Magnet-Magnus in der Garage |
+|---|---|---|
+| ![Quietsche-Admiral](docs/screenshots/bad-boss.png) | ![Zwergenkönig Zipfel](docs/screenshots/garten-boss.png) | ![Magnet-Magnus](docs/screenshots/garage-boss.png) |
+
+### Fünfzehn Spezialräume
+
 | Im Labyrinth | Der Boden ist Lava |
 |---|---|
 | ![Labyrinth](docs/screenshots/labyrinth.png) | ![Lava](docs/screenshots/lava.png) |
 
-| Endgegner im Badezimmer | Geschafft! |
+| Waschtag | Schweinejagd |
 |---|---|
-| ![Quietsche-Admiral](docs/screenshots/bad-boss.png) | ![Siegbildschirm](docs/screenshots/sieg.png) |
+| ![Waschtag](docs/screenshots/waschtag.png) | ![Schweinejagd](docs/screenshots/schweinejagd.png) |
 
-![Lexikon mit allen Waffen](docs/screenshots/lexikon.png)
+### Lexikon und Sieg
+
+| Alle Waffen | Alle Gegner |
+|---|---|
+| ![Lexikon mit allen Waffen](docs/screenshots/lexikon.png) | ![Lexikon mit allen Gegnern](docs/screenshots/monster.png) |
+
+![Siegbildschirm](docs/screenshots/sieg.png)
 
 ## So geht's los
 
@@ -85,7 +107,8 @@ Für mehrere Spieler an einem Gerät: Jedes weitere Gamepad tritt in der Auswahl
 - Im **Lexikon** (Knopf im Hauptmenü oder Taste **L**) siehst du vorab, was jede Waffe, jedes Artefakt und jeder Gegner tut.
 - Der Sprint macht kurz unverwundbar – damit kommst du durch Kugelkränze.
 - Steht ein Kasten über einem Gegenstand, lies ihn: Dort steht, was ein Artefakt kostet und was es bringt.
-- Schlüssel öffnen Truhen. Meist lohnt es sich, manchmal fliegen Knallmotten heraus.
+- Schlüssel öffnen Truhen. Es lohnt sich fast immer: Münzen sind stets dabei, meist auch eine Waffe oder Verbesserung. Fliegen Knallmotten heraus, hast du eine gute Sekunde zum Weglaufen.
+- Eine Waffe am Boden nimmst du erst, wenn du darauf stehst und „Benutzen" drückst.
 - Die Reichweite der Waffe entscheidet, wie nah du ran musst. Der Glutpuster trifft nur aus nächster Nähe.
 
 ## Lokal starten
@@ -98,7 +121,7 @@ npm start     # http://localhost:5173
 npm test      # Tests der Spiellogik
 ```
 
-Praktisch zum Ausprobieren: `?floor=2` startet in der Küche, `?maze=1`, `?lava=1`, `?ice=1` usw. in einem Spezialraum (alle in CLAUDE.md), `?demo=1` lässt einen Bot spielen,
+Praktisch zum Ausprobieren: `?theme=garden` startet im Garten (`living`, `kids`, `kitchen`, `garden`, `bath`, `attic`, `cellar`, `garage`), `?boss=1` dazu beim Endgegner, `?maze=1`, `?lava=1`, `?ice=1` usw. in einem Spezialraum (alle in CLAUDE.md), `?demo=1` lässt einen Bot spielen,
 `?seed=7` erzeugt immer dieselben Räume.
 
 ## Mehr dazu

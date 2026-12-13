@@ -504,7 +504,7 @@ Der Knopf „Lexikon" im Hauptmenü (Taste L, am Gamepad (X)) öffnet ein Nachsc
 |---|---|
 | Waffen | alle 38 mit Wirkung, Schaden, Schüssen je Sekunde, Reichweite und Preis |
 | Skills | 14 Verbesserungen und 21 Artefakte, mit Preis bzw. Verkaufswert |
-| Monster | 8 Gegner mit Leben, Tempo, Fundort und Münzen |
+| Monster | 15 Gegner mit Leben, Tempo, Fundort und Münzen |
 | Endgegner | die 8 Endgegner mit Angriffen und dem Leben auf ihrer Ebene |
 | Level | 8 Themen für die 4 Ebenen, 23 Möbel zum Benutzen, Kampfraum, Trödelladen und 15 Spezialräume |
 

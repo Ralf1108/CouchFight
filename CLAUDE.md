@@ -74,7 +74,12 @@ msedge --headless=new --window-size=1280,720 --virtual-time-budget=3000 \
   `auswahl` (`?lobby=4`, 1280×560), `lexikon` (`?lexikon=waffen&ff=100`), `wohnzimmer` (`?demo=1&seed=4&theme=living&ff=150`), `kueche` (Testseite `shots/gearlive.html?f=2&k=stove&n=40&seed=9`: benutzt das Möbel `k`),
   `laden` (`?demo=1&seed=1&theme=living&char=kraemer&shop=1`), `bad-boss` (`?demo=1&seed=1&theme=bath&char=brummer&boss=1&ff=168`),
   `labyrinth` (`?demo=1&seed=10&theme=living&maze=1&ff=330`), `lava` (`?demo=1&seed=8&theme=living&lava=1&ff=200`),
-  `sieg` (Testseite `shots/end.html`: vier Bots spielen einen Lauf bis zum Sieg, zuletzt `?seed=51&t=60000`, der Seed dafür ändert sich mit der Spiellogik; einfacher geht es mit `?demo=1&ff=2000&win=1`).
+  `sieg` (Testseite `shots/end.html`: vier Bots spielen einen Lauf bis zum Sieg, zuletzt `?seed=51&t=60000`; der Seed dafür ändert sich mit der
+  Spiellogik, und `?demo=1&ff=2000&win=1` klappt nur, wenn der Bot so lange überlebt – das Bild ist deshalb älter als die anderen),
+  `kinderzimmer` (`?demo=1&seed=4&theme=kids&ff=120`), `dachboden` (`?demo=1&seed=7&theme=attic&ff=140`),
+  `garten-boss` und `garage-boss` (`?demo=1&seed=2&theme=garden&boss=1&char=brummer&ff=260`, ebenso `garage`),
+  `waschtag` (`?demo=1&seed=6&theme=bath&laundry=1&ff=220`), `schweinejagd` (`?demo=1&seed=6&theme=kids&piggy=1&ff=200`),
+  `monster` (`?lexikon=monster&ff=300`). Alle Spielbilder 1280×720.
   Ändert sich die Spiellogik, verschieben sich diese Zeitpunkte.
 
 ### Mehrspieler prüfen
