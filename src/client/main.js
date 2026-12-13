@@ -6,7 +6,7 @@ import { createGame, step, removePlayer, playerStats } from '../sim/game.js';
 import { botInput } from '../sim/bot.js';
 import { TICK_RATE, SPECIALS, CHARACTERS, WEAPONS, UPGRADES } from '../sim/data.js';
 import { connect, roomId } from '../net/relay.js';
-import { createHost } from '../net/host.js';
+import { createHost, packState, unpackState } from '../net/host.js';
 import { createReplica } from '../net/replica.js';
 import { encodeInputs, NET_VERSION, MSG_INPUT, MSG_SNAP } from '../net/codec.js';
 import { createInput, initFullscreen } from './input.js';
@@ -58,6 +58,7 @@ const net = {
   dev: null,                                              // das Gerät, mit dem ich online spiele
   role: null, pids: [], localPid: 0, gameHost: 0,         // laufendes Spiel: 'host' | 'client', Peer je Spielerplatz
   host: null, replica: null, outbox: [], frame: 0,
+  backup: '',                                            // letzter voller Stand vom Host, falls ich übernehmen muss
   ready: null,                                           // Bereit-Runde vor dem ersten Raum: { pids: [bereite Plätze], hold, armed, sent }
   info: '', infoAt: 0, infoSent: 0, infoRecv: 0,
 };
@@ -121,6 +122,7 @@ function enterRoom() {
 }
 
 function leaveOnline(text) {
+  sendBackup();                                             // Host geht: frischer Stand für den Nachfolger
   if (net.c) net.c.close();
   net.c = null; net.role = null; state = null;
   notice = text || '';
@@ -130,17 +132,59 @@ function leaveOnline(text) {
 const hello = () => { if (net.c && net.me) net.c.send({ t: 'hello', char: net.dev.char }); };
 
 function onMembers(list, host) {
-  if (host !== net.hostPeer) net.busy = false;             // neuer Host: eine laufende Runde ist damit vorbei
+  if (host !== net.hostPeer) net.busy = false;             // läuft die Runde weiter, meldet der neue Host gleich wieder „busy“
   net.members = list; net.hostPeer = host;
   for (const peer of [...net.roster.keys()]) if (!list.some(m => m.peer === peer)) net.roster.delete(peer);
   hello();
   if (mode !== 'game') return;
   if (net.role === 'host') {
-    net.pids.forEach((peer, pid) => { if (!list.some(m => m.peer === peer)) removePlayer(state, pid); });
+    dropPlayers();
     if (net.ready) checkReady();                             // auf wen wir nicht mehr warten müssen
   } else if (net.role === 'client' && !list.some(m => m.peer === net.gameHost)) {
-    endNetGame('Der Host hat das Spiel verlassen.');
+    changeHost();
   }
+}
+
+// Figuren entfernen, deren Spieler nicht mehr im Raum sind (nur beim Host)
+function dropPlayers() {
+  const sent = state.events;                               // die des letzten Ticks sind schon verschickt
+  state.events = [];
+  net.pids.forEach((peer, pid) => { if (!net.members.some(m => m.peer === peer)) removePlayer(state, pid); });
+  net.host.collect();
+  state.events = [...sent, ...state.events];
+  if (state.status !== 'playing') overAt = renderer.now();
+}
+
+// Der Host schickt seinem Nachfolger regelmäßig den vollen Stand. Nachfolger ist der Nächste in der Reihe:
+// der anwesende Spieler mit dem niedrigsten Platz. Das rechnet jeder selbst aus, alle kommen auf denselben.
+const present = peer => net.members.some(m => m.peer === peer);
+function sendBackup() {
+  if (mode !== 'game' || net.role !== 'host' || !net.c) return;
+  const next = net.pids.find(p => p !== net.me && present(p));
+  if (next) net.c.send({ t: 'backup', s: packState(state) }, next);
+}
+function changeHost() {
+  net.gameHost = net.pids.find(present);
+  net.outbox = [];
+  if (net.gameHost !== net.me) {
+    net.replica.rehost();
+    if (net.ready && net.ready.sent) net.c.send({ t: 'ready' }, net.gameHost);
+    renderer.onEvents([{ t: 'msg', code: 'newhost' }]);
+    return;
+  }
+  net.role = 'host';
+  if (!net.backup) return endNetGame('Der Host hat das Spiel verlassen.');   // Host weg, bevor ein Stand ankam
+  state = unpackState(net.backup);
+  net.backup = ''; net.replica = null; net.frame = 0;
+  net.host = createHost(state);
+  dropPlayers();
+  net.host.resync();
+  net.c.sendBin(net.host.snapshot(), 0);
+  sendBackup();
+  renderer.onEvents([{ t: 'msg', code: 'youhost' }]);
+  if (!net.ready) return;
+  if (net.ready.sent) setReady(net.localPid);
+  if (net.ready) checkReady();
 }
 
 function onMsg(from, d) {
@@ -156,7 +200,7 @@ function onMsg(from, d) {
     if (pid < 0) { net.busy = true; return; }
     net.replica = createReplica({ chars: d.chars, localPid: pid });
     state = net.replica.state;
-    net.role = 'client'; net.pids = d.players; net.localPid = pid; net.gameHost = from; net.outbox = []; net.note = '';
+    net.role = 'client'; net.pids = d.players; net.localPid = pid; net.gameHost = from; net.outbox = []; net.note = ''; net.backup = '';
     net.ready = newReady();
     renderer.reset();
     mode = 'game';
@@ -169,6 +213,8 @@ function onMsg(from, d) {
   } else if (d.t === 'lobby') {
     net.busy = false;
     if (mode === 'game' && net.role === 'client' && from === net.gameHost) endNetGame('');
+  } else if (d.t === 'backup') {
+    if (mode === 'game' && net.role === 'client' && from === net.gameHost && typeof d.s === 'string') net.backup = d.s;
   } else if (d.t === 'sync') {
     if (mode === 'game' && net.role === 'host') net.host.resync();
   }
@@ -178,7 +224,7 @@ function onBin(from, bytes) {
   if (mode !== 'game') return;
   if (net.role === 'host') {
     const pid = net.pids.indexOf(from);
-    if (pid > 0 && bytes[0] === MSG_INPUT) net.host.pushInputs(pid, bytes);
+    if (pid >= 0 && pid !== net.localPid && bytes[0] === MSG_INPUT) net.host.pushInputs(pid, bytes);
   } else if (net.role === 'client' && from === net.gameHost && bytes[0] === MSG_SNAP) {
     net.replica.apply(bytes);
   }
@@ -211,6 +257,7 @@ function hostStart() {
   net.c.sendBin(net.host.snapshot(), 0);                    // alle sehen das Level, gespielt wird erst nach „Bereit“
   renderer.reset();
   mode = 'game';
+  sendBackup();
 }
 
 // Bereit-Runde: Das Level ist zu sehen, aber es steht still, bis jeder Spieler „Bereit“ bestätigt hat.
@@ -231,7 +278,7 @@ function checkReady() {
 }
 function tickReady() {
   const r = net.ready;
-  if (net.role === 'host' && ++net.frame % 30 === 0) net.c.sendBin(net.host.snapshot(), 0);
+  if (net.role === 'host' && ++net.frame % 30 === 0) { net.c.sendBin(net.host.snapshot(), 0); sendBackup(); }
   if (r.sent) return;
   const held = demo || input.holding();
   if (!held) r.armed = true;                                // der Druck auf „Start“ zählt nicht mit
@@ -271,6 +318,7 @@ function tickGame() {
       net.host.collect();
       // nach dem Ende der Runde nur noch selten senden
       if (++net.frame % (state.status === 'playing' ? SNAP_EVERY : 30) === 0) net.c.sendBin(net.host.snapshot(), 0);
+      if (net.frame % 60 === 0 || state.events.some(e => e.t === 'room' || e.t === 'gameover' || e.t === 'won')) sendBackup();
     }
   }
   renderer.onEvents(state.events);
@@ -326,6 +374,18 @@ function gameAct(a) {
   if (!net.role) { if (devices.some(d => keyOf(d) === keyOf(a.dev))) mode = 'lobby'; }
   else if (net.role === 'host') endNetGame('');
 }
+
+// Knopf oben rechts: Spiel verlassen. Der erste Druck fragt nach, der zweite verlässt.
+const quit = document.getElementById('quit');
+let quitAsk = 0;
+const askQuit = on => { clearTimeout(quitAsk); quit.classList.toggle('ask', on); if (on) quitAsk = setTimeout(() => askQuit(false), 3000); };
+quit.addEventListener('click', () => {
+  quit.blur();
+  if (!quit.classList.contains('ask')) return askQuit(true);
+  askQuit(false);
+  if (mode === 'game') gameAct({ act: 'back' });
+});
+addEventListener('pagehide', sendBackup);                  // Host schließt den Tab: Stand noch schnell übergeben
 
 const deviceLabel = d => (d.type === 'kb' ? 'Tastatur + Maus' : d.type === 'pad' ? `Gamepad ${d.index + 1}` : 'Touch');
 
@@ -434,6 +494,7 @@ function frame(now) {
   if (mode === 'game') renderer.draw(state, gameUi());
   else renderer.drawLobby(lobbyUi());
   music.update(mode === 'game' ? state : null);
+  if (quit.hidden !== (mode !== 'game')) { quit.hidden = mode !== 'game'; askQuit(false); }
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

@@ -153,8 +153,11 @@ export function createReplica({ chars, localPid }) {
     return { seq, inp };
   }
 
+  // Ein anderer Mitspieler ist jetzt der Host: Er zählt die Eingaben von vorn und schickt den Raum neu.
+  function rehost() { seq = 0; unacked = []; mismatch = 0; }
+
   return {
-    state: s, apply, tick,
+    state: s, apply, tick, rehost,
     // true, wenn die Kopie seit einer Weile nicht zum Host passt (verlorene Nachricht): dann neu anfordern
     get lost() { return mismatch > 20; },
     resetLost() { mismatch = 0; },

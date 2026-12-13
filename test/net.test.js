@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createGame, step, removePlayer } from '../src/sim/game.js';
 import { botInput } from '../src/sim/bot.js';
-import { createHost } from '../src/net/host.js';
+import { createHost, packState, unpackState } from '../src/net/host.js';
 import { createReplica } from '../src/net/replica.js';
 import { encodeInputs, decodeInputs, encodeSnapshot, decodeSnapshot, quantInput } from '../src/net/codec.js';
 import { roomId, sha256, checkProof, solveProof } from '../src/net/relay.js';
@@ -97,6 +97,38 @@ test('Geschosse entstehen beim Mitspieler aus dem Schuss-Ereignis genauso wie be
     assert.ok(Math.abs(Math.atan2(x.vy, x.vx) - Math.atan2(pb[i].vy, pb[i].vx)) < 0.001, 'Winkel der Kugel ' + i);
     assert.equal(x.id, pb[i].id);
   });
+});
+
+test('Host geht: der Nächste übernimmt den Stand, die übrigen Kopien folgen ihm', () => {
+  const chars = ['polster', 'flitzi', 'brummer'];
+  const { state, reps } = session({ seed: 7, chars, ticks: 900 });
+  const text = packState(state);
+  assert.ok(text.length < 15000, 'passt in eine Nachricht des Relays');
+  const s = unpackState(text), host = createHost(s), rep = reps[2];
+  assert.equal(s.roomIndex, state.roomIndex); assert.equal(s.rng, state.rng); assert.deepEqual(s.plan, state.plan);
+  assert.deepEqual(s.room.tiles, state.room.tiles);
+  removePlayer(s, 0); host.collect(); host.resync();       // Platz 0 ist weg, Platz 1 rechnet jetzt
+  rep.rehost(); rep.apply(host.snapshot());
+  let out = [];
+  for (let t = 0; t < 900 && s.status === 'playing'; t++) {
+    out.push(rep.tick(botInput(rep.state, rep.state.players[2])));
+    if (out.length >= 2) { host.pushInputs(2, encodeInputs(out)); out = []; }
+    step(s, s.players.map((p, i) => (i === 1 ? botInput(s, p) : host.inputFor(i))));
+    host.collect();
+    if (t % 3 === 0) rep.apply(host.snapshot());
+  }
+  rep.apply(host.snapshot());
+  assert.ok(s.players[0].gone && rep.state.players[0].gone);
+  assert.equal(rep.state.roomIndex, s.roomIndex);
+  assert.equal(rep.state.enemies.length, s.enemies.length);
+  assert.deepEqual(rep.state.players.map(p => p.hp), s.players.map(p => p.hp));
+  assert.ok(Math.hypot(rep.state.players[2].x - s.players[2].x, rep.state.players[2].y - s.players[2].y) < 25);
+});
+
+test('Spielstand für den Nachfolger bleibt auch mit Unmengen Beute klein genug', () => {
+  const s = createGame({ seed: 1, players: 4 });
+  for (let i = 0; i < 400; i++) s.pickups.push({ id: 5000 + i, kind: 'coin', x: 100, y: 100, vx: 0, vy: 0 });
+  assert.ok(packState(s).length < 15000);
 });
 
 test('Datenmenge bleibt klein', () => {

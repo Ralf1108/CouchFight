@@ -83,9 +83,11 @@ Die Farbe gehört zum Spielerplatz, die Form zur Figur.
 - **Keine Pause:** Eine Online-Runde läuft immer weiter, auch wenn jemand das Fenster wechselt oder
   verkleinert – beim Host wie bei den Mitspielern. (Ein lokales Spiel pausiert im Hintergrund.)
 - **Nachzügler:** Wer während einer Runde dazukommt, wartet in der Auswahl auf die nächste.
-- **Verlassen:** Geht ein Mitspieler, verschwindet seine Figur und steht nicht wieder auf. Geht der Host,
-  endet die Runde; alle landen in der Auswahl, und der Nächste im Raum wird Host. „Verlassen" oder Esc
-  führt zurück zur lokalen Auswahl.
+- **Verlassen:** Der Knopf mit der Tür oben rechts (oder Esc, am Gamepad Select) führt zurück ins Hauptmenü; der Knopf
+  fragt einmal nach. Geht ein Mitspieler, verschwindet seine Figur und steht nicht wieder auf.
+- **Host geht:** Der Nächste in der Reihe (der Spieler mit dem niedrigsten Platz) wird Host, und die Runde läuft weiter.
+  Verlässt der Host das Spiel über Knopf oder Esc, geht es nahtlos weiter. Bricht seine Verbindung ab, springt das Spiel
+  höchstens etwa eine Sekunde zurück. Alle sind danach eine Sekunde lang unverwundbar.
 - **Ende der Runde:** Der Host bringt alle mit Enter, Klick oder Tippen zurück in die Online-Auswahl.
 
 Technik und Datenformat: [MULTIPLAYER.md](MULTIPLAYER.md).
@@ -352,7 +354,7 @@ Teams als lila Marken (höchstens drei Zeilen, dann „+3“).
 Oben rechts: Ebene und Raum (1 bis 3, Laden oder Endgegner), im Netzspiel darunter die Datenmenge je Sekunde. Ganz in der Ecke oben rechts
 sitzt in Auswahl und Spiel der Vollbild-Knopf; ein zweiter Klick (oder Esc) verlässt das Vollbild. Auf Geräten
 ohne Vollbild-Unterstützung (iPhone) fehlt der Knopf. Direkt darunter schaltet ein Knopf mit Note die Musik aus und an
-(der Browser merkt sich die Wahl, Geräusche bleiben). Steht man neben etwas, zeigt ein Kasten Name, Wirkung, Preis und die Taste.
+(der Browser merkt sich die Wahl, Geräusche bleiben), und während des Spiels einer zum Verlassen. Steht man neben etwas, zeigt ein Kasten Name, Wirkung, Preis und die Taste.
 Bei Waffen beschreibt er genau, wie sie schießen, und stellt Schaden, Schüsse je Sekunde und Reichweite den
 Werten der eigenen Waffe gegenüber (grün besser, rot schlechter). Artefakte und Verbesserungen sind eingerechnet.
 Ereignisse erscheinen als kurze Meldung. Im Hochformat füllt der Raum die obere Bildschirmhälfte und die
@@ -390,7 +392,7 @@ mehreren ist der beste Wert jeder Zeile golden (außer bei Schüssen). Online se
 
 ## Noch nicht enthalten
 
-- Mehrspieler online: Übergabe des laufenden Spiels an einen neuen Host, Einstieg in eine laufende Runde,
+- Mehrspieler online: Einstieg in eine laufende Runde,
   private Räume
 - eigene Gegnerarten für Badezimmer und Keller, Nebenräume hinter verschlossenen Türen, andere Raumformen
 - eigene Sonderfähigkeit je Figur (bisher nur unterschiedliche Startwerte)

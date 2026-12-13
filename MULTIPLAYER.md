@@ -63,6 +63,7 @@ Nachrichten als JSON über den Relay:
 | `ready` | Mitspieler → Host | hat „Bereit“ bestätigt |
 | `ready` | Host → alle | `{ pids: [Platz…] }` – wer schon bereit ist |
 | `go` | Host | alle sind bereit, das Spiel läuft |
+| `backup` | Host → Nachfolger | `{ s }` – voller Spielstand als JSON-Text |
 | `busy` | Host, als Antwort auf `hello` während einer Runde | Nachzügler wartet |
 | `lobby` | Host | Runde vorbei, alle zurück in die Auswahl |
 | `sync` | Mitspieler | Kopie passt nicht mehr: Raum und Inventare noch einmal schicken |
@@ -127,6 +128,18 @@ Gemessen im Test mit Bots: Der Host sendet bei zwei Spielern rund 2,6 kB/s, bei 
 - Verlässt ein Mitspieler den Raum, ruft der Host `removePlayer()`: Die Figur verschwindet und steht im
   nächsten Raum nicht wieder auf.
 
+## Der Host geht
+
+Mitspieler kennen nur eine Kopie ohne Innenleben (Zufall, Zeitgeber, Raumfolge). Deshalb schickt der Host seinem
+Nachfolger den vollen Stand (`packState`, im Mittel 4 kB, immer unter 15 kB): jede Sekunde, bei jedem Raumwechsel und noch
+einmal, wenn er das Spiel verlässt oder den Tab schließt. Geschosse sind nicht dabei.
+
+Nachfolger ist der anwesende Spieler mit dem niedrigsten Platz (`changeHost`). Jeder rechnet das selbst aus; es ist auch
+derjenige, den der Relay zum Host macht. Der neue Host baut aus dem Stand wieder einen Zustand (`unpackState`), entfernt
+die Figur des alten und schickt Raum und Inventare neu. Die anderen rufen `replica.rehost()` auf, damit die Zählung ihrer
+Eingaben von vorn beginnt. Das geht auch während der Bereit-Runde. Geht der Host, bevor ein Stand angekommen ist, oder
+gehen Host und Nachfolger im selben Augenblick, endet die Runde in der Auswahl.
+
 ## Keine Pause
 
 Ein Netzspiel läuft immer weiter, bei Host und Mitspielern, auch wenn das Fenster im Hintergrund liegt.
@@ -136,8 +149,8 @@ solange `document.hidden` gilt und ein Netzspiel läuft (gezeichnet wird dann ni
 Sekunde wird nachgeholt. Ein lokales Spiel pausiert im Hintergrund wie bisher.
 
 Grenze: Handy-Browser legen eine Seite ganz still, wenn man die App wechselt oder der Bildschirm ausgeht.
-Ist das der Host, steht das Spiel für alle, bis er zurückkommt; nach einiger Zeit trennt der Relay ihn, und die
-Runde endet wie beim Verlassen.
+Ist das der Host, steht das Spiel für alle, bis er zurückkommt; nach einiger Zeit trennt der Relay ihn, und der
+nächste Spieler übernimmt.
 
 ## Testen
 
@@ -151,7 +164,7 @@ Runde endet wie beim Verlassen.
 
 ## Grenzen
 
-- Geht der Host, endet die Runde; der Spielstand wandert nicht zum nächsten Host.
+- Bricht die Verbindung des Hosts ab, steht das Spiel, bis der Relay ihn trennt. Erst dann übernimmt der Nächste.
 - Wer während einer Runde dazukommt, wartet auf die nächste.
 - Ein Spieler je Browser; lokale Mitspieler am selben Gerät gibt es online nicht.
 - Ein einziger öffentlicher Raum: Wer online geht, trifft alle anderen, die gerade online sind.

@@ -58,7 +58,8 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 | Gamepad | linker Stick | rechter Stick | RT | A | X |
 | Handy | linker Daumen | rechter Daumen | automatisch beim Zielen | Knopf „Sprint" | Knopf „Nimm" |
 
-Oben rechts schaltet ein Knopf ins **Vollbild** (nicht auf dem iPhone), der mit der Note schaltet die **Musik** aus und an.
+Oben rechts schaltet ein Knopf ins **Vollbild** (nicht auf dem iPhone), der mit der Note schaltet die **Musik** aus und an,
+und der mit der Tür bringt dich zurück ins Hauptmenü.
 
 Für mehrere Spieler an einem Gerät: Jedes weitere Gamepad tritt in der Auswahl mit **(A)** bei.
 
@@ -70,6 +71,7 @@ Für mehrere Spieler an einem Gerät: Jedes weitere Gamepad tritt in der Auswahl
   am PC Leertaste oder Maus, am Gamepad (A).
 - Bis zu vier Spieler, jeder an seinem eigenen Gerät. Es gibt einen gemeinsamen Raum für alle.
 - Wer mitten in einer Runde dazukommt, ist bei der nächsten dabei.
+- Geht der Host, übernimmt der nächste Spieler, und ihr spielt weiter.
 
 ### Tipps
 

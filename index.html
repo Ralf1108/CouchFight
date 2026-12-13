@@ -9,14 +9,22 @@
   html, body { margin: 0; height: 100%; background: #16121c; overflow: hidden; overscroll-behavior: none; }
   canvas { display: block; width: 100vw; height: 100vh; height: 100dvh; touch-action: none; cursor: crosshair;
            -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-  #fs, #snd { position: fixed; top: calc(6px + env(safe-area-inset-top)); right: calc(6px + env(safe-area-inset-right));
+  #fs, #snd, #quit { position: fixed; top: calc(6px + env(safe-area-inset-top)); right: calc(6px + env(safe-area-inset-right));
         width: 34px; height: 34px; padding: 7px; margin: 0; border: 1.5px solid rgba(255,255,255,.35); border-radius: 9px;
         background: rgba(22,18,28,.6); color: #fff; cursor: pointer; touch-action: manipulation;
         -webkit-tap-highlight-color: transparent; }
-  #fs:hover, #snd:hover { background: rgba(255,255,255,.18); }
-  #fs svg, #snd svg { display: block; width: 100%; height: 100%; }
-  #fs[hidden] { display: none; }
+  #fs:hover, #snd:hover, #quit:hover { background: rgba(255,255,255,.18); }
+  #fs svg, #snd svg, #quit svg { display: block; width: 100%; height: 100%; }
+  #fs[hidden], #quit[hidden] { display: none; }
   #fs:not([hidden]) + #snd { top: calc(46px + env(safe-area-inset-top)); }
+  #quit { top: calc(86px + env(safe-area-inset-top)); }
+  #fs[hidden] ~ #quit { top: calc(46px + env(safe-area-inset-top)); }
+  /* Handy quer: neben die Musik, darunter liegt der Sprint-Knopf */
+  @media (max-height: 440px) { #quit, #fs[hidden] ~ #quit { top: calc(46px + env(safe-area-inset-top)); right: calc(46px + env(safe-area-inset-right)); } }
+  #quit span { display: none; font: 700 14px system-ui, sans-serif; white-space: nowrap; }
+  #quit.ask { width: auto; padding: 0 12px; background: #c8324a; }
+  #quit.ask span { display: inline; }
+  #quit.ask svg { display: none; }
   #snd .cut { display: none; }
   #snd.off { color: rgba(255,255,255,.5); }
   #snd.off .cut { display: inline; }
@@ -26,6 +34,7 @@
 <canvas id="game"></canvas>
 <button id="fs" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d=""/></svg></button>
 <button id="snd" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path class="cut" d="M3 3l18 18" stroke="#ff5d73"/></svg></button>
+<button id="quit" type="button" title="Spiel verlassen" aria-label="Spiel verlassen" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4H5v16h9M10 12h11M17 8l4 4-4 4"/></svg><span>Wirklich verlassen?</span></button>
 <script>
 // Das Spiel ließ sich nicht laden: meist eine veraltete Startseite aus dem Browser-Cache, deren Code es auf dem
 // Server nicht mehr gibt. Dann die Startseite am Cache vorbei holen und neu laden, höchstens einmal je 20 s.

@@ -4,6 +4,21 @@ import { encodeSnapshot, decodeInputs } from './codec.js';
 
 const round = v => Math.round(v * 10) / 10;
 
+// Voller Spielstand für den Nachfolger des Hosts. Geschosse bleiben weg (sie sind in einer Sekunde ohnehin verflogen),
+// Zahlen werden gerundet. Der Relay nimmt höchstens 16 kB je Nachricht: Im Notfall bleiben Münzen liegen.
+export function packState(state) {
+  const pack = pickups => JSON.stringify({ ...state, pickups, bullets: [], events: [], room: { ...state.room, tiles: state.room.tiles.join('') } },
+    (k, v) => (typeof v === 'number' ? Math.round(v * 1000) / 1000 : v));
+  const text = pack(state.pickups);
+  return text.length < 15000 ? text : pack(state.pickups.filter(p => p.kind !== 'coin'));
+}
+export function unpackState(text) {
+  const s = JSON.parse(text);
+  s.room.tiles = Array.from(s.room.tiles, Number);
+  for (const p of s.players) p.invuln = Math.max(p.invuln, 60);   // kurzer Schutz, bis alle den neuen Host haben
+  return s;
+}
+
 export function createHost(state) {
   const n = state.players.length;
   const queues = Array.from({ length: n }, () => []);      // noch nicht verbrauchte Eingaben je Spieler
