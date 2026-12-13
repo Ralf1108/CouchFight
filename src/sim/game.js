@@ -328,7 +328,7 @@ function fireShot(s, p, weapon, x, y, aim, n) {
 }
 
 function interact(s, p, it) {
-  const msg = code => s.events.push({ t: 'msg', pid: p.id, code });
+  const msg = code => s.events.push({ t: 'msg', pid: p.id, code, x: p.x, y: p.y });
   if (it.type === 'gear') {
     if (GEAR[it.ref.kind].heal && p.hp >= playerStats(p).maxHp) return msg('hpfull');
     return useGear(s, p, it.ref);

@@ -542,7 +542,10 @@ großer Knopf „Vollbild einschalten" im Kasten, solange das Vollbild aus ist (
 angehalten, online läuft es weiter und die eigene Figur steht still. Nach dem Ende des Laufs kommt keine Abfrage. Steht man neben etwas, zeigt ein Kasten Name, Wirkung, Preis und die Taste.
 Bei Waffen beschreibt er genau, wie sie schießen, und stellt Schaden, Schüsse je Sekunde und Reichweite den
 Werten der eigenen Waffe gegenüber (grün besser, rot schlechter). Artefakte und Verbesserungen sind eingerechnet.
-Ereignisse erscheinen als kurze Meldung. Im Hochformat füllt der Raum die obere Bildschirmhälfte und die
+Meldungen erscheinen dort, wo etwas passiert: Aufheben, Truhe, Möbel, Verkauf, abgefangener Treffer oder „Zu wenig Münzen" als kleine Sprechblase an der
+Stelle im Raum, die nach 2 bis 4,5 Sekunden verschwindet. Was alle betrifft (neuer Raum, Raum geschafft, Tür verriegelt, Fließband, Herz im Labyrinth, neuer Mitspieler,
+Hostwechsel), steht auf einem halb durchsichtigen weißen Schild mit rotem Rahmen, das unten in der Mitte hochkommt und wieder verschwindet, immer eines nach dem anderen. Steht eine Figur
+dahinter, wird es noch durchsichtiger. Im Hochformat erscheint es im freien Streifen unter dem Raum. Im Hochformat füllt der Raum die obere Bildschirmhälfte und die
 Kamera folgt dem Spieler; unten liegen die Daumenflächen.
 
 ## Lexikon

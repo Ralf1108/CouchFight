@@ -347,7 +347,8 @@ kein Vollbild, bleibt der Knopf versteckt und der Musik-Knopf rückt an seine St
   (Artefakt „Trübe Linse" und Labyrinth, über eine zweite Zeichenfläche als Maske), dann in Bildschirm-Pixeln:
   Hinweis-Kasten, Anzeige, Touch-Flächen.
 - **Ereignisse:** `onEvents` macht aus `state.events` Partikel, Wackeln und Meldungen. Partikel gehören nur
-  der Darstellung und nutzen `Math.random()`.
+  der Darstellung und nutzen `Math.random()`. Meldungen gibt es in zwei Arten: `say(e, Titel, Farbe, Text)` setzt eine Sprechblase an `e.x`/`e.y`
+  (`drawBubbles`, weicht anderen Blasen nach oben aus), `banner(Titel, …Zeilen)` stellt ein Schild für alle in die Warteschlange (`drawBanner`).
 - **Themen:** alles in `furniture.js`: Farben in `THEME_GFX`, Möbel in `DRAW`, Zerstörbares in `CRATES`, Wandschmuck in `DECOR`,
   dazu `floor`, `wall` und `rug`. Möbel an der Rückwand (Zeile 1) dürfen auf die Wand ragen und bekommen Zubehör (Dunstabzug,
   Spiegel, Werkzeugtafel). Sie stehen von der Tür nach außen, weil in den oberen Ecken die Anzeige darüber liegt.

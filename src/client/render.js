@@ -52,7 +52,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
   const mask = document.createElement('canvas'), mctx = mask.getContext('2d');
   const deco = createFurniture(ctx), fx = createEffects(ctx);
   const view = { scale: 1, camX: 0, camY: 0, w: 0, h: 0, dpr: 1, portrait: false };
-  let particles = [], toasts = [], shake = 0;
+  let particles = [], bubbles = [], banners = [], shake = 0;
   const t0 = performance.now();
   const now = () => performance.now() - t0;
 
@@ -80,10 +80,18 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
   const screenToWorld = (sx, sy) => ({ x: sx / view.scale + view.camX, y: sy / view.scale + view.camY });
   const worldToScreen = (x, y) => ({ x: (x - view.camX) * view.scale, y: (y - view.camY) * view.scale });
 
-  function reset() { particles = []; toasts = []; shake = 0; }
-  function toast(text, color = '#fff') {
-    toasts.push({ text, color, at: now() });
-    if (toasts.length > 3) toasts.shift();
+  function reset() { particles = []; bubbles = []; banners = []; shake = 0; }
+  // Etwas passiert an einer Stelle im Raum: Sprechblase genau dort (Welt-Einheiten)
+  function say(e, title, color, desc = '') {
+    bubbles = bubbles.filter(b => b.title !== title || Math.hypot(b.x - e.x, b.y - e.y) > 30);   // dieselbe Meldung nicht stapeln
+    bubbles.push({ x: e.x, y: e.y, title, desc, color, at: now(), time: Math.min(4500, 1300 + (title.length + desc.length) * 42) });
+    if (bubbles.length > 6) bubbles.shift();
+  }
+  // Etwas betrifft alle: Schild, das unten in der Mitte hochkommt. Eines nach dem anderen.
+  function banner(title, ...lines) {
+    lines = lines.filter(Boolean);
+    banners.push({ title, lines, at: 0, time: Math.min(5200, 1600 + (title + lines.join('')).length * 38) });
+    if (banners.length > 3) banners.splice(1, 1);
   }
   function burst(x, y, n, color, speed = 1.5, size = 2, life = 26) {
     for (let i = 0; i < n; i++) {
@@ -106,47 +114,44 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
           burst(e.x, e.y, 14, '#ff9b42', 2.2, 2.5, 20); shake = Math.max(shake, 6);
           break;
         case 'zap': particles.push({ zap: true, x: e.x, y: e.y, x2: e.x2, y2: e.y2, life: 9, max: 9 }); break;
-        case 'shield': burst(e.x, e.y, 16, '#cfe6ff', 1.8, 2.5, 24); toast('Kissenpanzer: Treffer abgefangen', '#cfe6ff'); break;
+        case 'shield': burst(e.x, e.y, 16, '#cfe6ff', 1.8, 2.5, 24); say(e, 'Treffer abgefangen', '#cfe6ff'); break;
         case 'dodge':                                       // Federkern: der Schuss fliegt sichtbar davon
           particles.push({ word: 'Abgeprallt!', x: e.x, y: e.y - 13, life: 40, max: 40 });
           burst(e.x + Math.cos(e.a) * 7, e.y + Math.sin(e.a) * 7, 7, '#b5ee88', 1.4, 1.8, 16);
           if (e.shot) { const a = e.a + (Math.random() - 0.5) * 1.2; particles.push({ shot: true, x: e.x + Math.cos(e.a) * 8, y: e.y + Math.sin(e.a) * 8, vx: Math.cos(a) * 3.2, vy: Math.sin(a) * 3.2, life: 22, max: 22 }); }
           break;
         case 'use':
-          toast(`${GEAR[e.kind].name} – ${GEAR[e.kind].desc}`, '#ffe27a');
+          say(e, GEAR[e.kind].name, '#ffe27a', GEAR[e.kind].desc);
           if (e.kind === 'boiler') shake = Math.max(shake, 7);
           break;
-        case 'heal': burst(e.x, e.y, 10, '#ff5d73', 1.2, 2, 26); toast('Herzdieb: +1 Herz', '#ff9aa8'); break;
-        case 'join': toast(`${CHARACTERS[e.char].name} (Spieler ${e.pid + 1}) ist dabei${e.now ? '!' : ' und kommt im nächsten Raum dazu!'}`, PCOL[e.pid % 4]); break;
+        case 'heal': burst(e.x, e.y, 10, '#ff5d73', 1.2, 2, 26); say(e, '+1 Herz', '#ff9aa8'); break;
+        case 'join': banner(`${CHARACTERS[e.char].name} (Spieler ${e.pid + 1}) ist dabei${e.now ? '!' : ' und kommt im nächsten Raum dazu!'}`); break;
         case 'crate': burst(e.x, e.y, 8, '#c9a26b', 1.4, 2.5, 22); break;
         case 'hurt': shake = Math.max(shake, 8); burst(e.x, e.y, 10, '#ff5d73', 1.8, 2); break;
         case 'pdie': burst(e.x, e.y, 30, PCOL[e.pid % 4], 2.2, 3, 40); break;
         case 'dash': burst(e.x, e.y, 6, '#ffffff', 0.8, 1.5, 14); break;
-        case 'clear': toast(e.type === 'boss' ? 'Boss besiegt!' : e.type === 'swarm' ? 'Durchgehalten!' : 'Raum geschafft!', '#9be564');
-          toast(`Die Tür oben ist offen. Dahinter: ${DOOR_SIGN[roomClass(e.next)].name}`, DOOR_SIGN[roomClass(e.next)].color);
+        case 'clear': banner(e.type === 'boss' ? 'Boss besiegt!' : e.type === 'swarm' ? 'Durchgehalten!' : 'Raum geschafft!', `Die Tür oben ist offen. Dahinter: ${DOOR_SIGN[roomClass(e.next)].name}`); break;
+        case 'room': bubbles = []; banners = [];             // was im alten Raum war, interessiert nicht mehr
+          banner(`${themeName(e.theme)} (Ebene ${e.floor}) · ${ROOM_NAME[e.type]}`, ROOM_HINT[e.type], e.weapon && `Alle kämpfen hier mit: ${WEAPONS[e.weapon].name} – ${WEAPONS[e.weapon].desc}`);
           break;
-        case 'room': toast(`${themeName(e.theme)} (Ebene ${e.floor}) · ${ROOM_NAME[e.type]}`, '#ffe9a8');
-          if (ROOM_HINT[e.type]) toast(ROOM_HINT[e.type], '#ffb3a8');
-          if (e.weapon) toast(`Alle kämpfen hier mit: ${WEAPONS[e.weapon].name} – ${WEAPONS[e.weapon].desc}`, '#ffb3a8');
-          break;
-        case 'lock': toast('Zu gierig! Die Tür ist zu – besiege alle Gegner.', '#ff5d73'); shake = 10; break;
-        case 'belt': toast('Das Fließband wechselt die Richtung', '#8fd0ff'); break;
-        case 'newheart': toast('Irgendwo ist ein Herz aufgetaucht', '#ff9aa8'); break;
+        case 'lock': banner('Zu gierig!', 'Die Tür ist zu – besiege alle Gegner.'); shake = 10; break;
+        case 'belt': banner('Das Fließband wechselt die Richtung'); break;
+        case 'newheart': banner('Irgendwo ist ein Herz aufgetaucht'); break;
         case 'drain': burst(e.x, e.y - 6, 5, '#d9a8ff', 1, 1.5, 18); break;
-        case 'msg': toast(MSG[e.code] || e.code, '#ffb3a8'); break;
+        case 'msg': if (e.x === undefined) banner(MSG[e.code] || e.code); else say(e, MSG[e.code] || e.code, '#ffb3a8'); break;
         case 'sell':
           burst(e.x, e.y, 20, '#f7d154', 2, 2);
-          toast(`${e.count} Artefakt${e.count > 1 ? 'e' : ''} verkauft: +${e.coins} Münzen${e.team > 1 ? ' für jeden' : ''}`, '#f7d154');
+          say(e, `+${e.coins} Münzen${e.team > 1 ? ' für jeden' : ''}`, '#f7d154', `${e.count} Artefakt${e.count > 1 ? 'e' : ''} verkauft`);
           break;
         case 'chest':
           burst(e.x, e.y, 14, '#f7d154', 1.8, 2);
-          toast(CHEST_MSG[e.result], e.result === 'swarm' ? '#ffb3a8' : '#f7d154');
+          say(e, CHEST_MSG[e.result], e.result === 'swarm' ? '#ffb3a8' : '#f7d154');
           break;
         case 'pickup':
-          if (e.kind === 'artifact') toast(`Artefakt${e.team > 1 ? ' für alle' : ' genommen'}: ${ARTIFACTS[e.ref].name} – ${ARTIFACTS[e.ref].desc}`, '#d9a8ff');
-          else if (e.kind === 'upgrade') toast(`${UPGRADES[e.ref].name}: ${UPGRADES[e.ref].desc}`, '#9be564');
-          else if (e.kind === 'weapon') toast(`Neue Waffe: ${WEAPONS[e.ref].name} – ${WEAPONS[e.ref].desc}`, '#ffe9a8');
-          else if (e.kind === 'key') toast('Schlüssel – öffnet eine Truhe', '#ffe9a8');
+          if (e.kind === 'artifact') say(e, `${ARTIFACTS[e.ref].name}${e.team > 1 ? ' (für alle)' : ''}`, '#d9a8ff', ARTIFACTS[e.ref].desc);
+          else if (e.kind === 'upgrade') say(e, UPGRADES[e.ref].name, '#9be564', UPGRADES[e.ref].desc);
+          else if (e.kind === 'weapon') say(e, WEAPONS[e.ref].name, '#ffe9a8', WEAPONS[e.ref].desc);
+          else if (e.kind === 'key') say(e, 'Schlüssel', '#ffe9a8', 'Öffnet eine Truhe');
           burst(e.x, e.y, 5, e.kind === 'coin' ? '#f7d154' : '#ffffff', 1, 1.5, 14);
           break;
       }
@@ -1130,20 +1135,71 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       text(ENEMIES[boss.kind].name, view.w / 2, by - 10, u * 0.85, '#fff', 'center');
     }
 
-    // Meldungen: Hochformat unter dem Raum, Querformat unten in der Mitte
-    const t = now();
-    toasts = toasts.filter(m => t - m.at < 3800);
-    const ts = Math.max(11, Math.min(16, view.w / 30));
-    const blocks = toasts.map(m => ({ m, lines: wrap(m.text, Math.min(view.w - 30, 640), ts, 600) }));
-    const total = blocks.reduce((a, b) => a + b.lines.length * ts * 1.2 + ts * 0.3, 0);
-    let y = view.portrait ? roomBottom + (boss ? 50 : 20) : view.h * 0.86 - total;
-    for (const { m, lines } of blocks) {
-      const age = t - m.at;
-      ctx.globalAlpha = Math.max(0, Math.min(1, age / 150, (3800 - age) / 500));
-      for (const l of lines) { text(l, view.w / 2, y, ts, m.color, 'center'); y += ts * 1.2; }
-      y += ts * 0.3;
-      ctx.globalAlpha = 1;
+    drawBubbles(roomBottom);
+    drawBanner(state, ui, roomBottom, !!boss);
+  }
+
+  function drawBubbles(roomBottom) {
+    const t = now(), ts = Math.max(11, Math.min(14, view.w / 80)), pad = ts * 0.6, lh = ts * 1.2, done = [];
+    bubbles = bubbles.filter(b => t - b.at < b.time);
+    for (const b of [...bubbles].reverse()) {                // die neueste sitzt am dichtesten, ältere rücken nach oben
+      const age = t - b.at, maxW = Math.min(250, view.w * 0.55);
+      const head = wrap(b.title, maxW, ts, 800), body = b.desc ? wrap(b.desc, maxW, ts * 0.9, 500) : [];
+      const wide = (ls, size, weight) => { ctx.font = `${weight} ${size}px ${FONT}`; return Math.max(0, ...ls.map(l => ctx.measureText(l).width)); };
+      const bw = Math.max(wide(head, ts, 800), wide(body, ts * 0.9, 500)) + pad * 2, bh = (head.length + body.length) * lh + pad * 1.4;
+      const at = worldToScreen(b.x, b.y - 15);
+      if (at.x < -20 || at.x > view.w + 20) continue;
+      const x = Math.max(6, Math.min(view.w - bw - 6, at.x - bw / 2));
+      let y = Math.max(HUD_TOP, Math.min(roomBottom - bh - 8, at.y - bh - 7));
+      for (const o of done) if (x < o.x + o.w && x + bw > o.x && y < o.y + o.h && y + bh > o.y) y = o.y - bh - 5;
+      if (y < 4) continue;
+      done.push({ x, y, w: bw, h: bh });
+      const pop = Math.min(1, age / 140), k = 0.7 + 0.3 * pop + 0.12 * Math.sin(pop * Math.PI);
+      ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, age / 90, (b.time - age) / 350));
+      ctx.translate(at.x, at.y); ctx.scale(k, k); ctx.translate(-at.x, -at.y);
+      ctx.fillStyle = 'rgba(22,18,28,.84)'; rr(x, y, bw, bh, 8); ctx.fill(); ctx.strokeStyle = b.color; ctx.lineWidth = 1.5; ctx.stroke();
+      if (Math.abs(y + bh + 7 - at.y) < 1) {                 // Zipfel, wenn die Blase direkt über der Stelle sitzt
+        const zx = Math.max(x + 14, Math.min(x + bw - 14, at.x));
+        ctx.fillStyle = b.color; ctx.beginPath(); ctx.moveTo(zx - 6, y + bh); ctx.lineTo(zx + 6, y + bh); ctx.lineTo(zx, y + bh + 7); ctx.fill();
+      }
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      let ly = y + pad * 0.7 + lh / 2;
+      ctx.fillStyle = b.color; ctx.font = `800 ${ts}px ${FONT}`; for (const l of head) { ctx.fillText(l, x + bw / 2, ly); ly += lh; }
+      ctx.fillStyle = '#fff'; ctx.font = `500 ${ts * 0.9}px ${FONT}`; for (const l of body) { ctx.fillText(l, x + bw / 2, ly); ly += lh; }
+      ctx.restore();
     }
+  }
+
+  // Querformat: am unteren Bildrand über der Wand. Hochformat: im freien Streifen unter dem Raum.
+  function drawBanner(state, ui, roomBottom, boss) {
+    const t = now();
+    if (banners[0] && banners[0].at && t - banners[0].at >= banners[0].time) banners.shift();
+    if (banners[0]) {
+      const b = banners[0]; b.at ||= t;
+      if (banners.length > 1 && !b.cut) { b.cut = true; b.time = Math.min(b.time, Math.max(1900, t - b.at + 240)); }   // das nächste wartet: früher einfahren
+    }
+    const b = banners[0];
+    if (!b) return;
+    const age = t - b.at, ts = Math.max(12, Math.min(17, view.w / 50)), lh = ts * 1.25, pad = ts * 0.8;
+    const maxW = Math.min(820, view.w - (ui.touch && ui.touch.enabled && !view.portrait ? 380 : 40));
+    const head = wrap(b.title, maxW, ts, 800), body = b.lines.flatMap(l => wrap(l, maxW, ts * 0.9, 600));
+    ctx.font = `800 ${ts}px ${FONT}`; let bw = Math.max(...head.map(l => ctx.measureText(l).width));
+    ctx.font = `600 ${ts * 0.9}px ${FONT}`; for (const l of body) bw = Math.max(bw, ctx.measureText(l).width);
+    bw += pad * 2;
+    const bh = (head.length + body.length) * lh + pad;
+    const a = Math.min(1, age / 320), out = Math.max(0, Math.min(1, (b.time - age) / 240)), c = 1.7;
+    const up = Math.min(1 + (c + 1) * (a - 1) ** 3 + c * (a - 1) ** 2, out < 1 ? out * out : 9);   // schießt kurz übers Ziel hinaus
+    const x = (view.w - bw) / 2, rest = view.portrait ? roomBottom + (boss ? 40 : 10) : view.h - bh - (boss ? 42 : 5);
+    const y = view.portrait ? rest + (1 - up) * 34 : view.h + 4 - (view.h + 4 - rest) * up;
+    const hides = state.players.some(p => { const s = worldToScreen(p.x, p.y), m = 3 * view.scale; return p.alive && s.x > x - m && s.x < x + bw + m && s.y > rest - m; });
+    b.see = (b.see ?? 1) + ((hides && !view.portrait ? 0.55 : 1) - (b.see ?? 1)) * 0.2;   // steht jemand dahinter, scheint er durch
+    ctx.save(); ctx.globalAlpha = b.see * (view.portrait ? Math.max(0, Math.min(1, a * 2, out)) : 1);
+    ctx.fillStyle = 'rgba(255,255,255,.8)'; rr(x, y, bw, bh, 12); ctx.fill(); ctx.strokeStyle = '#e0303f'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    let ly = y + pad / 2 + lh / 2;
+    ctx.fillStyle = '#b3152a'; ctx.font = `800 ${ts}px ${FONT}`; for (const l of head) { ctx.fillText(l, view.w / 2, ly); ly += lh; }
+    ctx.fillStyle = '#241a2c'; ctx.font = `600 ${ts * 0.9}px ${FONT}`; for (const l of body) { ctx.fillText(l, view.w / 2, ly); ly += lh; }
+    ctx.restore();
   }
 
   function drawTouch(ui, state) {
@@ -1436,7 +1492,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
   // ------------------------------------------------------------ Szenen fürs Lexikon
   // v: { scene: { s, cam, labels, badge }, fx: eigene Partikel der Szene }. Liefert die Leinwand mit dem fertigen Bild.
   function sceneEvents(v, events) {
-    particles = v.fx; onEvents(events); v.fx = particles; toasts = []; shake = 0;
+    particles = v.fx; onEvents(events); v.fx = particles; bubbles = []; banners = []; shake = 0;
   }
   function drawScene(v, pw, ph, at) {
     if (canvas.width !== pw || canvas.height !== ph) { canvas.width = mask.width = pw; canvas.height = mask.height = ph; }

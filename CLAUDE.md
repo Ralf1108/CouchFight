@@ -72,7 +72,7 @@ msedge --headless=new --window-size=1280,720 --virtual-time-budget=3000 \
   (lädt das Spiel in einem iframe fester Größe: `?w=390&h=844&u=<url-kodierte Parameter>`).
 - `shots/` ist Arbeitsordner und nicht im Repo. Die Bilder fürs README liegen in `docs/screenshots/`:
   Weil der Seed die Reihenfolge der Themen tauscht, gehört zu jedem Bild `&theme=…` (hier schon eingetragen), sonst wählt der Seed.
-  `auswahl` (`?lobby=4`, 1280×560), `lexikon` (`?lexikon=waffen&ff=100`), `wohnzimmer` (`?demo=1&seed=4&theme=living&ff=150`), `kueche` (Testseite `shots/gearlive.html?f=3&k=stove&n=40&seed=9`: benutzt das Möbel `k`),
+  `auswahl` (`?lobby=4`, 1280×660), `lexikon` (`?lexikon=waffen&ff=100`), `wohnzimmer` (`?demo=1&seed=4&theme=living&ff=150`), `kueche` (Testseite `shots/gearlive.html?f=3&k=stove&n=40&seed=9`: benutzt das Möbel `k`),
   `laden` (`?demo=1&seed=1&theme=living&char=kraemer&shop=1`), `bad-boss` (`?demo=1&seed=1&theme=bath&char=brummer&boss=1&ff=168`),
   `labyrinth` (`?demo=1&seed=10&theme=living&maze=1&ff=330`), `lava` (`?demo=1&seed=8&theme=living&lava=1&ff=200`),
   `sieg` (Testseite `shots/end.html`: vier Bots spielen einen Lauf bis zum Sieg, zuletzt `?seed=5&t=90000&help=1&o=<Hinweiszeile>` mit `--virtual-time-budget=20000`;
