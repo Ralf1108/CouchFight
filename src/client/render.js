@@ -686,7 +686,9 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       const a = ARTIFACTS[o.ref], team = state.players.filter(q => !q.gone).length > 1;
       return { title: `Artefakt: ${a.name}`, desc: `Nachteil${team ? ' für alle' : ''}: ${a.desc}. Beim Trödler ${sellValue(state, [o.ref])} Münzen${team ? ' für jeden' : ' wert'}.`, act: actionLabel(dev, 'Nehmen'), col: '#d9a8ff' };
     }
-    if (o.kind === 'weapon') return { title: WEAPONS[o.ref].name, desc: WEAPONS[o.ref].how, table: weaponTable(p, o.ref), act: buy('Tauschen'), col: '#ffe9a8' };
+    // die Tabelle rechnet beide Waffen mit allem, was der Spieler trägt – das steht dabei, sobald er etwas trägt
+    const geared = p.upgrades.length || p.artifacts.length ? ' Werte mit deinen Verbesserungen und Artefakten gerechnet.' : '';
+    if (o.kind === 'weapon') return { title: WEAPONS[o.ref].name, desc: WEAPONS[o.ref].how + geared, table: weaponTable(p, o.ref), act: buy('Tauschen'), col: '#ffe9a8' };
     if (o.kind === 'upgrade') return { title: UPGRADES[o.ref].name, desc: UPGRADES[o.ref].desc, act: buy('Nehmen'), col: '#9be564' };
     if (o.kind === 'heart') return { title: 'Herz', desc: 'Heilt ein Herz', act: buy('Nehmen'), col: '#ff9aa8' };
     return { title: 'Schlüssel', desc: 'Öffnet eine Truhe', act: buy('Nehmen'), col: '#ffe9a8' };

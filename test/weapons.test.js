@@ -154,3 +154,18 @@ test('Jede Waffe fliegt beim Mitspieler wie beim Host, auch mit Zweitlauf', () =
     assert.equal(p.alive, true);
   }
 });
+
+test('Waffenvergleich rechnet Verbesserungen ein, und sie bleiben beim Waffenwechsel', async () => {
+  const { weaponStats } = await import('../src/sim/stats.js');
+  const s = createGame({ seed: 4 }), p = s.players[0];
+  const plain = weaponStats(p, 'rocket');
+  p.upgrades.push('sharp', 'scope', 'extra');
+  const geared = weaponStats(p, 'rocket');
+  assert.equal(geared.count, plain.count + 1);
+  assert.ok(geared.dmg > plain.dmg && geared.range > plain.range);
+  s.enemies = [];
+  s.pickups.push({ id: 999, kind: 'weapon', ref: 'rocket', x: p.x, y: p.y, vx: 0, vy: 0 });
+  step(s, [{ interact: true }]);
+  assert.equal(p.weapon, 'rocket');
+  assert.deepEqual(p.upgrades, ['sharp', 'scope', 'extra']);
+});

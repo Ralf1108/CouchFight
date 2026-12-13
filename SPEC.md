@@ -146,7 +146,8 @@ Der Mauszeiger ist ein eigenes Fadenkreuz (40 Pixel, heller Ring mit dunklem Ran
 
 ## Waffen
 
-Munition ist unbegrenzt. Man trägt eine Waffe. Getauscht wird nie von selbst: erst auf die Waffe am Boden stellen, dann „Benutzen" drücken. Die alte landet ein Stück hinter dem Spieler (20 Einheiten, entgegen der Zielrichtung), damit ein zweiter Druck nicht zurücktauscht. Jede Waffe hat ihre
+Munition ist unbegrenzt. Man trägt eine Waffe. Verbesserungen hängen an der Figur und bleiben beim Waffenwechsel erhalten; das Schild an
+einer Waffe vergleicht sie mit der eigenen, beide mit allen Verbesserungen und Artefakten gerechnet. Getauscht wird nie von selbst: erst auf die Waffe am Boden stellen, dann „Benutzen" drücken. Die alte landet ein Stück hinter dem Spieler (20 Einheiten, entgegen der Zielrichtung), damit ein zweiter Druck nicht zurücktauscht. Jede Waffe hat ihre
 eigene Reichweite (der Raum ist 480 Einheiten breit); am Ende der Reichweite verblasst das Geschoss.
 
 | Waffe | Schaden | Pause (Ticks) | Reichweite | Schussart | Preis |
