@@ -29,6 +29,8 @@ export const MAZE = {
   startEnemies: 4, spawnEvery: 210, spawnMin: 110,       // Nachschub, je Ebene und Mitspieler etwas schneller
   maxAlive: 6, lootKills: 14,
   heartEvery: 600, heartChance: 0.6, maxHearts: 3,       // alle 10 s kann ein Herz erscheinen
+  home: 80, calm: 10,                                    // nur Labyrinth: Umkreis des Reviers; so nah (Kacheln Weg) muss ein Spieler sein
+  apart: 80, forget: 20,                                 // Abstand zwischen den Revieren; so weit zurückgelassene Gegner ziehen um
   minPath: 45,                                           // kürzester Weg zum Ausgang in Kacheln
 };
 

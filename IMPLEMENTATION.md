@@ -226,6 +226,9 @@ mit `room.next === 'win'`, das setzt `enterRoom` beim Boss des letzten Themas. `
 - **Wegsuche:** `distField` rechnet je Tick einmal den Abstand aller Kacheln zum nächsten Spieler. Ein Gegner ohne
   freie Bahn (`clearWay`) läuft zur Nachbarkachel mit kleinerem Abstand und gilt so lange als weit entfernt,
   schießt also nicht. Gegner mit Radius über 7 passen nicht sicher durch und sind ausgeschlossen (`runPool`).
+- **Reviere:** `spawnEnemy` merkt den Startpunkt (`hx`, `hy`). `homeWalk` entscheidet im Labyrinth je Gegner, ob er
+  angreift oder umherstreift bzw. umkehrt (`back`); die Wegsuche oben gilt dort nur noch beim Angreifen. Werte:
+  `MAZE.home`, `calm`, `apart`, `forget`.
 - **Dunkelheit:** `drawDarkness` legt im Labyrinth eine deckende Maske mit Löchern für Spieler, Ausgang und Herzen an.
 
 ### Bot (`bot.js`)

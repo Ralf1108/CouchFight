@@ -53,6 +53,22 @@ test('Labyrinth: Gegner kommen nach, Herzen erscheinen, beides begrenzt', () => 
   assert.ok(hearts > 5);
 });
 
+test('Labyrinth: Gegner bleiben in ihrem Revier, um einen stehenden Spieler sammelt sich keine Horde', () => {
+  let sum = 0, count = 0, attacked = 0;
+  for (let seed = 1; seed <= 12; seed++) {
+    const s = maze(seed, { chars: ['polster', 'flitzi', 'brummer', 'kraemer'], floor: 2 });
+    for (let i = 0; i < 60 * 40; i++) {
+      for (const p of s.players) { p.hp = 4; p.invuln = 5; }
+      step(s, []);
+      for (const e of s.enemies) assert.ok(Math.hypot(e.x - e.hx, e.y - e.hy) < MAZE.home * 1.8, `${e.kind} zu weit weg, Seed ${seed}`);
+      const near = s.enemies.filter(e => s.players.some(p => Math.hypot(p.x - e.x, p.y - e.y) < 60)).length;
+      sum += near; count++; if (near) attacked++;
+    }
+  }
+  assert.ok(sum / count < 1.5, 'im Mittel zu viele: ' + sum / count);
+  assert.ok(attacked > 0, 'niemand greift an');
+});
+
 test('Labyrinth: durch den Ausgang geht es in den nächsten Raum, auch mit lebenden Gegnern', () => {
   const s = maze(4), door = doorPos(s.room.tiles), p = s.players[0];
   assert.ok(s.enemies.length > 0);

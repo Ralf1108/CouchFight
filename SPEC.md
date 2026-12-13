@@ -243,7 +243,7 @@ Im Labyrinth und bei Lava ist der Ausgang rechts von Anfang an offen; erreicht i
 Umweg: Mit dem Sprint kommt man direkt über die Lava. Wer darin steht, verliert ein Herz und hat danach die übliche
 Sekunde Schutz, um herauszukommen. Bodengegner bleiben auf Inseln und Stegen, Knallmotten fliegen darüber.
 Zu Beginn drei Gegner (je weiterer Ebene einer mehr), Nachschub und Herzen wie im Labyrinth. Auf vier Inseln
-liegen je zwei Münzen. Der Ausgang liegt nie auf Höhe des Starts.
+liegen je zwei Münzen. Anders als im Labyrinth verfolgen die Gegner einen überall hin. Der Ausgang liegt nie auf Höhe des Starts.
 
 ### Rutschpartie
 
@@ -298,7 +298,11 @@ durchzukommen: Start ist links, der Ausgang liegt in der rechten Wand.
 - **Gegner:** Zu Beginn vier (je weiterer Ebene einer mehr). Danach kommt alle 3,5 Sekunden einer nach, mit
   jeder Ebene und jedem Mitspieler etwas schneller (mindestens 110 Ticks Abstand), solange höchstens sechs
   leben (je Ebene einer, je Mitspieler zwei mehr). Meist erscheinen sie auf dem Weg zum Ausgang, 7 bis 18
-  Kacheln vom Spieler entfernt. Sie finden den Weg durch die Gänge und schießen nur, wenn sie freie Bahn haben.
+  Kacheln vom Spieler entfernt. Sie schießen nur, wenn sie freie Bahn haben.
+  **Revier:** Jeder bleibt im Umkreis von 80 Einheiten (fünf Kacheln) um seinen Startpunkt und streift dort langsam
+  umher. Erst wenn ein Spieler hineinkommt und höchstens zehn Kacheln Weg entfernt ist, greift er an; verlässt der
+  Gegner sein Revier, kehrt er um. Neue Reviere entstehen nie dicht nebeneinander, so trifft man die Gegner einzeln
+  statt als Horde. Wer weit hinter allen Spielern und außer Sicht zurückbleibt, verschwindet für den Nachschub vorn.
   Es sind die leichten und mittleren Gegner des Themas ohne Teigklops und Saugrobo, die zu breit sind.
 - **Beute:** Nur die ersten 14 nachgekommenen Gegner lassen etwas fallen, endlos sammeln lohnt also nicht. In bis
   zu drei Sackgassen liegen je drei Münzen.

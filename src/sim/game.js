@@ -113,7 +113,7 @@ function spawnEnemy(s, kind, x, y, extra) {
   const def = ENEMIES[kind];
   const hp = Math.round(def.hp * (1 + 0.35 * (s.floor - 1)));
   const e = {
-    id: s.nextId++, kind, x, y, r: def.r, hp, maxHp: hp, spawnT: 50, flash: 0,
+    id: s.nextId++, kind, x, y, hx: x, hy: y, wx: x, wy: y, roam: 0, back: false, r: def.r, hp, maxHp: hp, spawnT: 50, flash: 0,
     cd: randInt(s, 40, 100), cd2: 70, cd3: 240, mode: 'idle', t: 0, dx: 0, dy: 0,
     phase: rand(s) * 6.28, strafe: rand(s) < 0.5 ? 1 : -1, stuck: 0, detour: 0, next: 'spiral', ang: 0, n: 0, summoned: false, dead: false, ...extra,
   };
@@ -573,14 +573,22 @@ function updateRun(s) {
     return c.length ? tileCenter(pick(s, c)) : null;
   };
   if (--r.spawnT <= 0) {
-    const n = s.players.filter(p => p.alive).length;
+    const n = s.players.filter(p => p.alive).length, maze = r.type === 'maze';
     r.spawnT = Math.max(MAZE.spawnMin, MAZE.spawnEvery - (s.floor - 1) * 15 - (n - 1) * 25);
+    const near = playerField(s), door = doorPos(r.tiles), exit = distField(r.tiles, [tileIndex(door.x, door.y)]);
+    if (maze && n) {                                       // wer weit hinter allen Spielern liegt und nicht zu sehen ist, macht Platz für neue
+      const alive = s.players.filter(p => p.alive), last = Math.max(...alive.map(p => exit[tileIndex(p.x, p.y)]));
+      s.enemies = s.enemies.filter(e => {
+        const i = tileIndex(e.x, e.y);
+        return near[i] < MAZE.forget || exit[i] < last || alive.some(p => Math.hypot(p.x - e.x, p.y - e.y) < MAZE.vision * 2);
+      });
+    }
     if (s.enemies.length < MAZE.maxAlive + s.floor - 1 + (n - 1) * 2) {
-      const near = playerField(s), door = doorPos(r.tiles), exit = distField(r.tiles, [tileIndex(door.x, door.y)]);
       const way = Math.min(...near.map((d, i) => (d < 0 ? Infinity : d + exit[i])));
-      const inRange = i => near[i] >= 7 && near[i] <= 18;
+      const free = i => { const c = tileCenter(i); return !maze || s.enemies.every(e => Math.hypot(e.hx - c.x, e.hy - c.y) > MAZE.apart); };
+      const inRange = i => near[i] >= 7 && near[i] <= 18 && free(i);   // im Labyrinth nie zwei Reviere übereinander
       // meistens auf dem Weg zum Ausgang, sonst irgendwo in der Nähe
-      const p = (rand(s) < 0.6 && spot(i => inRange(i) && near[i] + exit[i] <= way + 2)) || spot(inRange) || spot(i => near[i] >= 7);
+      const p = (rand(s) < 0.6 && spot(i => inRange(i) && near[i] + exit[i] <= way + 2)) || spot(inRange) || spot(i => near[i] >= 7 && free(i));
       if (p) spawnEnemy(s, pick(s, runPool(s)), p.x, p.y, { summoned: ++r.spawned > MAZE.lootKills });
     }
   }
@@ -591,6 +599,27 @@ function updateRun(s) {
       if (p) { r.hearts++; drop(s, 'heart', p.x, p.y, {}, true); s.events.push({ t: 'newheart', x: p.x, y: p.y }); }
     }
   }
+}
+
+// Labyrinth: Jeder Gegner hat ein Revier um seinen Startpunkt. Kommt ein Spieler hinein, greift er an, sonst streift er
+// umher. Läuft er beim Verfolgen hinaus, kehrt er erst um. So wird man nie von allen auf einmal gejagt.
+// Liefert null (angreifen) oder die Richtung, in die er stattdessen läuft.
+function homeWalk(s, e, tg, way) {
+  const far = Math.hypot(e.x - e.hx, e.y - e.hy);
+  if (far > MAZE.home) e.back = true; else if (far < MAZE.home * 0.4) e.back = false;
+  if (!e.back && way >= 0 && way <= MAZE.calm && Math.hypot(tg.x - e.hx, tg.y - e.hy) <= MAZE.home) return null;
+  if (--e.roam <= 0) {                       // neues Ziel in der Nähe des Startpunkts
+    e.roam = randInt(s, 70, 160);
+    e.wx = e.hx + (rand(s) - 0.5) * MAZE.home; e.wy = e.hy + (rand(s) - 0.5) * MAZE.home;
+  }
+  let tx = e.back ? e.hx : e.wx, ty = e.back ? e.hy : e.wy;
+  if (e.back && !clearWay(s, e.x, e.y, tx, ty, e.r - 1, 'walk')) {   // um die Ecke: durch die Gänge zurück
+    const f = distField(s.room.tiles, [tileIndex(e.hx, e.hy)]), i = tileIndex(e.x, e.y);
+    const to = [i - 1, i + 1, i - COLS, i + COLS].find(j => f[j] >= 0 && f[j] < f[i]);
+    if (to !== undefined) ({ x: tx, y: ty } = tileCenter(to));
+  }
+  const l = Math.hypot(tx - e.x, ty - e.y);
+  return l < 3 ? { x: 0, y: 0 } : { x: (tx - e.x) / l, y: (ty - e.y) / l };
 }
 
 function updateEnemies(s) {
@@ -614,7 +643,9 @@ function updateEnemies(s) {
     let d = Math.hypot(dx, dy) || 1;
     dx /= d; dy /= d;
     const walk = ENEMIES[e.kind].flying ? true : 'walk';
-    if (field && d > 20 && !clearWay(s, e.x, e.y, tg.x, tg.y, e.r - 1, walk)) {   // den Gängen bzw. Stegen folgen
+    const stay = s.room.type === 'maze' ? homeWalk(s, e, tg, field[tileIndex(e.x, e.y)]) : null;
+    if (stay) { dx = stay.x; dy = stay.y; d = 999; }
+    else if (field && d > 20 && !clearWay(s, e.x, e.y, tg.x, tg.y, e.r - 1, walk)) {   // den Gängen bzw. Stegen folgen
       const blind = !clearWay(s, e.x, e.y, tg.x, tg.y, 2, false);
       const i = tileIndex(e.x, e.y);
       let to = -1;
@@ -626,7 +657,7 @@ function updateEnemies(s) {
       if (blind) d = 999;                                  // sieht niemanden: nicht schießen
     }
     const slow = e.slowT > 0 ? (def.boss ? 0.8 : 0.45) : 1;      // festgeklebt
-    const sp = def.speed * slow, fly = !!def.flying;
+    const sp = def.speed * slow * (stay && !e.back ? 0.5 : 1), fly = !!def.flying;
     e.phase += 0.12;
     if (s.room.type === 'belt' && !fly) { const b = beltDir(s.room, e.x, e.y); moveCircle(s, e, b.x * BELT.push, b.y * BELT.push, fly); }
 
