@@ -357,7 +357,7 @@ export const PAGES = [
   { id: 'waffen', name: 'Waffen', sub: 'Womit du schießt', cover: 'rocket', sections: [
     { intro: 'Du trägst immer eine Waffe. Neue gibt es beim Händler und in Truhen.', entries: of(WEAPONS, w => w.part).map(weaponEntry) }] },
   { id: 'skills', name: 'Skills', sub: 'Verbesserungen und Artefakte', cover: 'extra', sections: [
-    { title: 'Verbesserungen', intro: 'Helfen dir bis zum Ende des Laufs. Es gibt sie beim Händler, in Truhen und vom Endgegner.',
+    { title: 'Verbesserungen', intro: 'Helfen dir bis zum Ende des Laufs. Jede gibt es nur einmal je Spieler. Es gibt sie beim Händler, in Truhen und vom Endgegner.',
       entries: of(UPGRADES).map(id => skillEntry(id, UPGRADES[id], { text: UPGRADES[id].price + ' Münzen', tone: 'green' })) },
     { title: 'Artefakte', intro: 'Schwächen das ganze Team, solange ihr sie tragt. Beim Händler werden sie zu Geld, und zwar für jeden Spieler.',
       entries: of(ARTIFACTS).map(id => skillEntry(id, ARTIFACTS[id], { text: 'bringt ' + ARTIFACTS[id].value + ' Münzen', tone: 'purple' })) }] },

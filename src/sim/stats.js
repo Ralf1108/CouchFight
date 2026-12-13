@@ -46,6 +46,15 @@ export function sellValue(s, list = s.players[0].artifacts) {
   return Math.round(sum * sell);
 }
 
+// Jede Verbesserung gibt es je Spieler nur einmal.
+export const ownsUpgrade = (p, id) => p.upgrades.includes(id);
+// Verbesserungen, die noch jemand im Team brauchen kann. Was am Boden liegt, zählt schon als vergeben.
+export function openUpgrades(s) {
+  const team = s.players.filter(p => !p.gone);
+  return Object.keys(UPGRADES).filter(id =>
+    team.filter(p => !ownsUpgrade(p, id)).length > s.pickups.filter(k => k.kind === 'upgrade' && k.ref === id && !k.dead).length);
+}
+
 // Was dieser Spieler für eine Ware im Laden zahlt (0 = liegt frei herum)
 export function priceFor(p, pk) {
   return pk.price ? Math.round(pk.price * playerStats(p).priceMul) : 0;

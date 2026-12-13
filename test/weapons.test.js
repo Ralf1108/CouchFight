@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createGame, step, enemyBullet } from '../src/sim/game.js';
 import { WEAPONS, UPGRADES, ENEMIES, T } from '../src/sim/data.js';
-import { playerStats, teamStats } from '../src/sim/stats.js';
+import { playerStats, teamStats, openUpgrades } from '../src/sim/stats.js';
 import { createHost } from '../src/net/host.js';
 import { createReplica } from '../src/net/replica.js';
 
@@ -238,4 +238,34 @@ test('Neue Skills: Bohrspitze, Knallkissen, Turnschuhe, Volle Taschen, Türzoll,
   assert.equal(t.roomIndex, 1);
   assert.equal(t.players[0].coins, 7);
   assert.equal(t.players[1].coins, 3);
+});
+
+test('Verbesserungen: je Spieler nur einmal, Angebot und Beute zeigen nur, was noch fehlt', () => {
+  const ids = Object.keys(UPGRADES), { s, p } = arena('pistol');
+  p.coins = 100;
+  const offer = (ref, price) => { s.pickups = [{ id: 9000 + s.tick, kind: 'upgrade', ref, price, x: p.x, y: p.y, vx: 0, vy: 0 }]; step(s, [{ aim: 0 }]); step(s, [{ aim: 0, interact: true }]); return s.events; };
+  offer('ram', 30);
+  assert.deepEqual(p.upgrades, ['ram']); assert.equal(p.coins, 70);
+  for (const price of [30, 0]) {                         // gekauft oder vom Boden: beides geht kein zweites Mal
+    const ev = offer('ram', price);
+    assert.ok(ev.some(e => e.t === 'msg' && e.code === 'owned'));
+    assert.deepEqual(p.upgrades, ['ram']); assert.equal(p.coins, 70); assert.equal(s.pickups.length, 1);
+  }
+  // Laden: nur Fehlendes, auch wenn fast nichts mehr fehlt
+  for (const missing of [ids.length, 9, 3, 1, 0]) {
+    const g = createGame({ seed: 5 + missing, chars: ['polster'] });
+    g.players[0].upgrades = ids.slice(missing);
+    while (g.room.type !== 'shop') { g.enemies = []; g.room.cleared = true; g.room.left = 0; g.players[0].y = 0; step(g, []); }
+    const ups = g.pickups.filter(k => k.kind === 'upgrade').map(k => k.ref);
+    assert.equal(ups.length, Math.min(6, missing));
+    assert.equal(new Set(ups).size, ups.length);
+    assert.ok(ups.every(u => ids.indexOf(u) < missing));
+    assert.equal(g.pickups.filter(k => k.kind === 'key').length, 1);
+  }
+  // Im Team zählt, was noch einem fehlt
+  const t = createGame({ seed: 8, chars: ['polster', 'flitzi'] });
+  t.pickups = []; t.players[0].upgrades = [...ids]; t.players[1].upgrades = ids.filter(i => i !== 'ram');
+  assert.deepEqual(openUpgrades(t), ['ram']);
+  t.pickups = [{ kind: 'upgrade', ref: 'ram' }];
+  assert.deepEqual(openUpgrades(t), []);
 });

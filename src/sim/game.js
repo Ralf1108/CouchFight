@@ -4,7 +4,7 @@
 // state.events enthält die Ereignisse des letzten Ticks (für Partikel, Ton, Meldungen).
 import { TILE, COLS, ROWS, W, H, T, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, CHARACTERS, MAZE, SWARM, TREASURE, BELT, isRun, themeFor, FLOORS, stageOf, rise, toughness, GEAR, MAGNET, PIGGY, NEST } from './data.js';
 import { findGear, gearSpot, startGear, tickGear } from './gear.js';
-import { playerStats, sellValue, priceFor, teamStats } from './stats.js';
+import { playerStats, sellValue, priceFor, teamStats, ownsUpgrade, openUpgrades } from './stats.js';
 import { rand, randInt, pick } from './rng.js';
 import { generateRoom, SPAWN, distField, tileIndex, tileCenter, doorPos, runPool, planFloor, roomNumber, beltDir } from './level.js';
 
@@ -326,6 +326,7 @@ function interact(s, p, it) {
   const pk = it.ref;
   const st = playerStats(p);
   if (pk.kind === 'heart' && p.hp >= st.maxHp) return msg('hpfull');
+  if (pk.kind === 'upgrade' && ownsUpgrade(p, pk.ref)) return msg('owned');
   const price = priceFor(p, pk);
   if (price) {
     if (p.coins < price) return msg('poor');
@@ -403,7 +404,7 @@ function openChest(s, pr) {
     const ids = Object.keys(WEAPONS).filter(id => WEAPONS[id].price > 0);
     drop(s, 'weapon', pr.x, pr.y + 12, { ref: pick(s, ids) }, true); coins(6, 10); result = 'weapon';
   } else if (roll < 0.7) {
-    drop(s, 'upgrade', pr.x, pr.y + 12, { ref: pick(s, Object.keys(UPGRADES)) }, true); coins(6, 10); result = 'upgrade';
+    dropUpgrade(s, pr.x, pr.y + 12, true); coins(6, 10); result = 'upgrade';
   } else if (roll < 0.88) {
     coins(18, 24); drop(s, 'heart', pr.x, pr.y + 12, {}, true); result = 'coins';
   } else {                                               // Falle – aber mit Beute
@@ -456,6 +457,13 @@ function drop(s, kind, x, y, extra, still) {
   s.pickups.push({ id: s.nextId++, kind, x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, ...extra });
 }
 
+// Nur Verbesserungen, die noch jemandem fehlen. Hat das Team alle, gibt es stattdessen Münzen.
+function dropUpgrade(s, x, y, still) {
+  const open = openUpgrades(s);
+  if (open.length) drop(s, 'upgrade', x, y, { ref: pick(s, open) }, still);
+  else for (let i = 0; i < 12; i++) drop(s, 'coin', x, y);
+}
+
 function randomArtifact(s) {
   const held = new Set(s.players[0].artifacts);
   for (const pk of s.pickups) if (pk.kind === 'artifact') held.add(pk.ref);
@@ -501,7 +509,7 @@ function killEnemy(s, e, noLoot) {
     const off = rand(s) * 6.28;
     for (let k = 0; k < 6; k++) enemyShot(s, e, off + k * 1.0472, 1.4);
   }
-  if (e.kind === 'piggy' && !noLoot) drop(s, 'upgrade', e.x, e.y, { ref: pick(s, Object.keys(UPGRADES)) });
+  if (e.kind === 'piggy' && !noLoot) dropUpgrade(s, e.x, e.y);
   if (team.revenge && !def.boss) {               // Artefakt "Zornige Brut"
     const off = rand(s) * 6.28;
     for (let k = 0; k < 4; k++) enemyShot(s, e, off + k * 1.5708, 1.5);
@@ -510,13 +518,14 @@ function killEnemy(s, e, noLoot) {
   const remaining = s.enemies.filter(x => !x.dead).length;
   if (g.length && remaining < g.length) {
     const kind = g.pop();
-    drop(s, kind, e.x, e.y, kind === 'artifact' ? { ref: randomArtifact(s) } : kind === 'upgrade' ? { ref: pick(s, Object.keys(UPGRADES)) } : {});
+    if (kind === 'upgrade') dropUpgrade(s, e.x, e.y);
+    else drop(s, kind, e.x, e.y, kind === 'artifact' ? { ref: randomArtifact(s) } : {});
   }
   if (noLoot || e.summoned) return;
   for (let i = randInt(s, def.coins[0], def.coins[1]); i > 0; i--) drop(s, 'coin', e.x, e.y);
   if (def.boss) {
     s.stats.bosses++;
-    drop(s, 'upgrade', e.x, e.y, { ref: pick(s, Object.keys(UPGRADES)) });
+    dropUpgrade(s, e.x, e.y);
     drop(s, 'artifact', e.x, e.y, { ref: randomArtifact(s) });
     drop(s, 'heart', e.x, e.y); drop(s, 'heart', e.x, e.y);
     return;
