@@ -174,3 +174,22 @@ test('Ebene 2 ist die Küche mit eigenem Boss; Bot-Läufe dort stürzen nicht ab
   }
   assert.ok(bossSeen, 'kein Lauf hat den Küchen-Boss erreicht');
 });
+
+test('Tür: weiter geht es erst, wenn alle lebenden Spieler darin stehen', () => {
+  const s = createGame({ seed: 5, chars: ['polster', 'flitzi', 'brummer'] });
+  s.enemies = []; s.room.left = 0;
+  step(s, []);
+  assert.equal(s.room.cleared, true);
+  const room = s.roomIndex, [a, b, c] = s.players;
+  a.y = 4; step(s, []);
+  assert.equal(s.roomIndex, room);                       // einer allein reicht nicht
+  b.y = 4; step(s, []);
+  assert.equal(s.roomIndex, room);
+  c.alive = false; c.hp = 0; step(s, []);                // Gefallene müssen nicht hin und kommen mit
+  assert.equal(s.roomIndex, room + 1);
+  assert.equal(s.players[2].alive, true);
+  const solo = createGame({ seed: 5, chars: ['polster'] });
+  solo.enemies = []; solo.room.left = 0; step(solo, []);
+  solo.players[0].y = 4; step(solo, []);
+  assert.equal(solo.roomIndex, 1);                       // allein wie bisher
+});

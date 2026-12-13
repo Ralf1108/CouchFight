@@ -240,9 +240,11 @@ function updatePlayer(s, p, raw) {
   }
   p.prevInteract = inp.interact;
 
-  // Durch die offene Tür gelaufen?
-  return s.room.cleared && (p.y < TILE * 0.8 || p.x > W - TILE * 0.8);
+  return atDoor(s, p);
 }
+
+// Steht der Spieler in der offenen Tür? Weiter geht es erst, wenn alle lebenden Spieler dort stehen.
+export const atDoor = (s, p) => p.alive && s.room.cleared && (p.y < TILE * 0.8 || p.x > W - TILE * 0.8);
 
 // Baut die Geschosse eines Schusses. Die Streuung kommt aus dem kleinen Zufallswert seed und nicht aus dem
 // Zufall des Spiels: So genügt im Netz eine kurze Nachricht (Ort, Winkel, seed), und Host und Mitspieler
@@ -1104,8 +1106,9 @@ export function step(s, inputs = []) {
   s.events = [];
   if (s.status !== 'playing') return s;
   s.tick++;
-  let advance = false;
-  for (const p of s.players) if (updatePlayer(s, p, inputs[p.id])) advance = true;
+  let waiting = 0;
+  for (const p of s.players) if (updatePlayer(s, p, inputs[p.id])) waiting++;
+  const advance = waiting > 0 && waiting >= s.players.filter(p => p.alive).length;   // Gefallene kommen so mit
   updateRun(s);
   updateSwarm(s);
   updateTreasure(s);

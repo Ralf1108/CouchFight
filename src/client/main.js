@@ -89,7 +89,7 @@ function startLocal() {
   // ?shop=1: gleich beim Händler, mit Münzen und vor einer Waffe. ?maze=1, ?lava=1 usw.: gleich in den Spezialraum
   const skipTo = type => {
     if (type === 'boss') state.plan = ['combat', type]; else state.plan[1] = type;
-    state.roomIndex = 0; state.enemies = []; state.room.cleared = true; state.room.left = 0; state.players[0].y = 0;
+    state.roomIndex = 0; state.enemies = []; state.room.cleared = true; state.room.left = 0; state.players.forEach(p => { p.y = 0; });
     step(state, []);
   };
   const special = [...SPECIALS, 'boss'].find(t => params.has(t));   // ?boss=1 mit ?floor=3: direkt zum Endgegner
@@ -488,7 +488,7 @@ if (params.has('mp')) {
     if (i < 90) renderer.onEvents(state.events);
   }
   // ?win=1: danach durch die letzte Tür, zeigt den Siegbildschirm
-  if (params.has('win') && state.status === 'playing') { state.room.cleared = true; state.room.next = 'win'; state.players[0].y = 0; step(state, []); }
+  if (params.has('win') && state.status === 'playing') { state.room.cleared = true; state.room.next = 'win'; state.players.forEach(p => { p.y = 0; }); step(state, []); }
 }
 // ?start=2: startet sofort ein lokales Spiel mit so vielen Plätzen, ohne Bot – zeigt die Bereit-Runde
 if (params.has('start') && !demo && !params.has('mp')) {

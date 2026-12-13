@@ -26,8 +26,9 @@ Grafik und Räume sind eigene: Sofakissen-Helden räumen eine Wohnung auf.
    Der allererste Raum eines Laufs ist immer ein Kampfraum.
 3. **Raum.** Gegner erscheinen mit knapp einer Sekunde Vorwarnung (roter Kreis). Die Tür oben in der Mitte
    öffnet sich, wenn kein Gegner mehr lebt (Ausnahmen: siehe Spezialräume). Das Schild auf der
-   Tür zeigt schon vorher, was dahinter liegt. Wer durchläuft, nimmt alle Spieler mit; liegen gebliebene
-   Beute verfällt.
+   Tür zeigt schon vorher, was dahinter liegt. Weiter geht es erst, wenn alle lebenden Spieler in der Tür stehen; bis dahin zeigt ein
+   Hinweis an der Tür, wie viele schon da sind („1/3 an der Tür"). Gefallene müssen nicht hin und kommen mit.
+   Liegen gebliebene Beute verfällt.
    | Schild | Farbe | Dahinter |
    |---|---|---|
    | gekreuzte Schwerter | blau | normaler Kampfraum |

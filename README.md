@@ -50,7 +50,7 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 1. Seite öffnen und beitreten: **Enter** oder Klick, am Gamepad **(A)**, am Handy tippen.
 2. Figur wählen: **A/D** oder Pfeiltasten, Steuerkreuz, oder auf die Karte tippen.
 3. Starten mit **Enter**, **(A)** oder dem Start-Knopf.
-4. Alle Gegner im Raum besiegen, dann durch die Tür. In Spezialräumen gilt, was die Meldung am Anfang sagt.
+4. Alle Gegner im Raum besiegen, dann durch die Tür – zu mehreren erst, wenn alle dort stehen. In Spezialräumen gilt, was die Meldung am Anfang sagt.
 5. Nach drei Räumen kommt der Endgegner. Irgendwo dazwischen wartet der Trödler: Artefakte verkaufen, Waffen
    und Herzen kaufen.
 6. Türschilder: Schwerter = normaler Raum, Stern = Spezialraum, Münze = Händler, Totenkopf = Endgegner.

@@ -1,7 +1,7 @@
 // Darstellung: liest den Spielzustand nur, verändert ihn nie.
 import { FS_PAD } from './input.js';
 import { TILE, COLS, ROWS, W, H, T, GEAR, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, ROOMS_PER_FLOOR, CHARACTERS, THEMES, MAZE, FLICKER, roomClass } from '../sim/data.js';
-import { playerStats, findInteractable, sellValue, priceFor } from '../sim/game.js';
+import { playerStats, findInteractable, sellValue, priceFor, atDoor } from '../sim/game.js';
 import { weaponStats } from '../sim/stats.js';
 import { doorPos, beltDir } from '../sim/level.js';
 import { THEME_GFX, createFurniture } from './furniture.js';
@@ -277,6 +277,12 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     }
     const dp = doorPos(t);
     drawDoorSign(dp.x, dp.y, state.room.next, state.tick, state.room.cleared);
+    const there = state.players.filter(p => atDoor(state, p)).length, alive = state.players.filter(p => p.alive).length;
+    if (there && there < alive) {                           // jemand wartet in der Tür auf die anderen
+      const tx = dp.side ? dp.x - TILE * 4.2 : dp.x, ty = dp.side ? dp.y - TILE * 1.3 : dp.y + TILE * 2.7;
+      ctx.fillStyle = 'rgba(22,18,28,.85)'; rr(tx - 56, ty - 8, 112, 16, 8); ctx.fill();
+      text(`${there}/${alive} an der Tür – alle kommen!`, tx, ty, 8, '#ffe9a8', 'center', 700);
+    }
     if (state.room.type === 'shop') {                       // Teppich
       ctx.fillStyle = 'rgba(120,60,90,.55)'; rr(3.5 * TILE, 3.6 * TILE, 23 * TILE, 9.9 * TILE, 6); ctx.fill();
       ctx.strokeStyle = 'rgba(255,220,160,.5)'; ctx.lineWidth = 1;

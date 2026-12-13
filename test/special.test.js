@@ -12,7 +12,7 @@ import { createFurniture } from '../src/client/furniture.js';
 const maze = (seed, opt) => special('maze', seed, opt);
 function special(type, seed, opt = {}) {
   const s = createGame({ seed, ...opt });
-  s.plan = ['combat', type, 'combat', 'shop', 'boss']; s.roomIndex = 0; s.room.type = 'combat'; s.room.left = 0; s.enemies = []; s.room.cleared = true; s.players[0].y = 0;
+  s.plan = ['combat', type, 'combat', 'shop', 'boss']; s.roomIndex = 0; s.room.type = 'combat'; s.room.left = 0; s.enemies = []; s.room.cleared = true; s.players.forEach(q => { q.y = 0; });
   step(s, []);
   assert.equal(s.room.type, type);
   return s;
@@ -135,7 +135,7 @@ test('Türschild: room.next stimmt mit dem Raum dahinter überein, auch nach dem
   const s = createGame({ seed: 12 });
   for (let k = 0; k < 14; k++) {
     const next = s.room.next;
-    s.enemies = []; s.room.cleared = true; s.room.left = 0; s.players[0].y = 0;
+    s.enemies = []; s.room.cleared = true; s.room.left = 0; s.players.forEach(q => { q.y = 0; });
     step(s, []);
     assert.equal(s.room.type, next);
   }
@@ -200,7 +200,7 @@ import { WEAPONS, TREASURE, ENEMIES } from '../src/sim/data.js';
 test('Schatzkammer: rechtzeitig raus geht, sonst fällt die Tür zu, bis alle Gegner besiegt sind', () => {
   const early = special('treasure', 2);
   assert.ok(early.room.cleared);
-  early.players[0].y = 5; step(early, [{}]);
+  early.players.forEach(q => { q.y = 5; }); step(early, [{}]);
   assert.equal(early.room.type, 'combat');
   const chars = ['polster', 'flitzi'], s = special('treasure', 2, { chars }), host = createHost(s), rep = createReplica({ chars, localPid: 1 });
   host.collect(); rep.apply(host.snapshot());
@@ -233,7 +233,7 @@ test('Kissenschlacht: alle haben dieselbe Waffe und bekommen danach ihre eigene 
   const s = special('pillow', 9, { chars: ['polster', 'flitzi', 'brummer'] });
   assert.equal(new Set(s.players.map(p => p.weapon)).size, 1);
   assert.ok(WEAPONS[s.players[0].weapon].price > 0);
-  s.enemies = []; s.room.cleared = true; s.players[0].y = 0; step(s, []);
+  s.enemies = []; s.room.cleared = true; s.players.forEach(q => { q.y = 0; }); step(s, []);
   assert.deepEqual(s.players.map(p => p.weapon), ['pistol', 'twin', 'shotgun']);
 });
 
@@ -271,7 +271,7 @@ test('Endgegner aller Ebenen bleiben im Raum und wechseln ihre Angriffe', () => 
 
 test('Nach dem letzten Endgegner ist der Lauf gewonnen, Statistik kommt beim Mitspieler an', () => {
   const chars = ['polster', 'flitzi'], s = createGame({ seed: 3, chars, floor: THEMES.length }), host = createHost(s), rep = createReplica({ chars, localPid: 1 });
-  s.roomIndex = s.plan.length - 2; s.enemies = []; s.room.cleared = true; s.players[0].y = 0; step(s, []);
+  s.roomIndex = s.plan.length - 2; s.enemies = []; s.room.cleared = true; s.players.forEach(q => { q.y = 0; }); step(s, []);
   host.collect(); rep.apply(host.snapshot());
   assert.equal(s.room.type, 'boss');
   assert.equal(s.room.next, 'win');
@@ -281,7 +281,7 @@ test('Nach dem letzten Endgegner ist der Lauf gewonnen, Statistik kommt beim Mit
   assert.ok(s.room.cleared);
   assert.equal(s.stats.bosses, 1);
   assert.equal(s.stats.players[1].kills, 1);
-  s.players[0].y = 0; step(s, []); host.collect();
+  s.players.forEach(q => { q.y = 0; }); step(s, []); host.collect();
   assert.equal(s.status, 'won');
   rep.apply(host.snapshot());
   assert.equal(rep.state.status, 'won');

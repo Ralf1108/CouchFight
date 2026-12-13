@@ -131,7 +131,7 @@ Ereignis `use` an die Mitspieler; deren Kopie lässt mit `tickGear` nur die Uhre
 5. Beute: ausrollen, Magnet, automatisches Aufheben.
 6. Tote Objekte entfernen.
 7. Kein Gegner mehr → Raum gilt als geschafft, Tür-Kacheln werden zu `DOOR_OPEN`.
-8. Ist ein Spieler durch die Tür gelaufen → nächster Raum (`enterRoom`), nach dem letzten die nächste Ebene.
+8. Stehen alle lebenden Spieler in der Tür (`atDoor`) → nächster Raum (`enterRoom`), nach dem letzten die nächste Ebene.
 
 ### Kollision
 
