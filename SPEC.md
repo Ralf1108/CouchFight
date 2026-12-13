@@ -364,6 +364,25 @@ Werten der eigenen Waffe gegenüber (grün besser, rot schlechter). Artefakte un
 Ereignisse erscheinen als kurze Meldung. Im Hochformat füllt der Raum die obere Bildschirmhälfte und die
 Kamera folgt dem Spieler; unten liegen die Daumenflächen.
 
+## Lexikon
+
+Der Knopf „Lexikon" im Hauptmenü (Taste L, am Gamepad (X)) öffnet ein Nachschlagewerk mit fünf Seiten:
+
+| Seite | Inhalt |
+|---|---|
+| Waffen | alle 28 mit Wirkung, Schaden, Schüssen je Sekunde, Reichweite und Preis |
+| Skills | 10 Verbesserungen und 17 Artefakte, mit Preis bzw. Verkaufswert |
+| Monster | 8 Gegner mit Leben, Tempo, Fundort und Münzen |
+| Endgegner | die 4 Endgegner mit Angriffen und dem Leben auf ihrer Ebene |
+| Level | 4 Ebenen, Kampfraum, Trödelladen und 9 Spezialräume |
+
+Links neben jedem Eintrag läuft eine kleine Spielszene: Die Waffe schießt auf Staubmäuse, der Gegner jagt eine Figur,
+im Raum spielt ein Bot. Die meisten Skills zeigen zwei Figuren, oben ohne, unten mit der Wirkung; wo es nichts
+vorzuführen gibt (etwa „Wucherzins"), steht ein Sinnbild. Endgegner kämpfen abwechselnd mit viel und mit wenig Leben.
+
+Bedienung: Wischen, Mausrad, Pfeile hoch/runter oder Stick scrollen; links/rechts wechselt die Seite; Esc, der Knopf
+oben links oder (X) geht zurück. Im Online-Raum gibt es den Knopf nicht.
+
 ## Musik
 
 Nur Spezialräume und Endgegner haben Musik, normale Räume und der Laden bleiben ruhig. In Kampfräumen endet sie mit dem

@@ -109,7 +109,7 @@ function openDoor(s) {
   s.room.tiles = s.room.tiles.map(t => (t === T.DOOR ? T.DOOR_OPEN : t));
 }
 
-function spawnEnemy(s, kind, x, y, extra) {
+export function spawnEnemy(s, kind, x, y, extra) {
   const def = ENEMIES[kind];
   const hp = Math.round(def.hp * (1 + 0.35 * (s.floor - 1)));
   const e = {

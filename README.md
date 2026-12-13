@@ -25,6 +25,7 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 - **Eigene Musik** für jeden Spezialraum und jeden Endgegner, live im Browser erzeugt
 - Das Schild auf der Tür verrät, was dahinter wartet: normaler Raum, Spezialraum, Händler oder Endgegner
 - Räume werden zufällig erzeugt, jede Runde ist anders
+- **Lexikon** im Hauptmenü: alle Waffen, Skills, Monster, Endgegner und Räume, jeweils mit kleiner Spielszene
 - Läuft am Rechner und am Handy, hoch wie quer
 
 | Figur wählen | Beim Trödler |
@@ -38,6 +39,8 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 | Endgegner im Badezimmer | Geschafft! |
 |---|---|
 | ![Quietsche-Admiral](docs/screenshots/bad-boss.png) | ![Siegbildschirm](docs/screenshots/sieg.png) |
+
+![Lexikon mit allen Waffen](docs/screenshots/lexikon.png)
 
 ## So geht's los
 
@@ -75,6 +78,7 @@ Für mehrere Spieler an einem Gerät: Jedes weitere Gamepad tritt in der Auswahl
 
 ### Tipps
 
+- Im **Lexikon** (Knopf im Hauptmenü oder Taste **L**) siehst du vorab, was jede Waffe, jedes Artefakt und jeder Gegner tut.
 - Der Sprint macht kurz unverwundbar – damit kommst du durch Kugelkränze.
 - Steht ein Kasten über einem Gegenstand, lies ihn: Dort steht, was ein Artefakt kostet und was es bringt.
 - Schlüssel öffnen Truhen. Meist lohnt es sich, manchmal fliegen Knallmotten heraus.

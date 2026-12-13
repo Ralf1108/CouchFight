@@ -24,6 +24,47 @@
   #quit.ask { width: auto; padding: 0 12px; background: #c8324a; }
   #quit.ask span { display: inline; }
   #quit.ask svg { display: none; }
+  /* Lexikon: liegt über dem Spielfeld, unter den Knöpfen oben rechts */
+  #book { position: fixed; inset: 0; display: flex; flex-direction: column; background: #16121c; color: #e6e0ee; color-scheme: dark;
+          font: 400 15px/1.4 system-ui, "Segoe UI", Roboto, sans-serif; }
+  #book[hidden] { display: none; }
+  #book header { display: flex; align-items: center; gap: 12px; flex: none; min-height: 46px; box-sizing: border-box;
+                 padding: calc(6px + env(safe-area-inset-top)) calc(92px + env(safe-area-inset-right)) 6px calc(12px + env(safe-area-inset-left)); }
+  #book h1 { margin: 0; font-size: 22px; font-weight: 800; color: #ff8a5b; }
+  #book .back { min-height: 36px; padding: 0 14px; border: 1.5px solid rgba(255,255,255,.35); border-radius: 9px; background: rgba(255,255,255,.12);
+                color: #fff; font: 700 15px system-ui, sans-serif; white-space: nowrap; cursor: pointer; }
+  #book main { flex: 1; overflow-y: auto; overscroll-behavior: contain; outline: none; -webkit-overflow-scrolling: touch;
+               padding: 6px calc(12px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left)); }
+  #book main > * { max-width: 1240px; margin-left: auto; margin-right: auto; }
+  #book h2 { margin-top: 20px; margin-bottom: 2px; font-size: 19px; color: #ffe9a8; }
+  #book main > h2:first-child { margin-top: 4px; }
+  #book .intro { margin-top: 2px; margin-bottom: 12px; color: #c9c0d6; }
+  #book .rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 370px), 1fr)); gap: 10px; margin-bottom: 10px; }
+  #book article { display: flex; gap: 12px; align-items: flex-start; padding: 10px; border-radius: 12px; background: rgba(255,255,255,.07); }
+  #book .scene { flex: none; width: 42%; aspect-ratio: 5 / 3; border-radius: 8px; background: #241c2e; cursor: inherit; height: auto; touch-action: auto; }
+  #book .words { flex: 1; min-width: 0; }
+  #book h3 { margin: 0 0 2px; font-size: 16px; line-height: 1.25; color: #fff; overflow-wrap: break-word; hyphens: auto; }
+  #book article p { margin: 0; font-size: 14px; line-height: 1.35; }
+  #book dl { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 7px 0 0; }
+  #book dt { font-size: 11.5px; line-height: 1.2; color: #b3a8c2; }
+  #book dd { margin: 0; font-weight: 700; color: #fff; }
+  #book .tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+  #book .tag { padding: 2px 8px; border-radius: 7px; font-size: 12px; font-weight: 700; background: rgba(143,208,255,.18); color: #b9e0ff; }
+  #book .tag.gold { background: rgba(247,209,84,.18); color: #f7dc7e; }
+  #book .tag.green { background: rgba(155,229,100,.18); color: #b5ee88; }
+  #book .tag.purple { background: rgba(208,139,255,.2); color: #dcb0ff; }
+  #book .tag.red { background: rgba(255,93,115,.2); color: #ffa3b0; }
+  #book .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 12px; max-width: 1100px; }
+  #book .tile { display: flex; gap: 14px; align-items: center; padding: 10px; border: 2px solid rgba(255,255,255,.16); border-radius: 14px;
+                background: rgba(255,255,255,.07); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  @media (max-height: 480px) { #book .tiles { grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); } #book .tile { gap: 10px; } }
+  #book .tile:hover { background: rgba(255,255,255,.13); }
+  #book .tile:focus-visible, #book .back:focus-visible { outline: 3px solid #ff8a5b; outline-offset: 1px; }
+  #book .tile .scene { width: 46%; }
+  #book .tile .words > * { display: block; }
+  #book .tile b { font-size: 20px; font-weight: 800; color: #fff; }
+  #book .tile small { margin-top: 3px; font-size: 13px; color: #b3a8c2; }
+  #book:not([hidden]) ~ #fs:not([hidden]) + #snd { top: calc(6px + env(safe-area-inset-top)); right: calc(46px + env(safe-area-inset-right)); }
   #snd .cut { display: none; }
   #snd.off { color: rgba(255,255,255,.5); }
   #snd.off .cut { display: inline; }
@@ -31,6 +72,7 @@
 </head>
 <body>
 <canvas id="game"></canvas>
+<div id="book" hidden></div>
 <button id="fs" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d=""/></svg></button>
 <button id="snd" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path class="cut" d="M3 3l18 18" stroke="#ff5d73"/></svg></button>
 <button id="quit" type="button" title="Spiel verlassen" aria-label="Spiel verlassen" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4H5v16h9M10 12h11M17 8l4 4-4 4"/></svg><span>Wirklich verlassen?</span></button>

@@ -34,6 +34,8 @@ src/client/           Browser-Seite
   main.js             Auswahl (Geräte, Figuren), feste 60-Hz-Schleife, verbindet Eingabe → Simulation → Darstellung
   input.js            Tastatur/Maus, Gamepads, Touch → neutrale Eingabe und Menü-Aktionen
   render.js           Canvas-Darstellung, Partikel, Anzeige, Meldungen, Auswahl-Ansicht
+  lexikon.js          Lexikon: Inhalte und Spielszenen (ohne DOM)
+  lexikon-view.js     Lexikon: Ansicht als HTML über dem Spielfeld
   audio.js            Töne per WebAudio
   music.js            Musik für Spezialräume und Endgegner: Notentexte, Klänge, Abspielen
   sid.js              Probe, noch nicht im Spiel: Nachbau des C64-Soundchips mit zwei Stücken
@@ -43,6 +45,7 @@ test/net.test.js      Tests des Mehrspielers ohne Relay
 test/weapons.test.js  Wirkungen der Waffen und Verbesserungen, Flug bei Host und Mitspieler gleich
 test/special.test.js  Raumfolge, Türschild, Labyrinth, Lava, Rutschpartie, Mottenalarm, auch beim Mitspieler
 test/music.test.js    Notentexte vollständig, richtiges Stück zum Spielzustand
+test/lexikon.test.js  Lexikon vollständig, jede Szene läuft
 test/sid.test.js      SID-Nachbau: Tonhöhe, Hüllkurve, Stücke vollständig
 server.js             statischer Entwicklungs-Server
 .github/workflows/    Test + Veröffentlichung auf GitHub Pages
@@ -242,7 +245,7 @@ Breitensuche auf dem Kachelraster. Er dient den Tests und dem Demo-Modus, nicht 
 ### Hauptschleife (`main.js`)
 
 `requestAnimationFrame` sammelt die vergangene Zeit und rechnet so viele feste Ticks, wie hineinpassen
-(höchstens 100 ms Rückstand). Gezeichnet wird einmal je Bild. Drei Zustände: `lobby` (Auswahl am Gerät), `online` (Auswahl im Netz-Raum) und `game`.
+(höchstens 100 ms Rückstand). Gezeichnet wird einmal je Bild. Vier Zustände: `lobby` (Auswahl am Gerät), `online` (Auswahl im Netz-Raum), `book` (Lexikon) und `game`.
 `devices[i]` ist das Eingabegerät von `players[i]` und merkt sich die gewählte Figur.
 
 Ein Spiel läuft in einer von drei Rollen: lokal (`step()` mit den Eingaben aller Geräte), als Host (`step()`
@@ -301,6 +304,19 @@ kein Vollbild, bleibt der Knopf versteckt und der Musik-Knopf rückt an seine St
 - **Figuren:** `drawHero` zeichnet eine Figur an beliebiger Stelle; die Auswahl nutzt dieselbe Funktion
   vergrößert.
 - **Auswahl:** `drawLobby` merkt sich die anklickbaren Flächen, `lobbyHit(x, y)` liefert die getroffene.
+
+### Lexikon (`lexikon.js`, `lexikon-view.js`)
+
+- **Inhalte:** `PAGES` baut alle Seiten aus `data.js`. Eine neue Waffe, ein Artefakt oder eine Verbesserung erscheint von
+  selbst; von Hand dazu kommen nur Texte für Gegner, Endgegner und Räume (`MONSTER_TEXT`, `BOSS_TEXT`, `ROOM_TEXT`) und
+  die Szene eines Skills (`SKILL_SCENE`). Fehlt etwas davon, schlägt `test/lexikon.test.js` an.
+- **Szenen:** Eine Szene ist ein echter Spielzustand `s` mit Kameraausschnitt `cam` (immer 5:3) und `tick()`, das
+  `step()` aufruft. `hall()` macht aus einem Raum eine kleine leere Halle, `roomScene()` zeigt einen echten Raum mit Bot.
+- **Zeichnen:** Ein zweiter Renderer (`offscreen`) malt alle Szenen nacheinander auf eine unsichtbare Leinwand
+  (`drawScene`), die Ansicht kopiert das Bild in die Zeile. Partikel gehören zur Szene (`fx`). Gerechnet wird nur, was
+  gerade zu sehen ist, gezeichnet jede Szene in jedem zweiten Bild.
+- **Bedienung:** HTML statt Canvas, damit der Browser das Scrollen übernimmt. `input.js` hält Pfeiltasten vom Browser
+  fern, deshalb scrollt `lexikon-view.js` damit selbst; Enter drückt den markierten Knopf ohne Zutun.
 
 ## Tests
 

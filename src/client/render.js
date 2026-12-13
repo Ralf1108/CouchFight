@@ -40,7 +40,8 @@ const themeName = id => (THEMES.find(t => t.id === id) || THEMES[0]).name;
 const FONT = 'system-ui, "Segoe UI", Roboto, sans-serif';
 const HUD_TOP = 52; // Platz für die Anzeige über dem Raum im Hochformat (CSS-Pixel)
 
-export function createRenderer(canvas) {
+// offscreen: zeichnet nur einzelne Szenen fürs Lexikon (drawScene), ohne Fenstergröße
+export function createRenderer(canvas, { offscreen = false } = {}) {
   const ctx = canvas.getContext('2d');
   const mask = document.createElement('canvas'), mctx = mask.getContext('2d');
   const view = { scale: 1, camX: 0, camY: 0, w: 0, h: 0, dpr: 1, portrait: false };
@@ -57,8 +58,7 @@ export function createRenderer(canvas) {
     // Hochformat: Raum füllt die obere Hälfte, Kamera folgt dem Spieler; unten bleibt Platz für die Daumen
     view.scale = view.portrait ? Math.max(fit, Math.min(1.7, (view.h * 0.52) / H)) : fit;
   }
-  resize();
-  addEventListener('resize', resize);
+  if (!offscreen) { resize(); addEventListener('resize', resize); }
 
   function updateCamera(state, ui) {
     const vw = view.w / view.scale, vh = view.h / view.scale;
@@ -953,6 +953,15 @@ export function createRenderer(canvas) {
     const sx = shake > 0 ? (Math.random() - 0.5) * shake * 0.5 : 0, sy = shake > 0 ? (Math.random() - 0.5) * shake * 0.5 : 0;
     if (shake > 0) shake -= 0.6;
     ctx.setTransform(d * view.scale, 0, 0, d * view.scale, (-view.camX * view.scale + sx) * d, (-view.camY * view.scale + sy) * d);
+    drawWorld(state, ui);
+    ctx.setTransform(d, 0, 0, d, 0, 0);
+    drawHud(state, ui);
+    if (!ui.ready) drawTooltips(state, ui);                   // über der Anzeige, sonst ist er im Querformat verdeckt
+    if (ui.ready) drawReady(state, ui); else drawTouch(ui, state);
+    if (state.status !== 'playing') drawEnd(state, ui);
+  }
+  // Der Raum mit allem darin, in Welt-Einheiten (die Umrechnung ist schon eingestellt)
+  function drawWorld(state, ui) {
     drawTiles(state);
     for (const pr of state.props) drawProp(pr, state.tick);
     for (const hz of state.hazards) drawHazard(hz, state.room.theme);
@@ -962,11 +971,6 @@ export function createRenderer(canvas) {
     drawBullets(state);
     drawParticles();
     drawDarkness(state, ui);
-    ctx.setTransform(d, 0, 0, d, 0, 0);
-    drawHud(state, ui);
-    if (!ui.ready) drawTooltips(state, ui);                   // über der Anzeige, sonst ist er im Querformat verdeckt
-    if (ui.ready) drawReady(state, ui); else drawTouch(ui, state);
-    if (state.status !== 'playing') drawEnd(state, ui);
   }
 
   // Auswahl. main.js gibt vor, was zu sehen ist:
@@ -1051,5 +1055,55 @@ export function createRenderer(canvas) {
     hintLines.forEach((l, i) => text(l, cx, by + bh + s * 1.2 + i * s * 1.1, s * 0.85, 'rgba(255,255,255,.65)', 'center', 500));
   }
 
-  return { view, now, reset, resize, screenToWorld, onEvents, draw, drawLobby, lobbyHit };
+  // ------------------------------------------------------------ Szenen fürs Lexikon
+  // v: { scene: { s, cam, labels, badge }, fx: eigene Partikel der Szene }. Liefert die Leinwand mit dem fertigen Bild.
+  function sceneEvents(v, events) {
+    particles = v.fx; onEvents(events); v.fx = particles; toasts = []; shake = 0;
+  }
+  function drawScene(v, pw, ph, at) {
+    if (canvas.width !== pw || canvas.height !== ph) { canvas.width = mask.width = pw; canvas.height = mask.height = ph; }
+    const { s, cam, labels, badge } = v.scene;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = '#16121c'; ctx.fillRect(0, 0, pw, ph);
+    if (badge) { drawBadge(badge, pw, ph, at / 16); return canvas; }
+    view.dpr = 1; view.w = pw; view.h = ph; view.scale = pw / cam.w; view.camX = cam.x; view.camY = cam.y;
+    ctx.setTransform(view.scale, 0, 0, view.scale, -cam.x * view.scale, -cam.y * view.scale);
+    particles = v.fx;
+    drawWorld(s, {});
+    v.fx = particles;
+    ctx.setTransform(view.scale, 0, 0, view.scale, -cam.x * view.scale, -cam.y * view.scale);
+    for (const l of labels || []) text(l.text, l.x, l.y, 8, '#fff', 'center', 700);
+    return canvas;
+  }
+  // Sinnbild für alles, was sich nicht als Szene zeigen lässt: Zeichen, dazu Text, Pfeil oder durchgestrichen
+  function drawBadge(b, pw, ph, tick) {
+    const k = ph / 60;
+    ctx.setTransform(k, 0, 0, k, pw / 2, ph / 2);
+    const g = ctx.createRadialGradient(0, 0, 4, 0, 0, 52);
+    g.addColorStop(0, '#4a3a5c'); g.addColorStop(1, '#241c2e');
+    ctx.fillStyle = g; ctx.fillRect(-60, -30, 120, 60);
+    const bob = Math.sin(tick / 18) * 1.5, x = b.then ? -32 : b.text ? -15 : 0;
+    const sign = (kind, sx) => {
+      if (kind === 'heart') heart(sx, bob, 11, '#ff5d73', '#7d1f33');
+      else if (kind === 'coin') coin(sx, bob, 10);
+      else if (kind === 'shield') {
+        ctx.fillStyle = '#cfe6ff'; ctx.strokeStyle = '#5f7fa6'; ctx.lineWidth = 1.6; ctx.lineJoin = 'round';
+        ctx.beginPath(); ctx.moveTo(sx, bob - 13); ctx.lineTo(sx + 11, bob - 9); ctx.quadraticCurveTo(sx + 11, bob + 7, sx, bob + 13);
+        ctx.quadraticCurveTo(sx - 11, bob + 7, sx - 11, bob - 9); ctx.closePath(); ctx.fill(); ctx.stroke();
+      } else {
+        ctx.save(); ctx.translate(sx, bob); ctx.scale(1.7, 1.7);
+        drawEnemy({ id: 1, kind: 'crawler', x: 0, y: 0, r: 6, hp: 5, maxHp: 5, spawnT: 0, flash: 0, mode: 'idle', t: 0, dx: 1, dy: 0, phase: tick * 0.12 }, tick, { theme: 'living' });
+        ctx.restore();
+      }
+    };
+    sign(b.icon, x);
+    if (b.text) text(b.text, b.then ? -16 : 4, 1, b.then ? 12 : 20, '#fff', 'left', 800);
+    if (b.then) { text('›', 17, 0, 18, '#ffe9a8', 'center', 800); ctx.save(); ctx.translate(33, 0); ctx.scale(0.8, 0.8); sign(b.then, 0); ctx.restore(); }
+    if (b.cross) {
+      ctx.strokeStyle = '#16121c'; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x - 15, 14); ctx.lineTo(x + 15, -14); ctx.stroke();
+      ctx.strokeStyle = '#ff5d73'; ctx.lineWidth = 3; ctx.stroke();
+    }
+  }
+
+  return { view, now, reset, resize, screenToWorld, onEvents, draw, drawLobby, lobbyHit, drawScene, sceneEvents };
 }

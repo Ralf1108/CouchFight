@@ -1,0 +1,291 @@
+// Lexikon: Inhalte und kleine Spielszenen zu jedem Eintrag. Kein DOM (die Ansicht steht in lexikon-view.js).
+// Die Szenen rechnet die echte Spiellogik: Was im Lexikon zu sehen ist, verhält sich wie im Spiel.
+// Werte kommen aus data.js; nur Beschreibungen, die es dort nicht gibt, stehen hier.
+import { TILE, COLS, W, H, T, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, THEMES, CHARACTERS, MAZE, SWARM, TREASURE, BELT, FLICKER, SHOP_PRICES } from '../sim/data.js';
+import { createGame, step, spawnEnemy } from '../sim/game.js';
+import { weaponStats, playerStats } from '../sim/stats.js';
+import { botInput } from '../sim/bot.js';
+
+const num = v => String(Math.round(v * 10) / 10).replace('.', ',');
+const sec = ticks => num(ticks / 60);
+const CX = W / 2, CY = H / 2;
+
+// ---------------------------------------------------------------- Szenen
+
+// Eine Szene: { s: Spielzustand, cam: { x, y, w, h }, tick(), labels? }. Seitenverhältnis immer 5:3.
+const HALL = { small: [8, 5], big: [12, 7], boss: [16, 9] };   // freie Kacheln; außen herum Wand
+
+function hall(size, { chars = ['polster'], theme = 'living', seed = 7 } = {}) {
+  const [c, r] = HALL[size], s = createGame({ seed, chars });
+  s.room.tiles = s.room.tiles.map((t, i) => {
+    const x = i % COLS, y = Math.floor(i / COLS);
+    if (x >= 15 - c / 2 && x < 15 + c / 2 && y >= 8 - (r - 1) / 2 && y <= 8 + (r - 1) / 2) return T.FLOOR;
+    return t === T.DOOR ? t : T.WALL;
+  });
+  Object.assign(s.room, { theme, type: 'combat', cleared: false, left: Infinity, guaranteed: [] });   // left: der Raum endet nie; keine Beute
+  s.enemies = []; s.pickups = []; s.props = [];
+  for (const p of s.players) { p.x = CX; p.y = CY; p.invuln = 0; }
+  const w = (c + 1) * TILE, h = w * 0.6;
+  return { s, cam: { x: CX - w / 2, y: CY - h / 2, w, h }, half: c * TILE / 2, halfH: r * TILE / 2, theme };
+}
+const heal = s => { for (const p of s.players) p.hp = playerStats(p).maxHp; };
+const add = (s, kind, x, y, extra) => {
+  const e = spawnEnemy(s, kind, x, y, { summoned: true, spawnT: 18, ...extra });
+  if (e.dup) (s.room.doubles ||= {})[e.id & 0xFFFF] = e.dup;
+  return e;
+};
+const nearest = (s, p) => s.enemies.reduce((b, e) => (!b || Math.hypot(e.x - p.x, e.y - p.y) < Math.hypot(b.x - p.x, b.y - p.y) ? e : b), null);
+const aimAt = (s, p) => { const e = nearest(s, p); return e ? Math.atan2(e.y - p.y, e.x - p.x) : 0; };
+// Läuft eine Ellipse um die Mitte, damit Gegner etwas zum Verfolgen haben
+const round = (p, t, rx, ry, pace = 55) => {
+  const x = CX + Math.cos(t / pace) * rx - p.x, y = CY + Math.sin(t / pace) * ry - p.y, l = Math.max(12, Math.hypot(x, y));
+  return { mx: x / l, my: y / l };
+};
+
+const AROUND = ['ring', 'keys', 'dual'];                  // Gegner von beiden Seiten
+const IN_LINE = ['needle', 'boom', 'mega', 'plate', 'flame', 'wave', 'laser'];   // hintereinander, zeigt den Durchschlag
+function weaponScene(id, setup) {
+  const w = WEAPONS[id], far = w.range >= 200 || w.bounce || w.orbit, sc = hall(far ? 'big' : 'small'), { s, half } = sc, p = s.players[0];
+  const around = AROUND.includes(id);
+  p.weapon = id; if (!around) p.x = CX - half + 14;
+  if (setup) setup(p);
+  let wait = 0;
+  sc.tick = () => {
+    heal(s);
+    if (!s.enemies.length && --wait <= 0) {
+      const right = CX + half - 12;
+      if (around) [[-1, -0.5], [1, 0.5], [1, -0.6], [-1, 0.6]].forEach(([a, b]) => add(s, 'crawler', CX + a * (half - 12), CY + b * 30));
+      else if (IN_LINE.includes(id)) for (const k of [0, 1, 2]) add(s, 'crawler', right - k * 17, CY);
+      else for (const k of [-1, 0, 1]) add(s, 'crawler', right - Math.abs(k) * 10, CY + k * 20);
+      wait = 40;
+    }
+    let aim = aimAt(s, p);
+    if (id === 'homing') aim += Math.sin(s.tick / 40) * 0.8;   // absichtlich daneben: die Kugel lenkt selbst
+    if (id === 'bouncer') aim = 0.75;
+    const run = id === 'keys' ? round(p, s.tick * 1.5, half - 34, 32) : {};   // die Schlüssel kreisen weiter außen: hier wird gelaufen
+    step(s, [{ ...run, aim, fire: s.enemies.some(e => e.spawnT <= 0) }]);
+  };
+  return sc;
+}
+
+const GROUP = { crumb: 3, crawler: 2, buzzer: 2 };
+function monsterScene(kind, theme, setup) {
+  const sc = hall(kind === 'spitter' || kind === 'double' ? 'big' : 'small', { theme }), { s, half, halfH } = sc, p = s.players[0];
+  p.x = CX - half + 20;
+  const shoots = kind === 'splitter' || kind === 'double';
+  if (setup) setup(p);
+  let wait = 0;
+  sc.tick = () => {
+    heal(s);
+    if (!s.enemies.length && --wait <= 0) {
+      for (let k = 0; k < (GROUP[kind] || 1); k++)
+        add(s, kind, CX + (p.x < CX ? 1 : -1) * (half - 16), CY + (k - (GROUP[kind] || 1) / 2 + 0.5) * 18, kind === 'double' ? { dup: { pid: 0, char: 'polster', weapon: 'pistol' } } : {});
+      wait = 45;
+    }
+    step(s, [{ ...round(p, s.tick, half - 22, halfH - 14, half / 2), aim: aimAt(s, p), fire: shoots && s.tick % 90 < 60 && s.enemies.some(e => e.spawnT <= 0) }]);
+  };
+  return sc;
+}
+
+function bossScene(kind, theme) {
+  const sc = hall('boss', { theme: theme.id }), { s } = sc, p = s.players[0];
+  p.y = CY + 45;
+  const e = add(s, kind, CX, CY - 30);
+  sc.tick = () => {
+    heal(s);
+    if (s.tick % 1800 === 900) e.hp = Math.round(e.maxHp * 0.45);   // zweite Hälfte: so kämpft er mit weniger als halbem Leben
+    if (s.tick % 1800 === 0) e.hp = e.maxHp;
+    step(s, [{ ...round(p, s.tick, 95, 48), aim: aimAt(s, p) }]);
+  };
+  return sc;
+}
+
+// Vergleich: oben eine Figur ohne, unten dieselbe mit dem Artefakt oder der Verbesserung
+const give = (p, id) => { (ARTIFACTS[id] ? p.artifacts : p.upgrades).push(id); };
+function compareScene(id, what) {
+  const reachTest = { breath: 144, scope: 126 }[id];         // Abstand der Zielscheibe, den nur eine der beiden Figuren schafft
+  const sc = hall(reachTest ? 'big' : 'small', { chars: ['polster', 'polster'] }), { s, half } = sc, dir = [1, 1];
+  if (id === 'scope') for (const p of s.players) p.weapon = 'shotgun';
+  give(s.players[1], id);
+  const left = CX - half + 12, right = CX + half - 12, lane = [CY - 20, CY + 20];
+  s.players.forEach((p, i) => { p.x = left; p.y = lane[i]; });
+  sc.labels = [{ x: CX, y: CY - 35, text: 'ohne' }, { x: CX, y: CY + 5, text: 'mit' }];
+  sc.tick = () => {
+    heal(s);
+    if (what === 'shoot') lane.forEach((y, i) => {          // Zielscheiben: bleiben stehen, damit man den Unterschied sieht
+      if (!s.enemies.some(e => e.lane === i)) add(s, 'crawler', reachTest ? left + reachTest : CX + 34, y, { lane: i, hp: 12, maxHp: 12 });
+    });
+    if (what === 'coins' && s.tick % 60 === 0 && s.pickups.length < 14)
+      for (const y of lane) s.pickups.push({ id: s.nextId++, kind: 'coin', x: CX + ((s.tick / 60 * 37) % 90) - 45, y, vx: 0, vy: 0 });
+    step(s, s.players.map((p, i) => {
+      if (what === 'shoot') return { aim: 0, fire: true };
+      if (p.x > right) dir[i] = -1; else if (p.x < left) dir[i] = 1;
+      return { mx: dir[i], my: Math.max(-1, Math.min(1, (lane[i] - p.y) / 8)), aim: dir[i] > 0 ? 0 : Math.PI, dash: what === 'dash' && s.tick % 80 < 3 };
+    }));
+    for (const e of s.enemies) { e.x = e.hx; e.y = e.hy; }
+  };
+  return sc;
+}
+
+function coinsScene(id) {                                    // Magnetgürtel: Münzen fliegen von weit her
+  const sc = hall('big'), { s } = sc, p = s.players[0];
+  give(p, id);
+  sc.tick = () => {
+    if (s.tick % 40 === 0) { const a = s.tick * 0.7; s.pickups.push({ id: s.nextId++, kind: 'coin', x: CX + Math.cos(a) * 80, y: CY + Math.sin(a) * 42, vx: 0, vy: 0 }); }
+    step(s, [{ ...round(p, s.tick, 34, 16), aim: 0 }]);
+  };
+  return sc;
+}
+
+function ramScene(id) {
+  const sc = monsterScene('crawler', 'living', p => give(p, id)), { s } = sc, p = s.players[0];
+  const tick = sc.tick; let cool = 60;
+  sc.tick = () => {
+    const e = nearest(s, p), d = e ? Math.hypot(e.x - p.x, e.y - p.y) : 999;
+    if (--cool > 0 || d > 40 || e.spawnT > 0) return tick();
+    heal(s); cool = 70;
+    step(s, [{ mx: (e.x - p.x) / d, my: (e.y - p.y) / d, aim: aimAt(s, p), dash: true }]);
+  };
+  return sc;
+}
+
+function pillowScene(id) {
+  const sc = monsterScene('crawler', 'living', p => give(p, id)), { s } = sc, tick = sc.tick;
+  s.players[0].shield = 1;
+  sc.tick = () => { if (s.tick % 240 === 0) s.players[0].shield = 1; tick(); };   // im Spiel lädt er erst im nächsten Raum neu
+  return sc;
+}
+
+// Ein echter Raum, in dem der Test-Bot spielt. Die Kamera folgt ihm, bei overview ist der ganze Raum zu sehen.
+function roomScene(type, floor = 1, overview = false, seed = 11) {
+  const sc = { cam: { x: 0, y: 0, w: 300, h: 180 } };
+  let start = 0;
+  const fresh = () => {
+    const s = createGame({ seed: seed + start++, floor });
+    if (type !== 'combat') {
+      s.plan = ['combat', type, 'combat', 'shop', 'boss'];
+      s.roomIndex = 0; s.room.type = 'combat'; s.room.cleared = true; s.room.left = 0; s.enemies = []; s.players[0].y = 0;
+      step(s, []);
+    }
+    if (type === 'shop') { s.players[0].artifacts = ['lead']; s.players[0].coins = 60; }
+    s.events = [];
+    sc.s = s; sc.index = s.roomIndex;
+  };
+  const follow = () => {
+    const c = sc.cam, p = sc.s.players[0];
+    if (overview) return Object.assign(c, { x: 0, y: (H - W * 0.6) / 2, w: W, h: W * 0.6 });
+    c.x = Math.max(0, Math.min(W - c.w, p.x - c.w / 2)); c.y = Math.max(0, Math.min(H - c.h, p.y - c.h / 2));
+  };
+  sc.tick = () => {
+    heal(sc.s);
+    step(sc.s, [botInput(sc.s, sc.s.players[0])]);
+    if (sc.s.roomIndex !== sc.index || sc.s.status !== 'playing' || sc.s.tick > 2400) fresh();
+    follow();
+  };
+  fresh(); follow();
+  return sc;
+}
+
+// ---------------------------------------------------------------- Inhalte
+
+const starters = id => Object.values(CHARACTERS).filter(c => c.weapon === id).map(c => c.name);
+const POLSTER = { char: 'polster', artifacts: [], upgrades: [] };
+const reach = r => (r < 70 ? 'sehr kurz' : r < 130 ? 'kurz' : r < 220 ? 'mittel' : r < 350 ? 'weit' : 'sehr weit');
+
+function weaponEntry(id) {
+  const w = WEAPONS[id], st = weaponStats(POLSTER, id), start = starters(id);
+  return {
+    id, name: w.name, text: w.how, scene: () => weaponScene(id),
+    facts: [['Schaden', st.count > 1 ? `${st.count} × ${num(st.dmg)}` : num(st.dmg)], ['Schüsse/s', num(st.rate)], ['Reichweite', reach(st.range)]],
+    tags: [...(start.length ? [{ text: 'Startwaffe: ' + start.join(', '), tone: 'blue' }] : []), ...(w.price ? [{ text: w.price + ' Münzen', tone: 'gold' }] : [])],
+  };
+}
+
+const compare = what => id => compareScene(id, what);
+const badge = b => () => ({ badge: b, tick() {} });
+const SKILL_SCENE = {
+  lead: compare('run'), dull: compare('shoot'), bag: compare('coins'), glass: badge({ icon: 'heart', text: '−1' }), shake: compare('shoot'),
+  fog: id => monsterScene('spitter', 'living', p => give(p, id)), slow: compare('shoot'), curse: badge({ icon: 'heart', cross: true }),
+  socks: compare('run'), brood: id => weaponScene('pistol', p => give(p, id)), cramp: compare('dash'),
+  breeze: id => monsterScene('spitter', 'cellar', p => give(p, id)), usury: badge({ icon: 'coin', text: '× 2' }), skin: badge({ icon: 'shield', cross: true }),
+  breath: compare('shoot'), moth: badge({ icon: 'coin', text: '−1' }), lure: badge({ icon: 'enemy', text: '+2' }),
+  swift: compare('run'), sharp: compare('shoot'), heart: badge({ icon: 'heart', text: '+1' }), rapid: compare('shoot'), scope: compare('shoot'),
+  extra: compare('shoot'), leech: badge({ icon: 'enemy', text: '× 15', then: 'heart' }), magnet: coinsScene, pillow: pillowScene, ram: ramScene,
+};
+const skillEntry = (id, def, tag) => ({ id, name: def.name, text: def.desc.replaceAll(' %', '\u00a0%') + '.', scene: () => SKILL_SCENE[id](id), facts: [], tags: [tag] });
+
+const MONSTER_TEXT = {
+  crawler: 'Krabbelt in Schlangenlinien auf dich zu. Einzeln harmlos, im Rudel lästig. Rückwärts laufen und schießen.',
+  buzzer: 'Fliegt über Möbel hinweg und explodiert, sobald sie dich erreicht. Schon ein Treffer oder zwei erledigen sie – lass sie nicht heran.',
+  spitter: 'Hält Abstand und schießt Stacheln auf dich. Nie lange stehen bleiben, hinter Möbeln bist du sicher.',
+  charger: 'Kündigt sich mit einer roten Linie an und rast dann geradeaus. Zur Seite ausweichen und danach zuschlagen.',
+  splitter: 'Langsam und zäh. Besiegst du ihn, zerfällt er in zwei flinke Teigkrümel.',
+  crumb: 'Klein und schnell, dafür hält er kaum etwas aus.',
+  popper: 'Hüpft ruckartig umher und platzt regelmäßig in sechs Körner rundum. Aus der Ferne sind die Lücken größer.',
+  double: 'Eine dunkle Kopie von dir, mit deiner Figur und deiner Waffe. Hält Abstand und sprintet zur Seite, zielt aber nicht ganz genau.',
+};
+const TONE = { home: 'blue', loot: 'gold' };
+const coins = def => `${def.coins[0]}–${def.coins[1]} Münzen`;
+function monsterEntry(id) {
+  const def = ENEMIES[id], home = THEMES.filter(t => t.pool.flat().includes(id));
+  const where = id === 'double' ? 'Spezialraum Doppelgänger' : home.length === THEMES.length ? 'überall' : home.map(t => t.name).join(', ') || 'beim Teigklops';
+  return { id, name: def.name, text: MONSTER_TEXT[id], scene: () => monsterScene(id, home.length ? home[0].id : 'living'),
+    facts: [['Leben', def.hp], ['Tempo', def.speed < 0.7 ? 'langsam' : def.speed < 1.1 ? 'mittel' : 'schnell']], tags: [{ text: where, tone: TONE.home }, { text: coins(def), tone: TONE.loot }] };
+}
+
+const BOSS_TEXT = {
+  boss: 'Schießt Kugelkränze und Dreierschüsse auf dich und ruft Knallmotten zu Hilfe. Such die Lücken im Kranz, die Möbel geben Deckung.',
+  toaster: 'Wechselt zwischen einer drehenden Kugelspirale und Toast-Hagel. Lauf mit der Spirale im Kreis und verlass die markierten Felder, bevor es einschlägt.',
+  duck: 'Springt dorthin, wo du gerade stehst, und spritzt beim Landen Kugeln rundum. Danach schwenkt er einen Wasserstrahl. Bleib in Bewegung.',
+  washer: 'Rast an der roten Linie entlang durch den Raum und prallt von den Wänden ab. Danach schleudert er Kugelarme, erst in die eine, dann in die andere Richtung.',
+};
+const BOSS_RAGE = {
+  boss: 'wird er schneller und schießt dichtere Kränze.', toaster: 'dreht er drei Arme und der Hagel fällt dichter.',
+  duck: 'springt er dreimal und spritzt auch nach hinten.', washer: 'prallt er öfter ab, hat vier Arme und ruft Staubmäuse.',
+};
+const bossEntry = (t, i) => {
+  const def = ENEMIES[t.boss];
+  return { id: t.boss, name: def.name, text: `${BOSS_TEXT[t.boss]} Unter halbem Leben ${BOSS_RAGE[t.boss]}`, scene: () => bossScene(t.boss, t),
+    facts: [['Leben', Math.round(def.hp * (1 + 0.35 * i))]], tags: [{ text: `Ebene ${i + 1}: ${t.name}`, tone: TONE.home }, { text: coins(def), tone: TONE.loot }] };
+};
+
+const THEME_TEXT = {
+  living: 'Hier geht es los: Sofas, Kartons und Staubmäuse, dazu Kakteen und Saugroboter.', kitchen: 'Fliesen, Teig und platzender Mais. Hier fliegt viel durch die Luft.',
+  bath: 'Von allem etwas: schnelle Krümel und Knallmotten zwischen schießenden Gegnern.', cellar: 'Die letzte Ebene mit den zähesten Gegnern. Danach wartet der Sieg.',
+};
+const ROOM_TEXT = {
+  combat: ['Kampfraum', 'Besiege alle Gegner, dann öffnet sich die Tür. Kartons und Mehlsäcke kannst du zerschießen, Truhen brauchen einen Schlüssel.'],
+  shop: ['Trödelladen', `Einmal je Ebene. Der Händler verkauft Waffen, Verbesserungen, Schlüssel (${SHOP_PRICES.key}) und Herzen (${SHOP_PRICES.heart}) und kauft dem Team alle Artefakte ab: Jeder bekommt den vollen Betrag.`],
+  maze: ['Labyrinth', `Im Dunkeln siehst du nur dein Umfeld. Finde den Ausgang auf der rechten Seite. Jeder Gegner bewacht sein Revier und lässt dich in Ruhe, wenn du Abstand hältst. Höchstens ${MAZE.maxHearts} Herzen tauchen unterwegs auf.`],
+  lava: ['Der Boden ist Lava', 'Bleib auf den Inseln und Stegen. Mit dem Sprint kommst du über die Lava, wer darin steht, verliert ein Herz. Der Ausgang rechts ist offen.'],
+  ice: ['Rutschpartie', 'Frisch gewischt: Du rutschst nach, die Gegner nicht. Dafür steht hier immer eine Truhe.'],
+  swarm: ['Mottenalarm', `Halte ${sec(SWARM.time)} Sekunden durch, während immer neue Gegner kommen. Zur Belohnung gibt es ein Artefakt und viele Münzen.`],
+  treasure: ['Schatzkammer', `${sec(TREASURE.time)} Sekunden lang regnet es Münzen. Geh rechtzeitig durch die Tür – sonst fällt sie zu und du sitzt mit Gegnern fest.`],
+  belt: ['Fließband', `Der Boden schiebt dich und die Gegner, jede zweite Bahn andersherum. Alle ${sec(BELT.every)} Sekunden wechselt die Richtung. Im Sprint schiebt dich nichts.`],
+  pillow: ['Kissenschlacht', 'Alle Spieler bekommen für diesen Raum dieselbe zufällige Waffe. Der letzte Gegner lässt sicher ein Artefakt fallen.'],
+  flicker: ['Wackelkontakt', `Alle ${sec(FLICKER.period)} Sekunden geht das Licht aus, dann siehst du nur noch dein Umfeld. Merk dir, wo die Gegner stehen.`],
+  double: ['Doppelgänger', 'Je Spieler eine dunkle Kopie mit seiner Figur und seiner Waffe. Die letzte lässt sicher eine Verbesserung fallen.'],
+};
+const roomEntry = (type, floor) => ({ id: type, name: ROOM_TEXT[type][0], text: ROOM_TEXT[type][1], scene: () => roomScene(type, floor, type === 'shop' || type === 'lava'), facts: [], tags: [] });
+const themeEntry = (t, i) => ({ id: t.id, name: `${i + 1}. ${t.name}`, text: THEME_TEXT[t.id], scene: () => roomScene('combat', i + 1, true, 20 + i), facts: [], tags: [{ text: 'Endgegner: ' + ENEMIES[t.boss].name, tone: 'red' }] });
+
+const of = (data, skip = () => false) => Object.keys(data).filter(id => !skip(data[id]));
+export const PAGES = [
+  { id: 'waffen', name: 'Waffen', sub: 'Womit du schießt', cover: 'rocket', sections: [
+    { intro: 'Du trägst immer eine Waffe. Neue gibt es beim Händler und in Truhen.', entries: of(WEAPONS, w => w.part).map(weaponEntry) }] },
+  { id: 'skills', name: 'Skills', sub: 'Verbesserungen und Artefakte', cover: 'extra', sections: [
+    { title: 'Verbesserungen', intro: 'Helfen dir bis zum Ende des Laufs. Es gibt sie beim Händler, in Truhen und vom Endgegner.',
+      entries: of(UPGRADES).map(id => skillEntry(id, UPGRADES[id], { text: UPGRADES[id].price + ' Münzen', tone: 'green' })) },
+    { title: 'Artefakte', intro: 'Schwächen das ganze Team, solange ihr sie tragt. Beim Händler werden sie zu Geld, und zwar für jeden Spieler.',
+      entries: of(ARTIFACTS).map(id => skillEntry(id, ARTIFACTS[id], { text: 'bringt ' + ARTIFACTS[id].value + ' Münzen', tone: 'purple' })) }] },
+  { id: 'monster', name: 'Monster', sub: 'Wer dir im Weg steht', cover: 'crawler', sections: [
+    { intro: 'Mit jeder Ebene halten alle mehr aus. Die Werte gelten für Ebene 1.', entries: of(ENEMIES, e => e.boss).map(monsterEntry) }] },
+  { id: 'bosse', name: 'Endgegner', sub: 'Am Ende jeder Ebene', cover: 'duck', sections: [
+    { intro: 'Jede Ebene endet mit einem von ihnen. Besiegst du alle vier, hast du gewonnen.', entries: THEMES.map(bossEntry) }] },
+  { id: 'level', name: 'Level', sub: 'Ebenen und Räume', cover: 'lava', sections: [
+    { title: 'Ebenen', intro: 'Jede Ebene hat drei Räume, einen Laden und einen Endgegner. Das Schild über der Tür zeigt, was dahinter wartet.', entries: THEMES.map(themeEntry) },
+    { title: 'Räume', entries: ['combat', 'shop'].map(t => roomEntry(t, 1)) },
+    { title: 'Spezialräume', intro: 'Mindestens einer in jeder Ebene, in einem Lauf nie derselbe zweimal.',
+      entries: ['maze', 'lava', 'ice', 'swarm', 'treasure', 'belt', 'pillow', 'flicker', 'double'].map((t, i) => roomEntry(t, 1 + i % 4)) }] },
+];
+export const entriesOf = page => page.sections.flatMap(s => s.entries);

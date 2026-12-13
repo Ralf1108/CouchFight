@@ -1,5 +1,5 @@
 // Verbindet Eingabe -> Simulation -> Darstellung. Feste 60 Ticks/s, Rendern so oft wie möglich.
-// Drei Zustände: 'lobby' (Auswahl am Gerät), 'online' (Auswahl im Netz-Raum), 'game'.
+// Vier Zustände: 'lobby' (Auswahl am Gerät), 'online' (Auswahl im Netz-Raum), 'book' (Lexikon), 'game'.
 // Ein Spiel läuft lokal (alle Spieler an diesem Gerät), als Host (rechnet das Spiel, andere schicken Eingaben)
 // oder als Mitspieler (zeigt eine Kopie des Zustands, die der Host füttert).
 import { createGame, step, removePlayer, playerStats } from '../sim/game.js';
@@ -13,6 +13,7 @@ import { createInput, initFullscreen } from './input.js';
 import { createRenderer } from './render.js';
 import { createAudio } from './audio.js';
 import { createMusic } from './music.js';
+import { createLexikon } from './lexikon-view.js';
 
 const params = new URLSearchParams(location.search);
 const canvas = document.getElementById('game');
@@ -62,6 +63,8 @@ const net = {
   ready: null,                                           // Bereit-Runde vor dem ersten Raum: { pids: [bereite Plätze], hold, armed, sent }
   info: '', infoAt: 0, infoSent: 0, infoRecv: 0,
 };
+const lexikon = createLexikon(document.getElementById('book'), () => { mode = 'lobby'; });
+function openBook(page, at, ff) { notice = ''; mode = 'book'; lexikon.open(page, at, ff); }
 const keyOf = d => d.type + (d.index ?? '');
 const isHost = () => !!net.me && net.hostPeer === net.me;
 const seedNow = () => (params.has('seed') ? Number(params.get('seed')) : (Date.now() & 0x7fffffff));
@@ -333,6 +336,7 @@ function handleActs() {
     audio.unlock();
     if (mode === 'lobby') lobbyAct(a);
     else if (mode === 'online') onlineAct(a);
+    else if (mode === 'book') lexikon.act(a);
     else gameAct(a);
   }
 }
@@ -340,6 +344,7 @@ function handleActs() {
 function lobbyAct(a) {
   const hit = a.act === 'tap' ? renderer.lobbyHit(a.x, a.y) : null;
   if (a.act === 'online' || (hit && hit.type === 'online')) return goOnline(a.dev);
+  if (a.act === 'book' || (hit && hit.type === 'book')) return openBook();
   if (a.act === 'back') return;
   const slot = devices.findIndex(d => keyOf(d) === keyOf(a.dev));
   if (slot < 0) {
@@ -396,8 +401,8 @@ function lobbyUi() {
     return {
       touch, cards, subtitle: SUBTITLE, status: notice,
       freeHint: touch.enabled ? 'Tippen zum Mitspielen' : 'Enter · Klick · (A)',
-      buttons: [...(devices.length ? [{ id: 'start', label: 'Start', primary: true }] : []), { id: 'online', label: 'Mehrspieler online' }],
-      hint: !devices.length ? (touch.enabled ? 'Zusammen an einem Gerät oder online mit anderen' : 'Zusammen an einem Gerät: Enter, Klick oder (A) am Gamepad · Online: Knopf oder Taste M')
+      buttons: [...(devices.length ? [{ id: 'start', label: 'Start', primary: true }] : []), { id: 'online', label: 'Mehrspieler online' }, { id: 'book', label: 'Lexikon' }],
+      hint: !devices.length ? (touch.enabled ? 'Zusammen an einem Gerät oder online mit anderen' : 'Zusammen an einem Gerät: Enter, Klick oder (A) am Gamepad · Online: Taste M · Lexikon: Taste L')
         : touch.enabled ? 'Auf deine Karte tippen: Figur wechseln'
         : 'A/D oder ◄ ► wechselt die Figur · Enter oder (A) startet · weitere Gamepads: (A)',
     };
@@ -469,6 +474,8 @@ if (params.has('mp')) {
 if (params.has('lobby'))
   for (let i = 0; i < Math.min(MAX_PLAYERS, Number(params.get('lobby')) || 1); i++)
     devices.push(i === 0 ? { type: params.has('touch') ? 'touch' : 'kb', char: CHAR_IDS[0] } : { type: 'pad', index: i - 1, char: CHAR_IDS[i] });
+// ?lexikon=waffen öffnet diese Seite (leer: Übersicht), &at=rocket springt zu einem Eintrag, &ff=300 spult die Szenen vor
+if (params.has('lexikon')) openBook(params.get('lexikon'), params.get('at'), Number(params.get('ff')));
 const autostart = Number(params.get('autostart')) || 0;
 
 // ---------------------------------------------------------------- Schleife
@@ -492,6 +499,7 @@ function advance(now) {
 function frame(now) {
   advance(now);
   if (mode === 'game') renderer.draw(state, gameUi());
+  else if (mode === 'book') lexikon.update(now);
   else renderer.drawLobby(lobbyUi());
   music.update(mode === 'game' ? state : null);
   if (quit.hidden !== (mode !== 'game')) { quit.hidden = mode !== 'game'; askQuit(false); }

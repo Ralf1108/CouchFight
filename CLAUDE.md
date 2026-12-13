@@ -49,6 +49,7 @@ URL-Parameter zum Prüfen:
 | `?win=1` | geht (nach `ff`) durch die letzte Tür und zeigt den Siegbildschirm |
 | `?floor=2` | startet in dieser Ebene (1 Wohnzimmer, 2 Küche, 3 Badezimmer, 4 Keller) |
 | `?char=brummer` | Figur im Demo-Modus (`polster`, `flitzi`, `brummer`, `kraemer`) |
+| `?lexikon=waffen` | öffnet das Lexikon auf dieser Seite (`waffen`, `skills`, `monster`, `bosse`, `level`; leer: Übersicht); `&at=rocket` springt zum Eintrag, `&ff=300` spult die Szenen vor |
 | `?lobby=3` | füllt so viele Plätze der Auswahl vor (nur zum Ansehen) |
 | `?mp=1` | geht sofort in den Mehrspieler-Raum |
 | `?room=test1` | anderer Raumname für den Mehrspieler – bei Tests immer setzen |
@@ -67,10 +68,10 @@ msedge --headless=new --window-size=1280,720 --virtual-time-budget=3000 \
 - Headless-Edge hat eine Mindestfensterbreite von etwa 500 px. Für Handygrößen `shots/frame.html` benutzen
   (lädt das Spiel in einem iframe fester Größe: `?w=390&h=844&u=<url-kodierte Parameter>`).
 - `shots/` ist Arbeitsordner und nicht im Repo. Die Bilder fürs README liegen in `docs/screenshots/`:
-  `auswahl` (`?lobby=4`, 1280×560), `wohnzimmer` (`?demo=1&seed=66&ff=1257`),
+  `auswahl` (`?lobby=4`, 1280×560), `lexikon` (`?lexikon=waffen&ff=100`), `wohnzimmer` (`?demo=1&seed=66&ff=1257`),
   `laden` (`?demo=1&seed=1&char=kraemer&shop=1`), `bad-boss` (`?demo=1&seed=1&floor=3&char=brummer&boss=1&ff=168`),
   `labyrinth` (`?demo=1&seed=10&maze=1&ff=330`), `lava` (`?demo=1&seed=8&lava=1&ff=200`),
-  `sieg` (Testseite `shots/end.html`: vier Bots spielen Seed 481 bis zum Sieg; einfacher geht es mit `?demo=1&ff=2000&win=1`).
+  `sieg` (Testseite `shots/end.html`: vier Bots spielen einen Lauf bis zum Sieg, der Seed dafür ändert sich mit der Spiellogik; einfacher geht es mit `?demo=1&ff=2000&win=1`).
   Ändert sich die Spiellogik, verschieben sich diese Zeitpunkte.
 
 ### Mehrspieler prüfen
@@ -97,7 +98,7 @@ msedge --headless=new --window-size=1280,720 --virtual-time-budget=3000 \
 
 ## Bekannte Grenzen
 
-- Gegner haben nur im Labyrinth eine Wegsuche, sonst nur ein seitliches Ausweichen, wenn sie festhängen.
+- Gegner haben nur in Labyrinth und Lava eine Wegsuche, sonst nur ein seitliches Ausweichen, wenn sie festhängen.
 - Labyrinth und Lava im Handy-Querformat: Die Knöpfe „Sprint" und „Nimm" liegen über dem rechten Rand, also nahe am Ausgang.
 - Die Kamera im Hochformat folgt dem Mittelpunkt aller Spieler; für mehrere Spieler ist das Querformat gedacht.
 - Beute kann unter einem Möbelstück landen, wenn ein fliegender Gegner dort stirbt. Münzen, Herzen und
