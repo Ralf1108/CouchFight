@@ -1,7 +1,7 @@
 // Lexikon: Inhalte und kleine Spielszenen zu jedem Eintrag. Kein DOM (die Ansicht steht in lexikon-view.js).
 // Die Szenen rechnet die echte Spiellogik: Was im Lexikon zu sehen ist, verhält sich wie im Spiel.
 // Werte kommen aus data.js; nur Beschreibungen, die es dort nicht gibt, stehen hier.
-import { TILE, COLS, W, H, T, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, GEAR, FURNITURE, THEMES, altOf, CHARACTERS, MAZE, SWARM, TREASURE, BELT, FLICKER, SHOP_PRICES } from '../sim/data.js';
+import { TILE, COLS, W, H, T, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, GEAR, FURNITURE, THEMES, altOf, CHARACTERS, MAZE, SWARM, TREASURE, BELT, FLICKER, SHOP_PRICES, SPECIALS, PIGGY } from '../sim/data.js';
 import { createGame, step, spawnEnemy } from '../sim/game.js';
 import { weaponStats, playerStats } from '../sim/stats.js';
 import { botInput } from '../sim/bot.js';
@@ -267,12 +267,20 @@ const MONSTER_TEXT = {
   crumb: 'Klein und schnell, dafür hält er kaum etwas aus.',
   popper: 'Hüpft ruckartig umher und platzt regelmäßig in sechs Körner rundum. Aus der Ferne sind die Lücken größer.',
   double: 'Eine dunkle Kopie von dir, mit deiner Figur und deiner Waffe. Hält Abstand und sprintet zur Seite, zielt aber nicht ganz genau.',
+  nest: 'Steht fest und brütet immer neue Knallmotten aus. Lässt sich nicht wegschieben. Zerstöre es zuerst, sonst nimmt der Schwarm kein Ende.',
+  spook: 'Schwebt herum, verblasst und taucht dicht neben dir wieder auf, dann schießt es einen Dreierfächer. Solange es blass ist, berührt es dich nicht.',
+  bubble: 'Treibt langsam auf dich zu. Platzt sie, fliegen sechs Spritzer rundum – also lieber aus der Ferne zerschießen.',
+  shaker: 'Steht fest und streut nach jeder Pause eine drehende Doppelspur aus Pfefferkörnern. Lauf mit der Drehung und greif in der Pause an.',
+  sock: 'Duckt sich kurz und springt dann mit einem Satz auf dich zu. Einen Schritt zur Seite, und sie landet daneben.',
+  pile: 'Langsam und zäh. Wirft Sockenknäuel auf den markierten Kreis und entlässt zwei Stinkesocken, wenn er besiegt ist.',
+  piggy: 'Greift nicht an, sondern flieht vor dir. Bei Treffern fallen Münzen heraus, besiegt lässt es eine Verbesserung fallen. Nach kurzer Zeit blinkt es und türmt.',
 };
 const TONE = { home: 'blue', loot: 'gold' };
 const coins = def => `${def.coins[0]}–${def.coins[1]} Münzen`;
 function monsterEntry(id) {
   const def = ENEMIES[id], home = THEMES.filter(t => t.pool.flat().includes(id));
-  const where = id === 'double' ? 'Spezialraum Doppelgänger' : home.length === THEMES.length ? 'überall' : home.map(t => t.name).join(', ') || 'beim Teigklops';
+  const special = { double: 'double', nest: 'nest', spook: 'haunt', bubble: 'bubble', shaker: 'pepper', sock: 'laundry', pile: 'laundry', piggy: 'piggy' }[id];
+  const where = [special && 'Spezialraum ' + ROOM_TEXT[special][0], home.length === THEMES.length ? 'überall' : home.map(t => t.name).join(', ')].filter(Boolean).join(', ') || 'beim Teigklops';
   return { id, name: def.name, text: MONSTER_TEXT[id], scene: () => monsterScene(id, home.length ? home[0].id : 'living'),
     facts: [['Leben', def.hp], ['Tempo', def.speed < 0.7 ? 'langsam' : def.speed < 1.1 ? 'mittel' : 'schnell']], tags: [{ text: where, tone: TONE.home }, { text: coins(def), tone: TONE.loot }] };
 }
@@ -325,6 +333,12 @@ const ROOM_TEXT = {
   pillow: ['Kissenschlacht', 'Alle Spieler bekommen für diesen Raum dieselbe zufällige Waffe. Der letzte Gegner lässt sicher ein Artefakt fallen.'],
   flicker: ['Wackelkontakt', `Alle ${sec(FLICKER.period)} Sekunden geht das Licht aus, dann siehst du nur noch dein Umfeld. Merk dir, wo die Gegner stehen.`],
   double: ['Doppelgänger', 'Je Spieler eine dunkle Kopie mit seiner Figur und seiner Waffe. Die letzte lässt sicher eine Verbesserung fallen.'],
+  nest: ['Mottennester', 'Drei oder vier Nester brüten laufend Knallmotten aus. Erst wenn alle Nester zerstört sind, hört der Nachschub auf. Am Ende gibt es sicher ein Artefakt.'],
+  haunt: ['Geisterstunde', 'Ein Raum voller Staubgespenster, die verblassen und neben dir wieder auftauchen. Bleib in Bewegung. Am Ende gibt es sicher ein Artefakt.'],
+  bubble: ['Schaumparty', 'Viele Seifenblasen treiben auf dich zu, und jede platzt in sechs Spritzer. Zerschieß sie, solange sie weit weg sind. Am Ende gibt es sicher eine Verbesserung.'],
+  pepper: ['Pfefferregen', 'Pfefferstreuer stehen fest im Raum und streuen drehende Kugelspuren. Nutze die Pausen und die Möbel als Deckung. Am Ende gibt es sicher eine Verbesserung.'],
+  laundry: ['Waschtag', 'Wäscheberge werfen Sockenknäuel, Stinkesocken springen dich an. Aus jedem besiegten Wäscheberg hüpfen zwei weitere Socken. Am Ende gibt es sicher ein Artefakt.'],
+  piggy: ['Schweinejagd', `Ein Sparschwein flieht vor dir. Jeder Treffer schüttelt Münzen heraus, besiegt lässt es eine Verbesserung fallen. Nach ${sec(PIGGY.time)} Sekunden türmt es. Der Raum ist geschafft, wenn die übrigen Gegner besiegt sind.`],
 };
 const roomEntry = (type, floor) => ({ id: type, name: ROOM_TEXT[type][0], text: ROOM_TEXT[type][1], scene: () => roomScene(type, floor, type === 'shop' || type === 'lava' ? 'all' : 'follow'), facts: [], tags: [] });
 const BY_FLOOR = [...THEMES].sort((a, b) => a.floor - b.floor || a.alt - b.alt);
@@ -356,6 +370,6 @@ export const PAGES = [
     { title: 'Möbel zum Benutzen', intro: 'Was leuchtet, kannst du benutzen: hingehen und „Benutzen“ drücken (E, am Gamepad X). Mitspieler werden dabei nie verletzt.', entries: of(GEAR, g => g === GEAR.loveseat).map(gearEntry) },
     { title: 'Räume', entries: ['combat', 'shop'].map(t => roomEntry(t, 1)) },
     { title: 'Spezialräume', intro: 'Mindestens einer in jeder Ebene, in einem Lauf nie derselbe zweimal.',
-      entries: ['maze', 'lava', 'ice', 'swarm', 'treasure', 'belt', 'pillow', 'flicker', 'double'].map((t, i) => roomEntry(t, 1 + i % 4)) }] },
+      entries: SPECIALS.map((t, i) => roomEntry(t, 1 + i % 4)) }] },
 ];
 export const entriesOf = page => page.sections.flatMap(s => s.entries);

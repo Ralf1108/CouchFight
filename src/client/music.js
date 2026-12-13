@@ -98,6 +98,53 @@ export const TRACKS = {
     ],
     drums: 'b . . t . t . . . . t . b . t t | b . . t . t . . . t t . a . . .' },
 
+  // Mottennester: es summt und brummt
+  nest: { bpm: 132, bar: 16, vol: 1.1,
+    voices: [
+      { i: 'bass', v: 0.45, n: bars('A2 . A2 . . . A2 . C3 . C3 . . . E3 .', 'F2 . F2 . . . F2 . E2 . E2 . . . G#2 .') },
+      { i: 'kazoo', v: 0.16, n: bars('E5 . . E5 . D5 . C5 . . A4 . . . . .', 'F5 . . F5 . E5 . D5 . . B4 . . . G#4 .') },
+    ],
+    drums: 'k . t t s . t t k . t t s . t t' },
+
+  // Geisterstunde: langsamer Spuk im Dreiertakt
+  haunt: { bpm: 84, bar: 12, vol: 1.3,
+    voices: [
+      { i: 'organ', v: 0.16, n: bars('D3+F3+A3 - - - - - . . . . . .', 'C#3+E3+A3 - - - - - . . . . . .') },
+      { i: 'theremin', v: 0.17, n: bars('A4 - - D5 - - F5 - - E5 - -', 'C#5 - - - - - A4 - - . . .', 'Bb4 - - D5 - - G5 - - F5 - -', 'E5 - - - - - C#5 - - . . .') },
+    ],
+    drums: 'b . . t . . t . . t . .' },
+
+  // Schaumparty: es blubbert und perlt
+  bubble: { bpm: 120, bar: 16, swing: 0.2, vol: 1.2,
+    voices: [
+      { i: 'pluck', v: 0.42, n: bars('C3 . . . G3 . . . E3 . . . G3 . . .', 'F3 . . . C4 . . . A3 . . . C4 . . .', 'G3 . . . D4 . . . B3 . . . D4 . . .', 'C3 . . . G3 . . . C4 . . . . . . .') },
+      { i: 'bell', v: 0.22, n: bars('E5 . G5 . . . C6 . . . G5 . E5 . . .', 'F5 . A5 . . . C6 . . . A5 . F5 . . .', 'D5 . G5 . . . B5 . . . G5 . D5 . . .', 'E5 . . . G5 . . . C6 - - - . . . .') },
+    ],
+    drums: 'h . . h . . h . h . . h . . h .' },
+
+  // Pfefferregen: scharf und schnell
+  pepper: { bpm: 150, bar: 16, vol: 1,
+    voices: [
+      { i: 'bass', v: 0.48, n: bars('D2 . D2 D3 . D2 . D3 D2 . D2 D3 . D2 F2 A2', 'Bb1 . Bb1 Bb2 . Bb1 . Bb2 A1 . A1 A2 . A1 C#2 E2') },
+      { i: 'brass', v: 0.17, n: bars('D5 . . F5 . . A5 . G5 . F5 . E5 . . .', 'D5 . . F5 . . Bb5 . A5 - - . C#5 . E5 .') },
+    ],
+    drums: 'k . h h s . h k . k h h s . h s' },
+
+  // Waschtag: gemütliches Schleudern
+  laundry: { bpm: 108, bar: 16, swing: 0.22, vol: 1.2,
+    voices: [
+      { i: 'tuba', v: 0.45, n: bars('F2 - . . C3 - . . F2 - . . C3 - . .', 'Bb2 - . . F2 - . . C3 - . . E2 - . .') },
+      { i: 'reed', v: 0.22, n: bars('A4 . C5 . F5 - . . E5 . D5 . C5 - . .', 'D5 . F5 . Bb5 - . . G5 . E5 . C5 - . .') },
+    ],
+    drums: 'k . . h s . . h k . h . s . h .' },
+
+  // Schweinejagd: Hetzjagd mit klimpernden Münzen
+  piggy: { bpm: 160, bar: 16, vol: 1.05,
+    voices: [
+      { i: 'bass', v: 0.45, n: bars('G2 . D3 . G2 . D3 . C3 . G3 . C3 . G3 .', 'D3 . A3 . D3 . A3 . G2 . D3 . B2 . D3 .') },
+      { i: 'marimba', v: 0.3, n: bars('B4 D5 G5 . D5 . B4 . C5 E5 G5 . E5 . C5 .', 'A4 D5 F#5 . D5 . A4 . B4 D5 G5 - - . . .') },
+    ],
+    drums: 'k . h . s . h . k k h . s . h h' },
   // Doppelgänger: Duell zur Mittagsstunde, jede Phrase bekommt eine dunkle Antwort
   double: { bpm: 112, bar: 16, swing: 0.16, vol: 1.15,
     voices: [

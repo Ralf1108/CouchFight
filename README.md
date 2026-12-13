@@ -21,8 +21,8 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 - **4 Ebenen, 8 Themen, 8 Endgegner:** Jede Ebene zeigt eines von zwei Themen, also Wohnzimmer oder Kinderzimmer,
   Küche oder Garten, Badezimmer oder Dachboden, Keller oder Garage. Jedes hat eigene Möbel und einen eigenen Endgegner,
   vom Wollmaus-König bis zu Magnet-Magnus – am Ende wartet der Siegbildschirm mit Statistik
-- **9 Spezialräume**: dunkles Labyrinth, Der Boden ist Lava, Rutschpartie, Mottenalarm, Schatzkammer, Fließband,
-  Kissenschlacht, Wackelkontakt und Doppelgänger
+- **15 Spezialräume**: dunkles Labyrinth, Der Boden ist Lava, Rutschpartie, Mottenalarm, Schatzkammer, Fließband,
+  Kissenschlacht, Wackelkontakt, Doppelgänger, Mottennester, Geisterstunde, Schaumparty, Pfefferregen, Waschtag und Schweinejagd
 - **Eigene Musik** für jeden Spezialraum und jeden Endgegner, live im Browser erzeugt
 - Das Schild auf der Tür verrät, was dahinter wartet: normaler Raum, Spezialraum, Händler oder Endgegner
 - Räume werden zufällig erzeugt, jede Runde ist anders

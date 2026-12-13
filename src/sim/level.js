@@ -323,6 +323,28 @@ export function generateRoom(s) {
   }
   if (type === 'pillow') room.weapon = pick(s, Object.keys(WEAPONS).filter(id => WEAPONS[id].price > 0));
 
+  // Spezialräume mit eigenen Gegnern: feste Besetzung, dazu ein paar leichte aus dem Thema
+  const cast = {
+    nest:    [['nest', s.floor > 2 ? 4 : 3], [null, 2]],
+    haunt:   [['spook', 5 + s.floor]],
+    bubble:  [['bubble', 8 + s.floor * 2]],
+    pepper:  [['shaker', s.floor > 2 ? 4 : 3], [null, 3]],
+    laundry: [['pile', s.floor > 2 ? 3 : 2], ['sock', 3 + s.floor]],
+    piggy:   [[null, 3 + s.floor]],
+  }[type];
+  if (cast) {
+    const extra = teamStats(s).extraEnemies;
+    if (type === 'piggy') room.enemies.push({ kind: 'piggy', x: W / 2, y: 4.5 * TILE });
+    cast.forEach(([kind, n], k) => {
+      for (let i = n + (k === cast.length - 1 ? extra : 0); i > 0 && spots.length; i--) {
+        const p = takeSpot(s, spots);
+        room.enemies.push({ kind: kind || pick(s, theme.pool[0]), x: p.x, y: p.y });
+      }
+    });
+    room.guaranteed = type === 'piggy' ? ['key'] : type === 'pepper' || type === 'bubble' ? ['upgrade'] : ['artifact'];
+    return room;
+  }
+
   const nth = roomNumber(s.plan, s.roomIndex), depth = [0, 1, 3][nth - 1] ?? 3;
   const first = s.floor === 1 ? s.plan.slice(0, s.roomIndex).filter(t => t === 'combat').length : -1;   // wievielter Kampfraum des Laufs
   // Gegnerauswahl des Themas: leichte sofort, die mittleren ab Raum 2, die schweren in Raum 3

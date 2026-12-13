@@ -372,6 +372,24 @@ Je Spieler eine dunkle Kopie mit seiner Figur und seiner Waffe (26 Leben). Sie h
 schießt das Muster der Waffe mit langsameren Kugeln, aber nicht ganz genau. Sonderwirkungen der Waffe hat sie nicht.
 Zu mehreren schießen die Kopien seltener. Die letzte lässt sicher eine Verbesserung fallen.
 
+### Räume mit eigenen Gegnern
+
+Sechs Spezialräume haben eine feste Besetzung aus Gegnern, die es sonst kaum gibt. Geschafft sind sie wie ein Kampfraum,
+wenn kein Gegner mehr lebt. Die Zahlen gelten für Ebene 1 und 2, in Klammern ab Ebene 3.
+
+| Raum | Besetzung | sicher am Ende |
+|---|---|---|
+| Mottennester | 3 (4) Mottennester, dazu 2 leichte Gegner des Themas | Artefakt |
+| Geisterstunde | 5 Staubgespenster plus eines je Ebene | Artefakt |
+| Schaumparty | 8 Seifenblasen plus zwei je Ebene | Verbesserung |
+| Pfefferregen | 3 (4) Pfefferstreuer, dazu 3 leichte Gegner des Themas | Verbesserung |
+| Waschtag | 2 (3) Wäscheberge, dazu 3 Stinkesocken plus eine je Ebene | Artefakt |
+| Schweinejagd | ein Sparschwein, dazu 3 leichte Gegner plus einer je Ebene | Schlüssel |
+
+**Schweinejagd:** Das Sparschwein greift nicht an und flieht. Über sein Leben verteilt verliert es 10 Münzen, besiegt lässt es
+8 bis 10 Münzen und eine Verbesserung fallen. Nach 25 Sekunden türmt es, die letzten 5 Sekunden blinkt es. Der Raum ist
+geschafft, sobald die übrigen Gegner besiegt sind und das Schwein besiegt oder weg ist.
+
 ### Labyrinth
 
 Ziel ist nicht, alle Gegner zu besiegen, sondern
@@ -407,6 +425,15 @@ durchzukommen: Start ist links, der Ausgang liegt in der rechten Wand.
 | Teigkrümel | 2 | klein und flink, läuft in Schlangenlinien |
 | Teigklops | 8 | langsam; zerfällt beim Tod in zwei Teigkrümel |
 | Popcornmais | 6 | hüpft ruckartig, platzt alle 1,8–2,7 s in sechs Körner rundum |
+| Mottennest | 16 | steht fest, lässt sich nicht wegschieben; brütet alle 2,8 s eine Knallmotte aus (je Ebene etwas schneller), solange höchstens 6 fliegen |
+| Staubgespenst | 6 | schwebt; verblasst alle 1,8–2,8 s, huscht in einer Dreiviertelsekunde neben einen Spieler und schießt einen Dreierfächer. Blass berührt es niemanden |
+| Seifenblase | 4 | treibt langsam heran; platzt beim Tod in sechs Spritzer rundum |
+| Pfefferstreuer | 14 | steht fest; streut 1,6 s lang eine drehende Doppelspur, danach knapp 2 s Pause |
+| Stinkesocke | 5 | duckt sich eine Drittelsekunde und springt dann geradeaus auf den Spieler zu |
+| Wäscheberg | 22 | langsam; wirft alle 2–2,7 s ein Sockenknäuel auf einen markierten Kreis; entlässt beim Tod zwei Stinkesocken |
+| Sparschwein | 40 | flieht schnell vor dem nächsten Spieler; siehe Schweinejagd |
+
+Drei davon kommen auch in normalen Räumen vor: Stinkesocken im Kinderzimmer, Seifenblasen im Garten, Staubgespenster auf dem Dachboden.
 
 **Wollmaus-König** (Boss Wohnzimmer, 140 Leben): Kugelkranz mit 12 Schüssen, Dreierschuss auf den Spieler,
 ruft Knallmotten. Unter halbem Leben schneller und 16 Schüsse.
@@ -479,7 +506,7 @@ Der Knopf „Lexikon" im Hauptmenü (Taste L, am Gamepad (X)) öffnet ein Nachsc
 | Skills | 14 Verbesserungen und 21 Artefakte, mit Preis bzw. Verkaufswert |
 | Monster | 8 Gegner mit Leben, Tempo, Fundort und Münzen |
 | Endgegner | die 8 Endgegner mit Angriffen und dem Leben auf ihrer Ebene |
-| Level | 8 Themen für die 4 Ebenen, 23 Möbel zum Benutzen, Kampfraum, Trödelladen und 9 Spezialräume |
+| Level | 8 Themen für die 4 Ebenen, 23 Möbel zum Benutzen, Kampfraum, Trödelladen und 15 Spezialräume |
 
 Links neben jedem Eintrag läuft eine kleine Spielszene: Die Waffe schießt auf Staubmäuse, der Gegner jagt eine Figur,
 im Raum spielt ein Bot. Die meisten Skills zeigen zwei Figuren, oben ohne, unten mit der Wirkung; wo es nichts
@@ -504,6 +531,12 @@ letzten Gegner, in Labyrinth und Lava läuft sie bis zum Ausgang.
 | Kissenschlacht | alberne Blaskapelle mit Kazoo |
 | Wackelkontakt | Gruselmusik, klingt dumpf, solange das Licht aus ist |
 | Doppelgänger | Western-Duell mit Pfeifen |
+| Mottennester | summendes Brummen mit Kazoo |
+| Geisterstunde | langsamer Spuk im Dreiertakt |
+| Schaumparty | perlende Glöckchen |
+| Pfefferregen | scharfe, schnelle Bläser |
+| Waschtag | gemütliche Tuba mit Schwung |
+| Schweinejagd | Hetzjagd mit Marimba |
 | Wollmaus-König | schwerer, bedrohlicher Marsch |
 | Toaster-Tyrann | harte Maschinenmusik |
 | Quietsche-Admiral | Seemannslied bei Sturm, mit Quietschen |

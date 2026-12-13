@@ -2,7 +2,7 @@
 //   createGame({seed, players})  -> state (reines JSON, serialisierbar)
 //   step(state, inputs)          -> ein fester Tick (1/60 s); inputs[i] gehört zu players[i]
 // state.events enthält die Ereignisse des letzten Ticks (für Partikel, Ton, Meldungen).
-import { TILE, COLS, ROWS, W, H, T, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, CHARACTERS, MAZE, SWARM, TREASURE, BELT, isRun, themeFor, FLOORS, GEAR, MAGNET } from './data.js';
+import { TILE, COLS, ROWS, W, H, T, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, CHARACTERS, MAZE, SWARM, TREASURE, BELT, isRun, themeFor, FLOORS, GEAR, MAGNET, PIGGY, NEST } from './data.js';
 import { findGear, gearSpot, startGear, tickGear } from './gear.js';
 import { playerStats, sellValue, priceFor, teamStats } from './stats.js';
 import { rand, randInt, pick } from './rng.js';
@@ -466,7 +466,7 @@ function randomArtifact(s) {
 
 // Rückstoß: klingt in updateEnemies() über ein paar Ticks aus. Bosse stehen fest.
 function pushEnemy(e, dx, dy, k) {
-  if (ENEMIES[e.kind].boss) return;
+  if (ENEMIES[e.kind].boss || ENEMIES[e.kind].fixed) return;
   e.kx = (e.kx || 0) + dx * k; e.ky = (e.ky || 0) + dy * k;
 }
 
@@ -495,6 +495,13 @@ function killEnemy(s, e, noLoot) {
   const def = ENEMIES[e.kind], team = teamStats(s);
   if (e.kind === 'splitter')                     // Teigklops zerfällt in zwei Krümel
     for (const o of [-6, 6]) spawnEnemy(s, 'crumb', e.x + o, e.y, { spawnT: 12 });
+  if (e.kind === 'pile')                         // im Wäscheberg stecken zwei Socken
+    for (const o of [-7, 7]) spawnEnemy(s, 'sock', e.x + o, e.y, { spawnT: 14 });
+  if (e.kind === 'bubble') {                     // Seifenblase platzt in sechs Spritzer
+    const off = rand(s) * 6.28;
+    for (let k = 0; k < 6; k++) enemyShot(s, e, off + k * 1.0472, 1.4);
+  }
+  if (e.kind === 'piggy' && !noLoot) drop(s, 'upgrade', e.x, e.y, { ref: pick(s, Object.keys(UPGRADES)) });
   if (team.revenge && !def.boss) {               // Artefakt "Zornige Brut"
     const off = rand(s) * 6.28;
     for (let k = 0; k < 4; k++) enemyShot(s, e, off + k * 1.5708, 1.5);
@@ -746,6 +753,80 @@ function updateEnemies(s) {
       const wob = Math.sin(e.phase * 1.7) * 0.9;
       moveCircle(s, e, (dx - dy * wob) * sp, (dy + dx * wob) * sp, fly);
       if (d < e.r + tg.r + 3) { explode(s, e.x, e.y, 18, 1, 'e'); killEnemy(s, e, true); continue; }
+    } else if (e.kind === 'nest') {                      // steht fest und brütet Knallmotten aus, bis es zerstört ist
+      if (--e.cd <= 0) {
+        const n = s.players.filter(p => p.alive).length;
+        e.cd = Math.max(90, NEST.every - (s.floor - 1) * 15);
+        if (s.enemies.filter(x => !x.dead && x.kind === 'buzzer').length < NEST.max + (n - 1) * 2) {
+          const a = rand(s) * 6.28;
+          spawnEnemy(s, 'buzzer', e.x + Math.cos(a) * 12, e.y + Math.sin(a) * 12, { summoned: true, spawnT: 20 });
+          e.mode = 'wind'; e.t = 14;                       // wackelt kurz
+        }
+      }
+      if (e.mode === 'wind' && --e.t <= 0) e.mode = 'idle';
+    } else if (e.kind === 'spook') {                     // verblasst, huscht neben einen Spieler und schießt einen Fächer
+      if (e.mode === 'leap') {
+        e.x += e.lx; e.y += e.ly;
+        if (--e.t <= 0) {
+          const a = Math.atan2(tg.y - e.y, tg.x - e.x);
+          for (const o of [-0.3, 0, 0.3]) enemyShot(s, e, a + o, 1.6);
+          s.events.push({ t: 'eshot', x: e.x, y: e.y });
+          e.mode = 'idle'; e.cd = randInt(s, 110, 170);
+        }
+      } else {
+        const wob = Math.sin(e.phase * 0.8) * 0.8;
+        moveCircle(s, e, (dx * 0.5 - dy * wob) * sp, (dy * 0.5 + dx * wob) * sp, fly);
+        if (--e.cd <= 0) {
+          const a = rand(s) * 6.28;
+          const tx = Math.max(TILE * 2, Math.min(W - TILE * 2, tg.x + Math.cos(a) * 58)), ty = Math.max(TILE * 2.5, Math.min(H - TILE * 2, tg.y + Math.sin(a) * 58));
+          e.mode = 'leap'; e.t = 46; e.lx = (tx - e.x) / 46; e.ly = (ty - e.y) / 46;
+        }
+      }
+    } else if (e.kind === 'bubble') {                    // treibt gemächlich heran
+      const wob = Math.sin(e.phase * 0.5) * 1.1;
+      moveCircle(s, e, (dx - dy * wob) * sp, (dy + dx * wob) * sp, fly);
+    } else if (e.kind === 'shaker') {                    // steht fest: Pause, dann eine drehende Doppelspur
+      e.t--;
+      if (e.mode === 'idle') { e.mode = 'rest'; e.t = randInt(s, 30, 110); e.ang = rand(s) * 6.28; }
+      if (e.mode === 'rest') { if (e.t <= 0) { e.mode = 'spiral'; e.t = 96; e.n = rand(s) < 0.5 ? 1 : -1; } }
+      else {
+        if (e.t % 8 === 0) {
+          for (const o of [0, Math.PI]) enemyShot(s, e, e.ang + o, 1.45);
+          e.ang += 0.34 * e.n;
+          if (e.t % 24 === 0) s.events.push({ t: 'eshot', x: e.x, y: e.y });
+        }
+        if (e.t <= 0) { e.mode = 'rest'; e.t = Math.max(60, 110 - (s.floor - 1) * 12); }
+      }
+    } else if (e.kind === 'sock') {                      // hüpft: ducken, dann ein Satz auf den Spieler zu
+      if (e.mode === 'idle') {
+        chase(s, e, dx, dy, sp);
+        if (--e.cd <= 0 && d < 150) { e.mode = 'wind'; e.t = 20; }
+      } else if (e.mode === 'wind') {
+        e.dx = dx; e.dy = dy;
+        if (--e.t <= 0) { e.mode = 'charge'; e.t = 18; }
+      } else {
+        const hit = moveCircle(s, e, e.dx * 2.6 * slow, e.dy * 2.6 * slow, fly);
+        if (--e.t <= 0 || hit) { e.mode = 'idle'; e.cd = randInt(s, 35, 60); }
+      }
+    } else if (e.kind === 'pile') {                      // schleppt sich heran und wirft Sockenknäuel
+      chase(s, e, dx, dy, sp);
+      if (e.mode === 'mortar' && --e.t <= 0) e.mode = 'idle';
+      if (--e.cd2 <= 0 && d < 220) {
+        e.cd2 = randInt(s, 120, 160); e.mode = 'mortar'; e.t = 16;
+        s.hazards.push({ id: s.nextId++, x: tg.x, y: tg.y, r: 16, t: 60, max: 60 });
+        s.events.push({ t: 'eshot', x: e.x, y: e.y });
+      }
+    } else if (e.kind === 'piggy') {                     // flieht, verliert bei Treffern Münzen und türmt nach einer Weile
+      e.life = (e.life ?? PIGGY.time) - 1;
+      const lost = Math.floor((1 - e.hp / e.maxHp) * PIGGY.coins);
+      while (e.n < lost) { e.n++; drop(s, 'coin', e.x, e.y); }
+      if (e.life <= 0) { e.dead = true; s.events.push({ t: 'die', kind: e.kind, x: e.x, y: e.y }); continue; }
+      e.mode = e.life < PIGGY.hurry ? 'rest' : 'idle';     // blinkt, bevor es weg ist
+      const cx = W / 2 - e.x, cy = H / 2 - e.y, cl = Math.hypot(cx, cy) || 1, edge = Math.min(1, cl / 120);
+      let fx = -dx + (-dy * e.strafe) * 0.7 + (cx / cl) * edge * 0.9, fy = -dy + (dx * e.strafe) * 0.7 + (cy / cl) * edge * 0.9;
+      const fl = Math.hypot(fx, fy) || 1, run = d < 130 ? sp : sp * 0.35;
+      e.dx = fx / fl; e.dy = fy / fl;
+      if (moveCircle(s, e, e.dx * run, e.dy * run, fly) && --e.cd <= 0) { e.strafe = -e.strafe; e.cd = 25; }
     } else if (e.kind === 'spitter') {
       let fx = 0, fy = 0;
       if (d > 120) { chase(s, e, dx, dy, sp); }
@@ -1058,9 +1139,11 @@ function updateEnemies(s) {
       if (b.dead || b.spawnT > 0) continue;
       const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy), min = a.r + b.r;
       if (d >= min || d < 0.001) continue;
-      const push = (min - d) / 2, ux = dx / d, uy = dy / d;
-      moveCircle(s, a, -ux * push, -uy * push, !!ENEMIES[a.kind].flying);
-      moveCircle(s, b, ux * push, uy * push, !!ENEMIES[b.kind].flying);
+      const fa = ENEMIES[a.kind].fixed, fb = ENEMIES[b.kind].fixed;   // wer fest steht, weicht nicht: der andere geht den ganzen Weg
+      if (fa && fb) continue;
+      const push = (min - d) / (fa || fb ? 1 : 2), ux = dx / d, uy = dy / d;
+      if (!fa) moveCircle(s, a, -ux * push, -uy * push, !!ENEMIES[a.kind].flying);
+      if (!fb) moveCircle(s, b, ux * push, uy * push, !!ENEMIES[b.kind].flying);
     }
   }
 }

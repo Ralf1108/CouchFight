@@ -10,7 +10,8 @@ import { createEffects } from './effects.js';
 
 const PCOL = ['#ff8a5b', '#5bc0ff', '#9be564', '#f7d154'];
 const ROOM_NAME = { combat: 'Kampfraum', shop: 'Trödelladen', boss: 'Endgegner', maze: 'Labyrinth', lava: 'Der Boden ist Lava', ice: 'Rutschpartie', swarm: 'Mottenalarm',
-  treasure: 'Schatzkammer', belt: 'Fließband', pillow: 'Kissenschlacht', flicker: 'Wackelkontakt', double: 'Doppelgänger' };
+  treasure: 'Schatzkammer', belt: 'Fließband', pillow: 'Kissenschlacht', flicker: 'Wackelkontakt', double: 'Doppelgänger',
+  nest: 'Mottennester', haunt: 'Geisterstunde', bubble: 'Schaumparty', pepper: 'Pfefferregen', laundry: 'Waschtag', piggy: 'Schweinejagd' };
 const ROOM_HINT = {
   maze: 'Finde im Dunkeln den Ausgang auf der rechten Seite. Es kommen immer neue Gegner!',
   lava: 'Zum Ausgang nach rechts! Bleib auf den Inseln – mit dem Sprint kommst du über die Lava.',
@@ -20,6 +21,12 @@ const ROOM_HINT = {
   belt: 'Der Boden schiebt dich und die Gegner, und er wechselt die Richtung.',
   flicker: 'Das Licht geht immer wieder aus. Merk dir, wo die Gegner stehen!',
   double: 'Besiege die Kopie von dir. Sie schießt mit deiner Waffe!',
+  nest: 'Zerstöre die Nester – vorher hören die Knallmotten nicht auf!',
+  haunt: 'Staubgespenster verblassen und tauchen neben dir wieder auf.',
+  bubble: 'Jede Seifenblase platzt in sechs Spritzer. Halt Abstand!',
+  pepper: 'Die Pfefferstreuer stehen fest. Nutze ihre Pausen!',
+  laundry: 'Weich den Sockenknäueln aus. Im Wäscheberg stecken noch mehr Socken.',
+  piggy: 'Fang das Sparschwein, bevor es türmt! Jeder Treffer bringt Münzen.',
 };
 // Türschild: was hinter der Tür wartet
 const DOOR_SIGN = {
@@ -32,7 +39,8 @@ const MSG = { nokey: 'Dir fehlt ein Schlüssel', noart: 'Du hast keine Artefakte
   youhost: 'Der Host ist gegangen. Du bist jetzt der Host!', newhost: 'Der Host ist gegangen. Ein Mitspieler übernimmt.' };
 const CHEST_MSG = { weapon: 'Truhe: eine Waffe!', coins: 'Truhe: Münzregen!', upgrade: 'Truhe: eine Verbesserung!', swarm: 'Truhe: Knallmotten – aber mit Münzen!' };
 const NO_RUG = ['maze', 'lava', 'ice', 'belt', 'shop'];    // hier liegt kein Teppich
-const DIE_COLOR = { buzzer: '#f7d154', splitter: '#e8d9b5', crumb: '#e8d9b5', popper: '#fff3b0', toaster: '#b9c4cf', duck: '#ffd93b', washer: '#e6ebf0', double: '#7d6a96', teddy: '#b98558', gnome: '#e0483e', ghost: '#f1f1fa', magnet: '#d9453a' };
+const DIE_COLOR = { buzzer: '#f7d154', splitter: '#e8d9b5', crumb: '#e8d9b5', popper: '#fff3b0', toaster: '#b9c4cf', duck: '#ffd93b', washer: '#e6ebf0', double: '#7d6a96', teddy: '#b98558', gnome: '#e0483e', ghost: '#f1f1fa', magnet: '#d9453a',
+  nest: '#b08a5a', spook: '#cfc8dc', bubble: '#aee1ff', shaker: '#c9ced6', sock: '#7fb36a', pile: '#f0e9d8', piggy: '#f29bb4' };
 const themeName = id => (THEMES.find(t => t.id === id) || THEMES[0]).name;
 const FONT = 'system-ui, "Segoe UI", Roboto, sans-serif';
 const HUD_TOP = 52; // Platz für die Anzeige über dem Raum im Hochformat (CSS-Pixel)
@@ -513,6 +521,56 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       ctx.fillStyle = 'rgba(255,255,255,.5)';
       ctx.beginPath(); ctx.ellipse(x - r * 0.3, y - r * 0.3, r * 0.35, r * 0.2, -0.5, 0, 6.2832); ctx.fill();
       eyes(x, y, r * 0.36, r * 0.22);
+    } else if (e.kind === 'nest') {                         // Mottennest: Papierkugel mit Flugloch
+      const j = e.mode === 'wind' ? Math.sin(tick * 1.5) : 0;
+      ctx.fillStyle = white ? '#fff' : '#b08a5a'; ctx.beginPath(); ctx.ellipse(x + j, y, r, r * 1.15, 0, 0, 6.2832); ctx.fill();
+      ctx.strokeStyle = '#7d5c36'; ctx.lineWidth = 1;
+      for (const o of [-0.55, -0.1, 0.6]) { ctx.beginPath(); ctx.moveTo(x - r * 0.8 + j, y + o * r); ctx.quadraticCurveTo(x + j, y + o * r + 2.5, x + r * 0.8 + j, y + o * r); ctx.stroke(); }
+      ctx.fillStyle = '#2a1c10'; circle(x + j, y + r * 0.3, r * 0.3); ctx.fill();
+      eyes(x + j, y - r * 0.4, r * 0.3, r * 0.16);
+    } else if (e.kind === 'spook') {                        // Staubgespenst: verblasst beim Huschen
+      ctx.globalAlpha = e.mode === 'leap' ? 0.28 : 1;
+      ctx.fillStyle = white ? '#fff' : '#cfc8dc'; ctx.beginPath(); ctx.arc(x, y - 1, r, Math.PI, 0); ctx.lineTo(x + r, y + r);
+      for (let k = 0; k < 3; k++) ctx.quadraticCurveTo(x + r - (k + 0.5) * r * 0.667, y + r - 3 - wob, x + r - (k + 1) * r * 0.667, y + r);
+      ctx.closePath(); ctx.fill();
+      eyes(x, y - 1, r * 0.4, r * 0.24); ctx.globalAlpha = 1;
+    } else if (e.kind === 'bubble') {                       // Seifenblase
+      const yy = y - 3 + wob;
+      ctx.fillStyle = white ? '#fff' : 'rgba(170,225,255,.38)'; circle(x, yy, r); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 1; circle(x, yy, r); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,170,230,.7)'; ctx.beginPath(); ctx.arc(x, yy, r - 1.6, 0.3, 1.5); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,.9)'; circle(x - r * 0.4, yy - r * 0.4, r * 0.2); ctx.fill();
+      eyes(x, yy + 1, r * 0.3, r * 0.16);
+    } else if (e.kind === 'shaker') {                       // Pfefferstreuer: wackelt, wenn er streut
+      const j = e.mode === 'spiral' ? Math.sin(tick * 1.3) * 0.9 : 0;
+      ctx.fillStyle = white ? '#fff' : '#5a5560'; rr(x - r * 0.75 + j, y - r * 0.5, r * 1.5, r * 1.5, 3); ctx.fill();
+      ctx.fillStyle = white ? '#fff' : '#c9ced6'; rr(x - r * 0.6 + j, y - r * 1.1, r * 1.2, r * 0.7, 2.5); ctx.fill();
+      ctx.fillStyle = '#3a3640'; for (const o of [-0.3, 0, 0.3]) { circle(x + o * r + j, y - r * 0.8, 0.7); ctx.fill(); }
+      eyes(x + j, y + r * 0.2, r * 0.32, r * 0.2);
+    } else if (e.kind === 'sock') {                         // Stinkesocke: duckt sich und springt
+      const sq = e.mode === 'wind' ? 0.7 : 1, hop = e.mode === 'charge' ? Math.sin(((18 - e.t) / 18) * Math.PI) * 5 : 0, yy = y - hop;
+      ctx.fillStyle = white ? '#fff' : '#7fb36a';
+      rr(x - r * 0.6, yy + r * 0.7 - r * 2 * sq, r * 1.1, r * 2 * sq, 2.5); ctx.fill(); rr(x - r * 0.6, yy + r * 0.1, r * 1.9, r * 0.9, 2.5); ctx.fill();
+      ctx.fillStyle = '#e9e2c8'; ctx.fillRect(x - r * 0.6, yy + r * 0.7 - r * 2 * sq, r * 1.1, 2);
+      ctx.strokeStyle = 'rgba(160,200,90,.7)'; ctx.lineWidth = 0.8;
+      for (const o of [-3, 3]) { ctx.beginPath(); ctx.moveTo(x + o, yy - r * 1.6); ctx.quadraticCurveTo(x + o + wob * 1.5, yy - r * 2.1, x + o, yy - r * 2.6); ctx.stroke(); }
+      eyes(x - r * 0.05, yy - r * 0.35 * sq, r * 0.3, r * 0.2);
+    } else if (e.kind === 'pile') {                         // Wäscheberg
+      const up = e.mode === 'mortar' ? 2.5 : 0;
+      for (const [ox, oy, rad, col] of [[-r * 0.45, r * 0.35, r * 0.7, '#6fa3d8'], [r * 0.45, r * 0.4, r * 0.65, '#e58fa5'], [0, -r * 0.15 - up, r * 0.8, '#f0e9d8']]) {
+        ctx.fillStyle = white ? '#fff' : col; circle(x + ox, y + oy, rad); ctx.fill();
+      }
+      eyes(x, y - r * 0.15 - up, r * 0.3, r * 0.2);
+    } else if (e.kind === 'piggy') {                        // Sparschwein: blinkt, bevor es türmt
+      const face = e.dx >= 0 ? 1 : -1;
+      ctx.globalAlpha = e.mode === 'rest' && Math.floor(tick / 5) % 2 ? 0.45 : 1;
+      ctx.fillStyle = white ? '#fff' : '#e07c9a';
+      for (const o of [-0.6, 0.35]) ctx.fillRect(x + o * r, y + r * 0.7, 2.5, 3 + (Math.floor(tick / 5 + o * 4) % 2));
+      ctx.fillStyle = white ? '#fff' : '#f29bb4'; ctx.beginPath(); ctx.ellipse(x, y, r * 1.15, r * 0.95, 0, 0, 6.2832); ctx.fill();
+      for (const o of [-0.55, 0.2]) { ctx.beginPath(); ctx.moveTo(x + o * r, y - r * 0.7); ctx.lineTo(x + (o + 0.2) * r, y - r * 1.3); ctx.lineTo(x + (o + 0.45) * r, y - r * 0.75); ctx.fill(); }
+      ctx.fillStyle = '#e07c9a'; ctx.beginPath(); ctx.ellipse(x + face * r * 1.05, y + 1, r * 0.3, r * 0.38, 0, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = '#7d3a4e'; ctx.fillRect(x - 2.5, y - r * 0.95, 5, 1.2);
+      eyes(x + face * r * 0.45, y - r * 0.2, r * 0.28, r * 0.17); ctx.globalAlpha = 1;
     } else if (e.kind === 'popper') {                       // Popcornmais
       const hop = e.t > 0 ? Math.sin(((18 - e.t) / 18) * Math.PI) * 5 : 0, yy = y - hop;
       ctx.fillStyle = white ? '#fff' : '#f2c230'; ctx.beginPath();

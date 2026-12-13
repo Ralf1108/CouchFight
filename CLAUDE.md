@@ -44,7 +44,7 @@ URL-Parameter zum Prüfen:
 | `?weapon=rocket` | Startwaffe im lokalen Spiel (Kennungen in `WEAPONS`, `data.js`) |
 | `?up=extra,ram` | Verbesserungen zum Start (Kennungen in `UPGRADES`) |
 | `?shop=1` | startet das lokale Spiel beim Händler, mit 200 Münzen |
-| `?maze=1`, `lava`, `ice`, `swarm`, `treasure`, `belt`, `pillow`, `flicker`, `double` | startet das lokale Spiel in diesem Spezialraum (auch mit `demo`, `floor`) |
+| `?maze=1`, `lava`, `ice`, `swarm`, `treasure`, `belt`, `pillow`, `flicker`, `double`, `nest`, `haunt`, `bubble`, `pepper`, `laundry`, `piggy` | startet das lokale Spiel in diesem Spezialraum (auch mit `demo`, `floor`) |
 | `?boss=1` | startet beim Endgegner der Ebene (mit `floor`) |
 | `?win=1` | geht (nach `ff`) durch die letzte Tür und zeigt den Siegbildschirm |
 | `?floor=2` | startet in dieser Ebene (1 bis 4); welches der beiden Themen kommt, entscheidet der Seed |
@@ -111,8 +111,8 @@ msedge --headless=new --window-size=1280,720 --virtual-time-budget=3000 \
 - Möbel zum Benutzen: Wirkung und Abgleich sind getestet, Stärke und Nachladezeiten noch nicht von Menschen beurteilt.
 - Mehrspieler online: geprüft mit Bots über den lokalen Relay, noch nicht von Hand über das Internet.
   Weitere Grenzen in MULTIPLAYER.md.
-- Die vier neueren Themen (Kinderzimmer, Garten, Dachboden, Garage) haben eigene Möbel und Endgegner, aber keine
-  eigenen Gegnerarten und keinen Teppich. Stärke der neuen Endgegner, Waffen und Skills ist von Menschen noch nicht beurteilt.
+- Die vier neueren Themen (Kinderzimmer, Garten, Dachboden, Garage) haben eigene Möbel und Endgegner, aber keinen
+  Teppich und je nur eine eigene Gegnerart (Garage keine). Stärke der neuen Endgegner, Waffen und Skills ist von Menschen noch nicht beurteilt.
 - Die Figuren unterscheiden sich nur in Startwerten, eine eigene Sonderfähigkeit haben sie noch nicht.
 - Musik: Lautheit, Takt und Umschalten sind gemessen, der Klang ist noch nicht von einem Menschen beurteilt.
 - Im Browser geprüft wurde nur per Screenshot im Demo-Modus (Edge). Tastatur, Maus, Gamepad und echte

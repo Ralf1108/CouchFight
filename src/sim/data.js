@@ -8,7 +8,8 @@ export const T = { FLOOR: 0, WALL: 1, ROCK: 2, CRATE: 3, DOOR: 4, DOOR_OPEN: 5, 
 // Eine Ebene: drei Räume (normal oder spezial), dann der Boss. Der Laden liegt zufällig dazwischen.
 // Die Folge würfelt planFloor() in level.js.
 export const ROOMS_PER_FLOOR = 3;
-export const SPECIALS = ['maze', 'lava', 'ice', 'swarm', 'treasure', 'belt', 'pillow', 'flicker', 'double'];
+export const SPECIALS = ['maze', 'lava', 'ice', 'swarm', 'treasure', 'belt', 'pillow', 'flicker', 'double',
+  'nest', 'haunt', 'bubble', 'pepper', 'laundry', 'piggy'];
 export const SECOND_SPECIAL = 0.5;                       // Chance auf einen zweiten Spezialraum ab Ebene 2
 export const isRun = type => type === 'maze' || type === 'lava';   // Ausgang offen, Gegner kommen laufend nach
 // Was die Tür anzeigt: normal, special, shop, boss oder win (nach dem letzten Endgegner)
@@ -18,6 +19,10 @@ export const roomClass = type => (type === 'combat' ? 'normal' : SPECIALS.includ
 export const SWARM = { time: 1500, every: 48, everyMin: 26, maxAlive: 12, coins: 8 };
 // Schatzkammer: so lange regnet es Münzen und die Tür ist offen. Danach sitzt man mit Gegnern fest.
 export const TREASURE = { time: 900, every: 28 };
+// Schweinejagd: so lange bleibt das Sparschwein (Ticks), so viele Münzen verliert es unterwegs
+export const PIGGY = { time: 1500, hurry: 300, coins: 10 };
+// Mottennester: Abstand zwischen zwei Motten (Ticks) und wie viele zugleich fliegen dürfen
+export const NEST = { every: 170, max: 6 };
 // Fließband: Schub je Tick und Zeit bis zum Richtungswechsel
 export const BELT = { push: 0.7, every: 360 };
 // Wackelkontakt: Ablauf des Lichts in Ticks (hell, flackern, dunkel, flackern) und Sicht im Dunkeln
@@ -99,15 +104,15 @@ export const THEMES = [
     wall: ['boiler', 'jars', 'bench', 'wine', 'wine'], free: ['barrel', 'bike', 'coal', 'tires', 'barrel', 'bench', 'tires'],
     bossSet: [['barrel', 6, 4], ['tires', 23, 4], ['tires', 6, 12], ['barrel', 23, 12]] },
   { id: 'kids', name: 'Kinderzimmer', floor: 1, alt: 1, boss: 'teddy',
-    pool: [['crawler', 'crumb', 'buzzer'], ['popper', 'spitter'], ['charger', 'popper']],
+    pool: [['crawler', 'crumb', 'buzzer'], ['sock', 'popper', 'spitter'], ['charger', 'popper']],
     wall: ['bunk', 'toybox', 'shelf', 'plant', 'shelf'], free: ['blocks', 'rocker', 'drum', 'table', 'armchair', 'blocks', 'rocker'],
     bossSet: [['blocks', 7, 5], ['blocks', 22, 5], ['drum', 7, 11], ['toybox', 21, 11]] },
   { id: 'garden', name: 'Garten', floor: 2, alt: 1, boss: 'gnome',
-    pool: [['crawler', 'buzzer', 'buzzer'], ['spitter', 'popper', 'splitter'], ['charger', 'spitter']],
+    pool: [['crawler', 'buzzer', 'buzzer'], ['bubble', 'spitter', 'popper', 'splitter'], ['charger', 'spitter']],
     wall: ['grill', 'sprinkler', 'plant', 'barrow', 'plant'], free: ['pond', 'lounger', 'gnomefig', 'parasol', 'plant', 'lounger', 'gnomefig'],
     bossSet: [['sprinkler', 6, 4], ['sprinkler', 23, 4], ['parasol', 6, 12], ['parasol', 23, 12], ['grill', 14, 8]] },
   { id: 'attic', name: 'Dachboden', floor: 3, alt: 1, boss: 'ghost',
-    pool: [['buzzer', 'crumb', 'crawler'], ['spitter', 'popper'], ['charger', 'splitter']],
+    pool: [['buzzer', 'crumb', 'crawler'], ['spook', 'spitter', 'popper'], ['charger', 'splitter']],
     wall: ['trunk', 'gramophone', 'wardrobe', 'clock', 'shelf'], free: ['box', 'mannequin', 'fan', 'armchair', 'box', 'table', 'mannequin'],
     bossSet: [['fan', 6, 8], ['fan', 23, 8], ['box', 10, 4], ['box', 19, 4], ['mannequin', 10, 12], ['mannequin', 19, 12]] },
   { id: 'garage', name: 'Garage', floor: 4, alt: 1, boss: 'magnet',
@@ -282,6 +287,14 @@ export const ENEMIES = {
   gnome:    { name: 'Zwergenkönig Zipfel', hp: 185, speed: 0.5, r: 14, coins: [18, 22], boss: true },
   ghost:    { name: 'Laken-Lord',     hp: 165, speed: 0.45, r: 15, coins: [20, 24], boss: true, flying: true },
   magnet:   { name: 'Magnet-Magnus',  hp: 180, speed: 0.3,  r: 17, coins: [22, 26], boss: true },
+  // fixed: steht fest und lässt sich nicht wegschieben
+  nest:     { name: 'Mottennest',     hp: 16,  speed: 0,    r: 9,  coins: [2, 4], fixed: true },
+  spook:    { name: 'Staubgespenst',  hp: 6,   speed: 0.7,  r: 6,  coins: [1, 3], flying: true },
+  bubble:   { name: 'Seifenblase',    hp: 4,   speed: 0.55, r: 8,  coins: [1, 2], flying: true },
+  shaker:   { name: 'Pfefferstreuer', hp: 14,  speed: 0,    r: 7,  coins: [2, 4], fixed: true },
+  sock:     { name: 'Stinkesocke',    hp: 5,   speed: 0.5,  r: 5,  coins: [1, 2] },
+  pile:     { name: 'Wäscheberg',     hp: 22,  speed: 0.3,  r: 10, coins: [3, 5] },
+  piggy:    { name: 'Sparschwein',    hp: 40,  speed: 1.5,  r: 8,  coins: [8, 10] },
 };
 
 export const SHOP_PRICES = { heart: 8, key: 10 };

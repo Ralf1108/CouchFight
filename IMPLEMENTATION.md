@@ -221,6 +221,10 @@ Welche Gegner und welcher Boss erscheinen, bestimmt das Thema der Ebene (`themeF
 - **Wackelkontakt** gibt es nur in der Darstellung, der Takt hängt an `state.tick` (`FLICKER`).
 - **Doppelgänger:** Gegnerart `double` mit `e.dup` (Spieler, Figur, Waffe). Fürs Aussehen steht dasselbe in `room.doubles`,
   weil der Schnappschuss nur die Gegnerart kennt. `doubleShot` übersetzt die Waffe in Gegnerkugeln.
+- **Räume mit eigenen Gegnern** (`nest`, `haunt`, `bubble`, `pepper`, `laundry`, `piggy`): Die Besetzung steht in `cast` in
+  `generateRoom`, das Verhalten je Gegnerart in `updateEnemies`. Sie brauchen keinen eigenen Raumzustand und damit nichts
+  Zusätzliches im Netz. `fixed: true` in `ENEMIES` heißt: steht fest, wird weder von Treffern noch von anderen Gegnern verschoben.
+  Das Sparschwein zählt seine Restzeit in `e.life`; die Kopie sieht nur `mode: 'rest'` (blinkt).
 
 ### Ende des Laufs
 

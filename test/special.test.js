@@ -340,3 +340,98 @@ test('Themen: je Ebene zwei, der Seed wählt, Magnet-Magnus zieht heran', () => 
   for (let i = 0; i < 30; i++) step(s, [{}]);
   assert.ok(s.events.length >= 0 && e.mode === 'rest', 'stampft nicht: ' + e.mode);
 });
+
+// ---------------------------------------------------------------- Räume mit eigenen Gegnern
+import { PIGGY } from '../src/sim/data.js';
+import { spawnEnemy } from '../src/sim/game.js';
+
+const calm = s => { s.players.forEach(p => { p.invuln = 99999; }); return s; };
+const lone = (type, kind) => {                            // Raum dieses Typs, nur noch ein Gegner dieser Art
+  const s = calm(special(type, 5)), e = s.enemies.find(x => x.kind === kind);
+  assert.ok(e, kind + ' fehlt in ' + type);
+  s.enemies = [e]; e.spawnT = 0; s.room.guaranteed = [];
+  return { s, e, p: s.players[0] };
+};
+
+test('Neue Spezialräume: Besetzung stimmt, Bots stürzen nicht ab', () => {
+  const want = { nest: 'nest', haunt: 'spook', bubble: 'bubble', pepper: 'shaker', laundry: 'pile', piggy: 'piggy' };
+  for (const [type, kind] of Object.entries(want)) for (let seed = 1; seed <= 12; seed++) {
+    const s = special(type, seed, { chars: ['polster', 'flitzi'], floor: 1 + seed % 4 });
+    assert.ok(s.enemies.some(e => e.kind === kind), type + ' ohne ' + kind);
+    assert.equal(s.room.cleared, false);
+    for (let i = 0; i < 900 && s.status === 'playing' && s.room.type === type; i++) step(s, s.players.map(p => botInput(s, p)));
+  }
+});
+
+test('Mottennest: steht fest, brütet Motten aus und hört damit auf, wenn es zerstört ist', () => {
+  const { s, e } = lone('nest', 'nest'), x = e.x, y = e.y;
+  s.players[0].x = e.x > W / 2 ? 40 : W - 40;
+  e.hp = e.maxHp = 9999; e.cd = 1;
+  let moths = 0;
+  for (let i = 0; i < 400; i++) { step(s, []); moths = Math.max(moths, s.enemies.filter(q => q.kind === 'buzzer').length); }
+  assert.ok(moths >= 1, 'keine Motte');
+  assert.equal(e.x, x); assert.equal(e.y, y);
+  s.enemies = [e]; e.hp = 0; e.dead = true;
+  for (let i = 0; i < 400; i++) step(s, []);
+  assert.equal(s.enemies.length, 0);
+  assert.equal(s.room.cleared, true);
+});
+
+test('Seifenblase platzt in sechs Spritzer, Wäscheberg entlässt zwei Socken und wirft Knäuel', () => {
+  const b = lone('bubble', 'bubble');
+  b.p.x = 60; b.p.y = 250; b.e.x = 400; b.e.y = 150; b.e.hp = 1;
+  b.s.bullets.push({ id: 9000, owner: 'p', pid: 0, x: b.e.x - 4, y: b.e.y, vx: 2, vy: 0, r: 3, dmg: 5, life: 30, age: 0, bounce: 0, explode: 0, pierce: 0, dead: false, hit: [] });
+  for (let i = 0; i < 4 && !b.e.dead; i++) step(b.s, []);
+  assert.equal(b.s.bullets.filter(q => q.owner === 'e').length, 6);
+
+  const l = lone('laundry', 'pile');
+  l.p.x = l.e.x + 90; l.p.y = l.e.y; l.e.cd2 = 1;
+  step(l.s, []);
+  assert.equal(l.s.hazards.length, 1);
+  l.e.hp = 0; l.s.enemies = [l.e];
+  l.s.bullets = [{ id: 9001, owner: 'p', pid: 0, x: l.e.x - 4, y: l.e.y, vx: 2, vy: 0, r: 3, dmg: 5, life: 30, age: 0, bounce: 0, explode: 0, pierce: 0, dead: false, hit: [] }];
+  for (let i = 0; i < 4; i++) step(l.s, []);
+  assert.equal(l.s.enemies.filter(q => q.kind === 'sock').length, 2);
+});
+
+test('Pfefferstreuer steht fest und streut in Schüben, Staubgespenst huscht neben den Spieler', () => {
+  const { s, e, p } = lone('pepper', 'shaker'), x = e.x;
+  p.x = e.x > W / 2 ? 60 : W - 60; p.y = 250;
+  let shots = 0, quiet = 0;
+  for (let i = 0; i < 600; i++) { step(s, []); const n = s.events.filter(v => v.t === 'eb').length; shots += n; if (e.mode === 'rest') quiet++; s.bullets = []; }
+  assert.ok(shots >= 40, 'Schüsse: ' + shots);
+  assert.ok(quiet > 100, 'keine Pause');
+  assert.equal(e.x, x);
+
+  const h = lone('haunt', 'spook');
+  h.p.x = 100; h.p.y = 250; h.e.x = 500; h.e.y = 100; h.e.cd = 1; h.e.mode = 'idle';
+  step(h.s, []);
+  assert.equal(h.e.mode, 'leap');
+  for (let i = 0; i < 46; i++) step(h.s, []);
+  assert.ok(Math.hypot(h.e.x - h.p.x, h.e.y - h.p.y) < 75, 'nicht beim Spieler');
+  assert.equal(h.s.bullets.filter(q => q.owner === 'e').length, 3);
+});
+
+test('Sparschwein: flieht, verliert Münzen bei Treffern, türmt nach Ablauf, besiegt gibt es eine Verbesserung', () => {
+  const { s, e, p } = lone('piggy', 'piggy');
+  s.room.tiles = s.room.tiles.map(t => (t === T.ROCK || t === T.CRATE ? T.FLOOR : t)); s.props = [];
+  p.x = e.x - 40; p.y = e.y + 30;
+  const d0 = Math.hypot(e.x - p.x, e.y - p.y);
+  for (let i = 0; i < 40; i++) step(s, []);
+  assert.ok(Math.hypot(e.x - p.x, e.y - p.y) > d0 + 20, 'flieht nicht');
+  s.pickups = []; e.hp = e.maxHp / 2;
+  step(s, []);
+  assert.equal(s.pickups.filter(k => k.kind === 'coin').length, PIGGY.coins / 2);
+  e.life = PIGGY.hurry - 1; step(s, []);
+  assert.equal(e.mode, 'rest');
+  e.life = 1; step(s, []);
+  assert.equal(s.enemies.length, 0);
+  assert.equal(s.room.cleared, true);
+  assert.equal(s.pickups.some(k => k.kind === 'upgrade'), false);
+
+  const k = lone('piggy', 'piggy');
+  k.p.x = 60; k.p.y = 250; k.e.hp = 1; k.s.pickups = [];
+  k.s.bullets.push({ id: 9002, owner: 'p', pid: 0, x: k.e.x - 4, y: k.e.y, vx: 2, vy: 0, r: 3, dmg: 5, life: 30, age: 0, bounce: 0, explode: 0, pierce: 0, dead: false, hit: [] });
+  for (let i = 0; i < 4; i++) step(k.s, []);
+  assert.ok(k.s.pickups.some(q => q.kind === 'upgrade'), 'keine Verbesserung');
+});
