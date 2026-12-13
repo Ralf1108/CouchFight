@@ -270,14 +270,15 @@ export function spawnShot(s, p, weaponId, x, y, aim, seed, first) {
       x: x + Math.cos(dir) * off - Math.sin(dir) * side, y: y + Math.sin(dir) * off + Math.cos(dir) * side,
       vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
       r: w.size, dmg: w.dmg * st.damage, life: w.boom ? life * 2 : life, age: 0, half: w.boom ? life : 0,
-      bounce: w.bounce || 0, explode: w.explode || 0, pierce: w.pierce || 0, hit: [],
+      bounce: w.bounce || 0, explode: (w.explode || 0) * (w.drag ? st.range : 1), pierce: w.pierce || 0, hit: [],   // liegen bleibende Minen: Reichweite vergrößert den Knall
       wave: w.wave || 0, homing: w.homing || 0, boom: !!w.boom, back: false, dead: false,
       accel: w.accel || 0, drag: w.drag || 0, grow: w.grow || 0, orbit: w.orbit ? w.orbit * st.range : 0, ang: a,
       slow: w.slow || 0, burn: w.burn || 0, chain: w.chain || 0, knock: w.knock || 0, split: w.split || '',
     });
   }
 }
-const shotCount = (w, st) => w.count + (w.part ? 0 : st.extraShots);
+// Splitter (part) bekommen je zusätzlichem Geschoss zwei Stück mehr: Das Ei zerplatzt dann in acht statt sechs.
+const shotCount = (w, st) => w.count + (w.part ? 2 : 1) * st.extraShots;
 
 function shoot(s, p, w) {
   fireShot(s, p, p.weapon, p.x, p.y, p.aim, shotCount(w, playerStats(p)));
@@ -965,7 +966,8 @@ function hitEnemy(s, b, e) {
 
 // Geschoss zerplatzt in Splitter. Die Splitter sind ein eigener Schuss und gehen so auch ins Netz.
 function splitBullet(s, b) {
-  fireShot(s, s.players[b.pid], b.split, b.x, b.y, Math.atan2(b.vy, b.vx), WEAPONS[b.split].count);
+  const p = s.players[b.pid];
+  fireShot(s, p, b.split, b.x, b.y, Math.atan2(b.vy, b.vx), shotCount(WEAPONS[b.split], playerStats(p)));
 }
 
 // rep (state.replica): Kopie beim Mitspieler. Dort fliegen Geschosse nur; Treffer, Schaden und zerbrochene

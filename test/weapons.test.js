@@ -169,3 +169,27 @@ test('Waffenvergleich rechnet Verbesserungen ein, und sie bleiben beim Waffenwec
   assert.equal(p.weapon, 'rocket');
   assert.deepEqual(p.upgrades, ['sharp', 'scope', 'extra']);
 });
+
+test('Zweitlauf gibt dem Ei mehr Splitter, Fernrohr der Mine einen größeren Knall', () => {
+  const shells = ups => {
+    const s = createGame({ seed: 4 }), p = s.players[0];
+    s.room.tiles = s.room.tiles.map(t => (t === T.ROCK || t === T.CRATE ? T.FLOOR : t));
+    s.enemies = []; p.weapon = 'egg'; p.upgrades = ups; p.x = 100; p.y = 150; p.aim = 0; p.cooldown = 0;
+    step(s, [{ aim: p.aim, fire: true }]);
+    const eggs = s.bullets.filter(b => b.weapon === 'egg').length;
+    for (let i = 0; i < 80 && !s.bullets.some(b => b.weapon === 'shell'); i++) step(s, [{ aim: p.aim }]);
+    return { eggs, shells: s.bullets.filter(b => b.weapon === 'shell').length };
+  };
+  assert.deepEqual(shells([]), { eggs: 1, shells: 6 });
+  const more = shells(['extra']);
+  assert.equal(more.eggs, 2);
+  assert.ok(more.shells >= 8, 'Splitter: ' + more.shells);
+  const blast = ups => {
+    const s = createGame({ seed: 4 }), p = s.players[0];
+    s.enemies = []; p.weapon = 'mine'; p.upgrades = ups; p.cooldown = 0;
+    step(s, [{ aim: 0, fire: true }]);
+    return s.bullets.find(b => b.weapon === 'mine').explode;
+  };
+  assert.equal(blast([]), WEAPONS.mine.explode);
+  assert.ok(Math.abs(blast(['scope']) - WEAPONS.mine.explode * 1.3) < 0.01);
+});
