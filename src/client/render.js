@@ -423,6 +423,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
 
   function drawPickup(pk, tick, shopper) {
     const bob = Math.sin(tick / 14 + pk.id) * 1.5, x = pk.x, y = pk.y + bob;
+    if (pk.fade) ctx.globalAlpha = tick % 16 < 8 ? 0.25 : 1;   // verschwindet gleich
     if (pk.price) { ctx.fillStyle = 'rgba(0,0,0,.3)'; rr(pk.x - 9, pk.y + 6, 18, 5, 2); ctx.fill(); }
     else shadow(pk.x, pk.y + 6, 4);
     if (pk.kind === 'coin') coin(x, y, 3);
@@ -435,6 +436,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       ctx.font = `600 6px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#f7d154';
       ctx.fillText(shopper ? priceFor(shopper, pk) : pk.price, pk.x + 3, pk.y + 17.5); coin(pk.x - 6, pk.y + 17, 2);
     }
+    ctx.globalAlpha = 1;
   }
 
   // Kleber und Feuer auf einem Gegner

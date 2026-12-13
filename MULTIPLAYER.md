@@ -120,7 +120,7 @@ Tick 5 Bytes: Laufrichtung (2), Zielwinkel (2), Tasten (1).
 | Spieler | 20 Bytes je Spieler | Ort, Zielwinkel, Herzen, Tempo, Sprint, Unverwundbarkeit, Münzen, Schlüssel, Waffe, zuletzt verrechnete Eingabe |
 | Gegner | 12 Bytes je Gegner | Nummer, Art, Ort, Leben als Anteil, Erscheinen, Verhalten, Richtung |
 | Gefahrenfelder | 7 Bytes je Feld | Ort, Größe, Zeit |
-| Beute | 9 Bytes je Stück | nur wenn sich Beute bewegt hat oder dazukam |
+| Beute | 9 Bytes je Stück | nur wenn sich Beute bewegt hat, dazukam, verschwand oder zu blinken beginnt |
 | Schüsse | 12 Bytes je Schuss | Spieler, Waffe, Ort, Winkel, Zufallswert, erste Geschoss-Nummer |
 | Gegnerschüsse | 9 Bytes | Nummer, Ort, Winkel, Tempo |
 | Treffer | 2 Bytes | Nummer des Geschosses, das verschwindet |

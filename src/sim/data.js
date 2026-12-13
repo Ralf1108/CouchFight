@@ -18,6 +18,8 @@ export const roomClass = type => (type === 'combat' ? 'normal' : SPECIALS.includ
 // Mottenalarm: so lange überleben (Ticks)
 export const SWARM = { time: 1500, every: 48, everyMin: 26, maxAlive: 12, coins: 8 };
 // Schatzkammer: so lange regnet es Münzen und die Tür ist offen. Danach sitzt man mit Gegnern fest.
+// Fallen gelassene Beute verschwindet nach so vielen Ticks; die letzten `fade` Ticks blinkt sie. Anderes bleibt liegen.
+export const LOOT_LIFE = { coin: { time: 300, fade: 120 }, artifact: { time: 600, fade: 180 } };
 export const TREASURE = { time: 900, every: 28 };
 // Schweinejagd: so lange bleibt das Sparschwein (Ticks), so viele Münzen verliert es unterwegs
 export const PIGGY = { time: 1500, hurry: 300, coins: 10 };

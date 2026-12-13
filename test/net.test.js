@@ -48,6 +48,7 @@ test('Eingaben und Schnappschuss überstehen Hin- und Rückweg', () => {
 
   const s = createGame({ seed: 3, chars: ['brummer', 'kraemer'] });
   for (let i = 0; i < 200; i++) step(s, s.players.map(p => botInput(s, p)));
+  s.pickups.push({ id: 900, kind: 'artifact', ref: 'lead', x: 50, y: 50, fade: true }, { id: 901, kind: 'coin', x: 50, y: 50 });
   const m = decodeSnapshot(encodeSnapshot(s, { acks: [7, 9], pickups: true, shots: [], ebullets: [], removals: [3], events: [{ t: 'x' }] }));
   assert.equal(m.players.length, 2);
   assert.equal(m.players[1].ack, 9);
@@ -56,6 +57,7 @@ test('Eingaben und Schnappschuss überstehen Hin- und Rückweg', () => {
   assert.equal(m.enemies.length, s.enemies.length);
   assert.deepEqual(m.enemies.map(e => e.kind), s.enemies.map(e => e.kind));
   assert.equal(m.pickups.length, s.pickups.length);
+  assert.deepEqual(m.pickups.slice(-2).map(k => [k.kind, k.fade]), [['artifact', true], ['coin', false]]);
   assert.deepEqual(m.removals, [3]);
   assert.deepEqual(m.events, [{ t: 'x' }]);
 });

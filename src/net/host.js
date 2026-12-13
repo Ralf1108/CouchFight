@@ -91,7 +91,7 @@ export function createHost(state) {
 
   function snapshot() {
     let sig = String(state.pickups.length);
-    for (const p of state.pickups) sig += ',' + p.id + ':' + Math.round(p.x) + ':' + Math.round(p.y);
+    for (const p of state.pickups) sig += ',' + p.id + ':' + Math.round(p.x) + ':' + Math.round(p.y) + (p.fade ? 'f' : '');
     const pickups = sig !== pickSig;
     pickSig = sig;
     const bytes = encodeSnapshot(state, { acks, pickups, ...pend });

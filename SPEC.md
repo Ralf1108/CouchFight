@@ -294,6 +294,10 @@ Die kleinen Sachen zerbrechen bei einem Treffer (Kartons und Bücherstapel, Mehl
 Klopapier, Holzkisten und Farbeimer) und enthalten in 35 % der Fälle eine Münze.
 Ein Boss hinterlässt viele Münzen, eine Verbesserung, ein Artefakt und zwei Herzen.
 
+**Zeitdruck:** Fallen gelassene Münzen verschwinden nach 5 Sekunden, Artefakte nach 10; die letzten 2 bzw. 3 Sekunden blinken sie.
+Das gilt auch für Münzen aus Truhen, Möbeln und dem Münzregen der Schatzkammer. Eine Münze, die der Magnet gerade heranzieht, verschwindet nicht.
+Liegen bleiben Herzen, Schlüssel, Waffen und Verbesserungen sowie Münzen, die schon beim Betreten ausliegen (Labyrinth, Lava, Schatzkammer).
+
 **Truhen** stehen in 40 % der Kampfräume und kosten einen Schlüssel. Münzen gibt es immer, dazu den Hauptgewinn:
 
 | Inhalt | Chance |

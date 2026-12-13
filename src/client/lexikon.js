@@ -1,7 +1,7 @@
 // Lexikon: Inhalte und kleine Spielszenen zu jedem Eintrag. Kein DOM (die Ansicht steht in lexikon-view.js).
 // Die Szenen rechnet die echte Spiellogik: Was im Lexikon zu sehen ist, verhält sich wie im Spiel.
 // Werte kommen aus data.js; nur Beschreibungen, die es dort nicht gibt, stehen hier.
-import { TILE, COLS, W, H, T, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, GEAR, FURNITURE, THEMES, altOf, CHARACTERS, MAZE, SWARM, TREASURE, BELT, FLICKER, SHOP_PRICES, SPECIALS, PIGGY, toughness } from '../sim/data.js';
+import { TILE, COLS, W, H, T, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, GEAR, FURNITURE, THEMES, altOf, CHARACTERS, MAZE, SWARM, TREASURE, BELT, FLICKER, SHOP_PRICES, SPECIALS, PIGGY, LOOT_LIFE, toughness } from '../sim/data.js';
 import { createGame, step, spawnEnemy, newPlayer } from '../sim/game.js';
 import { weaponStats, playerStats } from '../sim/stats.js';
 import { botInput } from '../sim/bot.js';
@@ -331,7 +331,7 @@ Object.assign(THEME_TEXT, {
   garage: 'Werkbank, Kompressor, eine alte Rostlaube und Benzinkanister. Gehört zu den beiden letzten Ebenen mit den zähesten Gegnern.',
 });
 const ROOM_TEXT = {
-  combat: ['Kampfraum', 'Besiege alle Gegner, dann öffnet sich die Tür. Weiter geht es, wenn alle Spieler darin stehen. Kleine Sachen wie Kartons, Mehlsäcke oder Klopapier kannst du zerschießen, Truhen brauchen einen Schlüssel.'],
+  combat: ['Kampfraum', `Besiege alle Gegner, dann öffnet sich die Tür. Weiter geht es, wenn alle Spieler darin stehen. Kleine Sachen wie Kartons, Mehlsäcke oder Klopapier kannst du zerschießen, Truhen brauchen einen Schlüssel. Heb Beute schnell auf: Münzen verschwinden nach ${sec(LOOT_LIFE.coin.time)} Sekunden, Artefakte nach ${sec(LOOT_LIFE.artifact.time)}.`],
   shop: ['Trödelladen', `Einmal je Ebene. Der Händler verkauft Waffen, Verbesserungen (nur solche, die im Team noch jemandem fehlen), Schlüssel (${SHOP_PRICES.key}) und Herzen (${SHOP_PRICES.heart}) und kauft dem Team alle Artefakte ab: Jeder bekommt den vollen Betrag.`],
   maze: ['Labyrinth', `Im Dunkeln siehst du nur dein Umfeld. Finde den Ausgang auf der rechten Seite. Jeder Gegner bewacht sein Revier und lässt dich in Ruhe, wenn du Abstand hältst. Höchstens ${MAZE.maxHearts} Herzen tauchen unterwegs auf.`],
   lava: ['Der Boden ist Lava', 'Bleib auf den Inseln und Stegen. Mit dem Sprint kommst du über die Lava, wer darin steht, verliert ein Herz. Der Ausgang rechts ist offen.'],
@@ -370,7 +370,7 @@ export const PAGES = [
   { id: 'skills', name: 'Skills', sub: 'Verbesserungen und Artefakte', cover: 'extra', sections: [
     { title: 'Verbesserungen', intro: 'Helfen dir bis zum Ende des Laufs. Jede gibt es nur einmal je Spieler. Es gibt sie beim Händler, in Truhen und vom Endgegner.',
       entries: of(UPGRADES).map(id => skillEntry(id, UPGRADES[id], { text: UPGRADES[id].price + ' Münzen', tone: 'green' })) },
-    { title: 'Artefakte', intro: 'Schwächen das ganze Team, solange ihr sie tragt. Beim Händler werden sie zu Geld, und zwar für jeden Spieler.',
+    { title: 'Artefakte', intro: `Schwächen das ganze Team, solange ihr sie tragt. Beim Händler werden sie zu Geld, und zwar für jeden Spieler. Liegt eines am Boden, verschwindet es nach ${sec(LOOT_LIFE.artifact.time)} Sekunden.`,
       entries: of(ARTIFACTS).map(id => skillEntry(id, ARTIFACTS[id], { text: 'bringt ' + ARTIFACTS[id].value + ' Münzen', tone: 'purple' })) }] },
   { id: 'monster', name: 'Monster', sub: 'Wer dir im Weg steht', cover: 'crawler', sections: [
     { intro: 'Mit jeder Ebene halten alle mehr aus. Die Werte gelten für Ebene 1.', entries: of(ENEMIES, e => e.boss).map(monsterEntry) }] },

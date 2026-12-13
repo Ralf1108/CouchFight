@@ -122,7 +122,7 @@ export function createReplica({ chars, localPid }) {
       const old = new Map(s.pickups.map(p => [p.id, p]));
       s.pickups = m.pickups.map(d => {
         const p = old.get(d.id) || { ...d, vx: 0, vy: 0 };
-        p.tx = d.x; p.ty = d.y;
+        p.tx = d.x; p.ty = d.y; p.fade = d.fade;
         return p;
       });
     }

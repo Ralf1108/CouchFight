@@ -107,7 +107,7 @@ und Fehler mit einem Seed nachstellen.
   enemies: [{ id, kind, x, y, r, hp, maxHp, spawnT, mode, t, cd, cd2, cd3, … }],
   bullets: [{ id, owner: 'p'|'e', pid, weapon, x, y, vx, vy, r, dmg, life, age,
               bounce, explode, pierce, hit[], wave, homing, boom, back }],
-  pickups: [{ id, kind, ref, price, x, y, vx, vy }],   // kind: coin, heart, key, artifact, weapon, upgrade
+  pickups: [{ id, kind, ref, price, x, y, vx, vy, life, fade }],   // kind: coin, heart, key, artifact, weapon, upgrade
   props:   [{ id, kind: 'chest'|'merchant', x, y, open }],
   hazards: [{ id, x, y, r, t, max }],                  // angekündigte Einschläge
   events:  [{ t, … }],
@@ -122,6 +122,9 @@ und Fehler mit einem Seed nachstellen.
 `sim/gear.js` kennt Ort, Reichweite und Uhren, `useGear`/`runGear` in `game.js` rechnen die Wirkung. Im Netz geht nur das
 Ereignis `use` an die Mitspieler; deren Kopie lässt mit `tickGear` nur die Uhren fürs Bild laufen.
 
+`life` eines Beutestücks zählt bis zum Verschwinden herunter, `fade` heißt: blinkt (`LOOT_LIFE` in `data.js`). Nur `drop()` setzt `life`;
+was `level.js` auslegt, bleibt liegen. Ins Netz geht nur `fade`, das Verschwinden folgt aus der neuen Beuteliste.
+
 `room.tiles` ist ein flaches Feld mit 30 × 17 Einträgen (`T.FLOOR`, `WALL`, `ROCK`, `CRATE`, `DOOR`,
 `DOOR_OPEN`). Eine Kachel misst 16 Welt-Einheiten, der Raum also 480 × 272.
 
@@ -131,7 +134,7 @@ Ereignis `use` an die Mitspieler; deren Kopie lässt mit `tickGear` nur die Uhre
 2. In Spezialräumen: Nachschub an Gegnern und Herzen. Gegner: Verhalten je Art, Berührungsschaden, gegenseitiges Wegschieben.
 3. Geschosse: Lenken, Bewegung, Wand, Treffer.
 4. Gefahrenfelder: herunterzählen, bei null explodieren.
-5. Beute: ausrollen, Magnet, automatisches Aufheben.
+5. Beute: ausrollen, Ablaufzeit, Magnet, automatisches Aufheben.
 6. Tote Objekte entfernen.
 7. Kein Gegner mehr → Raum gilt als geschafft, Tür-Kacheln werden zu `DOOR_OPEN`.
 8. Stehen alle lebenden Spieler in der Tür (`atDoor`) → nächster Raum (`enterRoom`), nach dem letzten die nächste Ebene.

@@ -7,7 +7,7 @@ import { ENEMIES, WEAPONS, ARTIFACTS, UPGRADES } from '../sim/data.js';
 
 // Teil der Raumkennung: Stände mit unterschiedlichem Format treffen sich nicht im selben Raum.
 // Bei jeder Änderung an diesem Format oder an den Listen unten hochzählen.
-export const NET_VERSION = 12;
+export const NET_VERSION = 13;
 export const MSG_INPUT = 1, MSG_SNAP = 2;
 
 const KINDS = Object.keys(ENEMIES), WEAPON_IDS = Object.keys(WEAPONS);
@@ -120,7 +120,7 @@ export function encodeSnapshot(s, net) {
     const pk = s.pickups.slice(0, 255);
     w.u8(pk.length);
     for (const p of pk) {
-      w.u16(p.id); w.u8(PICKUPS.indexOf(p.kind));
+      w.u16(p.id); w.u8(PICKUPS.indexOf(p.kind) | (p.fade ? 8 : 0));   // 8: blinkt, verschwindet gleich
       w.u8(REFS[p.kind] ? REFS[p.kind].indexOf(p.ref) : 255); w.u8(clamp(p.price || 0, 0, 255));
       w.u16(pos(p.x)); w.u16(pos(p.y));
     }
@@ -178,8 +178,8 @@ export function decodeSnapshot(bytes) {
   if (flags & 4) {
     m.pickups = [];
     for (let n = r.u8(); n > 0; n--) {
-      const id = r.u16(), kind = PICKUPS[r.u8()], ref = r.u8(), price = r.u8();
-      m.pickups.push({ id, kind, ref: REFS[kind] ? REFS[kind][ref] : undefined, price, x: r.u16() / 8, y: r.u16() / 8 });
+      const id = r.u16(), k = r.u8(), kind = PICKUPS[k & 7], ref = r.u8(), price = r.u8();
+      m.pickups.push({ id, kind, fade: !!(k & 8), ref: REFS[kind] ? REFS[kind][ref] : undefined, price, x: r.u16() / 8, y: r.u16() / 8 });
     }
   }
   m.shots = [];

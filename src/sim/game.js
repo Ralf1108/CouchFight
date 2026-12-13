@@ -2,7 +2,7 @@
 //   createGame({seed, players})  -> state (reines JSON, serialisierbar)
 //   step(state, inputs)          -> ein fester Tick (1/60 s); inputs[i] gehört zu players[i]
 // state.events enthält die Ereignisse des letzten Ticks (für Partikel, Ton, Meldungen).
-import { TILE, COLS, ROWS, W, H, T, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, CHARACTERS, MAZE, SWARM, TREASURE, BELT, isRun, themeFor, FLOORS, stageOf, rise, toughness, GEAR, MAGNET, PIGGY, NEST } from './data.js';
+import { TILE, COLS, ROWS, W, H, T, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, CHARACTERS, MAZE, SWARM, TREASURE, BELT, isRun, themeFor, FLOORS, stageOf, rise, toughness, GEAR, MAGNET, PIGGY, LOOT_LIFE, NEST } from './data.js';
 import { findGear, gearSpot, startGear, tickGear } from './gear.js';
 import { playerStats, sellValue, priceFor, teamStats, ownsUpgrade, openUpgrades } from './stats.js';
 import { rand, randInt, pick } from './rng.js';
@@ -483,7 +483,9 @@ function nearestPlayer(s, x, y) {
 
 function drop(s, kind, x, y, extra, still) {
   const a = rand(s) * 6.28, v = still ? 0 : 0.6 + rand(s) * 1.4;
-  s.pickups.push({ id: s.nextId++, kind, x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, ...extra });
+  const pk = { id: s.nextId++, kind, x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, ...extra };
+  if (LOOT_LIFE[kind]) pk.life = LOOT_LIFE[kind].time;
+  s.pickups.push(pk);
 }
 
 // Nur Verbesserungen, die noch jemandem fehlen. Hat das Team alle, gibt es stattdessen Münzen.
@@ -1339,24 +1341,31 @@ function updatePickups(s) {
       pk.vx *= 0.9; pk.vy *= 0.9;
       if (Math.abs(pk.vx) + Math.abs(pk.vy) < 0.05) { pk.vx = 0; pk.vy = 0; }
     }
-    if (pk.price || (pk.kind !== 'coin' && pk.kind !== 'heart' && pk.kind !== 'key')) continue;
-    for (const p of s.players) {
-      if (!p.alive) continue;
-      const st = playerStats(p);
-      if (pk.kind === 'coin' && st.noCoins) continue;
-      if (pk.kind === 'heart' && p.hp >= st.maxHp) continue;
-      const dx = p.x - pk.x, dy = p.y - pk.y, d = Math.hypot(dx, dy) || 1;
-      if (d < p.r + 5) {
-        if (pk.kind === 'coin') { p.coins++; s.stats.players[p.id].coins++; }
-        else if (pk.kind === 'heart') p.hp++;
-        else p.keys++;
-        pk.dead = true;
-        s.events.push({ t: 'pickup', pid: p.id, kind: pk.kind, x: pk.x, y: pk.y });
-        break;
-      }
-      if (d < 42 * st.magnet) { pk.x += (dx / d) * 2.2; pk.y += (dy / d) * 2.2; break; } // Magnet
-    }
+    if (pk.life > 0) { pk.life--; pk.fade = pk.life < LOOT_LIFE[pk.kind].fade; }
+    if (!pickupPulled(s, pk) && pk.life === 0) pk.dead = true;
   }
+}
+
+// Magnet und automatisches Aufheben. Liefert true, solange jemand das Stück heranzieht: Dann verschwindet es nicht.
+function pickupPulled(s, pk) {
+  if (pk.price || (pk.kind !== 'coin' && pk.kind !== 'heart' && pk.kind !== 'key')) return false;
+  for (const p of s.players) {
+    if (!p.alive) continue;
+    const st = playerStats(p);
+    if (pk.kind === 'coin' && st.noCoins) continue;
+    if (pk.kind === 'heart' && p.hp >= st.maxHp) continue;
+    const dx = p.x - pk.x, dy = p.y - pk.y, d = Math.hypot(dx, dy) || 1;
+    if (d < p.r + 5) {
+      if (pk.kind === 'coin') { p.coins++; s.stats.players[p.id].coins++; }
+      else if (pk.kind === 'heart') p.hp++;
+      else p.keys++;
+      pk.dead = true;
+      s.events.push({ t: 'pickup', pid: p.id, kind: pk.kind, x: pk.x, y: pk.y });
+      return true;
+    }
+    if (d < 42 * st.magnet) { pk.x += (dx / d) * 2.2; pk.y += (dy / d) * 2.2; return true; } // Magnet
+  }
+  return false;
 }
 
 // ---------------------------------------------------------------- Tick
