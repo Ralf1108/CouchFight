@@ -104,7 +104,6 @@ Für mehrere Spieler an einem Gerät: Jedes weitere Gamepad tritt in der Auswahl
 - Dann seht ihr das erste Level. Es geht los, sobald jeder **Bereit** bestätigt hat: Finger auf dem Display halten,
   am PC Leertaste oder Maus, am Gamepad (A).
 - Bis zu vier Spieler, jeder an seinem eigenen Gerät. Es gibt einen gemeinsamen Raum für alle.
-- Wer mitten in einer Runde dazukommt, ist bei der nächsten dabei.
 - Geht der Host, übernimmt der nächste Spieler, und ihr spielt weiter.
 
 ### Tipps
