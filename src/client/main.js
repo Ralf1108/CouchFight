@@ -2,7 +2,7 @@
 // Vier Zustände: 'lobby' (Auswahl am Gerät), 'online' (Auswahl im Netz-Raum), 'book' (Lexikon), 'game'.
 // Ein Spiel läuft lokal (alle Spieler an diesem Gerät), als Host (rechnet das Spiel, andere schicken Eingaben)
 // oder als Mitspieler (zeigt eine Kopie des Zustands, die der Host füttert).
-import { createGame, step, removePlayer, playerStats } from '../sim/game.js';
+import { createGame, step, removePlayer, addPlayer, freeSlot, playerStats } from '../sim/game.js';
 import { botInput } from '../sim/bot.js';
 import { TICK_RATE, SPECIALS, CHARACTERS, WEAPONS, UPGRADES, THEMES, altOf } from '../sim/data.js';
 import { altFor } from '../sim/level.js';
@@ -62,7 +62,7 @@ let devices = [];            // lokales Spiel: devices[i] steuert players[i]; je
 let state = null;
 let overAt = 0, notice = '';
 const net = {
-  c: null, status: '', note: '', busy: false, since: 0,  // since: Beginn des Verbindungsversuchs (ms)
+  c: null, status: '', note: '', busy: false, open: false, busyPeer: 0, since: 0,  // since: Beginn des Verbindungsversuchs (ms)
   me: 0, hostPeer: 0, members: [], roster: new Map(),     // roster: Peer -> { char }
   dev: null,                                              // das Gerät, mit dem ich online spiele
   role: null, pids: [], localPid: 0, gameHost: 0,         // laufendes Spiel: 'host' | 'client', Peer je Spielerplatz
@@ -150,7 +150,7 @@ function leaveOnline(text) {
 const hello = () => { if (net.c && net.me) net.c.send({ t: 'hello', char: net.dev.char }); };
 
 function onMembers(list, host) {
-  if (host !== net.hostPeer) net.busy = false;             // läuft die Runde weiter, meldet der neue Host gleich wieder „busy“
+  if (host !== net.hostPeer) net.busy = net.open = false;             // läuft die Runde weiter, meldet der neue Host gleich wieder „busy“
   net.members = list; net.hostPeer = host;
   for (const peer of [...net.roster.keys()]) if (!list.some(m => m.peer === peer)) net.roster.delete(peer);
   hello();
@@ -161,6 +161,7 @@ function onMembers(list, host) {
   } else if (net.role === 'client' && !list.some(m => m.peer === net.gameHost)) {
     changeHost();
   }
+  net.pids = net.pids.map(p => (present(p) ? p : 0));       // verlassene Plätze kann ein Neuer bekommen
 }
 
 // Figuren entfernen, deren Spieler nicht mehr im Raum sind (nur beim Host)
@@ -173,16 +174,34 @@ function dropPlayers() {
   if (state.status !== 'playing') overAt = renderer.now();
 }
 
-// Der Host schickt seinem Nachfolger regelmäßig den vollen Stand. Nachfolger ist der Nächste in der Reihe:
-// der anwesende Spieler mit dem niedrigsten Platz. Das rechnet jeder selbst aus, alle kommen auf denselben.
+// Der Host schickt seinem Nachfolger regelmäßig den vollen Stand. Nachfolger ist, wer von den Mitspielern am längsten im
+// Raum ist (nicht der niedrigste Platz: den kann ein Neuer übernommen haben). Das rechnet jeder selbst aus, alle kommen auf denselben.
 const present = peer => net.members.some(m => m.peer === peer);
+const nextHost = () => (net.members.find(m => m.peer !== net.gameHost && net.pids.includes(m.peer)) || { peer: 0 }).peer;
+
+// Jemand möchte in die laufende Runde einsteigen (nur beim Host)
+function admit(peer, char) {
+  if (net.pids.includes(peer)) return;
+  const pid = freeSlot(state, MAX_PLAYERS);
+  if (pid < 0 || !present(peer)) return net.c.send({ t: 'busy', open: false }, peer);
+  const now = !!net.ready, p = addPlayer(state, char, pid, now);
+  net.pids[pid] = peer;
+  if (now) net.ready.pids = net.ready.pids.filter(i => i !== pid);   // der Vorgänger auf diesem Platz war vielleicht schon bereit
+  net.host.addSlot(pid);
+  net.c.send({ t: 'joined', pid, peer, char: p.char, now });   // an alle; der Neue selbst ist noch in der Auswahl und überhört es
+  net.c.send({ t: 'start', join: true, now, ready: now ? net.ready.pids : [], players: net.pids, chars: state.players.map(q => q.char) }, peer);
+  net.c.sendBin(net.host.welcome(), peer);
+  sendBackup();
+  renderer.onEvents([{ t: 'join', pid, char: p.char, now }]);
+}
+const askJoin = () => { if (net.c && net.busy && net.open) net.c.send({ t: 'join', char: net.dev.char }, net.busyPeer); };
 function sendBackup() {
   if (mode !== 'game' || net.role !== 'host' || !net.c) return;
-  const next = net.pids.find(p => p !== net.me && present(p));
+  const next = nextHost();
   if (next) net.c.send({ t: 'backup', s: packState(state) }, next);
 }
 function changeHost() {
-  net.gameHost = net.pids.find(present);
+  net.gameHost = nextHost();
   net.outbox = [];
   if (net.gameHost !== net.me) {
     net.replica.rehost();
@@ -192,8 +211,12 @@ function changeHost() {
   }
   net.role = 'host';
   if (!net.backup) return endNetGame('Der Host hat das Spiel verlassen.');   // Host weg, bevor ein Stand ankam
+  const known = net.replica.state.players;
   state = unpackState(net.backup);
   net.backup = ''; net.replica = null; net.frame = 0;
+  net.pids.forEach((peer, pid) => {                        // kam jemand erst nach diesem Stand dazu, steigt er hier noch einmal ein
+    if (present(peer) && (!state.players[pid] || state.players[pid].gone)) addPlayer(state, known[pid].char, pid, !!net.ready);
+  });
   net.host = createHost(state);
   dropPlayers();
   net.host.resync();
@@ -209,17 +232,29 @@ function onMsg(from, d) {
   if (!d || typeof d !== 'object') return;
   if (d.t === 'hello') {
     net.roster.set(from, { char: CHARACTERS[d.char] ? d.char : 'polster' });
-    if (mode === 'game' && net.role === 'host') net.c.send({ t: 'busy' }, from);   // Nachzügler: Runde läuft schon
+    if (mode === 'game' && net.role === 'host') net.c.send({ t: 'busy', open: freeSlot(state, MAX_PLAYERS) >= 0 }, from);   // Nachzügler: Runde läuft schon
   } else if (d.t === 'busy') {
-    if (mode === 'online') net.busy = true;
+    if (mode !== 'online') return;
+    net.busy = true; net.open = !!d.open; net.busyPeer = from;
+    if (demo) askJoin();                                    // Bots steigen von selbst ein
+  } else if (d.t === 'join') {
+    if (mode === 'game' && net.role === 'host') admit(from, CHARACTERS[d.char] ? d.char : 'polster');
+  } else if (d.t === 'joined') {
+    if (mode !== 'game' || net.role !== 'client' || from !== net.gameHost || !(d.pid >= 0 && d.pid < MAX_PLAYERS) || d.peer === net.me) return;
+    net.pids[d.pid] = d.peer;
+    net.replica.addPlayer(d.pid, d.char, d.now);
+    if (net.ready) net.ready.pids = net.ready.pids.filter(i => i !== d.pid);
+    renderer.onEvents([{ t: 'join', pid: d.pid, char: d.char, now: d.now }]);
   } else if (d.t === 'start') {
-    if (from !== net.hostPeer || mode !== 'online' || !Array.isArray(d.players) || !Array.isArray(d.chars)) return;
+    if (from !== (d.join ? net.busyPeer : net.hostPeer) || mode !== 'online' || !Array.isArray(d.players) || !Array.isArray(d.chars)) return;
     const pid = d.players.indexOf(net.me);
-    if (pid < 0) { net.busy = true; return; }
+    if (pid < 0) { net.busy = true; hello(); return; }       // der Host antwortet, ob noch ein Platz frei ist
     net.replica = createReplica({ chars: d.chars, localPid: pid });
     state = net.replica.state;
     net.role = 'client'; net.pids = d.players; net.localPid = pid; net.gameHost = from; net.outbox = []; net.note = ''; net.backup = '';
-    net.ready = newReady();
+    net.ready = d.join && !d.now ? null : newReady();
+    if (net.ready && Array.isArray(d.ready)) net.ready.pids = d.ready;
+    if (d.join && !d.now) Object.assign(state.players[pid], { alive: false, hp: 0, joining: true });
     renderer.reset();
     mode = 'game';
   } else if (d.t === 'ready') {
@@ -402,13 +437,14 @@ function onlineAct(a) {
   // das zuletzt benutzte Gerät steuert meine Figur
   if (keyOf(a.dev) !== keyOf(net.dev) && (a.act !== 'tap' || a.dev.type === 'touch')) net.dev = { ...a.dev, char: net.dev.char };
   if (a.act === 'left' || a.act === 'right') { cycleChar(net.dev, a.act === 'left' ? -1 : 1); hello(); }
-  else if (a.act === 'join') { if (net.status === 'failed') enterRoom(); else hostStart(); }
+  else if (a.act === 'join') { if (net.status === 'failed') enterRoom(); else if (net.busy) askJoin(); else hostStart(); }
   else if (a.act === 'tap') {
     const hit = renderer.lobbyHit(a.x, a.y);
     if (!hit) return;
     if (hit.type === 'aim') crosshair.set(hit.i);
     else if (hit.type === 'start') hostStart();
     else if (hit.type === 'retry') enterRoom();
+    else if (hit.type === 'enter') askJoin();
     else if (hit.type === 'leave') leaveOnline();
     else if (hit.type === 'char') { cycleChar(net.dev, hit.dir); hello(); }
   }
@@ -464,8 +500,9 @@ function lobbyUi() {
     : net.status === 'enter' ? 'Betrete den Raum …'
     : net.status === 'proof' ? 'Eröffne einen neuen Raum …'
     : !joined ? 'Betrete den Raum …'
+    : net.busy && net.open ? 'Es läuft gerade eine Runde. Steig ein: Im nächsten Raum bist du dabei.'
+    : net.busy ? 'Es läuft gerade eine Runde mit 4 Spielern. Wird ein Platz frei, kannst du einsteigen.'
     : !inRoom ? 'Der Raum ist voll (4 Spieler). Du rückst nach, sobald jemand geht.'
-    : net.busy ? 'Es läuft gerade eine Runde. Bei der nächsten bist du dabei.'
     : net.note ? net.note
     : isHost() ? (players.length < 2 ? 'Du bist der Host. Warte auf Mitspieler – oder starte allein.' : 'Du bist der Host: Du startest das Spiel.')
     : 'Warte, bis der Host startet …';
@@ -473,6 +510,7 @@ function lobbyUi() {
     touch, cards, aims: aims(), subtitle: 'Mehrspieler online: Wer zuerst im Raum ist, ist der Host und startet das Spiel.', status,
     freeHint: joined ? 'wartet auf Mitspieler' : '',
     buttons: [...(joined && isHost() && !net.busy ? [{ id: 'start', label: `Start (${players.length} Spieler)`, primary: true, color: '#9be564' }] : []),
+      ...(joined && net.busy && net.open ? [{ id: 'enter', label: 'Einsteigen', primary: true, color: '#9be564' }] : []),
       ...(net.status === 'failed' ? [{ id: 'retry', label: 'Erneut versuchen', primary: true }] : []),
       { id: 'leave', label: 'Zum Hauptmenü' }],
     hint: net.status === 'failed' ? (touch.enabled ? '' : 'Enter versucht es noch einmal · Esc führt zurück ins Hauptmenü')

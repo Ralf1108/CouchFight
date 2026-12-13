@@ -64,11 +64,28 @@ Nachrichten als JSON über den Relay:
 | `ready` | Host → alle | `{ pids: [Platz…] }` – wer schon bereit ist |
 | `go` | Host | alle sind bereit, das Spiel läuft |
 | `backup` | Host → Nachfolger | `{ s }` – voller Spielstand als JSON-Text |
-| `busy` | Host, als Antwort auf `hello` während einer Runde | Nachzügler wartet |
+| `busy` | Host, als Antwort auf `hello` während einer Runde | `{ open }` – ist noch ein Platz frei? |
+| `join` | Wartender → Host | `{ char }` – möchte einsteigen |
+| `joined` | Host → alle | `{ pid, peer, char, now }` – neuer Spieler auf diesem Platz |
 | `lobby` | Host | Runde vorbei, alle zurück in die Auswahl |
 | `sync` | Mitspieler | Kopie passt nicht mehr: Raum und Inventare noch einmal schicken |
 
-Die ersten vier Mitglieder in Beitrittsreihenfolge spielen mit. Jeder Browser stellt genau einen Spieler.
+Beim Start spielen die ersten vier Mitglieder in Beitrittsreihenfolge mit. Jeder Browser stellt genau einen Spieler.
+
+### Einsteigen in eine laufende Runde
+
+Wer während einer Runde in den Raum kommt, sieht bei freiem Platz (`freeSlot()`) den Knopf „Einsteigen" und schickt `join`. Der Host ruft
+`admit()` auf:
+
+1. `addPlayer()` setzt ihn auf den ersten verlassenen oder den nächsten neuen Platz, `host.addSlot()` stellt dessen Zähler auf null.
+2. `joined` geht an alle. Die Mitspieler ergänzen ihre Kopie (`replica.addPlayer()`).
+3. Der Neue bekommt `start` mit `join: true` und einen eigenen vollen Schnappschuss (`host.welcome()`). Was für die anderen noch
+   aussteht, bleibt unberührt.
+4. Der Nachfolger des Hosts bekommt sofort einen frischen Stand.
+
+Bis zum nächsten Raum schaut der Neue zu (`joining`, nicht am Leben), `enterRoom()` stellt ihn mit vollen Herzen hin. Läuft noch die
+Bereit-Runde (`now`), steht er sofort neben den anderen und bestätigt wie sie. Verlassene Plätze stehen in `net.pids` als 0. Wer
+hinausfällt, kommt auf demselben Weg zurück, aber als neue Figur. Bots (`?demo=1`) steigen von selbst ein.
 
 ### Keine Verbindung
 
@@ -144,7 +161,7 @@ Mitspieler kennen nur eine Kopie ohne Innenleben (Zufall, Zeitgeber, Raumfolge).
 Nachfolger den vollen Stand (`packState`, im Mittel 4 kB, immer unter 15 kB): jede Sekunde, bei jedem Raumwechsel und noch
 einmal, wenn er das Spiel verlässt oder den Tab schließt. Geschosse sind nicht dabei.
 
-Nachfolger ist der anwesende Spieler mit dem niedrigsten Platz (`changeHost`). Jeder rechnet das selbst aus; es ist auch
+Nachfolger ist der Mitspieler, der am längsten im Raum ist (`nextHost`); nach dem Platz geht es nicht, den kann ein Neuer übernommen haben. Jeder rechnet das selbst aus; es ist auch
 derjenige, den der Relay zum Host macht. Der neue Host baut aus dem Stand wieder einen Zustand (`unpackState`), entfernt
 die Figur des alten und schickt Raum und Inventare neu. Die anderen rufen `replica.rehost()` auf, damit die Zählung ihrer
 Eingaben von vorn beginnt. Das geht auch während der Bereit-Runde. Geht der Host, bevor ein Stand angekommen ist, oder
@@ -175,7 +192,7 @@ nächste Spieler übernimmt.
 ## Grenzen
 
 - Bricht die Verbindung des Hosts ab, steht das Spiel, bis der Relay ihn trennt. Erst dann übernimmt der Nächste.
-- Wer während einer Runde dazukommt, wartet auf die nächste.
+- Mehr als vier spielen nie zugleich. Wer dann dazukommt, wartet, bis ein Platz frei wird oder die Runde endet.
 - Ein Spieler je Browser; lokale Mitspieler am selben Gerät gibt es online nicht.
 - Ein einziger öffentlicher Raum: Wer online geht, trifft alle anderen, die gerade online sind.
 - Von Hand über das Internet gespielt wurde noch nicht; geprüft ist mit Bots über den lokalen Relay.

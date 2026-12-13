@@ -99,6 +99,7 @@ export function createReplica({ chars, localPid }) {
     m.players.forEach((d, i) => {
       const p = s.players[i];
       if (!p) return;
+      if (d.alive) p.joining = false;
       p.hp = d.hp; p.alive = d.alive; p.gone = d.gone; p.coins = d.coins; p.keys = d.keys; p.weapon = d.weapon; p.shield = d.shield;
       p.invuln = d.invuln; p.cooldown = d.cooldown;
       if (i === localPid) { if (d.alive) reconcile(p, d); return; }
@@ -160,11 +161,18 @@ export function createReplica({ chars, localPid }) {
     return { seq, inp };
   }
 
+  // Jemand ist dazugekommen (now: noch in der Bereit-Runde). Inventar und Ort kommen mit dem nächsten Schnappschuss.
+  function addPlayer(pid, char, now) {
+    const p = s.players[pid] = newPlayer(pid, char);
+    p.artifacts = [...s.players[0].artifacts];
+    if (!now) { p.alive = false; p.hp = 0; p.joining = true; }
+  }
+
   // Ein anderer Mitspieler ist jetzt der Host: Er zählt die Eingaben von vorn und schickt den Raum neu.
   function rehost() { seq = 0; unacked = []; mismatch = 0; }
 
   return {
-    state: s, apply, tick, rehost,
+    state: s, apply, tick, rehost, addPlayer,
     // true, wenn die Kopie seit einer Weile nicht zum Host passt (verlorene Nachricht): dann neu anfordern
     get lost() { return mismatch > 20; },
     resetLost() { mismatch = 0; },

@@ -65,6 +65,16 @@ export function createHost(state) {
     pickSig = '';
   }
 
+  // Neuer Spieler auf diesem Platz: seine Zähler beginnen von vorn. Sein Inventar geht mit dem nächsten Schnappschuss an alle.
+  function addSlot(pid) {
+    queues[pid] = []; last[pid] = {}; acks[pid] = 0; invSig[pid] = '';
+  }
+
+  // Voller Schnappschuss nur für einen Neuen. Was für die anderen noch aussteht, bleibt unberührt.
+  function welcome() {
+    return encodeSnapshot(state, { acks, pickups: true, shots: [], ebullets: [], removals: [], events: [roomEvent(), ...state.players.map(invEvent)] });
+  }
+
   function pushInputs(pid, bytes) {
     const q = queues[pid];
     if (!q) return;
@@ -89,5 +99,5 @@ export function createHost(state) {
     return bytes;
   }
 
-  return { collect, resync, pushInputs, inputFor, snapshot };
+  return { collect, resync, addSlot, welcome, pushInputs, inputFor, snapshot };
 }

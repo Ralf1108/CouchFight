@@ -55,6 +55,35 @@ export function removePlayer(s, pid) {
   if (s.status === 'playing' && !s.players.some(q => q.alive)) endRun(s, 'gameover');
 }
 
+// Platz für jemanden, der mitten im Lauf dazukommt: zuerst einer, den ein anderer verlassen hat. -1: alles besetzt.
+export function freeSlot(s, max = 4) {
+  if (s.status !== 'playing') return -1;
+  const i = s.players.findIndex(p => p.gone);
+  return i >= 0 ? i : s.players.length < max ? s.players.length : -1;
+}
+
+// Setzt einen neuen Spieler auf diesen Platz. Er schaut zu (joining) und steht im nächsten Raum mit vollen Herzen da.
+// Als Starthilfe bekommt er so viele zufällige Verbesserungen, wie das Team im Schnitt hat, und ein paar Münzen.
+// now: noch vor dem Start (Bereit-Runde), dann steht er sofort neben den anderen.
+export function addPlayer(s, char, pid, now = false) {
+  const team = s.players.filter((p, i) => i !== pid && !p.gone && !p.joining), p = newPlayer(pid, char);
+  p.artifacts = [...s.players[0].artifacts];               // gehören dem ganzen Team, also auch ihm
+  s.players[pid] = p;
+  s.stats.players[pid] = { kills: 0, dmg: 0, shots: 0, hits: 0, downs: 0, coins: 0, arts: 0 };
+  if (now && team.length) {
+    const last = team.reduce((a, q) => (q.x > a.x ? q : a)), x = last.x + 18;   // rechts neben den äußersten
+    p.y = last.y; p.x = solid(tileAt(s, x + p.r, p.y), false) ? last.x : x;
+    p.hp = playerStats(p).maxHp; p.shield = playerStats(p).shield; p.invuln = INVULN;
+  } else {
+    const rest = Object.keys(UPGRADES);
+    for (let n = team.length ? Math.round(team.reduce((a, q) => a + q.upgrades.length, 0) / team.length) : 0; n > 0 && rest.length; n--)
+      p.upgrades.push(rest.splice(randInt(s, 0, rest.length - 1), 1)[0]);
+    p.coins += 10 + 5 * s.floor;
+    p.alive = false; p.hp = 0; p.joining = true;
+  }
+  return p;
+}
+
 // Ende des Laufs: 'gameover' oder 'won'. Das Ereignis trägt die Statistik auch zu den Mitspielern.
 function endRun(s, status) {
   s.status = status; s.overTick = s.tick; s.stats.ticks = s.tick;
@@ -107,7 +136,7 @@ function enterRoom(s) {
   s.players.forEach((p, i) => {
     const off = (i - (n - 1) / 2) * (g.gap || 18);            // nebeneinander, bei Start am linken Rand untereinander
     p.x = at.x + (run ? 0 : off); p.y = at.y + (run ? off : 0);
-    if (!p.alive && !p.gone) { p.alive = true; p.hp = 1; }   // Koop: Gefallene kommen im nächsten Raum zurück
+    if (!p.alive && !p.gone) { p.alive = true; p.hp = p.joining ? playerStats(p).maxHp : 1; p.joining = false; }   // Koop: Gefallene kommen im nächsten Raum zurück, Neue steigen ein
     p.invuln = INVULN; p.dashT = 0; p.cooldown = 0; p.burstLeft = 0; p.vx = 0; p.vy = 0;
     p.shield = playerStats(p).shield; p.ramHit = [];          // Kissenpanzer lädt je Raum neu
   });

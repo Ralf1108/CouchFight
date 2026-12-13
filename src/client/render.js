@@ -116,6 +116,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
           if (e.kind === 'boiler') shake = Math.max(shake, 7);
           break;
         case 'heal': burst(e.x, e.y, 10, '#ff5d73', 1.2, 2, 26); toast('Herzdieb: +1 Herz', '#ff9aa8'); break;
+        case 'join': toast(`${CHARACTERS[e.char].name} (Spieler ${e.pid + 1}) ist dabei${e.now ? '!' : ' und kommt im nächsten Raum dazu!'}`, PCOL[e.pid % 4]); break;
         case 'crate': burst(e.x, e.y, 8, '#c9a26b', 1.4, 2.5, 22); break;
         case 'hurt': shake = Math.max(shake, 8); burst(e.x, e.y, 10, '#ff5d73', 1.8, 2); break;
         case 'pdie': burst(e.x, e.y, 30, PCOL[e.pid % 4], 2.2, 3, 40); break;
@@ -1110,6 +1111,13 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       const trap = state.room.type === 'treasure', sec = Math.ceil(state.room.left / 60), ty = worldToScreen(0, TILE * 2.6).y;
       text(trap ? `Tür schließt in ${sec} s` : `Noch ${sec} s`, view.w / 2, ty, u * (trap ? 1.4 : 1.7), sec > 5 ? '#ffffff' : trap ? '#ff5d73' : '#9be564', 'center', 800);
     }
+    const mine = ui.localPid != null && state.players[ui.localPid];
+    if (mine && mine.joining && !mine.alive && state.status === 'playing') {   // mitten im Lauf eingestiegen: noch Zuschauer
+      const line = 'Du bist dabei! Im nächsten Raum geht es los.', ty = view.portrait ? roomBottom - u * 2.6 : view.h - 46;
+      ctx.font = `700 ${u}px ${FONT}`; const tw = ctx.measureText(line).width + u * 2;
+      ctx.fillStyle = 'rgba(22,18,28,.86)'; rr((view.w - tw) / 2, ty - u, tw, u * 2, u); ctx.fill();
+      text(line, view.w / 2, ty, u, '#9be564', 'center', 700);
+    }
     const boss = state.enemies.find(e => ENEMIES[e.kind].boss);
     if (boss) {
       const bw = Math.min(view.w * 0.6, 360), bx = (view.w - bw) / 2, by = view.portrait ? roomBottom + 22 : view.h - 20;
@@ -1178,7 +1186,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       text(p.id === ui.localPid ? 'Du' : CHARACTERS[p.char].name, px, y + u * 6, u * 0.85, '#fff', 'center');
       text(ok ? '✓ bereit' : 'wartet …', px, y + u * 7.2, u * 0.8, ok ? '#9be564' : 'rgba(255,255,255,.6)', 'center');
     });
-    if (r.sent) return text(`Warte auf die anderen (${r.pids.length}/${team.length}) …`, cx, y + u * 10, u, '#ffe9a8', 'center');
+    if (r.sent) return text(`Warte auf die anderen (${team.filter(p => r.pids.includes(p.id)).length}/${team.length}) …`, cx, y + u * 10, u, '#ffe9a8', 'center');
     const how = r.device === 'touch' ? 'Finger auf dem Display halten' : r.device === 'pad' ? '(A) gedrückt halten'
       : r.device === 'mix' ? 'Jeder hält: Leertaste, Maus oder (A)' : 'Leertaste oder Maus gedrückt halten';
     const bw = w - u * 2, by = y + u * 8.7, bh = u * 2.5;     // der Balken füllt sich, solange man hält

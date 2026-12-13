@@ -1,7 +1,7 @@
 // Netz-Mehrspieler ohne Browser und ohne Relay: Host und Mitspieler tauschen ihre Bytes direkt aus.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createGame, step, removePlayer } from '../src/sim/game.js';
+import { createGame, step, removePlayer, addPlayer, freeSlot, playerStats } from '../src/sim/game.js';
 import { botInput } from '../src/sim/bot.js';
 import { createHost, packState, unpackState } from '../src/net/host.js';
 import { createReplica } from '../src/net/replica.js';
@@ -156,4 +156,56 @@ test('Raumkennung und Rechenaufgabe des Relays', async () => {
   const n = await new Promise(res => solveProof('00112233445566778899aabbccddeeff', 10, res));
   assert.ok(checkProof('00112233445566778899aabbccddeeff', 10, n));
   assert.ok(!checkProof('00112233445566778899aabbccddeeff', 30, n));
+});
+
+test('Einsteigen mitten im Lauf: Zuschauer bis zum nächsten Raum, dann mit Starthilfe dabei, alle Kopien stimmen', () => {
+  const chars = ['polster', 'flitzi'], s = createGame({ seed: 5, chars, floor: 3 }), host = createHost(s);
+  const first = createReplica({ chars, localPid: 1 });
+  const sync = (...reps) => { host.collect(); const b = host.snapshot(); for (const r of reps) r.apply(b); };
+  sync(first);
+  for (const p of s.players) p.upgrades = ['ram', 'sharp', 'heart'];
+  assert.equal(freeSlot(s), 2);
+  const add = (pid, char) => {
+    addPlayer(s, char, pid); host.addSlot(pid);
+    const rep = createReplica({ chars: s.players.map(p => p.char), localPid: pid });
+    rep.apply(host.welcome());
+    return rep;
+  };
+  const late = add(2, 'brummer'); first.addPlayer(2, 'brummer');
+  const p = s.players[2];
+  assert.equal(p.alive, false); assert.equal(p.upgrades.length, 3); assert.equal(new Set(p.upgrades).size, 3); assert.equal(p.coins, 25);
+  for (let i = 0; i < 30; i++) { step(s, []); sync(first, late); }
+  assert.equal(late.state.room.type, s.room.type); assert.deepEqual(late.state.room.tiles, s.room.tiles);
+  assert.equal(late.state.players[2].alive, false); assert.equal(first.state.players[2].alive, false);
+  assert.deepEqual(late.state.players[0].upgrades, s.players[0].upgrades);
+  // durch die Tür genügen die beiden Lebenden
+  const next = () => { s.enemies = []; s.room.cleared = true; s.room.left = 0; s.players.forEach(q => { if (q.alive) { q.invuln = 99; q.y = 0; } }); const i = s.roomIndex; step(s, []); assert.notEqual(s.roomIndex, i); sync(first, late); };
+  next();
+  assert.equal(p.alive, true); assert.equal(p.joining, false); assert.equal(p.hp, playerStats(p).maxHp);
+  for (const r of [first, late]) { assert.equal(r.state.players[2].alive, true); assert.deepEqual(r.state.players[2].upgrades, p.upgrades); }
+  // seine Eingaben kommen an
+  const x = p.x;
+  for (let i = 0; i < 12; i++) { host.pushInputs(2, encodeInputs([late.tick({ mx: 1, my: 0, aim: 0 })])); step(s, s.players.map((q, k) => (k === 2 ? host.inputFor(2) : {}))); sync(first, late); }
+  assert.ok(p.x > x + 5);
+  // der verlassene Platz wird wieder vergeben, auch wenn es Platz 0 ist; voll heißt voll
+  removePlayer(s, 0); assert.equal(freeSlot(s), 0);
+  add(0, 'flora'); assert.equal(s.players[0].char, 'flora'); assert.equal(s.players[0].gone, false);
+  add(3, 'funki'); assert.equal(freeSlot(s), -1);
+  // Host-Wechsel: der Wartende ist im vollen Stand enthalten
+  const copy = unpackState(packState(s));
+  assert.equal(copy.players[3].joining, true);
+  copy.enemies = []; copy.room.cleared = true; copy.room.left = 0; copy.players.forEach(q => { if (q.alive) q.y = 0; }); step(copy, []);
+  assert.equal(copy.players[3].alive, true);
+});
+
+test('Einsteigen in der Bereit-Runde: steht sofort neben den anderen; Artefakte des Teams gelten auch für Neue', () => {
+  for (let seed = 1; seed <= 40; seed++) {
+    const s = createGame({ seed, chars: ['polster'] });
+    const p = addPlayer(s, 'flitzi', 1, true);
+    assert.ok(p.alive && p.hp === 3 && p.upgrades.length === 0 && p.coins === 0);
+    const x = p.x, y = p.y; step(s, [{}, { mx: 0, my: -1 }]); assert.ok(p.y < y, 'Seed ' + seed);
+    s.players.forEach(q => { q.artifacts = ['lead'].concat(q.artifacts); });
+    removePlayer(s, 0);
+    assert.deepEqual(addPlayer(s, 'polster', 0).artifacts, p.artifacts);
+  }
 });

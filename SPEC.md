@@ -144,14 +144,18 @@ Die Farbe gehört zum Spielerplatz, die Form zur Figur.
   Dunkelheit der Trüben Linse und die Hinweis-Kästen richten sich nach der eigenen Figur.
 - **Keine Pause:** Eine Online-Runde läuft immer weiter, auch wenn jemand das Fenster wechselt oder
   verkleinert – beim Host wie bei den Mitspielern. (Ein lokales Spiel pausiert im Hintergrund.)
-- **Nachzügler:** Wer während einer Runde dazukommt, wartet in der Auswahl auf die nächste.
+- **Einsteigen:** Wer während einer Runde dazukommt, wählt seine Figur und drückt „Einsteigen" (auch Enter), solange weniger als vier
+  mitspielen. Bis zum nächsten Raum schaut er zu, dann steht er mit vollen Herzen dabei. Als Starthilfe bekommt er so viele zufällige
+  Verbesserungen, wie das Team im Schnitt hat, und 10 Münzen plus 5 je Ebene. Die Artefakte des Teams gelten auch für ihn. Ist das ganze
+  Team vorher ausgeknockt, endet die Runde auch für ihn. In der Bereit-Runde steht er sofort neben den anderen, ohne Starthilfe. Wer
+  hinausfällt, kann genauso zurückkommen, aber als neue Figur ohne alte Ausrüstung.
 - **Keine Verbindung:** Ist der Server nicht erreichbar oder antwortet er 45 Sekunden lang nicht, bleibt die
   Online-Auswahl stehen und zeigt die Knöpfe „Erneut versuchen" (auch Enter) und „Zum Hauptmenü" (auch Esc). Schon
   während des Verbindens gibt es „Zum Hauptmenü"; nach 12 Sekunden sagt die Statuszeile, dass der Server auf sich
   warten lässt.
 - **Verlassen:** Der Knopf mit der Tür oben rechts (oder Esc, am Gamepad Select) führt zurück ins Hauptmenü; der Knopf
   fragt einmal nach. Geht ein Mitspieler, verschwindet seine Figur und steht nicht wieder auf.
-- **Host geht:** Der Nächste in der Reihe (der Spieler mit dem niedrigsten Platz) wird Host, und die Runde läuft weiter.
+- **Host geht:** Der Mitspieler, der am längsten im Raum ist, wird Host, und die Runde läuft weiter.
   Verlässt der Host das Spiel über Knopf oder Esc, geht es nahtlos weiter. Bricht seine Verbindung ab, springt das Spiel
   höchstens etwa eine Sekunde zurück. Alle sind danach eine Sekunde lang unverwundbar.
 - **Ende der Runde:** Der Host bringt alle mit Enter, Klick oder Tippen zurück in die Online-Auswahl.

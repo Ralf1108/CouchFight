@@ -99,6 +99,7 @@ Für mehrere Spieler an einem Gerät: Jedes weitere Gamepad tritt in der Auswahl
 ### Mehrspieler online
 
 - In der Auswahl auf **Mehrspieler online** klicken (Taste **M**).
+- Läuft schon eine Runde, kommst du mit **Einsteigen** dazu und spielst ab dem nächsten Raum mit.
 - Wer zuerst da ist, ist der **Host** – erkennbar an der gelben Marke auf seiner Karte. Der Host startet.
 - Dann seht ihr das erste Level. Es geht los, sobald jeder **Bereit** bestätigt hat: Finger auf dem Display halten,
   am PC Leertaste oder Maus, am Gamepad (A).
