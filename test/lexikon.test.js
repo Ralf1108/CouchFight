@@ -4,11 +4,11 @@ import assert from 'node:assert/strict';
 import { PAGES, entriesOf } from '../src/client/lexikon.js';
 import { WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, SPECIALS, THEMES, CHARACTERS } from '../src/sim/data.js';
 
-test('Lexikon: jede Figur, jede Waffe, jeder Skill, jeder Gegner und jeder Raum hat einen Eintrag', () => {
+test('Lexikon: jeder Charakter, jede Waffe, jede Fähigkeit, jeder Gegner und jeder Raum hat einen Eintrag', () => {
   const ids = Object.fromEntries(PAGES.map(p => [p.id, entriesOf(p).map(e => e.id)]));
-  assert.deepEqual(ids.figuren, Object.keys(CHARACTERS));
+  assert.deepEqual(ids.charaktere, Object.keys(CHARACTERS));
   assert.deepEqual(ids.waffen, Object.keys(WEAPONS).filter(id => !WEAPONS[id].part));
-  assert.deepEqual([...ids.skills].sort(), [...Object.keys(UPGRADES), ...Object.keys(ARTIFACTS)].sort());
+  assert.deepEqual([...ids.faehigkeiten].sort(), [...Object.keys(UPGRADES), ...Object.keys(ARTIFACTS)].sort());
   assert.deepEqual([...ids.monster, ...ids.bosse].sort(), Object.keys(ENEMIES).sort());
   for (const id of [...SPECIALS, ...THEMES.map(t => t.id), 'combat', 'shop']) assert.ok(ids.level.includes(id), id);
   for (const p of PAGES) {

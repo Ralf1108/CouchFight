@@ -275,7 +275,7 @@ const MONSTER_TEXT = {
   splitter: 'Langsam und zäh. Besiegst du ihn, zerfällt er in zwei flinke Teigkrümel.',
   crumb: 'Klein und schnell, dafür hält er kaum etwas aus.',
   popper: 'Hüpft ruckartig umher und platzt regelmäßig in sechs Körner rundum. Aus der Ferne sind die Lücken größer.',
-  double: 'Eine dunkle Kopie von dir, mit deiner Figur und deiner Waffe. Hält Abstand und sprintet zur Seite, zielt aber nicht ganz genau.',
+  double: 'Eine dunkle Kopie von dir, mit deinem Charakter und deiner Waffe. Hält Abstand und sprintet zur Seite, zielt aber nicht ganz genau.',
   nest: 'Steht fest und brütet immer neue Knallmotten aus. Lässt sich nicht wegschieben. Zerstöre es zuerst, sonst nimmt der Schwarm kein Ende.',
   spook: 'Schwebt herum, verblasst und taucht dicht neben dir wieder auf, dann schießt es einen Dreierfächer. Solange es blass ist, berührt es dich nicht.',
   bubble: 'Treibt langsam auf dich zu. Platzt sie, fliegen sechs Spritzer rundum – also lieber aus der Ferne zerschießen.',
@@ -341,7 +341,7 @@ const ROOM_TEXT = {
   belt: ['Fließband', `Der Boden schiebt dich und die Gegner, jede zweite Bahn andersherum. Alle ${sec(BELT.every)} Sekunden wechselt die Richtung. Im Sprint schiebt dich nichts.`],
   pillow: ['Kissenschlacht', 'Alle Spieler bekommen für diesen Raum dieselbe zufällige Waffe. Der letzte Gegner lässt sicher ein Artefakt fallen.'],
   flicker: ['Wackelkontakt', `Alle ${sec(FLICKER.period)} Sekunden geht das Licht aus, dann siehst du nur noch dein Umfeld. Merk dir, wo die Gegner stehen.`],
-  double: ['Doppelgänger', 'Je Spieler eine dunkle Kopie mit seiner Figur und seiner Waffe. Die letzte lässt sicher eine Verbesserung fallen.'],
+  double: ['Doppelgänger', 'Je Spieler eine dunkle Kopie mit seinem Charakter und seiner Waffe. Die letzte lässt sicher eine Verbesserung fallen.'],
   nest: ['Mottennester', 'Drei oder vier Nester brüten laufend Knallmotten aus. Erst wenn alle Nester zerstört sind, hört der Nachschub auf. Am Ende gibt es sicher ein Artefakt.'],
   haunt: ['Geisterstunde', 'Ein Raum voller Staubgespenster, die verblassen und neben dir wieder auftauchen. Bleib in Bewegung. Am Ende gibt es sicher ein Artefakt.'],
   bubble: ['Schaumparty', 'Viele Seifenblasen treiben auf dich zu, und jede platzt in sechs Spritzer. Zerschieß sie, solange sie weit weg sind. Am Ende gibt es sicher eine Verbesserung.'],
@@ -363,12 +363,12 @@ const gearEntry = kind => {
 
 const of = (data, skip = () => false) => Object.keys(data).filter(id => !skip(data[id]));
 export const PAGES = [
-  { id: 'figuren', name: 'Figuren', sub: 'Wen du spielen kannst', cover: 'smutje', sections: [
-    { intro: 'Vor dem Start wählt jeder seine Figur. Sie unterscheiden sich in Herzen, Startwaffe und einer Besonderheit. Die Farbe hängt vom Spielerplatz ab.', entries: of(CHARACTERS).map(heroEntry) }] },
+  { id: 'charaktere', name: 'Charaktere', sub: 'Wen du spielen kannst', cover: 'smutje', sections: [
+    { intro: 'Vor dem Start wählt jeder seinen Charakter. Sie unterscheiden sich in Herzen, Startwaffe und einer Besonderheit. Die Farbe hängt vom Spielerplatz ab.', entries: of(CHARACTERS).map(heroEntry) }] },
   { id: 'waffen', name: 'Waffen', sub: 'Womit du schießt', cover: 'rocket', sections: [
     { intro: 'Du trägst immer eine Waffe. Neue gibt es beim Händler und in Truhen.', entries: of(WEAPONS, w => w.part).map(weaponEntry) }] },
-  { id: 'skills', name: 'Skills', sub: 'Verbesserungen und Artefakte', cover: 'extra', sections: [
-    { title: 'Verbesserungen', intro: `Helfen dir bis zum Ende des Laufs. Die meisten kannst du mehrmals haben, dann summiert sich die Wirkung. Nur ${Object.values(UPGRADES).filter(u => u.once).map(u => '„' + u.name + '“').join(' und ')} gibt es einmal je Spieler. Es gibt sie beim Händler, in Truhen und vom Endgegner.`,
+  { id: 'faehigkeiten', name: 'Fähigkeiten', sub: 'Verbesserungen und Artefakte', cover: 'extra', sections: [
+    { title: 'Verbesserungen', intro: `Helfen dir bis zum Ende des Laufs. Jede kannst du mehrmals haben, dann summiert sich die Wirkung. Es gibt sie beim Händler, in Truhen und vom Endgegner.`,
       entries: of(UPGRADES).map(id => skillEntry(id, UPGRADES[id], { text: UPGRADES[id].price + ' Münzen', tone: 'green' })) },
     { title: 'Artefakte', intro: `Schwächen das ganze Team, solange ihr sie tragt. Beim Händler werden sie zu Geld, und zwar für jeden Spieler. Liegt eines am Boden, verschwindet es nach ${sec(LOOT_LIFE.artifact.time)} Sekunden.`,
       entries: of(ARTIFACTS).map(id => skillEntry(id, ARTIFACTS[id], { text: 'bringt ' + ARTIFACTS[id].value + ' Münzen', tone: 'purple' })) }] },

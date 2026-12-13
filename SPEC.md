@@ -12,13 +12,13 @@ Der Kern ist ein Tauschgeschäft: Gegner lassen **Artefakte** fallen. Ein Artefa
 solange man es trägt. Der Trödler im Laden zahlt dafür aber viel Geld. Wer gierig sammelt, kämpft
 geschwächt bis zum nächsten Laden – wer nichts nimmt, kann sich dort nichts leisten.
 
-Vorbild für diese Mechanik ist „Blazing Beaks". Übernommen ist nur das Prinzip; Thema, Figuren, Namen,
+Vorbild für diese Mechanik ist „Blazing Beaks". Übernommen ist nur das Prinzip; Thema, Charaktere, Namen,
 Grafik und Räume sind eigene: Sofakissen-Helden räumen eine Wohnung auf.
 
 ## Ablauf
 
 1. **Auswahl.** Jedes Eingabegerät tritt mit einem Tastendruck bei, bis zu vier Spieler. Jeder Platz ist eine
-   Karte mit der gewählten Figur. Figur wechseln: A/D oder Pfeiltasten, Steuerkreuz oder Stick am Gamepad,
+   Karte mit dem gewählten Charakter. Charakter wechseln: A/D oder Pfeiltasten, Steuerkreuz oder Stick am Gamepad,
    Tippen/Klicken auf die linke oder rechte Kartenhälfte. Start: Enter, (A) oder der Start-Knopf.
    Die Knöpfe haben feste Farben: Start grün, Mehrspieler online blau, Lexikon orange.
 2. **Ebene.** Eine Ebene besteht aus drei Räumen und dem Endgegner. Einer der drei ist ein **Spezialraum**
@@ -109,11 +109,11 @@ Trommel und Grammofon wie Fernseher, Ventilator und Kompressor wie Heizkessel, K
 Der Schaden wächst je Ebene um 17,5 %, wie das Leben der Gegner. Endgegner lassen sich nicht wegschieben und nur leicht bremsen.
 Esstische bzw. Badewannen heilen zusammen nur einmal je Raum; bei vollen Herzen wird nichts verbraucht.
 
-## Figuren
+## Charaktere
 
-Die Farbe gehört zum Spielerplatz, die Form zur Figur.
+Die Farbe gehört zum Spielerplatz, die Form zum Charakter.
 
-| Figur | Herzen | Startwaffe | Besonderheit |
+| Charakter | Herzen | Startwaffe | Besonderheit |
 |---|---|---|---|
 | Polster | 4 | Erbsenpistole | ausgewogen |
 | Flitzi | 3 | Zwillingsschleuder | 20 % schneller, Sprint lädt in 60 % der Zeit |
@@ -135,7 +135,7 @@ Die Farbe gehört zum Spielerplatz, die Form zur Figur.
 - **Host:** Wer zuerst im Raum ist, ist der Host. Seine Karte trägt die gelbe Marke „♛ HOST", die eigene
   Karte die Marke „DU". Nur der Host sieht den Start-Knopf und startet die Runde – auch allein.
 - **Mitspieler:** Bis zu vier Spieler, beim Start die ersten vier im Raum. Jeder Browser stellt einen Spieler und
-  wählt seine Figur auf der eigenen Karte.
+  wählt seinen Charakter auf der eigenen Karte.
 - **Bereit-Runde:** Nach dem Start sehen alle das erste Level, es steht aber noch still. Jeder bestätigt „Bereit", indem er
   etwa eine Dreiviertelsekunde den Finger auf dem Display, die Maus, die Leertaste oder (A) gedrückt hält. Ein Kasten
   zeigt, auf wen noch gewartet wird. Sind alle bereit, geht es sofort los. Dieselbe Bereit-Runde gibt es im lokalen
@@ -144,11 +144,11 @@ Die Farbe gehört zum Spielerplatz, die Form zur Figur.
   Dunkelheit der Trüben Linse und die Hinweis-Kästen richten sich nach der eigenen Figur.
 - **Keine Pause:** Eine Online-Runde läuft immer weiter, auch wenn jemand das Fenster wechselt oder
   verkleinert – beim Host wie bei den Mitspielern. (Ein lokales Spiel pausiert im Hintergrund.)
-- **Einsteigen:** Wer während einer Runde dazukommt, wählt seine Figur und drückt „Einsteigen" (auch Enter), solange weniger als vier
+- **Einsteigen:** Wer während einer Runde dazukommt, wählt seinen Charakter und drückt „Einsteigen" (auch Enter), solange weniger als vier
   mitspielen. Bis zum nächsten Raum schaut er zu, dann steht er mit vollen Herzen dabei. Als Starthilfe bekommt er so viele zufällige
   Verbesserungen, wie das Team im Schnitt hat, und 10 Münzen plus 5 je Ebene. Die Artefakte des Teams gelten auch für ihn. Ist das ganze
   Team vorher ausgeknockt, endet die Runde auch für ihn. In der Bereit-Runde steht er sofort neben den anderen, ohne Starthilfe. Wer
-  hinausfällt, kann genauso zurückkommen, aber als neue Figur ohne alte Ausrüstung.
+  hinausfällt, kann genauso zurückkommen, aber als neuer Charakter ohne alte Ausrüstung.
 - **Keine Verbindung:** Ist der Server nicht erreichbar oder antwortet er 45 Sekunden lang nicht, bleibt die
   Online-Auswahl stehen und zeigt die Knöpfe „Erneut versuchen" (auch Enter) und „Zum Hauptmenü" (auch Esc). Schon
   während des Verbindens gibt es „Zum Hauptmenü"; nach 12 Sekunden sagt die Statuszeile, dass der Server auf sich
@@ -182,12 +182,12 @@ wieder auf. Münzen, Schlüssel, Waffe und Verbesserungen hat jeder Spieler für
 | Gamepad | linker Stick | rechter Stick | RT / RB oder Stick voll durchdrücken | A / LT / LB | X / Y |
 | Touch | linker Daumen | rechter Daumen | automatisch beim Zielen | Knopf „Sprint" | Knopf „Benutzen" |
 
-Der Mauszeiger ist ein eigenes grünes Fadenkreuz mit dunklem Rand (48 Pixel). Unter den Figuren wählt man per Klick eines von fünf: Klassiker,
+Der Mauszeiger ist ein eigenes grünes Fadenkreuz mit dunklem Rand (48 Pixel). Unter den Charakteren wählt man per Klick eines von fünf: Klassiker,
 Zielfernrohr, Volles Kreuz, Vier Bögen, Grün mit Weiß (Vorgabe). Der Browser merkt sich die Wahl; bei Touch-Bedienung fehlt die Auswahl.
 
 ## Waffen
 
-Munition ist unbegrenzt. Man trägt eine Waffe. Verbesserungen hängen an der Figur und bleiben beim Waffenwechsel erhalten; das Schild an
+Munition ist unbegrenzt. Man trägt eine Waffe. Verbesserungen hängen am Charakter und bleiben beim Waffenwechsel erhalten; das Schild an
 einer Waffe vergleicht sie mit der eigenen, beide mit allen Verbesserungen und Artefakten gerechnet. Darin läuft
 eine kleine Vorschau: die Szene aus dem Lexikon, in der die Figur mit dieser Waffe und den eigenen Verbesserungen schießt. Getauscht wird nie von selbst: erst auf die Waffe am Boden stellen, dann „Benutzen" drücken. Die alte landet ein Stück hinter dem Spieler (20 Einheiten, entgegen der Zielrichtung), damit ein zweiter Druck nicht zurücktauscht. Zwei Sonderfälle bei Verbesserungen: Beim Eierwerfer bringt jedes zusätzliche Geschoss
 auch zwei Splitter mehr je Ei, und bei der Reißzweckenmine vergrößert mehr Reichweite den Umkreis der Explosion
@@ -331,10 +331,9 @@ noch ein Herz. Alle sechs Waffen und alle sechs Verbesserungen sind verschieden.
 | Knallkissen | Wirst du verletzt, knallt es im Umkreis von 36 Einheiten (6 Schaden mal Schadens-Faktor) | 35 |
 | Turnschuhe | Sprint lädt 40 % schneller | 25 |
 
-Verbesserungen gelten bis zum Ende des Laufs. Zwölf davon verbessern einen Wert: Man kann sie beliebig oft haben, und die Wirkung summiert
-sich (Prozente werden malgenommen, der Magnet zählt zusammen, zwei Herzdiebe heilen alle 7,5 Siege). Rempler und Knallkissen schalten einen Effekt
-frei und gibt es nur einmal je Spieler: Wer sie hat, kann sie nicht noch einmal kaufen oder aufheben (Meldung „Hast du schon"), und Händler,
-Truhen und Gegner bieten sie nur an, solange sie noch jemandem im Team fehlen. Der Kissenpanzer lädt beim
+Verbesserungen gelten bis zum Ende des Laufs. Jede kann man beliebig oft haben, und die Wirkung summiert sich: Prozente werden malgenommen,
+der Magnet zählt zusammen, zwei Herzdiebe heilen alle 7,5 Siege, zwei Knallkissen machen 12 Schaden, zwei Rempler 10. Jeder weitere Rempler stößt
+außerdem die Hälfte weiter weg (höchstens dreimal so weit). Der Kissenpanzer lädt beim
 Betreten eines Raums neu; ein heller Ring zeigt, dass er bereit ist. Der Herzdieb zählt Siege auch weiter,
 solange alle Herzen voll sind, und heilt dann beim nächsten Sieg nach einem Treffer. Der Rempler macht 5 Schaden
 (mal Schadens-Faktor) und trifft jeden Gegner einmal je Sprint. Der Federkern gilt für Berührung, Schüsse und
@@ -390,7 +389,7 @@ Flackern, gut zwei Sekunden dunkel. Im Dunkeln sieht man nur 62 Einheiten weit.
 
 ### Doppelgänger
 
-Je Spieler eine dunkle Kopie mit seiner Figur und seiner Waffe (26 Leben). Sie hält Abstand, sprintet zur Seite und
+Je Spieler eine dunkle Kopie mit seinem Charakter und seiner Waffe (26 Leben). Sie hält Abstand, sprintet zur Seite und
 schießt das Muster der Waffe mit langsameren Kugeln, aber nicht ganz genau. Sonderwirkungen der Waffe hat sie nicht.
 Zu mehreren schießen die Kopien seltener. Die letzte lässt sicher eine Verbesserung fallen.
 
@@ -528,15 +527,15 @@ Der Knopf „Lexikon" im Hauptmenü (Taste L, am Gamepad (X)) öffnet ein Nachsc
 
 | Seite | Inhalt |
 |---|---|
-| Figuren | alle 12 mit Herzen, Tempo, Schaden, Startwaffe und Besonderheit |
+| Charaktere | alle 12 mit Herzen, Tempo, Schaden, Startwaffe und Besonderheit |
 | Waffen | alle 38 mit Wirkung, Schaden, Schüssen je Sekunde, Reichweite und Preis |
-| Skills | 14 Verbesserungen und 21 Artefakte, mit Preis bzw. Verkaufswert |
+| Fähigkeiten | 14 Verbesserungen und 21 Artefakte, mit Preis bzw. Verkaufswert |
 | Monster | 15 Gegner mit Leben, Tempo, Fundort und Münzen |
 | Endgegner | die 8 Endgegner mit Angriffen und dem Leben auf ihrer Ebene |
 | Level | die 8 Ebenen, 23 Möbel zum Benutzen, Kampfraum, Trödelladen und 15 Spezialräume |
 
 Links neben jedem Eintrag läuft eine kleine Spielszene: Die Waffe schießt auf Staubmäuse, der Gegner jagt eine Figur,
-im Raum spielt ein Bot. Die meisten Skills zeigen zwei Figuren, oben ohne, unten mit der Wirkung; wo es nichts
+im Raum spielt ein Bot. Die meisten Fähigkeiten zeigen zwei Spieler, oben ohne, unten mit der Wirkung; wo es nichts
 vorzuführen gibt (etwa „Wucherzins"), steht ein Sinnbild. Endgegner kämpfen abwechselnd mit viel und mit wenig Leben.
 
 Bedienung: Wischen, Mausrad, Pfeile hoch/runter oder Stick scrollen; links/rechts wechselt die Seite; Esc, der Knopf
@@ -586,6 +585,6 @@ mehreren ist der beste Wert jeder Zeile golden (außer bei Schüssen). Online se
 
 - Mehrspieler online: private Räume
 - eigene Gegnerarten für Badezimmer und Keller, Nebenräume hinter verschlossenen Türen, andere Raumformen
-- eigene Sonderfähigkeit je Figur (bisher nur unterschiedliche Startwerte)
+- eigene Sonderfähigkeit je Charakter (bisher nur unterschiedliche Startwerte)
 - Versus-Modus, Bestenliste, Tages-Seed
 - Musik für normale Räume, Laden und Auswahl; Lautstärkeregler, Pause

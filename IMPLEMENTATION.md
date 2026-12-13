@@ -19,7 +19,7 @@ Eingabegeräte ──► input.js ──► neutrale Eingabe ──► step(stat
 ```
 index.html            Canvas + Einstieg
 src/sim/              Spiellogik – kein DOM, kein window, läuft auch in Node
-  data.js             Spieldaten: Figuren, Waffen, Artefakte, Verbesserungen, Gegner, Themen, Raumfolge
+  data.js             Spieldaten: Charaktere, Waffen, Artefakte, Verbesserungen, Gegner, Themen, Raumfolge
   rng.js              deterministischer Zufall, Zustand liegt im Spielzustand
   stats.js            Werte eines Spielers aus Figur + Artefakten + Verbesserungen; Preise, Verkaufswert
   level.js            Raum-Erzeugung (Kacheln, Gegner, Truhen, Laden)
@@ -32,7 +32,7 @@ src/net/              Mehrspieler online – ebenfalls ohne DOM, siehe MULTIPLAY
   host.js             Host-Seite: Ereignisse sammeln, Eingaben der Mitspieler
   replica.js          Mitspieler-Seite: Kopie des Zustands mit Vorhersage
 src/client/           Browser-Seite
-  main.js             Auswahl (Geräte, Figuren), feste 60-Hz-Schleife, verbindet Eingabe → Simulation → Darstellung
+  main.js             Auswahl (Geräte, Charaktere), feste 60-Hz-Schleife, verbindet Eingabe → Simulation → Darstellung
   input.js            Tastatur/Maus, Gamepads, Touch → neutrale Eingabe und Menü-Aktionen
   crosshair.js        Fünf Fadenkreuze als Mauszeiger, Auswahl im localStorage
   render.js           Canvas-Darstellung, Partikel, Anzeige, Meldungen, Auswahl-Ansicht
@@ -60,14 +60,14 @@ docs/screenshots/     Bilder fürs README
 
 ### Schnittstelle
 
-- `createGame({ seed, chars, floor, alt })` liefert den Zustand. `chars` ist die Figur je Spieler
+- `createGame({ seed, chars, floor, alt })` liefert den Zustand. `chars` ist der Charakter je Spieler
   (Schlüssel aus `CHARACTERS`), `floor` die Start-Ebene, `alt` die Reihenfolge der Themen. Ohne `chars` zählt `players` (Anzahl, alle „Polster").
 - `step(state, inputs)` rechnet genau einen Tick (1/60 s) und verändert `state`. `inputs[i]` gehört zu
   `players[i]`.
 - `state.events` enthält nur die Ereignisse des letzten Ticks.
 - `findInteractable(state, player)` liefert das nächste Objekt in Greifweite (nutzt auch die Darstellung
   für den Hinweis-Kasten).
-- `playerStats(p)`, `priceFor(p, pickup)`, `sellValue(s)`, `ownsUpgrade(p, id)`, `openUpgrades(s)` aus `stats.js` (die ersten drei reicht `game.js` weiter).
+- `playerStats(p)`, `priceFor(p, pickup)`, `sellValue(s)` aus `stats.js` (reicht `game.js` weiter).
 
 Eine Eingabe:
 
@@ -152,7 +152,7 @@ Artefakte gehören dem Team. Trotzdem führt jeder Spieler dieselbe Liste in `p.
 alle Werte, auch beim Mitspieler im Netz. Geändert wird sie nur in `interact()` (aufheben, verkaufen), immer für alle
 zugleich. `sellValue(s)` ist der Betrag, den **jeder** bekommt.
 
-`playerStats(p)` beginnt mit Grundwerten und wendet nacheinander die `mods` der Figur, der Artefakte und der
+`playerStats(p)` beginnt mit Grundwerten und wendet nacheinander die `mods` des Charakters, der Artefakte und der
 Verbesserungen an. Es gibt drei Sorten von Schlüsseln:
 
 | Sorte | Schlüssel | Verrechnung |
@@ -162,7 +162,7 @@ Verbesserungen an. Es gibt drei Sorten von Schlüsseln:
 | Schalter | `noCoins`, `noHearts`, `slippery`, `revenge`, `noDash` | an, sobald einmal gesetzt |
 
 Dazu `vision` und `coinDrain` (kleinster Wert gewinnt) sowie `magnet`: Dort zählen nur die Zuwächse zusammen (2-fach und 2,5-fach ergeben 3,5-fach).
-Verbesserungen mit `once: true` hat ein Spieler höchstens einmal: `interact()` lehnt doppelte ab (`ownsUpgrade`), Laden und `dropUpgrade()` bieten sie nur an, solange sie jemandem fehlen. Alle anderen summieren sich. Nichts davon wird gespeichert; die Werte werden bei
+Jede Verbesserung darf mehrmals in `p.upgrades` stehen und wirkt dann mehrmals. Nichts davon wird gespeichert; die Werte werden bei
 jedem Aufruf aus den Listen berechnet. Wirkungen, die alle betreffen (keine Herzen, Racheschüsse, schnellere
 Gegnerkugeln, mehr Gegner), fasst `teamStats(state)` zusammen.
 
@@ -351,9 +351,9 @@ kein Vollbild, bleibt der Knopf versteckt und der Musik-Knopf rückt an seine St
 
 ### Lexikon (`lexikon.js`, `lexikon-view.js`)
 
-- **Inhalte:** `PAGES` baut alle Seiten aus `data.js`. Eine neue Figur, eine Waffe, ein Artefakt oder eine Verbesserung erscheint von
+- **Inhalte:** `PAGES` baut alle Seiten aus `data.js`. Ein neuer Charakter, eine Waffe, ein Artefakt oder eine Verbesserung erscheint von
   selbst; von Hand dazu kommen nur Texte für Gegner, Endgegner und Räume (`MONSTER_TEXT`, `BOSS_TEXT`, `ROOM_TEXT`) und
-  die Szene eines Skills (`SKILL_SCENE`). Fehlt etwas davon, schlägt `test/lexikon.test.js` an.
+  die Szene einer Fähigkeit (`SKILL_SCENE`). Fehlt etwas davon, schlägt `test/lexikon.test.js` an.
 - **Szenen:** Eine Szene ist ein echter Spielzustand `s` mit Kameraausschnitt `cam` (immer 5:3) und `tick()`, das
   `step()` aufruft. `hall()` macht aus einem Raum eine kleine leere Halle, `roomScene()` zeigt einen echten Raum mit Bot.
 - **Zeichnen:** Ein zweiter Renderer (`offscreen`) malt alle Szenen nacheinander auf eine unsichtbare Leinwand
@@ -366,7 +366,7 @@ kein Vollbild, bleibt der Knopf versteckt und der Musik-Knopf rückt an seine St
 
 `npm test` läuft ohne Browser (`node --test`). Geprüft wird unter anderem: Reproduzierbarkeit, JSON-Kopie,
 Bot-Läufe über viele Seeds ohne Absturz, jedes Thema und jeder Endgegner genau einmal je Lauf, Tür und Raumwechsel, Artefakt kaufen/verkaufen,
-Startwerte der Figuren, jede Waffe schießt und die Reichweiten sind gestaffelt, Durchschuss, Preise.
+Startwerte der Charaktere, jede Waffe schießt und die Reichweiten sind gestaffelt, Durchschuss, Preise.
 `test/net.test.js` prüft den Mehrspieler ohne Relay (siehe MULTIPLAYER.md).
 
 Die Darstellung hat keine automatischen Tests. Sie wird per Screenshot im Demo-Modus geprüft
@@ -387,7 +387,7 @@ den Hinweis-Kasten). Die Werte im Kasten rechnet `weaponStats()` in `stats.js`.
   `effects.js`, Ton in `USE` (`audio.js`). Das Lexikon baut den Eintrag selbst, `test/gear.test.js` prüft jede Wirkung.
 - **Thema:** Eintrag in `THEMES` (Gegner in drei Stufen, Boss, Möbel), dazu Farben, Boden, Wand, `CRATES` und `DECOR`
   in `furniture.js` und ein Text in `THEME_TEXT` (`lexikon.js`).
-- **Figur:** Eintrag in `CHARACTERS` (Herzen, Startwaffe, `mods`, wahlweise `coins` und `keys`), Form in `HERO`/`drawHero`. Das Lexikon zeigt sie von selbst.
+- **Charakter:** Eintrag in `CHARACTERS` (Herzen, Startwaffe, `mods`, wahlweise `coins` und `keys`), Form in `HERO`/`drawHero`. Das Lexikon zeigt sie von selbst.
 
 Danach SPEC.md nachziehen und einen Test ergänzen, wenn neue Logik dazukam.
 

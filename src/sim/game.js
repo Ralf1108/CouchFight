@@ -4,7 +4,7 @@
 // state.events enthält die Ereignisse des letzten Ticks (für Partikel, Ton, Meldungen).
 import { TILE, COLS, ROWS, W, H, T, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, CHARACTERS, MAZE, SWARM, TREASURE, BELT, isRun, themeFor, FLOORS, stageOf, rise, toughness, GEAR, MAGNET, PIGGY, LOOT_LIFE, NEST } from './data.js';
 import { findGear, gearSpot, startGear, tickGear } from './gear.js';
-import { playerStats, sellValue, priceFor, teamStats, ownsUpgrade, openUpgrades } from './stats.js';
+import { playerStats, sellValue, priceFor, teamStats } from './stats.js';
 import { rand, randInt, pick } from './rng.js';
 import { generateRoom, SPAWN, distField, tileIndex, tileCenter, doorPos, runPool, planFloor, roomNumber, beltDir } from './level.js';
 
@@ -255,7 +255,7 @@ function updatePlayer(s, p, raw) {
       if (e.dead || e.spawnT > 0 || p.ramHit.includes(e.id) || Math.hypot(e.x - p.x, e.y - p.y) > e.r + p.r + 3) continue;
       p.ramHit.push(e.id);
       s.events.push({ t: 'hit', x: e.x, y: e.y });
-      pushEnemy(e, p.dashDx, p.dashDy, 3);
+      pushEnemy(e, p.dashDx, p.dashDy, Math.min(9, 1.5 + 0.3 * st.ram));   // jeder weitere Rempler (je 5) stößt halb so viel weiter
       damageEnemy(s, e, st.ram * st.damage, p.id);
     }
   }
@@ -355,7 +355,6 @@ function interact(s, p, it) {
   const pk = it.ref;
   const st = playerStats(p);
   if (pk.kind === 'heart' && p.hp >= st.maxHp) return msg('hpfull');
-  if (pk.kind === 'upgrade' && ownsUpgrade(p, pk.ref)) return msg('owned');
   const price = priceFor(p, pk);
   if (price) {
     if (p.coins < price) return msg('poor');
@@ -488,8 +487,7 @@ function drop(s, kind, x, y, extra, still) {
   s.pickups.push(pk);
 }
 
-// Nur Verbesserungen, die noch jemand brauchen kann
-const dropUpgrade = (s, x, y, still) => drop(s, 'upgrade', x, y, { ref: pick(s, openUpgrades(s)) }, still);
+const dropUpgrade = (s, x, y, still) => drop(s, 'upgrade', x, y, { ref: pick(s, Object.keys(UPGRADES)) }, still);
 
 function randomArtifact(s) {
   const held = new Set(s.players[0].artifacts);

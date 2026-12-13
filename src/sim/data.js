@@ -268,7 +268,7 @@ export const ARTIFACTS = {
 };
 
 // Positive Verbesserungen (Shop, Truhen, Boss)
-// once: schaltet einen Effekt frei, den man nur einmal braucht. Alle anderen summieren sich und sind mehrmals zu haben.
+// Jede ist mehrmals zu haben, die Wirkung summiert sich (stats.js).
 export const UPGRADES = {
   swift:  { name: 'Flinkfuß',     desc: '+15 % Lauftempo',  price: 25, mods: { speed: 1.15 } },
   sharp:  { name: 'Scharfschliff', desc: '+25 % Schaden',   price: 30, mods: { damage: 1.25 } },
@@ -279,10 +279,10 @@ export const UPGRADES = {
   leech:  { name: 'Herzdieb',     desc: 'Alle 15 Siege heilst du ein Herz', price: 40, mods: { leech: 1 } },
   magnet: { name: 'Magnetgürtel', desc: 'Beute fliegt aus der 2,5-fachen Entfernung zu dir', price: 20, mods: { magnet: 2.5 } },
   pillow: { name: 'Kissenpanzer', desc: 'Fängt in jedem Raum einen Treffer ab', price: 40, mods: { shield: 1 } },
-  ram:    { name: 'Rempler',      desc: 'Dein Sprint verletzt Gegner und stößt sie weg', price: 30, once: true, mods: { ram: 5 } },
+  ram:    { name: 'Rempler',      desc: 'Dein Sprint verletzt Gegner und stößt sie weg', price: 30, mods: { ram: 5 } },
   spring: { name: 'Federkern',    desc: 'Jeder Treffer prallt mit 20 % Chance wirkungslos ab', price: 40, mods: { hitChance: 0.8 } },
   drill:  { name: 'Bohrspitze',   desc: 'Deine Geschosse durchschlagen einen Gegner mehr', price: 40, mods: { pierce: 1 } },
-  bang:   { name: 'Knallkissen',  desc: 'Wirst du verletzt, knallt es rings um dich und trifft alle Gegner dort', price: 35, once: true, mods: { bang: 6 } },
+  bang:   { name: 'Knallkissen',  desc: 'Wirst du verletzt, knallt es rings um dich und trifft alle Gegner dort', price: 35, mods: { bang: 6 } },
   shoes:  { name: 'Turnschuhe',   desc: 'Dein Sprint lädt 40 % schneller', price: 25, mods: { dashCd: 0.6 } },
 };
 

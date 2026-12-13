@@ -1,7 +1,7 @@
 // Prozedurale Raum-Erzeugung. Liefert nur Beschreibungen (Kacheln + Spawn-Listen),
 // die game.js dann in den Spielzustand einbaut.
 import { TILE, COLS, ROWS, W, H, T, WEAPONS, UPGRADES, SHOP_PRICES, ENEMIES, MAZE, SWARM, TREASURE, ROOMS_PER_FLOOR, SPECIALS, SECOND_SPECIAL, FLOORS, stageOf, FURNITURE, themeFor } from './data.js';
-import { teamStats, ownsUpgrade } from './stats.js';
+import { teamStats } from './stats.js';
 import { rand, randInt, pick } from './rng.js';
 
 export const DOOR_COLS = [14, 15];
@@ -261,9 +261,8 @@ export function generateRoom(s) {
     room.props.push({ kind: 'merchant', x: 6.5 * TILE, y: 8.5 * TILE });
     const weaponIds = Object.keys(WEAPONS).filter(id => WEAPONS[id].price > 0);
     const six = ids => { const rest = [...ids]; return [0, 1, 2, 3, 4, 5].map(() => takeSpot(s, rest)); };   // sechs verschiedene
-    const team = s.players.filter(p => !p.gone), useful = Object.keys(UPGRADES).filter(id => team.some(p => !ownsUpgrade(p, id)));
     const guns = six(weaponIds).map(ref => ({ kind: 'weapon', ref, price: WEAPONS[ref].price }));
-    const ups = six(useful).map(ref => ({ kind: 'upgrade', ref, price: UPGRADES[ref].price }));
+    const ups = six(Object.keys(UPGRADES)).map(ref => ({ kind: 'upgrade', ref, price: UPGRADES[ref].price }));
     const heart = { kind: 'heart', price: SHOP_PRICES.heart };
     const rows = [                                       // Waffen, Verbesserungen, gemischt; rechts Herz, Schlüssel, Herz
       [...guns.slice(0, 4), heart],

@@ -5,7 +5,7 @@ am Genre-Vorbild „Blazing Beaks"; Name, Figuren, Grafik und Level sind eigene 
 
 | Datei | Inhalt |
 |---|---|
-| [SPEC.md](SPEC.md) | Was das Spiel tut: Regeln, Figuren, Waffen, Artefakte, Gegner, Themen, alle Werte |
+| [SPEC.md](SPEC.md) | Was das Spiel tut: Regeln, Charaktere, Waffen, Artefakte, Gegner, Themen, alle Werte |
 | [IMPLEMENTATION.md](IMPLEMENTATION.md) | Wie es gebaut ist: Aufbau, Zustand, Tick-Ablauf, Darstellung, Eingabe, Erweitern |
 | [MULTIPLAYER.md](MULTIPLAYER.md) | Mehrspieler online: Relay, Raum, Datenformat, Host und Kopie, Testen |
 | [README.md](README.md) | Einstieg für Besucher auf GitHub, mit Screenshots |
@@ -49,8 +49,8 @@ URL-Parameter zum Prüfen:
 | `?win=1` | geht (nach `ff`) durch die letzte Tür und zeigt den Siegbildschirm |
 | `?floor=2` | startet in dieser Ebene (1 bis 8); welches der beiden Themen der Stufe kommt, entscheidet der Seed |
 | `?theme=garage` | legt Thema und Ebene fest: `living`, `kids` (1), `kitchen`, `garden` (3), `bath`, `attic` (5), `cellar`, `garage` (7) |
-| `?char=brummer` | Figur im Demo-Modus (`polster`, `flitzi`, `brummer`, `kraemer`, `knopf`, `plumeau`, `schlummi`, `brilli`, `smutje`, `fuchs`, `flora`, `funki`) |
-| `?lexikon=waffen` | öffnet das Lexikon auf dieser Seite (`figuren`, `waffen`, `skills`, `monster`, `bosse`, `level`; leer: Übersicht); `&at=rocket` springt zum Eintrag, `&ff=300` spult die Szenen vor |
+| `?char=brummer` | Charakter im Demo-Modus (`polster`, `flitzi`, `brummer`, `kraemer`, `knopf`, `plumeau`, `schlummi`, `brilli`, `smutje`, `fuchs`, `flora`, `funki`) |
+| `?lexikon=waffen` | öffnet das Lexikon auf dieser Seite (`charaktere`, `waffen`, `faehigkeiten`, `monster`, `bosse`, `level`; leer: Übersicht); `&at=rocket` springt zum Eintrag, `&ff=300` spult die Szenen vor |
 | `?start=2` | startet sofort ein lokales Spiel mit so vielen Plätzen, ohne Bot – zeigt die Bereit-Runde |
 | `?lobby=3` | füllt so viele Plätze der Auswahl vor (nur zum Ansehen) |
 | `?mp=1` | geht sofort in den Mehrspieler-Raum |
@@ -119,8 +119,8 @@ msedge --headless=new --window-size=1280,720 --virtual-time-budget=3000 \
 - Mehrspieler online: geprüft mit Bots über den lokalen Relay, noch nicht von Hand über das Internet.
   Weitere Grenzen in MULTIPLAYER.md.
 - Die vier neueren Themen (Kinderzimmer, Garten, Dachboden, Garage) haben eigene Möbel und Endgegner, aber keinen
-  Teppich und je nur eine eigene Gegnerart (Garage keine). Stärke der neuen Endgegner, Waffen und Skills ist von Menschen noch nicht beurteilt.
-- Die Figuren unterscheiden sich nur in Startwerten, eine eigene Sonderfähigkeit haben sie noch nicht.
+  Teppich und je nur eine eigene Gegnerart (Garage keine). Stärke der neuen Endgegner, Waffen und Fähigkeiten ist von Menschen noch nicht beurteilt.
+- Die Charaktere unterscheiden sich nur in Startwerten, eine eigene Sonderfähigkeit haben sie noch nicht.
 - Musik: Lautheit, Takt und Umschalten sind gemessen, der Klang ist noch nicht von einem Menschen beurteilt.
 - Im Browser geprüft wurde nur per Screenshot im Demo-Modus (Edge). Tastatur, Maus, Gamepad und echte
   Touch-Eingabe sind noch nicht von Hand getestet.

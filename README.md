@@ -14,10 +14,10 @@ langsamer laufen, weniger Schaden, eingeschränkte Sicht. Der Trödler im Laden 
 Wer gierig sammelt, kämpft geschwächt bis zum nächsten Laden. Wer nichts nimmt, kann sich dort nichts leisten.
 Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim Verkauf bekommt jeder das volle Geld.
 
-- **12 Figuren** mit eigenen Startwerten, vom ausgewogenen Polster über die winzige Knöpfchen bis zum Smutje mit der Bratpfanne
+- **12 Charaktere** mit eigenen Startwerten, vom ausgewogenen Polster über die winzige Knöpfchen bis zum Smutje mit der Bratpfanne
 - **38 Waffen** mit eigener Reichweite und Schussart – Bumerang, Flammenstrahl, Blitzketten, Minen, kreisende
   Schlüssel, Kleber, Bratpfanne …
-- **21 Artefakte**, 14 Verbesserungen (die meisten summieren sich), Truhen mit Glück oder Pech
+- **21 Artefakte**, 14 Verbesserungen (mehrmals zu haben), Truhen mit Glück oder Pech
 - **15 Gegnerarten**, vom Stachelkaktus über das Staubgespenst bis zum fliehenden Sparschwein
 - **8 Ebenen, 8 Endgegner:** Ein Lauf führt durch Wohnzimmer, Kinderzimmer, Küche, Garten, Badezimmer, Dachboden, Keller und
   Garage; benachbarte Ebenen tauschen von Lauf zu Lauf die Reihenfolge. Jede hat eigene Möbel und einen eigenen Endgegner,
@@ -29,18 +29,18 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 - Räume werden zufällig erzeugt, jede Runde ist anders
 - **Der Laden zeigt, was er verkauft:** Jede Waffe trägt ihr Schussbild, jede Verbesserung ein Sinnbild; im Schild läuft eine kleine Vorschau
 - **Möbel helfen mit:** Was leuchtet, kannst du benutzen. Der Herd spuckt Flammen, die Toilette läuft über, der Kühlschrank friert Gegner ein
-- **Lexikon** im Hauptmenü: alle Figuren, Waffen, Skills, Monster, Endgegner und Räume, jeweils mit kleiner Spielszene
+- **Lexikon** im Hauptmenü: alle Charaktere, Waffen, Fähigkeiten, Monster, Endgegner und Räume, jeweils mit kleiner Spielszene
 - Läuft am Rechner und am Handy, hoch wie quer
 
 ![Kampf in der Küche](docs/screenshots/kueche.png)
 
-| Figur wählen | Beim Trödler |
+| Charakter wählen | Beim Trödler |
 |---|---|
 | ![Auswahl](docs/screenshots/auswahl.png) | ![Laden](docs/screenshots/laden.png) |
 
-### Zwölf Figuren
+### Zwölf Charaktere
 
-![Alle zwölf Figuren](docs/screenshots/figuren.png)
+![Alle zwölf Charaktere](docs/screenshots/figuren.png)
 
 ### Acht Ebenen
 
@@ -79,7 +79,7 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 ## So geht's los
 
 1. Seite öffnen und beitreten: **Enter** oder Klick, am Gamepad **(A)**, am Handy tippen.
-2. Figur wählen: **A/D** oder Pfeiltasten, Steuerkreuz, oder auf die Karte tippen.
+2. Charakter wählen: **A/D** oder Pfeiltasten, Steuerkreuz, oder auf die Karte tippen.
 3. Starten mit **Enter**, **(A)** oder dem Start-Knopf.
 4. Alle Gegner im Raum besiegen, dann durch die Tür – zu mehreren erst, wenn alle dort stehen. In Spezialräumen gilt, was die Meldung am Anfang sagt.
 5. Nach drei Räumen kommt der Endgegner. Irgendwo dazwischen wartet der Trödler: Artefakte verkaufen, Waffen
@@ -95,7 +95,7 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 | Gamepad | linker Stick | rechter Stick | RT | A | X |
 | Handy | linker Daumen | rechter Daumen | automatisch beim Zielen | Knopf „Sprint" | Knopf „Benutzen" |
 
-- **Fadenkreuz:** Unter den Figuren wählst du eines von fünf für die Maus.
+- **Fadenkreuz:** Unter den Charakteren wählst du eines von fünf für die Maus.
 - **Vollbild:** Knopf oben rechts, Taste **V** oder direkt vor dem Start im Bereit-Kasten (nicht auf dem iPhone).
 - **Musik:** Der Knopf mit der Note schaltet sie aus und an.
 - **Verlassen:** Der Knopf mit der Tür oder **Esc** bringt dich nach einer Abfrage zurück ins Hauptmenü. Allein oder zu mehreren an einem Gerät ist **Esc** zugleich die Pause.
@@ -148,5 +148,5 @@ das Spiel; die Verbindung läuft über das Relay [BlindSwitch](https://github.co
 
 ## Hinweise
 
-Die Risiko-Mechanik mit den Artefakten ist vom Spiel „Blazing Beaks" inspiriert. Figuren, Grafik, Namen und
+Die Risiko-Mechanik mit den Artefakten ist vom Spiel „Blazing Beaks" inspiriert. Charaktere, Grafik, Namen und
 Räume sind eigene. Lizenz: [MIT](LICENSE).

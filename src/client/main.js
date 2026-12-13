@@ -36,7 +36,7 @@ const asking = () => !askBox.hidden, closeAsk = () => { askBox.hidden = true; st
 const demo = params.has('demo');
 const MAX_PLAYERS = 4;
 const CHAR_IDS = Object.keys(CHARACTERS);
-const SUBTITLE = 'Räum Zimmer für Zimmer auf. Artefakte schwächen dich – bis du sie beim Trödler zu Geld machst.';
+const SUBTITLE = 'Räum Zimmer für Zimmer auf.';
 
 // Mehrspieler: Relay und Raum. Lokal (localhost) der eigene Relay, sonst der auf Azure; ?relay= und ?room= zum Testen.
 // Raumname und Passwort stehen offen im Quelltext: Der Raum ist öffentlich gemeint, das Passwort verhindert nur,
@@ -499,8 +499,8 @@ function lobbyUi() {
       freeHint: touch.enabled ? 'Tippen zum Mitspielen' : 'Enter · Klick · (A)',
       buttons: [...(devices.length ? [{ id: 'start', label: 'Start', primary: true, color: '#9be564' }] : []), { id: 'online', label: 'Mehrspieler online', color: '#5bc0ff' }, { id: 'book', label: 'Lexikon', color: '#ff8a5b' }],
       hint: !devices.length ? (touch.enabled ? 'Zusammen an einem Gerät oder online mit anderen' : 'Zusammen an einem Gerät: Enter, Klick oder (A) am Gamepad · Online: Taste M · Lexikon: Taste L')
-        : touch.enabled ? 'Auf deine Karte tippen: Figur wechseln'
-        : 'A/D oder ◄ ► wechselt die Figur · Enter oder (A) startet · weitere Gamepads: (A)',
+        : touch.enabled ? 'Auf deine Karte tippen: Charakter wechseln'
+        : 'A/D oder ◄ ► wechselt den Charakter · Enter oder (A) startet · weitere Gamepads: (A)',
     };
   }
   const players = net.members.slice(0, MAX_PLAYERS);
@@ -534,7 +534,7 @@ function lobbyUi() {
       { id: 'leave', label: 'Zum Hauptmenü' }],
     hint: net.status === 'failed' ? (touch.enabled ? '' : 'Enter versucht es noch einmal · Esc führt zurück ins Hauptmenü')
       : !joined ? (touch.enabled ? '' : 'Esc führt zurück ins Hauptmenü')
-      : touch.enabled ? 'Auf deine Karte tippen: Figur wechseln' : 'A/D oder ◄ ► wechselt die Figur · Esc führt zurück ins Hauptmenü',
+      : touch.enabled ? 'Auf deine Karte tippen: Charakter wechseln' : 'A/D oder ◄ ► wechselt den Charakter · Esc führt zurück ins Hauptmenü',
   };
 }
 
