@@ -91,7 +91,7 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 | Gamepad | linker Stick | rechter Stick | RT | A | X |
 | Handy | linker Daumen | rechter Daumen | automatisch beim Zielen | Knopf „Sprint" | Knopf „Benutzen" |
 
-Oben rechts schaltet ein Knopf ins **Vollbild** (auch mit Taste **V** oder direkt vor dem Start im Bereit-Kasten; nicht auf dem iPhone), der mit der Note schaltet die **Musik** aus und an,
+Unter den Figuren wählst du eines von fünf **Fadenkreuzen** für die Maus. Oben rechts schaltet ein Knopf ins **Vollbild** (auch mit Taste **V** oder direkt vor dem Start im Bereit-Kasten; nicht auf dem iPhone), der mit der Note schaltet die **Musik** aus und an,
 und der mit der Tür bringt dich zurück ins Hauptmenü.
 
 Für mehrere Spieler an einem Gerät: Jedes weitere Gamepad tritt in der Auswahl mit **(A)** bei.

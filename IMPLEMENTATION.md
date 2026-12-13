@@ -34,6 +34,7 @@ src/net/              Mehrspieler online – ebenfalls ohne DOM, siehe MULTIPLAY
 src/client/           Browser-Seite
   main.js             Auswahl (Geräte, Figuren), feste 60-Hz-Schleife, verbindet Eingabe → Simulation → Darstellung
   input.js            Tastatur/Maus, Gamepads, Touch → neutrale Eingabe und Menü-Aktionen
+  crosshair.js        Fünf Fadenkreuze als Mauszeiger, Auswahl im localStorage
   render.js           Canvas-Darstellung, Partikel, Anzeige, Meldungen, Auswahl-Ansicht
   effects.js          Benutzbare Möbel: Leuchten und Effekte (Flammen, Wasser, Dampf …)
   furniture.js        Einrichtung: Möbel, zerstörbare Sachen, Wände, Böden, Wandschmuck je Thema

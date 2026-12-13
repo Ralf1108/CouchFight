@@ -2,7 +2,7 @@
 import { FS_PAD } from './input.js';
 import { TILE, COLS, ROWS, W, H, T, GEAR, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, ROOMS_PER_FLOOR, CHARACTERS, THEMES, FLOORS, MAZE, FLICKER, roomClass } from '../sim/data.js';
 import { playerStats, findInteractable, sellValue, priceFor, atDoor } from '../sim/game.js';
-import { weaponStats } from '../sim/stats.js';
+import { weaponStats, ownsUpgrade } from '../sim/stats.js';
 import { weaponScene } from './lexikon.js';
 import { doorPos, beltDir } from '../sim/level.js';
 import { THEME_GFX, createFurniture } from './furniture.js';
@@ -35,7 +35,7 @@ const DOOR_SIGN = {
   win: { name: 'dein Sieg', color: '#9be564' },
 };
 const roomLabel = r => (r.type === 'shop' ? 'Laden' : r.type === 'boss' ? 'Endgegner' : `Raum ${r.nr}/${ROOMS_PER_FLOOR}`);
-const MSG = { nokey: 'Dir fehlt ein Schlüssel', noart: 'Du hast keine Artefakte zum Verkaufen', hpfull: 'Deine Herzen sind voll', poor: 'Zu wenig Münzen',
+const MSG = { nokey: 'Dir fehlt ein Schlüssel', noart: 'Du hast keine Artefakte zum Verkaufen', hpfull: 'Deine Herzen sind voll', poor: 'Zu wenig Münzen', owned: 'Hast du schon – jede Verbesserung gibt es nur einmal',
   youhost: 'Der Host ist gegangen. Du bist jetzt der Host!', newhost: 'Der Host ist gegangen. Ein Mitspieler übernimmt.' };
 const CHEST_MSG = { weapon: 'Truhe: eine Waffe!', coins: 'Truhe: Münzregen!', upgrade: 'Truhe: eine Verbesserung!', swarm: 'Truhe: Knallmotten – aber mit Münzen!' };
 const NO_RUG = ['maze', 'lava', 'ice', 'belt', 'shop'];    // hier liegt kein Teppich
@@ -978,6 +978,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     // die Tabelle rechnet beide Waffen mit allem, was der Spieler trägt – das steht dabei, sobald er etwas trägt
     const geared = p.upgrades.length || p.artifacts.length ? ' Werte mit deinen Verbesserungen und Artefakten gerechnet.' : '';
     if (o.kind === 'weapon') return { title: WEAPONS[o.ref].name, desc: WEAPONS[o.ref].how + geared, preview: o.ref, table: weaponTable(p, o.ref), act: buy('Tauschen'), col: '#ffe9a8' };
+    if (o.kind === 'upgrade' && ownsUpgrade(p, o.ref)) return { title: UPGRADES[o.ref].name, desc: UPGRADES[o.ref].desc, act: '✓ Hast du schon', col: '#a8a2b4' };
     if (o.kind === 'upgrade') return { title: UPGRADES[o.ref].name, desc: UPGRADES[o.ref].desc, act: buy('Nehmen'), col: '#9be564' };
     if (o.kind === 'heart') return { title: 'Herz', desc: 'Heilt ein Herz', act: buy('Nehmen'), col: '#ff9aa8' };
     return { title: 'Schlüssel', desc: 'Öffnet eine Truhe', act: buy('Nehmen'), col: '#ffe9a8' };
@@ -1322,8 +1323,8 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     }
     const statusLines = ui.status ? wrap(ui.status, Math.min(w - 28, 620), s, 700) : [];
     const hintLines = ui.hint ? wrap(ui.hint, w - 24, s * 0.85) : [];
-    const cols = view.portrait ? 2 : 4, rows = 4 / cols, gap = 8, bh = 44;
-    const footer = statusLines.length * s * 1.3 + bh + hintLines.length * s * 1.1 + 38;
+    const cols = view.portrait ? 2 : 4, rows = 4 / cols, gap = 8, bh = 44, ah = ui.aims ? 50 : 0;   // ah: Fadenkreuz-Auswahl
+    const footer = (ah && ah + s * 1.7 + 8) + statusLines.length * s * 1.3 + bh + hintLines.length * s * 1.1 + 38;
     const cw = Math.min((w - 16 - (cols - 1) * gap) / cols, 250);
     const ch = Math.max(90, Math.min((h - top - footer - (rows - 1) * gap) / rows, 220));
     const gx = (w - (cols * cw + (cols - 1) * gap)) / 2;
@@ -1358,6 +1359,18 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       if (card.label && ty < y + ch - s * 0.9) text(card.label, x + cw / 2, y + ch - s * 0.8, s * 0.72, PCOL[i], 'center', 600);
     }
     let by = top + rows * ch + (rows - 1) * gap + 12;
+    if (ui.aims) {
+      const n = ui.aims.images.length, g = 8, aw = Math.min(60, (w - 24 - (n - 1) * g) / n);
+      text(`Fadenkreuz: ${ui.aims.name}`, cx, by + s * 0.5, s * 0.9, '#e6e0ee', 'center', 600); by += s * 1.7;
+      ui.aims.images.forEach((img, i) => {
+        const x = cx - (n * aw + (n - 1) * g) / 2 + i * (aw + g), on = i === ui.aims.index;
+        ctx.fillStyle = on ? 'rgba(77,255,94,.16)' : 'rgba(255,255,255,.07)'; rr(x, by, aw, ah, 10); ctx.fill();
+        ctx.strokeStyle = on ? '#4dff5e' : 'rgba(255,255,255,.2)'; ctx.lineWidth = on ? 2.5 : 1; ctx.stroke();
+        if (img.complete && img.naturalWidth) ctx.drawImage(img, x + aw / 2 - 20, by + ah / 2 - 20, 40, 40);
+        lobbyHits.push({ x, y: by, w: aw, h: ah, type: 'aim', i });
+      });
+      by += ah + 8;
+    }
     for (const l of statusLines) { text(l, cx, by + s * 0.6, s, '#ffe9a8', 'center', 700); by += s * 1.3; }
     if (statusLines.length) by += 4;
     const n = ui.buttons.length, bgap = 10, bw = Math.min(230, (w - 24 - (n - 1) * bgap) / Math.max(1, n));

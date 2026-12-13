@@ -178,7 +178,8 @@ wieder auf. Münzen, Schlüssel, Waffe und Verbesserungen hat jeder Spieler für
 | Gamepad | linker Stick | rechter Stick | RT / RB oder Stick voll durchdrücken | A / LT / LB | X / Y |
 | Touch | linker Daumen | rechter Daumen | automatisch beim Zielen | Knopf „Sprint" | Knopf „Benutzen" |
 
-Der Mauszeiger ist ein eigenes Fadenkreuz (40 Pixel, heller Ring mit dunklem Rand, in `index.html`), damit man es auf jedem Boden sieht.
+Der Mauszeiger ist ein eigenes grünes Fadenkreuz mit dunklem Rand (48 Pixel). Unter den Figuren wählt man per Klick eines von fünf: Klassiker,
+Zielfernrohr, Volles Kreuz, Vier Bögen, Grün mit Weiß (Vorgabe). Der Browser merkt sich die Wahl; bei Touch-Bedienung fehlt die Auswahl.
 
 ## Waffen
 
@@ -322,11 +323,13 @@ noch ein Herz. Alle sechs Waffen und alle sechs Verbesserungen sind verschieden.
 | Knallkissen | Wirst du verletzt, knallt es im Umkreis von 36 Einheiten (6 Schaden mal Schadens-Faktor) | 35 |
 | Turnschuhe | Sprint lädt 40 % schneller | 25 |
 
-Verbesserungen gelten bis zum Ende des Laufs und lassen sich mehrfach sammeln. Der Kissenpanzer lädt beim
+Verbesserungen gelten bis zum Ende des Laufs und wirken je Spieler nur einmal: Wer eine schon hat,
+kann sie nicht noch einmal kaufen oder aufheben (Meldung „Hast du schon"). Händler, Truhen und Gegner bieten nur an, was noch jemandem im Team
+fehlt; hat das Team alles, bleiben im Laden Plätze leer und statt einer Verbesserung fallen 12 Münzen. Der Kissenpanzer lädt beim
 Betreten eines Raums neu; ein heller Ring zeigt, dass er bereit ist. Der Herzdieb zählt Siege auch weiter,
 solange alle Herzen voll sind, und heilt dann beim nächsten Sieg nach einem Treffer. Der Rempler macht 5 Schaden
 (mal Schadens-Faktor) und trifft jeden Gegner einmal je Sprint. Der Federkern gilt für Berührung, Schüsse und
-Explosionen, nicht für Lava. Mehrere wirken nacheinander (2 Stück 36 %, 3 Stück 49 %, nie 100 %). Nach dem Abprallen ist
+Explosionen, nicht für Lava. Nach dem Abprallen ist
 man so lange geschützt wie nach einem echten Treffer, und ein geladener Kissenpanzer bleibt dabei erhalten.
 
 ## Spezialräume

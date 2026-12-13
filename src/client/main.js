@@ -15,11 +15,15 @@ import { createRenderer } from './render.js';
 import { createAudio } from './audio.js';
 import { createMusic } from './music.js';
 import { createLexikon } from './lexikon-view.js';
+import { createCrosshair, CROSSHAIRS } from './crosshair.js';
 
 const params = new URLSearchParams(location.search);
 const canvas = document.getElementById('game');
 const input = createInput(canvas, { forceTouch: params.has('touch') });
 const renderer = createRenderer(canvas);
+const crosshair = createCrosshair(canvas);
+// Auswahl unter den Figuren; mit dem Finger zielt man ohne Mauszeiger, dann fehlt sie
+const aims = () => (input.touch.enabled ? null : { images: crosshair.images, index: crosshair.index, name: CROSSHAIRS[crosshair.index].name });
 const audio = createAudio(), music = createMusic(audio.context);
 music.bindButton(document.getElementById('snd'));
 // Ton darf erst nach einer Bedienung starten, auf manchen Handys nur direkt aus dem Ereignis heraus.
@@ -379,6 +383,7 @@ function lobbyAct(a) {
   const hit = a.act === 'tap' ? renderer.lobbyHit(a.x, a.y) : null;
   if (a.act === 'online' || (hit && hit.type === 'online')) return goOnline(a.dev);
   if (a.act === 'book' || (hit && hit.type === 'book')) return openBook();
+  if (hit && hit.type === 'aim') return crosshair.set(hit.i);
   if (a.act === 'back') return;
   const slot = devices.findIndex(d => keyOf(d) === keyOf(a.dev));
   if (slot < 0) {
@@ -401,7 +406,8 @@ function onlineAct(a) {
   else if (a.act === 'tap') {
     const hit = renderer.lobbyHit(a.x, a.y);
     if (!hit) return;
-    if (hit.type === 'start') hostStart();
+    if (hit.type === 'aim') crosshair.set(hit.i);
+    else if (hit.type === 'start') hostStart();
     else if (hit.type === 'retry') enterRoom();
     else if (hit.type === 'leave') leaveOnline();
     else if (hit.type === 'char') { cycleChar(net.dev, hit.dir); hello(); }
@@ -434,7 +440,7 @@ function lobbyUi() {
   if (mode === 'lobby') {
     const cards = [0, 1, 2, 3].map(i => (devices[i] ? { char: devices[i].char, label: deviceLabel(devices[i]), editable: true } : null));
     return {
-      touch, cards, subtitle: SUBTITLE, status: notice,
+      touch, cards, subtitle: SUBTITLE, status: notice, aims: aims(),
       freeHint: touch.enabled ? 'Tippen zum Mitspielen' : 'Enter · Klick · (A)',
       buttons: [...(devices.length ? [{ id: 'start', label: 'Start', primary: true, color: '#9be564' }] : []), { id: 'online', label: 'Mehrspieler online', color: '#5bc0ff' }, { id: 'book', label: 'Lexikon', color: '#ff8a5b' }],
       hint: !devices.length ? (touch.enabled ? 'Zusammen an einem Gerät oder online mit anderen' : 'Zusammen an einem Gerät: Enter, Klick oder (A) am Gamepad · Online: Taste M · Lexikon: Taste L')
@@ -464,7 +470,7 @@ function lobbyUi() {
     : isHost() ? (players.length < 2 ? 'Du bist der Host. Warte auf Mitspieler – oder starte allein.' : 'Du bist der Host: Du startest das Spiel.')
     : 'Warte, bis der Host startet …';
   return {
-    touch, cards, subtitle: 'Mehrspieler online: Wer zuerst im Raum ist, ist der Host und startet das Spiel.', status,
+    touch, cards, aims: aims(), subtitle: 'Mehrspieler online: Wer zuerst im Raum ist, ist der Host und startet das Spiel.', status,
     freeHint: joined ? 'wartet auf Mitspieler' : '',
     buttons: [...(joined && isHost() && !net.busy ? [{ id: 'start', label: `Start (${players.length} Spieler)`, primary: true, color: '#9be564' }] : []),
       ...(net.status === 'failed' ? [{ id: 'retry', label: 'Erneut versuchen', primary: true }] : []),
