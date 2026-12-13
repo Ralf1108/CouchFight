@@ -2,7 +2,8 @@
 //   createGame({seed, players})  -> state (reines JSON, serialisierbar)
 //   step(state, inputs)          -> ein fester Tick (1/60 s); inputs[i] gehört zu players[i]
 // state.events enthält die Ereignisse des letzten Ticks (für Partikel, Ton, Meldungen).
-import { TILE, COLS, ROWS, W, H, T, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, CHARACTERS, MAZE, SWARM, TREASURE, BELT, isRun, themeFor, THEMES } from './data.js';
+import { TILE, COLS, ROWS, W, H, T, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, CHARACTERS, MAZE, SWARM, TREASURE, BELT, isRun, themeFor, THEMES, GEAR } from './data.js';
+import { findGear, gearSpot, startGear, tickGear } from './gear.js';
 import { playerStats, sellValue, priceFor, teamStats } from './stats.js';
 import { rand, randInt, pick } from './rng.js';
 import { generateRoom, SPAWN, distField, tileIndex, tileCenter, doorPos, runPool, planFloor, roomNumber, beltDir } from './level.js';
@@ -37,7 +38,7 @@ export function newPlayer(i, c) {
   return {
     id: i, char, x: 0, y: 0, vx: 0, vy: 0, r: 6, hp: def.hp, alive: true, gone: false, aim: -Math.PI / 2, moving: false,
     weapon: def.weapon, cooldown: 0, burstLeft: 0, burstT: 0, dashT: 0, dashCd: 0, dashDx: 0, dashDy: 0, invuln: 0,
-    coins: 0, keys: def.keys || 0, artifacts: [], upgrades: [], shield: 0, leechN: 0, ramHit: [], prevDash: false, prevInteract: false, kept: null,
+    coins: 0, keys: def.keys || 0, artifacts: [], upgrades: [], shield: 0, leechN: 0, ramHit: [], prevDash: false, prevInteract: false, kept: null, boost: 0,
   };
 }
 
@@ -71,7 +72,9 @@ export function findInteractable(s, p) {
     const d = Math.hypot(pr.x - p.x, pr.y - p.y) - 4;
     if (d < bd) { bd = d; best = { type: 'prop', ref: pr }; }
   }
-  return best;
+  if (best) return best;                                 // Beute und Truhen gehen vor
+  const g = findGear(s.room, p.x, p.y);
+  return g && { type: 'gear', ref: g };
 }
 
 // ---------------------------------------------------------------- Räume
@@ -80,7 +83,7 @@ function enterRoom(s) {
   for (const p of s.players) if (p.kept) { p.weapon = p.kept; p.kept = null; }   // nach der Kissenschlacht: eigene Waffe zurück
   const g = generateRoom(s);
   const run = isRun(g.type), at = g.spawn || SPAWN;
-  s.room = { type: g.type, theme: g.theme, tiles: g.tiles, furni: g.furni, cleared: g.type === 'shop' || g.type === 'treasure' || run, guaranteed: g.guaranteed,
+  s.room = { type: g.type, theme: g.theme, tiles: g.tiles, furni: g.furni, gear: {}, cleared: g.type === 'shop' || g.type === 'treasure' || run, guaranteed: g.guaranteed,
     nr: roomNumber(s.plan, s.roomIndex), next: s.plan[s.roomIndex + 1] || (s.floor >= THEMES.length ? 'win' : planFloor(s.seed, s.floor + 1)[0]), left: g.left || 0 };
   if (g.type === 'swarm') s.room.spawnT = 60;
   if (g.type === 'belt') Object.assign(s.room, { belt: randInt(s, 0, 3), beltT: BELT.every });
@@ -199,6 +202,7 @@ function updatePlayer(s, p, raw) {
   const st = playerStats(p);
   if (p.invuln > 0) p.invuln--;
   if (p.cooldown > 0) p.cooldown--;
+  if (p.boost > 0) p.boost--;
   if (st.coinDrain && s.tick % st.coinDrain === 0 && p.coins > 0) {
     p.coins--;
     s.events.push({ t: 'drain', pid: p.id, x: p.x, y: p.y });
@@ -220,7 +224,7 @@ function updatePlayer(s, p, raw) {
   if (inp.fire && p.cooldown <= 0 && p.dashT <= 0) {
     shoot(s, p, w);
     s.stats.players[p.id].shots++;
-    p.cooldown = Math.round(w.rate / st.fireRate);
+    p.cooldown = Math.round(w.rate / st.fireRate / (p.boost > 0 ? 2 : 1));   // boost: Werkbank
     p.burstLeft = (w.burst || 1) - 1; p.burstT = 4;      // Salve: die restlichen Schüsse folgen von selbst
   } else if (p.burstLeft > 0 && --p.burstT <= 0) {
     shoot(s, p, w);
@@ -282,6 +286,10 @@ function fireShot(s, p, weapon, x, y, aim, n) {
 
 function interact(s, p, it) {
   const msg = code => s.events.push({ t: 'msg', pid: p.id, code });
+  if (it.type === 'gear') {
+    if (GEAR[it.ref.kind].heal && p.hp >= playerStats(p).maxHp) return msg('hpfull');
+    return useGear(s, p, it.ref);
+  }
   if (it.type === 'prop') {
     const pr = it.ref;
     if (pr.kind === 'chest') {
@@ -322,6 +330,48 @@ function interact(s, p, it) {
   else if (pk.kind === 'key') p.keys++;
   pk.dead = true;
   s.events.push({ t: 'pickup', pid: p.id, kind: pk.kind, ref: pk.ref, bought: !!pk.price, team: s.players.filter(q => !q.gone).length, x: pk.x, y: pk.y });
+}
+
+// ---------------------------------------------------------------- Möbel benutzen
+
+const inReach = (s, g, range) => s.enemies.filter(e => !e.dead && e.spawnT <= 0 && Math.hypot(e.x - g.x, e.y - g.y) < range + e.r);
+const gearDmg = (s, def) => def.dmg * (1 + 0.35 * (s.floor - 1));   // wächst wie das Leben der Gegner
+const away = (g, e) => { const d = Math.hypot(e.x - g.x, e.y - g.y) || 1; return { x: (e.x - g.x) / d, y: (e.y - g.y) / d }; };
+
+// Startet ein Möbel: sofortige Wirkung hier, alles Andauernde in runGear
+function useGear(s, p, g) {
+  const def = GEAR[g.kind];
+  startGear(s.room, g.i);
+  s.room.gear[g.i].pid = p.id;
+  s.events.push({ t: 'use', pid: p.id, i: g.i, kind: g.kind, x: g.x, y: g.y });
+  if (def.heal) { p.hp = Math.min(playerStats(p).maxHp, p.hp + def.heal); return; }
+  if (def.boost) { p.boost = def.boost; return; }
+  if (g.kind === 'tv') for (const e of s.enemies) e.slowT = Math.max(e.slowT || 0, def.time);
+  else if (g.kind === 'fridge') for (const e of inReach(s, g, def.range)) { e.slowT = Math.max(e.slowT || 0, 360); damageEnemy(s, e, gearDmg(s, def), p.id); }
+  else if (g.kind === 'boiler') for (const e of inReach(s, g, def.range)) { const d = away(g, e); pushEnemy(e, d.x, d.y, 9); damageEnemy(s, e, gearDmg(s, def), p.id); }
+  else if (g.kind === 'sofa' || g.kind === 'loveseat') {
+    for (let k = randInt(s, 3, 6); k > 0; k--) drop(s, 'coin', g.x, g.y + g.h / 2 + 5);
+    if (rand(s) < 0.2 && !teamStats(s).noHearts) drop(s, 'heart', g.x, g.y + g.h / 2 + 5);
+  }
+}
+
+// Ein Tick eines Möbels, das gerade wirkt. Trifft nur Gegner, nie Mitspieler.
+function runGear(s, i, st) {
+  const g = gearSpot(s.room, i), def = GEAR[g.kind], age = def.time - st.t;
+  const burn = e => { e.burnT = Math.max(e.burnT || 0, 80); e.burnPid = st.pid; damageEnemy(s, e, gearDmg(s, def), st.pid); };
+  if (g.kind === 'stove') { if (age % 12 === 0) for (const e of inReach(s, g, def.range)) burn(e); }
+  else if (g.kind === 'hearth') {                        // nach unten in den Raum
+    if (age % 10 === 0) for (const e of s.enemies)
+      if (!e.dead && e.spawnT <= 0 && Math.abs(e.x - g.x) < 24 + e.r && e.y > g.y && e.y < g.y + def.range) burn(e);
+  } else if (g.kind === 'toilet') {
+    for (const e of inReach(s, g, def.range * Math.min(1, age / 50))) {
+      const d = away(g, e);
+      pushEnemy(e, d.x, d.y, 0.16); e.slowT = Math.max(e.slowT || 0, 30);
+      if (age % 40 === 0) damageEnemy(s, e, gearDmg(s, def), st.pid);
+    }
+  } else if (g.kind === 'shower') {
+    for (const b of s.bullets) if (b.owner === 'e' && !b.dead && Math.hypot(b.x - g.x, b.y - g.y) < def.range) { b.dead = true; s.events.push({ t: 'bx', id: b.id }, { t: 'spark', x: b.x, y: b.y }); }
+  } else if (g.kind === 'barrel' && st.t === 0) explode(s, g.x, g.y, def.range, gearDmg(s, def), 'p', st.pid);
 }
 
 // Truhe: Glück oder Pech
@@ -1058,6 +1108,7 @@ export function step(s, inputs = []) {
   updateEnemies(s);
   updateBullets(s);
   updateHazards(s);
+  tickGear(s.room, (i, g) => runGear(s, i, g));
   updatePickups(s);
   s.enemies = s.enemies.filter(e => !e.dead);
   s.bullets = s.bullets.filter(b => !b.dead);

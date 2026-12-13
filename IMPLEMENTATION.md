@@ -23,6 +23,7 @@ src/sim/              Spiellogik – kein DOM, kein window, läuft auch in Node
   rng.js              deterministischer Zufall, Zustand liegt im Spielzustand
   stats.js            Werte eines Spielers aus Figur + Artefakten + Verbesserungen; Preise, Verkaufswert
   level.js            Raum-Erzeugung (Kacheln, Gegner, Truhen, Laden)
+  gear.js             Benutzbare Möbel: bereit, Ort, Uhren
   game.js             createGame(), step(), findInteractable(); Spieler, Gegner, Geschosse, Gefahrenfelder
   bot.js              Bot-Eingaben (Tests, Demo-Modus)
 src/net/              Mehrspieler online – ebenfalls ohne DOM, siehe MULTIPLAYER.md
@@ -34,6 +35,7 @@ src/client/           Browser-Seite
   main.js             Auswahl (Geräte, Figuren), feste 60-Hz-Schleife, verbindet Eingabe → Simulation → Darstellung
   input.js            Tastatur/Maus, Gamepads, Touch → neutrale Eingabe und Menü-Aktionen
   render.js           Canvas-Darstellung, Partikel, Anzeige, Meldungen, Auswahl-Ansicht
+  effects.js          Benutzbare Möbel: Leuchten und Effekte (Flammen, Wasser, Dampf …)
   furniture.js        Einrichtung: Möbel, zerstörbare Sachen, Wände, Böden, Wandschmuck je Thema
   lexikon.js          Lexikon: Inhalte und Spielszenen (ohne DOM)
   lexikon-view.js     Lexikon: Ansicht als HTML über dem Spielfeld
@@ -96,7 +98,7 @@ und Fehler mit einem Seed nachstellen.
   tick, seed, rng, nextId,
   floor, roomIndex,            // Ebene (ab 1) und Raum innerhalb der Ebene
   status,                      // 'playing' | 'gameover'
-  room:    { type, theme, tiles[], furni[], cleared, guaranteed[] },
+  room:    { type, theme, tiles[], furni[], gear{}, cleared, guaranteed[] },
   players: [{ id, char, x, y, vx, vy, r, hp, alive, aim, weapon, cooldown, burstLeft, burstT,
               dashT, dashCd, invuln, coins, keys, artifacts[], upgrades[], … }],
   enemies: [{ id, kind, x, y, r, hp, maxHp, spawnT, mode, t, cd, cd2, cd3, … }],
@@ -112,6 +114,10 @@ und Fehler mit einem Seed nachstellen.
 
 `room.furni` nennt die Möbel als `[Kennung, Spalte, Zeile]` (linke obere Kachel). Für die Kollision zählen nur die Kacheln
 (`T.ROCK`); jede davon gehört zu genau einem Möbel, das prüft ein Test.
+
+`room.gear` merkt sich benutzte Möbel: `{ [Nummer in furni]: { cd, t, pid } }` (Ticks bis bereit, Ticks Restwirkung, wer).
+`sim/gear.js` kennt Ort, Reichweite und Uhren, `useGear`/`runGear` in `game.js` rechnen die Wirkung. Im Netz geht nur das
+Ereignis `use` an die Mitspieler; deren Kopie lässt mit `tickGear` nur die Uhren fürs Bild laufen.
 
 `room.tiles` ist ein flaches Feld mit 30 × 17 Einträgen (`T.FLOOR`, `WALL`, `ROCK`, `CRATE`, `DOOR`,
 `DOOR_OPEN`). Eine Kachel misst 16 Welt-Einheiten, der Raum also 480 × 272.
@@ -292,7 +298,7 @@ kein Vollbild, bleibt der Knopf versteckt und der Musik-Knopf rückt an seine St
 - `pollActs()` liefert Menü-Aktionen seit dem letzten Aufruf: `join`, `left`, `right`, `tap` (mit Position).
   Gamepads werden dabei abgefragt, Tastatur/Maus/Touch kommen aus Ereignissen.
 - Touch: Die linke Bildschirmhälfte ist der Lauf-Stick, die rechte der Ziel-Stick; beide entstehen dort,
-  wo der Daumen aufsetzt. „Sprint" und „Nimm" sind feste Kreise.
+  wo der Daumen aufsetzt. „Sprint" und „Benutzen" sind feste Kreise.
 
 ### Darstellung (`render.js`)
 
@@ -346,6 +352,8 @@ den Hinweis-Kasten). Die Werte im Kasten rechnet `weaponStats()` in `stats.js`.
 - **Gegner:** Eintrag in `ENEMIES`, Verhalten als Zweig in `updateEnemies`, Aussehen in `drawEnemy`.
 - **Möbel:** Grundfläche in `FURNITURE` (`data.js`), Aussehen unter derselben Kennung in `DRAW` (`furniture.js`), dann in
   `wall`, `free` oder `bossSet` eines Themas eintragen. Möbel in `wall` sind eine Kachel tief.
+- **Möbel zum Benutzen:** Eintrag in `GEAR` (`data.js`), Wirkung in `useGear` (sofort) oder `runGear` (andauernd), Bild in
+  `effects.js`, Ton in `USE` (`audio.js`). Das Lexikon baut den Eintrag selbst, `test/gear.test.js` prüft jede Wirkung.
 - **Thema:** Eintrag in `THEMES` (Gegner in drei Stufen, Boss, Möbel), dazu Farben, Boden, Wand, `CRATES` und `DECOR`
   in `furniture.js` und ein Text in `THEME_TEXT` (`lexikon.js`).
 - **Figur:** Eintrag in `CHARACTERS`, Form in `HERO`/`drawHero`.

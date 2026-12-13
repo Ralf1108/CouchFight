@@ -447,7 +447,7 @@ export function createFurniture(ctx) {
   function pieces(furni, tiles, tick) {
     for (const [kind, c, r] of [...furni].sort((a, b) => a[2] - b[2])) {
       if (!DRAW[kind] || tiles[r * COLS + c] !== T.ROCK) continue;
-      ctx.save(); ctx.translate(c * TILE, r * TILE); DRAW[kind](tick, r === 1); ctx.restore();
+      ctx.save(); ctx.translate(c * TILE, r * TILE); DRAW[kind](tick, tiles[(r - 1) * COLS + c] === T.WALL); ctx.restore();
     }
   }
   return { floor, wall, rug, decor, crate, pieces, kinds: Object.keys(DRAW) };

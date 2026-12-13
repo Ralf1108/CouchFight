@@ -25,6 +25,7 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 - **Eigene Musik** für jeden Spezialraum und jeden Endgegner, live im Browser erzeugt
 - Das Schild auf der Tür verrät, was dahinter wartet: normaler Raum, Spezialraum, Händler oder Endgegner
 - Räume werden zufällig erzeugt, jede Runde ist anders
+- **Möbel helfen mit:** Was leuchtet, kannst du benutzen. Der Herd spuckt Flammen, die Toilette läuft über, der Kühlschrank friert Gegner ein
 - **Lexikon** im Hauptmenü: alle Waffen, Skills, Monster, Endgegner und Räume, jeweils mit kleiner Spielszene
 - Läuft am Rechner und am Handy, hoch wie quer
 
@@ -57,11 +58,11 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 
 ### Steuerung
 
-| | Laufen | Zielen | Schießen | Sprint | Nehmen / Kaufen |
+| | Laufen | Zielen | Schießen | Sprint | Benutzen |
 |---|---|---|---|---|---|
 | Tastatur + Maus | WASD / Pfeile | Maus | linke Maustaste | Leertaste | E |
 | Gamepad | linker Stick | rechter Stick | RT | A | X |
-| Handy | linker Daumen | rechter Daumen | automatisch beim Zielen | Knopf „Sprint" | Knopf „Nimm" |
+| Handy | linker Daumen | rechter Daumen | automatisch beim Zielen | Knopf „Sprint" | Knopf „Benutzen" |
 
 Oben rechts schaltet ein Knopf ins **Vollbild** (nicht auf dem iPhone), der mit der Note schaltet die **Musik** aus und an,
 und der mit der Tür bringt dich zurück ins Hauptmenü.

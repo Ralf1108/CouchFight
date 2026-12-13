@@ -1,7 +1,7 @@
 // Lexikon: Inhalte und kleine Spielszenen zu jedem Eintrag. Kein DOM (die Ansicht steht in lexikon-view.js).
 // Die Szenen rechnet die echte Spiellogik: Was im Lexikon zu sehen ist, verhält sich wie im Spiel.
 // Werte kommen aus data.js; nur Beschreibungen, die es dort nicht gibt, stehen hier.
-import { TILE, COLS, W, H, T, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, THEMES, CHARACTERS, MAZE, SWARM, TREASURE, BELT, FLICKER, SHOP_PRICES } from '../sim/data.js';
+import { TILE, COLS, W, H, T, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, GEAR, FURNITURE, THEMES, CHARACTERS, MAZE, SWARM, TREASURE, BELT, FLICKER, SHOP_PRICES } from '../sim/data.js';
 import { createGame, step, spawnEnemy } from '../sim/game.js';
 import { weaponStats, playerStats } from '../sim/stats.js';
 import { botInput } from '../sim/bot.js';
@@ -197,6 +197,32 @@ function roomScene(type, floor = 1, view = 'follow', seed = 11) {
   return sc;
 }
 
+// Ein Möbel an der Rückwand einer kleinen Halle. Die Figur läuft davor herum und benutzt es, sobald es bereit ist.
+function gearScene(kind, theme) {
+  const sc = hall('big', { theme, seed: 3 }), { s, half } = sc, p = s.players[0], [w] = FURNITURE[kind], def = GEAR[kind];
+  const col = 15 - Math.ceil(w / 2), row = kind === 'barrel' || def.once ? 7 : 5, gx = (col + w / 2) * TILE, front = (row + FURNITURE[kind][1]) * TILE + 7;
+  for (let y = 0; y < FURNITURE[kind][1]; y++) for (let x = 0; x < w; x++) s.room.tiles[(row + y) * COLS + col + x] = T.ROCK;
+  s.room.furni = [[kind, col, row]]; s.room.gear = {};
+  p.x = gx; p.y = front; p.weapon = 'pistol';
+  if (row === 5) sc.cam.y -= 10;                           // Möbel an der Wand ragen nach oben
+  let wait = 0, idle = 0;
+  sc.tick = () => {
+    const g = s.room.gear[0];
+    if (def.heal) p.hp = g ? p.hp : 2; else heal(s);
+    p.invuln = 2;
+    if (!def.once && !s.enemies.length && --wait <= 0) {
+      for (const k of [-1, -0.45, 0.45, 1]) add(s, kind === 'shower' ? 'spitter' : 'crawler', Math.max(CX - half + 12, Math.min(CX + half - 12, gx + k * 80)), CY + 38, kind === 'shower' ? { hp: 60, maxHp: 60 } : {});
+      wait = 60;
+    }
+    idle = g && g.t <= 0 ? idle + 1 : 0;
+    if (idle > (def.boost ? 420 : 150)) { s.room.gear = {}; s.pickups = []; idle = 0; }   // im Spiel dauert das Nachladen länger
+    const close = s.enemies.some(e => e.spawnT <= 0 && Math.hypot(e.x - gx, e.y - s.room.furni[0][2] * TILE) < 75);
+    step(s, [{ mx: Math.max(-1, Math.min(1, (gx - p.x) / 8)), my: Math.max(-1, Math.min(1, (front - p.y) / 8)), aim: s.enemies.length ? aimAt(s, p) : Math.PI / 2,
+      fire: !!def.boost || (kind === 'tv' && !!g), interact: s.tick % 60 === 30 && !g && (close || kind === 'shower' || !!def.once || !!def.boost) }]);
+  };
+  return sc;
+}
+
 // ---------------------------------------------------------------- Inhalte
 
 const starters = id => Object.values(CHARACTERS).filter(c => c.weapon === id).map(c => c.name);
@@ -283,6 +309,13 @@ const ROOM_TEXT = {
 const roomEntry = (type, floor) => ({ id: type, name: ROOM_TEXT[type][0], text: ROOM_TEXT[type][1], scene: () => roomScene(type, floor, type === 'shop' || type === 'lava' ? 'all' : 'follow'), facts: [], tags: [] });
 const themeEntry = (t, i) => ({ id: t.id, name: `${i + 1}. ${t.name}`, text: THEME_TEXT[t.id], scene: () => roomScene('combat', i + 1, 'pan', 20 + i), facts: [], tags: [{ text: 'Endgegner: ' + ENEMIES[t.boss].name, tone: 'red' }] });
 
+const gearHome = kind => THEMES.find(t => [...t.wall, ...t.free, ...t.bossSet.map(b => b[0])].includes(kind));
+const gearEntry = kind => {
+  const def = GEAR[kind], t = gearHome(kind);
+  return { id: kind, name: `${def.name}: ${def.does}`, text: def.desc + '.', scene: () => gearScene(kind, t.id), facts: [],
+    tags: [{ text: t.name, tone: 'blue' }, { text: def.once ? 'einmal je Raum' : `alle ${sec(def.cd)} s`, tone: 'gold' }] };
+};
+
 const of = (data, skip = () => false) => Object.keys(data).filter(id => !skip(data[id]));
 export const PAGES = [
   { id: 'waffen', name: 'Waffen', sub: 'Womit du schießt', cover: 'rocket', sections: [
@@ -298,6 +331,7 @@ export const PAGES = [
     { intro: 'Jede Ebene endet mit einem von ihnen. Besiegst du alle vier, hast du gewonnen.', entries: THEMES.map(bossEntry) }] },
   { id: 'level', name: 'Level', sub: 'Ebenen und Räume', cover: 'lava', sections: [
     { title: 'Ebenen', intro: 'Jede Ebene hat drei Räume, einen Laden und einen Endgegner. Das Schild über der Tür zeigt, was dahinter wartet.', entries: THEMES.map(themeEntry) },
+    { title: 'Möbel zum Benutzen', intro: 'Was leuchtet, kannst du benutzen: hingehen und „Benutzen“ drücken (E, am Gamepad X). Mitspieler werden dabei nie verletzt.', entries: of(GEAR, g => g === GEAR.loveseat).map(gearEntry) },
     { title: 'Räume', entries: ['combat', 'shop'].map(t => roomEntry(t, 1)) },
     { title: 'Spezialräume', intro: 'Mindestens einer in jeder Ebene, in einem Lauf nie derselbe zweimal.',
       entries: ['maze', 'lava', 'ice', 'swarm', 'treasure', 'belt', 'pillow', 'flicker', 'double'].map((t, i) => roomEntry(t, 1 + i % 4)) }] },

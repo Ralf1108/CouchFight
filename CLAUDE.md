@@ -68,7 +68,7 @@ msedge --headless=new --window-size=1280,720 --virtual-time-budget=3000 \
 - Headless-Edge hat eine Mindestfensterbreite von etwa 500 px. Für Handygrößen `shots/frame.html` benutzen
   (lädt das Spiel in einem iframe fester Größe: `?w=390&h=844&u=<url-kodierte Parameter>`).
 - `shots/` ist Arbeitsordner und nicht im Repo. Die Bilder fürs README liegen in `docs/screenshots/`:
-  `auswahl` (`?lobby=4`, 1280×560), `lexikon` (`?lexikon=waffen&ff=100`), `wohnzimmer` (`?demo=1&seed=4&ff=150`), `kueche` (`?demo=1&seed=9&floor=2&ff=150`),
+  `auswahl` (`?lobby=4`, 1280×560), `lexikon` (`?lexikon=waffen&ff=100`), `wohnzimmer` (`?demo=1&seed=4&ff=150`), `kueche` (Testseite `shots/gearlive.html?f=2&k=stove&n=40&seed=9`: benutzt das Möbel `k`),
   `laden` (`?demo=1&seed=1&char=kraemer&shop=1`), `bad-boss` (`?demo=1&seed=1&floor=3&char=brummer&boss=1&ff=168`),
   `labyrinth` (`?demo=1&seed=10&maze=1&ff=330`), `lava` (`?demo=1&seed=8&lava=1&ff=200`),
   `sieg` (Testseite `shots/end.html`: vier Bots spielen einen Lauf bis zum Sieg, zuletzt `?seed=51&t=60000`, der Seed dafür ändert sich mit der Spiellogik; einfacher geht es mit `?demo=1&ff=2000&win=1`).
@@ -99,12 +99,13 @@ msedge --headless=new --window-size=1280,720 --virtual-time-budget=3000 \
 ## Bekannte Grenzen
 
 - Gegner haben nur in Labyrinth und Lava eine Wegsuche, sonst nur ein seitliches Ausweichen, wenn sie festhängen.
-- Labyrinth und Lava im Handy-Querformat: Die Knöpfe „Sprint" und „Nimm" liegen über dem rechten Rand, also nahe am Ausgang.
+- Labyrinth und Lava im Handy-Querformat: Die Knöpfe „Sprint" und „Benutzen" liegen über dem rechten Rand, also nahe am Ausgang.
 - Die Kamera im Hochformat folgt dem Mittelpunkt aller Spieler; für mehrere Spieler ist das Querformat gedacht.
 - Beute kann unter einem Möbelstück landen, wenn ein fliegender Gegner dort stirbt. Münzen, Herzen und
   Schlüssel zieht der Magnet heraus, der Rest ist vom Nachbarfeld aus greifbar.
 - Balancing ist ungetestet durch Menschen. Der Test-Bot scheitert meist am Boss, er sammelt allerdings
   jedes Artefakt ein und weicht keinem Geschoss aus.
+- Möbel zum Benutzen: Wirkung und Abgleich sind getestet, Stärke und Nachladezeiten noch nicht von Menschen beurteilt.
 - Mehrspieler online: geprüft mit Bots über den lokalen Relay, noch nicht von Hand über das Internet.
   Weitere Grenzen in MULTIPLAYER.md.
 - Die Figuren unterscheiden sich nur in Startwerten, eine eigene Sonderfähigkeit haben sie noch nicht.

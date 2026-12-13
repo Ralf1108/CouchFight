@@ -61,6 +61,29 @@ tragen Fenster, Bilder, Hängeschränke, Spiegel oder Rohre. Wandschmuck und Tep
 Je Thema gilt: die leichten Gegner kommen sofort, die mittleren ab dem zweiten Raum, die schweren im dritten
 Raum. Ab Ebene 3 sind alle von Anfang an dabei.
 
+## Möbel zum Benutzen
+
+Möbel, die leuchten, kann man benutzen: hingehen und „Benutzen" drücken. Ein kleines Schild nennt die Wirkung, danach
+erklärt sie eine Meldung. Die Wirkung trifft nur Gegner, nie Mitspieler. Liegt Beute oder eine Truhe in Reichweite, geht die vor.
+
+| Raum | Möbel | Wirkung | wieder bereit |
+|---|---|---|---|
+| Wohnzimmer | Fernseher | Flimmerbild: Alle Gegner im Raum glotzen und kommen 5 Sekunden kaum voran | 25 s |
+| Wohnzimmer | Kamin | Feuerstoß: Eine Stichflamme schießt nach vorn in den Raum und setzt Gegner in Brand | 20 s |
+| Wohnzimmer | Sofa und Zweisitzer | in den Ritzen kramen: Ein paar Münzen, mit Glück auch ein Herz | einmal je Raum |
+| Küche | Herd | Flammenring: Flammen schlagen rundherum heraus und setzen Gegner in Brand | 20 s |
+| Küche | Kühlschrank | Kältewelle: Eisige Luft trifft Gegner in der Nähe und bremst sie 6 Sekunden | 20 s |
+| Küche | Esstisch | Happen essen: Heilt ein Herz, einmal je Raum | einmal je Raum |
+| Badezimmer | Toilette | Überschwemmung: Wasser läuft heraus, spült Gegner weg und bremst sie | 20 s |
+| Badezimmer | Badewanne | Schaumbad: Heilt ein Herz, einmal je Raum | einmal je Raum |
+| Badezimmer | Dusche | Dampfwolke: In der Wolke lösen sich 7 Sekunden lang alle gegnerischen Kugeln auf | 25 s |
+| Keller | Heizkessel | Überdruck: Eine Druckwelle trifft alle Gegner ringsum und schleudert sie weg | 20 s |
+| Keller | Fass | Zünden: Platzt nach gut einer Sekunde und trifft Gegner ringsum | 20 s |
+| Keller | Werkbank | Waffe ölen: Du schießt 10 Sekunden lang doppelt so schnell | 30 s |
+
+Der Schaden wächst je Ebene um 35 %, wie das Leben der Gegner. Endgegner lassen sich nicht wegschieben und nur leicht bremsen.
+Esstische bzw. Badewannen heilen zusammen nur einmal je Raum; bei vollen Herzen wird nichts verbraucht.
+
 ## Figuren
 
 Die Farbe gehört zum Spielerplatz, die Form zur Figur.
@@ -104,18 +127,18 @@ Technik und Datenformat: [MULTIPLAYER.md](MULTIPLAYER.md).
 | Lauftempo | 1,7 Einheiten je Tick (Raum: 480 × 272 Einheiten) |
 | Sprint | 9 Ticks mit Tempo 5, dabei unverwundbar, danach 55 Ticks Pause |
 | Nach einem Treffer | 60 Ticks unverwundbar |
-| Aufheben | Münzen, Herzen, Schlüssel automatisch (Magnet ab 42 Einheiten); alles andere mit „Nehmen" in 22 Einheiten Nähe |
+| Aufheben | Münzen, Herzen, Schlüssel automatisch (Magnet ab 42 Einheiten); alles andere mit „Benutzen" in 22 Einheiten Nähe |
 
 Jeder Treffer kostet ein Herz. Im Koop steht ein ausgeknockter Spieler im nächsten Raum mit einem Herz
 wieder auf. Münzen, Schlüssel, Waffe und Verbesserungen hat jeder Spieler für sich, Artefakte gehören dem ganzen Team.
 
 ### Steuerung
 
-| | Laufen | Zielen | Schießen | Sprint | Nehmen/Kaufen |
+| | Laufen | Zielen | Schießen | Sprint | Benutzen |
 |---|---|---|---|---|---|
 | Tastatur + Maus | WASD / Pfeile | Maus | linke Maustaste | Leertaste / Shift | E / F |
 | Gamepad | linker Stick | rechter Stick | RT / RB oder Stick voll durchdrücken | A / LT / LB | X / Y |
-| Touch | linker Daumen | rechter Daumen | automatisch beim Zielen | Knopf „Sprint" | Knopf „Nimm" |
+| Touch | linker Daumen | rechter Daumen | automatisch beim Zielen | Knopf „Sprint" | Knopf „Benutzen" |
 
 ## Waffen
 
@@ -383,7 +406,7 @@ Der Knopf „Lexikon" im Hauptmenü (Taste L, am Gamepad (X)) öffnet ein Nachsc
 | Skills | 11 Verbesserungen und 17 Artefakte, mit Preis bzw. Verkaufswert |
 | Monster | 8 Gegner mit Leben, Tempo, Fundort und Münzen |
 | Endgegner | die 4 Endgegner mit Angriffen und dem Leben auf ihrer Ebene |
-| Level | 4 Ebenen, Kampfraum, Trödelladen und 9 Spezialräume |
+| Level | 4 Ebenen, 12 Möbel zum Benutzen, Kampfraum, Trödelladen und 9 Spezialräume |
 
 Links neben jedem Eintrag läuft eine kleine Spielszene: Die Waffe schießt auf Staubmäuse, der Gegner jagt eine Figur,
 im Raum spielt ein Bot. Die meisten Skills zeigen zwei Figuren, oben ohne, unten mit der Wirkung; wo es nichts

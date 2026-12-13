@@ -13,6 +13,15 @@ export function createAudio() {
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + dur);
   }
+  const FIRE = () => { beep(140, 0.5, 'sawtooth', 0.06, 160); beep(70, 0.7, 'square', 0.04, 40); };
+  const USE = {                                          // Möbel benutzen
+    stove: FIRE, hearth: FIRE, heal: () => beep(620, 0.25, 'sine', 0.06, 500),
+    toilet: () => { beep(420, 0.9, 'triangle', 0.07, -330); beep(190, 1.1, 'sine', 0.07, -130); },
+    shower: () => beep(1900, 0.6, 'triangle', 0.03, -900), fridge: () => { beep(1700, 0.5, 'sine', 0.05, -1300); beep(2300, 0.3, 'sine', 0.03, -900); },
+    tv: () => { beep(980, 0.12, 'square', 0.04); beep(60, 0.5, 'sawtooth', 0.04); }, boiler: () => beep(110, 0.5, 'sawtooth', 0.1, -70),
+    barrel: () => beep(900, 0.9, 'square', 0.02, 900), bench: () => { beep(1250, 0.08, 'triangle', 0.07); setTimeout(() => beep(1600, 0.1, 'triangle', 0.07), 110); },
+    sofa: () => beep(300, 0.15, 'triangle', 0.06, 200), loveseat: () => beep(300, 0.15, 'triangle', 0.06, 200),
+  };
   const SFX = {
     shot: () => beep(520, 0.06, 'square', 0.03, -250),
     hit: () => beep(220, 0.04, 'triangle', 0.04),
@@ -23,6 +32,7 @@ export function createAudio() {
     zap: () => beep(1400, 0.07, 'sawtooth', 0.025, -900),
     dodge: () => beep(720, 0.12, 'triangle', 0.07, 260),
     shield: () => beep(380, 0.18, 'sine', 0.07, 160),
+    use: e => (USE[e.kind] || USE.heal)(),
     heal: () => beep(620, 0.2, 'sine', 0.06, 500),
     sell: () => beep(660, 0.25, 'sine', 0.07, 600),
     clear: () => beep(440, 0.35, 'triangle', 0.07, 440),
@@ -32,7 +42,7 @@ export function createAudio() {
   };
   function onEvents(events) {
     const done = new Set();
-    for (const e of events) if (SFX[e.t] && !done.has(e.t)) { done.add(e.t); SFX[e.t](); }
+    for (const e of events) if (SFX[e.t] && !done.has(e.t)) { done.add(e.t); SFX[e.t](e); }
   }
   return { unlock, onEvents, context: () => ctx };
 }

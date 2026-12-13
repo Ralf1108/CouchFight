@@ -49,6 +49,7 @@ export function botInput(s, p) {
     if (ed > 115) { const d = pathDir(s, p, e.x, e.y); inp.mx = d.x; inp.my = d.y; }
     else { const k = ed < 75 ? -1 : 0; inp.mx = dx * k - dy * wob; inp.my = dy * k + dx * wob; }
     inp.dash = ed < 30 && s.tick % 20 === 0;
+    if (ed < 90 && s.tick % 2 === 0) inp.interact = findInteractable(s, p)?.type === 'gear';   // Möbel am Weg benutzen
     return inp;
   }
   // Raum leer: Beute holen, Truhe öffnen, Artefakte verkaufen, dann zur Tür
@@ -68,6 +69,6 @@ export function botInput(s, p) {
   if (td === Infinity && p.y < TILE * 2) { inp.my = -1; inp.mx = (W / 2 - p.x) / 8; }   // letzter Schritt durch die Tür
   else { if (td === Infinity) ty = TILE * 1.5; const d = pathDir(s, p, tx, ty); inp.mx = d.x; inp.my = d.y; }
   const it = findInteractable(s, p);
-  if (it && !(it.type === 'pickup' && (it.ref.kind === 'weapon' || it.ref.price))) inp.interact = s.tick % 2 === 0;
+  if (it && it.type !== 'gear' && !(it.type === 'pickup' && (it.ref.kind === 'weapon' || it.ref.price))) inp.interact = s.tick % 2 === 0;
   return inp;
 }

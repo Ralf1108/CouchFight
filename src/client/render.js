@@ -1,10 +1,11 @@
 // Darstellung: liest den Spielzustand nur, verändert ihn nie.
 import { FS_PAD } from './input.js';
-import { TILE, COLS, ROWS, W, H, T, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, ROOMS_PER_FLOOR, CHARACTERS, THEMES, MAZE, FLICKER, roomClass } from '../sim/data.js';
+import { TILE, COLS, ROWS, W, H, T, GEAR, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, ROOMS_PER_FLOOR, CHARACTERS, THEMES, MAZE, FLICKER, roomClass } from '../sim/data.js';
 import { playerStats, findInteractable, sellValue, priceFor } from '../sim/game.js';
 import { weaponStats } from '../sim/stats.js';
 import { doorPos, beltDir } from '../sim/level.js';
 import { THEME_GFX, createFurniture } from './furniture.js';
+import { createEffects } from './effects.js';
 
 const PCOL = ['#ff8a5b', '#5bc0ff', '#9be564', '#f7d154'];
 const ROOM_NAME = { combat: 'Kampfraum', shop: 'Trödelladen', boss: 'Endgegner', maze: 'Labyrinth', lava: 'Der Boden ist Lava', ice: 'Rutschpartie', swarm: 'Mottenalarm',
@@ -39,7 +40,7 @@ const HUD_TOP = 52; // Platz für die Anzeige über dem Raum im Hochformat (CSS-
 export function createRenderer(canvas, { offscreen = false } = {}) {
   const ctx = canvas.getContext('2d');
   const mask = document.createElement('canvas'), mctx = mask.getContext('2d');
-  const deco = createFurniture(ctx);
+  const deco = createFurniture(ctx), fx = createEffects(ctx);
   const view = { scale: 1, camX: 0, camY: 0, w: 0, h: 0, dpr: 1, portrait: false };
   let particles = [], toasts = [], shake = 0;
   const t0 = performance.now();
@@ -100,6 +101,10 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
           particles.push({ word: 'Abgeprallt!', x: e.x, y: e.y - 13, life: 40, max: 40 });
           burst(e.x + Math.cos(e.a) * 7, e.y + Math.sin(e.a) * 7, 7, '#b5ee88', 1.4, 1.8, 16);
           if (e.shot) { const a = e.a + (Math.random() - 0.5) * 1.2; particles.push({ shot: true, x: e.x + Math.cos(e.a) * 8, y: e.y + Math.sin(e.a) * 8, vx: Math.cos(a) * 3.2, vy: Math.sin(a) * 3.2, life: 22, max: 22 }); }
+          break;
+        case 'use':
+          toast(`${GEAR[e.kind].name} – ${GEAR[e.kind].desc}`, '#ffe27a');
+          if (e.kind === 'boiler') shake = Math.max(shake, 7);
           break;
         case 'heal': burst(e.x, e.y, 10, '#ff5d73', 1.2, 2, 26); toast('Herzdieb: +1 Herz', '#ff9aa8'); break;
         case 'crate': burst(e.x, e.y, 8, '#c9a26b', 1.4, 2.5, 22); break;
@@ -259,7 +264,10 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     }
     deco.decor(theme, t, state.room.furni);
     for (let r = 1; r < ROWS - 1; r++) for (let c = 1; c < COLS - 1; c++) if (t[r * COLS + c] === T.CRATE) deco.crate(theme, c, r);
+    fx.under(state);
+    fx.glow(state);
     deco.pieces(state.room.furni, t, state.tick);
+    fx.twinkle(state);
     if (state.room.cleared) {                               // Pfeil zur Tür
       const b = Math.sin(state.tick / 10) * 2, door = doorPos(t);
       ctx.save(); ctx.translate(door.x, door.y); if (door.side) ctx.rotate(Math.PI / 2);
@@ -519,6 +527,10 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     if (!p.alive) return;
     if (p.invuln > 0 && p.dashT <= 0 && Math.floor(tick / 4) % 2) return;
     drawHero(p.x, p.y, p.char, PCOL[p.id % 4], p.aim, tick, { moving: p.moving, dash: p.dashT > 0, cooldown: p.cooldown });
+    if (p.boost > 0 && (p.boost > 90 || p.boost % 20 < 12)) {   // Waffe ist geölt (Werkbank), blinkt kurz vor dem Ende
+      ctx.strokeStyle = '#ffd65a'; ctx.lineWidth = 1.4; ctx.lineCap = 'round';
+      for (let k = 0; k < 3; k++) { const a = tick / 9 + k * 2.094; ctx.beginPath(); ctx.arc(p.x, p.y, p.r + 3.5, a, a + 1.1); ctx.stroke(); }
+    }
     if (p.shield > 0) {                                     // Kissenpanzer ist geladen
       ctx.strokeStyle = `rgba(207,230,255,${0.55 + Math.sin(tick / 12) * 0.2})`; ctx.lineWidth = 1.2;
       circle(p.x, p.y, p.r + 5); ctx.stroke();
@@ -635,7 +647,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     return lines;
   }
   const actionLabel = (dev, verb) =>
-    dev?.type === 'pad' ? `[X] ${verb}` : dev?.type === 'touch' ? `„Nimm“ tippen: ${verb}` : `[E] ${verb}`;
+    dev?.type === 'pad' ? `[X] ${verb}` : dev?.type === 'touch' ? `„Benutzen“: ${verb}` : `[E] ${verb}`;
 
   // Werte einer Waffe neben denen der eigenen: [Bezeichnung, neu, eigene, besser (1) / schlechter (-1) / gleich (0)]
   function weaponTable(p, id) {
@@ -674,6 +686,19 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     return { title: 'Schlüssel', desc: 'Öffnet eine Truhe', act: buy('Nehmen'), col: '#ffe9a8' };
   }
 
+  // Möbel benutzt man mitten im Kampf: nur ein kleines Schild, was es tut. Die Erklärung kommt als Meldung.
+  function drawGearSign(g, dev, u) {
+    const def = GEAR[g.kind], a = `${def.name}: ${def.does}`, b = actionLabel(dev, 'Benutzen').replace('„Benutzen“: Benutzen', '„Benutzen“ tippen');
+    ctx.font = `700 ${u}px ${FONT}`;
+    const w = Math.max(ctx.measureText(a).width, ctx.measureText(b).width * 0.85) + 16, h = u * 2.7;
+    const top = worldToScreen(g.x, g.y - g.h / 2 - 10), low = worldToScreen(g.x, g.y + g.h / 2 + 16);
+    const x = Math.max(6, Math.min(view.w - w - 6, top.x - w / 2)), y = top.y - h < HUD_TOP ? low.y : top.y - h;
+    ctx.fillStyle = 'rgba(22,18,28,.88)'; rr(x, y, w, h, 7); ctx.fill();
+    ctx.strokeStyle = '#ffe27a'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#ffe27a'; ctx.fillText(a, x + w / 2, y + u * 0.85);
+    ctx.font = `600 ${u * 0.85}px ${FONT}`; ctx.fillStyle = '#fff'; ctx.fillText(b, x + w / 2, y + u * 1.95);
+  }
+
   function drawTooltips(state, ui) {
     const seen = new Set(), u = Math.max(11, Math.min(15, view.w / 34));
     state.players.forEach((p, i) => {
@@ -681,6 +706,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       const it = findInteractable(state, p);
       if (!it || seen.has(it.ref.id)) return;
       seen.add(it.ref.id);
+      if (it.type === 'gear') return drawGearSign(it.ref, ui.devices[i], u);
       const { title, desc, act, col, table = [] } = tooltipContent(state, p, it, ui.devices[i]);
       const maxW = Math.min(view.w - 24, table.length ? 340 : 300), pad = 8, th = table.length ? table.length * u * 1.15 + u * 0.4 : 0;
       const lines = wrap(desc, maxW - pad * 2, u * 0.9);
@@ -797,7 +823,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       ctx.fillStyle = held.includes(b.id) ? 'rgba(255,255,255,.45)' : hot ? 'rgba(217,168,255,.55)' : 'rgba(255,255,255,.14)';
       circle(b.x, b.y, b.r); ctx.fill();
       ctx.strokeStyle = hot ? '#d9a8ff' : 'rgba(255,255,255,.35)'; ctx.lineWidth = 2; ctx.stroke();
-      text(b.label, b.x, b.y, 12, '#fff', 'center');
+      text(b.label, b.x, b.y, b.label.length > 6 ? 11 : 12, '#fff', 'center');
     }
   }
 
@@ -848,7 +874,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       lights.push({ ...doorPos(state.room.tiles), v: 34, a: 0.7 });
       for (const pk of state.pickups) if (pk.kind === 'heart') lights.push({ x: pk.x, y: pk.y, v: 18, a: 0.8 });
     }
-    for (const l of lights) {
+    for (const l of [...lights, ...fx.lights(state)]) {
       const sp = worldToScreen(l.x, l.y), rad = l.v * view.scale * d;
       const g = mctx.createRadialGradient(sp.x * d, sp.y * d, rad * 0.35, sp.x * d, sp.y * d, rad);
       g.addColorStop(0, `rgba(0,0,0,${l.a})`); g.addColorStop(1, 'rgba(0,0,0,0)');
@@ -928,6 +954,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     for (const e of state.enemies) { drawEnemy(e, state.tick, state.room); drawEnemyStatus(e, state.tick); }
     for (const p of state.players) drawPlayer(p, state.tick);
     drawBullets(state);
+    fx.over(state);
     drawParticles();
     drawDarkness(state, ui);
   }

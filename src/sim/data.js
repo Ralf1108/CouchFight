@@ -42,6 +42,25 @@ export const FURNITURE = {
   boiler: [2, 1], jars: [2, 1], wine: [2, 1], bench: [3, 1], barrel: [1, 1], tires: [1, 1], coal: [2, 1], bike: [2, 1],
 };
 
+// Möbel zum Benutzen (Taste „Benutzen"). time: wie lange es wirkt, cd: bis es wieder bereit ist (Ticks).
+// once: 'piece' = jedes Stück einmal je Raum, 'kind' = alle dieser Art zusammen einmal je Raum.
+// dmg gilt für Ebene 1 und wächst mit dem Leben der Gegner mit.
+export const GEAR = {
+  tv:       { name: 'Fernseher', does: 'Flimmerbild', desc: 'Alle Gegner im Raum glotzen und kommen 5 Sekunden kaum voran', time: 300, cd: 1500 },
+  hearth:   { name: 'Kamin', does: 'Feuerstoß', desc: 'Eine Stichflamme schießt nach vorn in den Raum und setzt Gegner in Brand', time: 80, cd: 1200, range: 130, dmg: 1.1 },
+  sofa:     { name: 'Sofa', does: 'in den Ritzen kramen', desc: 'Ein paar Münzen, mit Glück auch ein Herz', time: 0, once: 'piece' },
+  loveseat: { name: 'Zweisitzer', does: 'in den Ritzen kramen', desc: 'Ein paar Münzen, mit Glück auch ein Herz', time: 0, once: 'piece' },
+  stove:    { name: 'Herd', does: 'Flammenring', desc: 'Flammen schlagen rundherum heraus und setzen Gegner in Brand', time: 100, cd: 1200, range: 66, dmg: 0.8 },
+  fridge:   { name: 'Kühlschrank', does: 'Kältewelle', desc: 'Eisige Luft trifft Gegner in der Nähe und bremst sie 6 Sekunden', time: 40, cd: 1200, range: 120, dmg: 2 },
+  dining:   { name: 'Esstisch', does: 'Happen essen', desc: 'Heilt ein Herz, einmal je Raum', time: 40, once: 'kind', heal: 1 },
+  toilet:   { name: 'Toilette', does: 'Überschwemmung', desc: 'Wasser läuft heraus, spült Gegner weg und bremst sie', time: 260, cd: 1200, range: 92, dmg: 0.5 },
+  tub:      { name: 'Badewanne', does: 'Schaumbad', desc: 'Heilt ein Herz, einmal je Raum', time: 60, once: 'kind', heal: 1 },
+  shower:   { name: 'Dusche', does: 'Dampfwolke', desc: 'In der Wolke lösen sich 7 Sekunden lang alle gegnerischen Kugeln auf', time: 420, cd: 1500, range: 62 },
+  boiler:   { name: 'Heizkessel', does: 'Überdruck', desc: 'Eine Druckwelle trifft alle Gegner ringsum und schleudert sie weg', time: 30, cd: 1200, range: 100, dmg: 6 },
+  barrel:   { name: 'Fass', does: 'Zünden', desc: 'Platzt nach gut einer Sekunde und trifft Gegner ringsum', time: 75, cd: 1200, range: 58, dmg: 9 },
+  bench:    { name: 'Werkbank', does: 'Waffe ölen', desc: 'Du schießt 10 Sekunden lang doppelt so schnell', time: 30, cd: 1800, boost: 600 },
+};
+
 // Jede Ebene hat ein Thema mit eigenen Gegnern und eigenem Boss. Nach dem letzten Boss ist das Spiel gewonnen.
 // wall: Möbel an der Rückwand (die ersten beiden stehen immer da), free: mitten im Raum, bossSet: feste Plätze beim Endgegner [Möbel, Spalte, Zeile]
 export const THEMES = [

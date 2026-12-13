@@ -5,8 +5,10 @@
 //   - andere Figuren, Gegner, Beute: weich auf den zuletzt gemeldeten Ort zugleiten
 //   - Geschosse: aus den Schuss-Ereignissen selbst fliegen lassen
 // Ohne DOM, läuft auch in Node.
-import { COLS, ROWS, TILE, T, ENEMIES } from '../sim/data.js';
+import { COLS, ROWS, TILE, T, ENEMIES, GEAR } from '../sim/data.js';
 import { newPlayer, movePlayer, spawnShot, enemyBullet, updateBullets } from '../sim/game.js';
+import { startGear, tickGear } from '../sim/gear.js';
+
 import { decodeSnapshot, quantInput } from './codec.js';
 
 const SMOOTH = 0.35;
@@ -15,7 +17,7 @@ const newer = (a, b) => { const d = (a - b) & 0xFFFF; return d > 0 && d < 0x8000
 export function createReplica({ chars, localPid }) {
   const s = {
     replica: true, tick: 0, seed: 0, rng: 1, nextId: 1, floor: 1, roomIndex: 0, status: 'playing', overTick: 0,
-    room: { type: 'combat', theme: 'living', tiles: new Array(COLS * ROWS).fill(T.WALL), furni: [], cleared: false, guaranteed: [], nr: 1, next: 'combat', left: 0 },
+    room: { type: 'combat', theme: 'living', tiles: new Array(COLS * ROWS).fill(T.WALL), furni: [], gear: {}, cleared: false, guaranteed: [], nr: 1, next: 'combat', left: 0 },
     players: chars.map((c, i) => newPlayer(i, c)),
     enemies: [], bullets: [], pickups: [], props: [], hazards: [], events: [], stats: { kills: 0, rooms: 0, bosses: 0, ticks: 0, players: [] },
   };
@@ -25,7 +27,7 @@ export function createReplica({ chars, localPid }) {
   function applyEvent(e) {
     if (e.t === 'room') {
       s.floor = e.floor; s.roomIndex = e.index;
-      s.room = { type: e.type, theme: e.theme, tiles: Array.from(e.tiles, Number), furni: e.furni || [], cleared: !!e.cleared, guaranteed: [], nr: e.nr, next: e.next, left: e.left, belt: e.belt, weapon: e.weapon, doubles: e.doubles };
+      s.room = { type: e.type, theme: e.theme, tiles: Array.from(e.tiles, Number), furni: e.furni || [], gear: e.gear || {}, cleared: !!e.cleared, guaranteed: [], nr: e.nr, next: e.next, left: e.left, belt: e.belt, weapon: e.weapon, doubles: e.doubles };
       s.props = e.props.map(p => ({ ...p }));
       s.enemies = []; s.bullets = []; s.pickups = []; s.hazards = [];
       gotRoom = true; jump = true;                          // neue Startplätze: nicht hingleiten, sondern springen
@@ -37,6 +39,9 @@ export function createReplica({ chars, localPid }) {
     } else if (e.t === 'lock') {                            // Schatzkammer fällt zu
       s.room.cleared = false; s.room.left = 0;
       s.room.tiles = s.room.tiles.map(t => (t === T.DOOR_OPEN ? T.DOOR : t));
+    } else if (e.t === 'use') {                             // Möbel benutzt: läuft hier nur fürs Bild mit
+      if (s.room.furni[e.i]) startGear(s.room, e.i);
+      if (s.players[e.pid] && GEAR[e.kind]?.boost) s.players[e.pid].boost = GEAR[e.kind].boost;
     } else if (e.t === 'belt') {
       s.room.belt = e.v;
     } else if (e.t === 'chest') {
@@ -137,6 +142,7 @@ export function createReplica({ chars, localPid }) {
     for (const p of s.players) {
       if (p.invuln > 0) p.invuln--;
       if (p.cooldown > 0) p.cooldown--;
+      if (p.boost > 0) p.boost--;
       if (p.id !== localPid && p.tx !== undefined) { p.x += (p.tx - p.x) * SMOOTH; p.y += (p.ty - p.y) * SMOOTH; }
     }
     for (const e of s.enemies) {
@@ -148,6 +154,7 @@ export function createReplica({ chars, localPid }) {
     for (const p of s.pickups) if (p.tx !== undefined) { p.x += (p.tx - p.x) * SMOOTH; p.y += (p.ty - p.y) * SMOOTH; }
     for (const h of s.hazards) if (h.t > 1) h.t--;
     if (s.room.left > 0 && s.status === 'playing') s.room.left--;   // Uhr des Mottenalarms
+    tickGear(s.room);
     updateBullets(s);
     s.bullets = s.bullets.filter(b => !b.dead);
     return { seq, inp };

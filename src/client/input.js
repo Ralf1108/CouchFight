@@ -14,7 +14,7 @@ export function createInput(canvas, { forceTouch = false } = {}) {
     const w = innerWidth, h = innerHeight, y = h - 186, r = 30;   // direkt über dem Ziel-Stick, Sprint am nächsten am Daumen
     touch.buttons = [
       { id: 'dash', x: w - 48, y, r, label: 'Sprint' },
-      { id: 'interact', x: w - 122, y, r, label: 'Nimm' },
+      { id: 'interact', x: w - 122, y, r, label: 'Benutzen' },
     ];
   }
   layoutButtons();
