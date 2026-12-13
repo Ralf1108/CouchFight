@@ -165,7 +165,7 @@ Technik und Datenformat: [MULTIPLAYER.md](MULTIPLAYER.md).
 | Lauftempo | 1,7 Einheiten je Tick (Raum: 480 × 272 Einheiten) |
 | Sprint | 9 Ticks mit Tempo 5, dabei unverwundbar, danach 55 Ticks Pause |
 | Nach einem Treffer | 60 Ticks unverwundbar |
-| Aufheben | Münzen, Herzen, Schlüssel automatisch (Magnet ab 42 Einheiten); alles andere mit „Benutzen" in 22 Einheiten Nähe. Freie Waffen am Boden nur, wenn man darauf steht (11 Einheiten); Waffen im Laden wie bisher |
+| Aufheben | Münzen, Herzen, Schlüssel automatisch (Magnet ab 42 Einheiten; Magnetgürtel 105, Sparfuchs 84, beides zusammen 147); alles andere mit „Benutzen" in 22 Einheiten Nähe. Freie Waffen am Boden nur, wenn man darauf steht (11 Einheiten); Waffen im Laden wie bisher |
 
 Jeder Treffer kostet ein Herz. Im Koop steht ein ausgeknockter Spieler im nächsten Raum mit einem Herz
 wieder auf. Münzen, Schlüssel, Waffe und Verbesserungen hat jeder Spieler für sich, Artefakte gehören dem ganzen Team.

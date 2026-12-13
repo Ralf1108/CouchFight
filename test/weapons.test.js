@@ -269,3 +269,15 @@ test('Verbesserungen: je Spieler nur einmal, Angebot und Beute zeigen nur, was n
   t.pickups = [{ kind: 'upgrade', ref: 'ram' }];
   assert.deepEqual(openUpgrades(t), []);
 });
+
+test('Magnet: 2,5-fach heißt 105 Einheiten, beim Sparfuchs zählen Figur und Gürtel zusammen', () => {
+  const st = (char, upgrades) => playerStats({ char, artifacts: [], upgrades, coins: 0 }).magnet;
+  assert.equal(st('polster', []), 1); assert.equal(st('polster', ['magnet']), 2.5);
+  assert.equal(st('fuchs', []), 2); assert.equal(st('fuchs', ['magnet']), 3.5);
+  for (const [dist, moves] of [[104, true], [106, false]]) {
+    const { s, p } = arena('pistol', [{ x: 440, y: 60 }], ['magnet']);
+    s.pickups = [{ id: 1, kind: 'coin', x: p.x + dist, y: p.y, vx: 0, vy: 0 }];
+    run(s, 1);
+    assert.equal(s.pickups[0].x < p.x + dist, moves, 'Abstand ' + dist);
+  }
+});

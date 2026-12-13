@@ -1,12 +1,12 @@
 // Abgeleitete Werte eines Spielers aus Figur, Artefakten (Nachteile) und Verbesserungen (Vorteile).
 import { ARTIFACTS, UPGRADES, CHARACTERS, WEAPONS } from './data.js';
 
-const MUL = ['speed', 'damage', 'fireRate', 'dashCd', 'sell', 'enemyBullet', 'priceMul', 'invuln', 'range', 'magnet', 'hitChance', 'enemySpeed'];
+const MUL = ['speed', 'damage', 'fireRate', 'dashCd', 'sell', 'enemyBullet', 'priceMul', 'invuln', 'range', 'hitChance', 'enemySpeed'];
 const ADD = ['spread', 'maxHp', 'extraEnemies', 'extraShots', 'leech', 'shield', 'ram', 'pierce', 'bang', 'doorToll', 'coinWeight'];
 const FLAG = ['noCoins', 'noHearts', 'slippery', 'revenge', 'noDash'];
 
 export function playerStats(p) {
-  const st = { vision: 0, coinDrain: 0 };
+  const st = { vision: 0, coinDrain: 0, magnet: 1 };
   for (const k of MUL) st[k] = 1;
   for (const k of ADD) st[k] = 0;
   for (const k of FLAG) st[k] = false;
@@ -15,6 +15,7 @@ export function playerStats(p) {
     for (const k of MUL) if (m[k]) st[k] *= m[k];
     for (const k of ADD) if (m[k]) st[k] += m[k];
     for (const k of FLAG) if (m[k]) st[k] = true;
+    if (m.magnet) st.magnet += m.magnet - 1;             // zählt zusammen: malgenommen reichte der Magnet durch den ganzen Raum
     if (m.vision) st.vision = st.vision ? Math.min(st.vision, m.vision) : m.vision;
     if (m.coinDrain) st.coinDrain = st.coinDrain ? Math.min(st.coinDrain, m.coinDrain) : m.coinDrain;
   };
