@@ -21,7 +21,7 @@ const params = new URLSearchParams(location.search);
 const canvas = document.getElementById('game');
 const input = createInput(canvas, { forceTouch: params.has('touch') });
 const renderer = createRenderer(canvas);
-const crosshair = createCrosshair(canvas);
+const crosshair = createCrosshair(canvas, document.getElementById('aimcol'));
 // Auswahl unter den Figuren; mit dem Finger zielt man ohne Mauszeiger, dann fehlt sie
 const aims = () => (input.touch.enabled ? null : { images: crosshair.images, index: crosshair.index, name: CROSSHAIRS[crosshair.index].name });
 const audio = createAudio(), music = createMusic(audio.context);
@@ -621,12 +621,22 @@ function placeFsReady(on) {
   if (fsReady.textContent !== label) fsReady.textContent = label;
 }
 
+// Farbfelder rechts neben den Fadenkreuzen. Den Platz gibt auch hier der Renderer vor.
+const aimBox = document.getElementById('aimcol');
+function placeAimColors(on) {
+  const b = on && renderer.view.aimCol;
+  if (aimBox.hidden !== !b) aimBox.hidden = !b;
+  if (!b) return;
+  for (const [k, v] of [['left', b.x], ['top', b.y], ['width', b.w], ['height', b.h]]) if (aimBox.style[k] !== v + 'px') aimBox.style[k] = v + 'px';
+}
+
 function frame(now) {
   advance(now);
   if (mode === 'game') renderer.draw(state, gameUi());
   else if (mode === 'book') lexikon.update(now);
   else renderer.drawLobby(lobbyUi());
   music.update(mode === 'game' ? state : null);
+  placeAimColors(mode === 'lobby' || mode === 'online');
   placeFsReady(mode === 'game' && net.ready && canFullscreen());
   if (quit.hidden !== (mode !== 'game')) quit.hidden = mode !== 'game';
   if (mode !== 'game' && asking()) closeAsk();              // die Runde endete, während die Abfrage offen war

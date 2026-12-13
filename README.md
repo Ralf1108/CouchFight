@@ -95,7 +95,7 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 | Gamepad | linker Stick | rechter Stick | RT | A | X |
 | Handy | linker Daumen | rechter Daumen | automatisch beim Zielen | Knopf „Sprint" | Knopf „Benutzen" |
 
-- **Fadenkreuz:** Unter den Charakteren wählst du eines von fünf für die Maus.
+- **Fadenkreuz:** Unter den Charakteren wählst du eines von fünf für die Maus, dazu für jedes eine Innen- und eine Außenfarbe.
 - **Vollbild:** Knopf oben rechts, Taste **V** oder direkt vor dem Start im Bereit-Kasten (nicht auf dem iPhone).
 - **Musik:** Der Knopf mit der Note schaltet sie aus und an.
 - **Verlassen:** Der Knopf mit der Tür oder **Esc** bringt dich nach einer Abfrage zurück ins Hauptmenü. Allein oder zu mehreren an einem Gerät ist **Esc** zugleich die Pause.

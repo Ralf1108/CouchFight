@@ -1369,16 +1369,18 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       if (card.label && ty < y + ch - s * 0.9) text(card.label, x + cw / 2, y + ch - s * 0.8, s * 0.72, PCOL[i], 'center', 600);
     }
     let by = top + rows * ch + (rows - 1) * gap + 12;
-    if (ui.aims) {
-      const n = ui.aims.images.length, g = 8, aw = Math.min(60, (w - 24 - (n - 1) * g) / n);
+    view.aimCol = null;
+    if (ui.aims) {                                          // die letzten drei Plätze: Farbfelder innen, außen und „Vorgabe“ (HTML)
+      const n = ui.aims.images.length, all = n + 3, g = 8, aw = Math.min(60, Math.floor((w - 24 - (all - 1) * g) / all)), left = Math.round(cx - (all * aw + (all - 1) * g) / 2), pic = Math.min(40, aw - 2);
       text(`Fadenkreuz: ${ui.aims.name}`, cx, by + s * 0.5, s * 0.9, '#e6e0ee', 'center', 600); by += s * 1.7;
       ui.aims.images.forEach((img, i) => {
-        const x = cx - (n * aw + (n - 1) * g) / 2 + i * (aw + g), on = i === ui.aims.index;
+        const x = left + i * (aw + g), on = i === ui.aims.index;
         ctx.fillStyle = on ? 'rgba(77,255,94,.16)' : 'rgba(255,255,255,.07)'; rr(x, by, aw, ah, 10); ctx.fill();
         ctx.strokeStyle = on ? '#4dff5e' : 'rgba(255,255,255,.2)'; ctx.lineWidth = on ? 2.5 : 1; ctx.stroke();
-        if (img.complete && img.naturalWidth) ctx.drawImage(img, x + aw / 2 - 20, by + ah / 2 - 20, 40, 40);
+        if (img.complete && img.naturalWidth) ctx.drawImage(img, x + aw / 2 - pic / 2, by + ah / 2 - pic / 2, pic, pic);
         lobbyHits.push({ x, y: by, w: aw, h: ah, type: 'aim', i });
       });
+      view.aimCol = { x: left + n * (aw + g), y: Math.round(by), w: 3 * aw + 2 * g, h: ah };
       by += ah + 8;
     }
     for (const l of statusLines) { text(l, cx, by + s * 0.6, s, '#ffe9a8', 'center', 700); by += s * 1.3; }

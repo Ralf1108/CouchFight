@@ -1,31 +1,56 @@
 // Fadenkreuze zur Auswahl: gezeichnet als SVG, benutzt als Mauszeiger über dem Spielfeld.
 // Jede Form wird zweimal gemalt, erst dunkel und dicker (Rand), dann farbig: So sieht man sie auf jedem Boden.
-const SIZE = 48, C = SIZE / 2, DARK = '#10200f', GREEN = '#4dff5e', KEY = 'couchfight-fadenkreuz';
-const two = (shape, w, col = GREEN) => `<g stroke="${DARK}" stroke-width="${w + 3.4}">${shape}</g><g stroke="${col}" stroke-width="${w}">${shape}</g>`;
-const dot = r => `<circle cx="${C}" cy="${C}" r="${r}" fill="${GREEN}" stroke="${DARK}" stroke-width="1.3"/>`;
+// Jede Form hat zwei Farben, außen und innen; der Spieler kann beide je Form ändern. Der dunkle Rand bleibt.
+const SIZE = 48, C = SIZE / 2, DARK = '#10200f', GREEN = '#4dff5e', KEY = 'couchfight-fadenkreuz', COLORS = KEY + '-farben';
+const two = (shape, w, col) => `<g stroke="${DARK}" stroke-width="${w + 3.4}">${shape}</g><g stroke="${col}" stroke-width="${w}">${shape}</g>`;
+const dot = (r, col) => `<circle cx="${C}" cy="${C}" r="${r}" fill="${col}" stroke="${DARK}" stroke-width="1.3"/>`;
 const ring = (r, extra = '') => `<circle cx="${C}" cy="${C}" r="${r}" ${extra}/>`;
 const cross = (a, b) => `<path d="M${C} ${C - b}V${C - a}M${C} ${C + a}V${C + b}M${C - b} ${C}H${C - a}M${C + a} ${C}H${C + b}"/>`;
 
+// Name, Vorgabe innen, Zeichnung aus (innen, außen). Außen ist die Vorgabe immer grün.
 const SHAPES = [
-  ['Klassiker', two(ring(12) + cross(12, 21), 3.4) + dot(2.6)],
-  ['Zielfernrohr', two(ring(19), 3) + two(cross(5, 14), 4.4)],
-  ['Volles Kreuz', two(ring(19) + cross(0, 12), 4)],
-  ['Vier Bögen', two(ring(17, 'stroke-dasharray="15.7 11" stroke-dashoffset="-5.5"') + cross(11, 21), 3.8) + dot(2.8)],
-  ['Grün mit Weiß', two(ring(19), 3.6) + two(cross(6, 13), 4, '#fff') + dot(2.6)],
+  ['Klassiker', GREEN, (i, o) => two(ring(12) + cross(12, 21), 3.4, o) + dot(2.6, i)],
+  ['Zielfernrohr', GREEN, (i, o) => two(ring(19), 3, o) + two(cross(5, 14), 4.4, i)],
+  ['Volles Kreuz', GREEN, (i, o) => two(ring(19), 4, o) + two(cross(0, 12), 4, i)],
+  ['Vier Bögen', GREEN, (i, o) => two(ring(17, 'stroke-dasharray="15.7 11" stroke-dashoffset="-5.5"') + cross(11, 21), 3.8, o) + dot(2.8, i)],
+  ['Kontrast', '#ffffff', (i, o) => two(ring(19), 3.6, o) + two(cross(6, 13), 4, i) + dot(2.6, o)],
 ];
 const DEFAULT = 4;
-export const CROSSHAIRS = SHAPES.map(([name, body]) => ({ name, url: 'data:image/svg+xml,' + encodeURIComponent(
-  `<svg xmlns="http://www.w3.org/2000/svg" width="${SIZE}" height="${SIZE}" viewBox="0 0 ${SIZE} ${SIZE}" fill="none" stroke-linecap="round">${body}</svg>`) }));
+export const CROSSHAIRS = SHAPES.map(([name, inner, draw]) => ({ name, inner, outer: GREEN, url: (i, o) => 'data:image/svg+xml,' + encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="${SIZE}" height="${SIZE}" viewBox="0 0 ${SIZE} ${SIZE}" fill="none" stroke-linecap="round">${draw(i, o)}</svg>`) }));
 
-export function createCrosshair(el) {
-  let at = DEFAULT;
-  const show = () => { el.style.cursor = `url("${CROSSHAIRS[at].url}") ${C} ${C}, crosshair`; };
-  try { const v = localStorage.getItem(KEY); if (v !== null && CROSSHAIRS[v]) at = Number(v); } catch { /* kein Speicher */ }
+// Gespeicherte Farben: je Form [innen, außen]. Alles Unbrauchbare wird zur Vorgabe.
+export function readColors(text) {
+  let list = null;
+  try { list = JSON.parse(text); } catch { /* kaputt */ }
+  const ok = c => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c);
+  return CROSSHAIRS.map((d, i) => { const c = Array.isArray(list) && Array.isArray(list[i]) ? list[i] : []; return [ok(c[0]) ? c[0] : d.inner, ok(c[1]) ? c[1] : d.outer]; });
+}
+
+// el: Canvas, der den Mauszeiger bekommt. box: Farbfelder innen und außen samt Knopf „Vorgabe“
+export function createCrosshair(el, box) {
+  let at = DEFAULT, colors = readColors(null);
+  const save = (key, v) => { try { localStorage.setItem(key, v); } catch { /* kein Speicher */ } };
+  try { const v = localStorage.getItem(KEY); if (v !== null && CROSSHAIRS[v]) at = Number(v); colors = readColors(localStorage.getItem(COLORS)); } catch { /* kein Speicher */ }
+  const images = [], [inner, outer] = box.querySelectorAll('input'), reset = box.querySelector('button');
+  const load = i => { const img = new Image(); img.onload = () => { images[i] = img; }; img.src = CROSSHAIRS[i].url(...colors[i]); images[i] ||= img; };   // das alte Bild bleibt, bis das neue da ist
+  const show = () => {
+    el.style.cursor = `url("${CROSSHAIRS[at].url(...colors[at])}") ${C} ${C}, crosshair`;
+    [inner.value, outer.value] = colors[at];
+    reset.disabled = colors[at][0] === CROSSHAIRS[at].inner && colors[at][1] === CROSSHAIRS[at].outer;
+  };
+  const paint = (i, o) => { colors[at] = [i, o]; load(at); show(); save(COLORS, JSON.stringify(colors)); };
+  for (const f of [inner, outer]) {
+    f.addEventListener('input', () => paint(inner.value, outer.value));
+    f.addEventListener('change', () => f.blur());
+    f.addEventListener('keydown', e => { if (e.code === 'Enter' || e.code === 'Space') e.preventDefault(); });   // Enter startet das Spiel, statt die Farbwahl zu öffnen
+  }
+  reset.addEventListener('click', () => { reset.blur(); paint(CROSSHAIRS[at].inner, CROSSHAIRS[at].outer); });
+  CROSSHAIRS.forEach((_, i) => load(i));
   show();
-  const images = CROSSHAIRS.map(c => { const i = new Image(); i.src = c.url; return i; });
   return {
     images,
     get index() { return at; },
-    set(i) { if (!CROSSHAIRS[i]) return; at = i; show(); try { localStorage.setItem(KEY, i); } catch { /* kein Speicher */ } },
+    set(i) { if (!CROSSHAIRS[i]) return; at = i; show(); save(KEY, i); },
   };
 }

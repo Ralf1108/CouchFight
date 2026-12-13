@@ -183,7 +183,9 @@ wieder auf. Münzen, Schlüssel, Waffe und Verbesserungen hat jeder Spieler für
 | Touch | linker Daumen | rechter Daumen | automatisch beim Zielen | Knopf „Sprint" | Knopf „Benutzen" |
 
 Der Mauszeiger ist ein eigenes grünes Fadenkreuz mit dunklem Rand (48 Pixel). Unter den Charakteren wählt man per Klick eines von fünf: Klassiker,
-Zielfernrohr, Volles Kreuz, Vier Bögen, Grün mit Weiß (Vorgabe). Der Browser merkt sich die Wahl; bei Touch-Bedienung fehlt die Auswahl.
+Zielfernrohr, Volles Kreuz, Vier Bögen, Kontrast (Vorgabe, grün mit weißem Kreuz). Rechts daneben stehen zwei Farbfelder: „Innen" und „Außen" öffnen die Farbwahl des Browsers
+und färben das gewählte Fadenkreuz sofort um. Jede der fünf Formen hat ihre eigenen zwei Farben, der dunkle Rand bleibt immer. „Vorgabe" setzt die
+Farben der gewählten Form zurück. Der Browser merkt sich alles; bei Touch-Bedienung fehlt die Auswahl.
 
 ## Waffen
 

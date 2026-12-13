@@ -49,6 +49,7 @@ test/net.test.js      Tests des Mehrspielers ohne Relay
 test/weapons.test.js  Wirkungen der Waffen und Verbesserungen, Flug bei Host und Mitspieler gleich
 test/special.test.js  Raumfolge, Türschild, Labyrinth, Lava, Rutschpartie, Mottenalarm, auch beim Mitspieler
 test/music.test.js    Notentexte vollständig, richtiges Stück zum Spielzustand
+test/crosshair.test.js  Farben des Fadenkreuzes
 test/lexikon.test.js  Lexikon vollständig, jede Szene läuft
 test/sid.test.js      SID-Nachbau: Tonhöhe, Hüllkurve, Stücke vollständig
 server.js             statischer Entwicklungs-Server
@@ -348,6 +349,8 @@ kein Vollbild, bleibt der Knopf versteckt und der Musik-Knopf rückt an seine St
 - **Auswahl:** `drawLobby` merkt sich die anklickbaren Flächen, `lobbyHit(x, y)` liefert die getroffene.
 - **Fadenkreuz:** `crosshair.js` baut fünf SVG-Bilder und setzt das gewählte als `cursor` des Canvas. Die Auswahl zeichnet `drawLobby`
   aus `ui.aims`; gespeichert wird sie unter `couchfight-fadenkreuz`. Neues Fadenkreuz: Eintrag in `SHAPES`.
+  Die Farbfelder (`#aimcol`, `<input type="color">`) liegen als HTML daneben; ihren Platz gibt `drawLobby` in `view.aimCol` vor. Die Farben
+  stehen je Form als `[innen, außen]` unter `couchfight-fadenkreuz-farben`.
 
 ### Lexikon (`lexikon.js`, `lexikon-view.js`)
 
