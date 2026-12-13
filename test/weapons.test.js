@@ -27,19 +27,23 @@ test('Auswahl: 38 Waffen, 14 Verbesserungen, alle beschrieben', () => {
   for (const w of Object.values(WEAPONS)) if (w.part) assert.equal(w.price, 0, 'Splitter dürfen nie in Laden oder Truhe liegen');
 });
 
-test('Laden: drei Reihen mit sechs verschiedenen Waffen und sechs verschiedenen Verbesserungen', () => {
-  for (let seed = 1; seed < 30; seed++) {
+test('Laden: 15 volle Plätze, Waren und Anzahl jedes Mal anders, nichts doppelt', () => {
+  const ids = Object.keys(UPGRADES), counts = { weapon: new Set(), upgrade: new Set(), heart: new Set(), key: new Set() }, first = new Set();
+  for (let seed = 1; seed < 80; seed++) {
     const s = createGame({ seed });
+    if (seed % 2) s.players[0].upgrades = [...ids, ...ids];   // hat schon alles zweimal: trotzdem kein leerer Platz
     s.plan[1] = 'shop'; s.enemies = []; s.room.cleared = true; s.players.forEach(q => { q.y = 5; });
     step(s, [{}]);
-    assert.equal(s.room.type, 'shop');
-    for (const kind of ['weapon', 'upgrade']) {
-      const refs = s.pickups.filter(p => p.kind === kind).map(p => p.ref);
-      assert.equal(refs.length, 6); assert.equal(new Set(refs).size, 6);
-    }
-    assert.equal(s.pickups.length, 15);
-    assert.equal(new Set(s.pickups.map(p => p.y)).size, 3);
+    assert.equal(s.room.type, 'shop'); assert.equal(s.pickups.length, 15);
+    assert.equal(new Set(s.pickups.map(p => p.x + '/' + p.y)).size, 15);
+    assert.ok(s.pickups.every(p => p.price > 0));
+    for (const kind in counts) counts[kind].add(s.pickups.filter(p => p.kind === kind).length);
+    for (const kind of ['weapon', 'upgrade']) { const refs = s.pickups.filter(p => p.kind === kind).map(p => p.ref); assert.equal(new Set(refs).size, refs.length); }
+    if (seed % 2) assert.ok(!s.pickups.some(p => p.ref === 'shoes'), 'Turnschuhe sind ausgereizt');
+    first.add(s.pickups[0].kind);
   }
+  for (const kind in counts) assert.ok(counts[kind].size >= 4, kind);
+  assert.equal(first.size, 4, 'auf dem ersten Platz kann alles liegen');
 });
 
 test('Klebespritze bremst, Chilistreuer brennt nach', () => {
@@ -240,7 +244,7 @@ test('Neue Skills: Bohrspitze, Knallkissen, Turnschuhe, Volle Taschen, Türzoll,
   assert.equal(t.players[1].coins, 3);
 });
 
-test('Verbesserungen: jede wirkt mehrmals, der Laden bietet immer sechs verschiedene', () => {
+test('Verbesserungen: jede wirkt mehrmals', () => {
   const ids = Object.keys(UPGRADES), { s, p } = arena('pistol');
   for (const id of ids) {
     p.upgrades = [id]; p.coins = 100; const one = JSON.stringify(playerStats(p));
@@ -248,11 +252,6 @@ test('Verbesserungen: jede wirkt mehrmals, der Laden bietet immer sechs verschie
     step(s, [{ aim: 0 }]); step(s, [{ aim: 0, interact: true }]);
     assert.deepEqual(p.upgrades, [id, id]); assert.equal(p.coins, 70, id);
     assert.notEqual(JSON.stringify(playerStats(p)), one, id);
-  }
-  for (let seed = 1; seed <= 12; seed++) {
-    const g = createGame({ seed, chars: ['polster'] }); g.players[0].upgrades = [...ids, ...ids];
-    while (g.room.type !== 'shop') { g.enemies = []; g.room.cleared = true; g.room.left = 0; g.players[0].y = 0; step(g, []); }
-    assert.equal(new Set(g.pickups.filter(k => k.kind === 'upgrade').map(k => k.ref)).size, 6);
   }
 });
 

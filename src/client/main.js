@@ -112,7 +112,7 @@ function startLocal() {
   if (special) skipTo(special);
   else if (params.has('shop')) {
     skipTo('shop');
-    const w = state.pickups.filter(p => p.kind === 'weapon')[1];
+    const w = state.pickups.find(p => p.kind === 'weapon') || state.pickups[0];
     state.players.forEach((p, i) => { p.coins = 200; p.x = w.x + i * 18; p.y = w.y + 12; p.invuln = 0; });
   }
   net.role = null;

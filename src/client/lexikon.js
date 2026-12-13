@@ -332,7 +332,7 @@ Object.assign(THEME_TEXT, {
 });
 const ROOM_TEXT = {
   combat: ['Kampfraum', `Besiege alle Gegner, dann öffnet sich die Tür. Weiter geht es, wenn alle Spieler darin stehen. Kleine Sachen wie Kartons, Mehlsäcke oder Klopapier kannst du zerschießen, Truhen brauchen einen Schlüssel. Heb Beute schnell auf: Münzen verschwinden nach ${sec(LOOT_LIFE.coin.time)} Sekunden, Artefakte nach ${sec(LOOT_LIFE.artifact.time)}.`],
-  shop: ['Trödelladen', `Einmal je Ebene. Der Händler verkauft Waffen, Verbesserungen, Schlüssel (${SHOP_PRICES.key}) und Herzen (${SHOP_PRICES.heart}) und kauft dem Team alle Artefakte ab: Jeder bekommt den vollen Betrag.`],
+  shop: ['Trödelladen', `Einmal je Ebene, mit jedes Mal völlig zufälligem Angebot. Der Händler verkauft Waffen, Verbesserungen, Schlüssel (${SHOP_PRICES.key}) und Herzen (${SHOP_PRICES.heart}) und kauft dem Team alle Artefakte ab: Jeder bekommt den vollen Betrag.`],
   maze: ['Labyrinth', `Im Dunkeln siehst du nur dein Umfeld. Finde den Ausgang auf der rechten Seite. Jeder Gegner bewacht sein Revier und lässt dich in Ruhe, wenn du Abstand hältst. Höchstens ${MAZE.maxHearts} Herzen tauchen unterwegs auf.`],
   lava: ['Der Boden ist Lava', 'Bleib auf den Inseln und Stegen. Mit dem Sprint kommst du über die Lava, wer darin steht, verliert ein Herz. Der Ausgang rechts ist offen.'],
   ice: ['Rutschpartie', 'Frisch gewischt: Du rutschst nach, die Gegner nicht. Dafür steht hier immer eine Truhe.'],

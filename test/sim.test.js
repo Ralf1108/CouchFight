@@ -211,7 +211,7 @@ test('Wucherzins: nach dem Verkauf beim Trödler bleibt die Ware dieses Ladens d
   s.plan[1] = 'shop'; s.enemies = []; s.room.cleared = true; s.room.left = 0;
   s.players.forEach(q => { q.y = 0; }); step(s, []);
   assert.equal(s.room.type, 'shop');
-  const [p, q] = s.players, ware = s.pickups.find(k => k.kind === 'heart' && k.price), base = ware.price;
+  const [p, q] = s.players, ware = s.pickups.find(k => k.price), base = ware.price;
   const merchant = s.props.find(k => k.kind === 'merchant');
   for (const x of s.players) x.artifacts.push('usury');
   assert.equal(priceFor(p, ware), base * 2);
