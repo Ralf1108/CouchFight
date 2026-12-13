@@ -143,7 +143,7 @@ Die Farbe gehört zum Spielerplatz, die Form zum Charakter.
 - **Runde:** Alle spielen denselben Lauf gemeinsam, mit den Regeln des lokalen Koop. Die Kamera, die
   Dunkelheit der Trüben Linse und die Hinweis-Kästen richten sich nach der eigenen Figur.
 - **Keine Pause:** Eine Online-Runde läuft immer weiter, auch wenn jemand das Fenster wechselt oder
-  verkleinert – beim Host wie bei den Mitspielern. (Ein lokales Spiel pausiert im Hintergrund.)
+  verkleinert oder die Abfrage „Zurück zum Hauptmenü?" offen hat – beim Host wie bei den Mitspielern. Geräusche und Musik laufen mit. (Ein lokales Spiel pausiert im Hintergrund.)
 - **Einsteigen:** Wer während einer Runde dazukommt, wählt seinen Charakter und drückt „Einsteigen" (auch Enter), solange weniger als vier
   mitspielen. Bis zum nächsten Raum schaut er zu, dann steht er mit vollen Herzen dabei. Als Starthilfe bekommt er so viele zufällige
   Verbesserungen, wie das Team im Schnitt hat, und 10 Münzen plus 5 je Ebene. Die Artefakte des Teams gelten auch für ihn. Ist das ganze

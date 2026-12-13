@@ -169,7 +169,8 @@ gehen Host und Nachfolger im selben Augenblick, endet die Runde in der Auswahl.
 
 ## Keine Pause
 
-Ein Netzspiel läuft immer weiter, bei Host und Mitspielern, auch wenn das Fenster im Hintergrund liegt.
+Ein Netzspiel läuft immer weiter, bei Host und Mitspielern, auch wenn das Fenster im Hintergrund liegt
+oder die Abfrage vor dem Verlassen offen ist. Geräusche und Musik laufen mit.
 Browser halten dann `requestAnimationFrame` an und bremsen Timer auf einen Takt je Sekunde. Timer in einem
 Worker laufen weiter: `src/client/ticker.js` gibt 60 Takte je Sekunde, und `main.js` rechnet darüber die Ticks,
 solange `document.hidden` gilt und ein Netzspiel läuft (gezeichnet wird dann nicht). Rückstand bis zu einer

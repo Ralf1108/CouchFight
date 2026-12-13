@@ -660,5 +660,9 @@ requestAnimationFrame(frame);
 // Ein lokales Spiel pausiert im Hintergrund wie bisher.
 try {
   const ticker = new Worker(new URL('./ticker.js', import.meta.url));
-  ticker.onmessage = () => { if (document.hidden && net.role) advance(performance.now()); };
+  ticker.onmessage = () => {
+    if (!document.hidden || !net.role) return;
+    advance(performance.now());
+    music.update(mode === 'game' ? state : null);           // auch der Ton läuft weiter
+  };
 } catch { /* ohne Worker bleibt es beim Takt des Fensters */ }
