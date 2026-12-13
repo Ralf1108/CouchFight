@@ -17,10 +17,9 @@
   #fs svg, #snd svg, #quit svg { display: block; width: 100%; height: 100%; }
   #fs[hidden], #quit[hidden] { display: none; }
   #fs:not([hidden]) + #snd { top: calc(46px + env(safe-area-inset-top)); }
-  #quit { top: calc(86px + env(safe-area-inset-top)); }
-  #fs[hidden] ~ #quit { top: calc(46px + env(safe-area-inset-top)); }
-  /* Handy quer: neben die Musik, darunter liegt der Sprint-Knopf */
-  @media (max-height: 440px) { #quit, #fs[hidden] ~ #quit { top: calc(46px + env(safe-area-inset-top)); right: calc(46px + env(safe-area-inset-right)); } }
+  /* neben der Musik: darunter liegen am Handy der Sprint-Knopf und bei Lava und Labyrinth der Ausgang */
+  #quit { top: calc(46px + env(safe-area-inset-top)); right: calc(46px + env(safe-area-inset-right)); }
+  #fs[hidden] ~ #quit { right: calc(6px + env(safe-area-inset-right)); }
   #quit span { display: none; font: 700 14px system-ui, sans-serif; white-space: nowrap; }
   #quit.ask { width: auto; padding: 0 12px; background: #c8324a; }
   #quit.ask span { display: inline; }
