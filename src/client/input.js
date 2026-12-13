@@ -11,11 +11,10 @@ export function createInput(canvas, { forceTouch = false } = {}) {
   };
 
   function layoutButtons() {
-    const w = innerWidth, h = innerHeight, portrait = h > w;
-    const y = portrait ? h - 196 : h * 0.36, r = 30;   // Hochformat: direkt über dem Zielkreuz-Stick
+    const w = innerWidth, h = innerHeight, y = h - 186, r = 30;   // direkt über dem Ziel-Stick, Sprint am nächsten am Daumen
     touch.buttons = [
-      { id: 'interact', x: w - 48, y, r, label: 'Nimm' },
-      { id: 'dash', x: w - 122, y, r, label: 'Sprint' },
+      { id: 'dash', x: w - 48, y, r, label: 'Sprint' },
+      { id: 'interact', x: w - 122, y, r, label: 'Nimm' },
     ];
   }
   layoutButtons();
