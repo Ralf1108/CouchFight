@@ -60,11 +60,12 @@ Nachrichten als JSON über den Relay:
 |---|---|---|
 | `hello` | jedem, nach jeder Änderung der Mitgliederliste und der Figur | `{ char }` |
 | `start` | Host | `{ players: [Peer…], chars: [Figur…] }` – Platz im Spiel = Stelle in der Liste |
+| `diff` | Host, bei jeder Änderung und als Antwort auf `hello` | `{ v }` – Schwierigkeit (Platz in `DIFFS`); während einer Runde steht sie in `busy` |
 | `ready` | Mitspieler → Host | hat „Bereit“ bestätigt |
 | `ready` | Host → alle | `{ pids: [Platz…] }` – wer schon bereit ist |
 | `go` | Host | alle sind bereit, das Spiel läuft |
 | `backup` | Host → Nachfolger | `{ s }` – voller Spielstand als JSON-Text |
-| `busy` | Host, als Antwort auf `hello` während einer Runde | `{ open }` – ist noch ein Platz frei? |
+| `busy` | Host, als Antwort auf `hello` während einer Runde | `{ open, diff }` – ist noch ein Platz frei? |
 | `join` | Wartender → Host | `{ char }` – möchte einsteigen |
 | `joined` | Host → alle | `{ pid, peer, char, now }` – neuer Spieler auf diesem Platz |
 | `lobby` | Host | Runde vorbei, alle zurück in die Auswahl |
@@ -134,6 +135,8 @@ Zerplatzt ein Geschoss (Eierwerfer), meldet der Host die Splitter als eigenen Sc
 
 Gemessen im Test mit Bots: Der Host sendet bei zwei Spielern rund 2,6 kB/s, bei vier Spielern rund 9 kB/s
 (gezählt je Empfänger), ein Mitspieler rund 0,5 kB/s.
+Auf Unmöglich mit vier Spielern in Ebene 8 sind es bis zu 63 Gegner. Über 28 Gegnern (`CROWD`) schickt der Host deshalb nur
+zehn statt zwanzig Schnappschüsse je Sekunde und bleibt so unter 30 kB/s; sonst käme er dem Limit des Relays zu nahe.
 
 ## Kopie beim Mitspieler (`replica.js`)
 
@@ -158,7 +161,7 @@ Gemessen im Test mit Bots: Der Host sendet bei zwei Spielern rund 2,6 kB/s, bei 
 ## Der Host geht
 
 Mitspieler kennen nur eine Kopie ohne Innenleben (Zufall, Zeitgeber, Raumfolge). Deshalb schickt der Host seinem
-Nachfolger den vollen Stand (`packState`, im Mittel 4 kB, immer unter 15 kB): jede Sekunde, bei jedem Raumwechsel und noch
+Nachfolger den vollen Stand (`packState`, im Mittel 4 kB, immer unter 15 kB; Felder der Gegner, die auf ihrem Ruhewert stehen, bleiben weg, siehe `REST`): jede Sekunde, bei jedem Raumwechsel und noch
 einmal, wenn er das Spiel verlässt oder den Tab schließt. Geschosse sind nicht dabei.
 
 Nachfolger ist der Mitspieler, der am längsten im Raum ist (`nextHost`); nach dem Platz geht es nicht, den kann ein Neuer übernommen haben. Jeder rechnet das selbst aus; es ist auch

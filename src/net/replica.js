@@ -26,7 +26,7 @@ export function createReplica({ chars, localPid }) {
 
   function applyEvent(e) {
     if (e.t === 'room') {
-      s.floor = e.floor; s.roomIndex = e.index;
+      s.floor = e.floor; s.diff = e.diff; s.roomIndex = e.index;
       s.room = { type: e.type, theme: e.theme, tiles: Array.from(e.tiles, Number), furni: e.furni || [], gear: e.gear || {}, cleared: !!e.cleared, guaranteed: [], nr: e.nr, next: e.next, left: e.left, belt: e.belt, weapon: e.weapon, doubles: e.doubles };
       s.props = e.props.map(p => ({ ...p }));
       s.enemies = []; s.bullets = []; s.pickups = []; s.hazards = [];

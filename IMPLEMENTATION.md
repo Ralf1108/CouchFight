@@ -34,7 +34,7 @@ src/net/              Mehrspieler online – ebenfalls ohne DOM, siehe MULTIPLAY
 src/client/           Browser-Seite
   main.js             Auswahl (Geräte, Charaktere), feste 60-Hz-Schleife, verbindet Eingabe → Simulation → Darstellung
   input.js            Tastatur/Maus, Gamepads, Touch → neutrale Eingabe und Menü-Aktionen
-  crosshair.js        Fünf Fadenkreuze als Mauszeiger, Auswahl im localStorage
+  crosshair.js        Zehn Fadenkreuze als Mauszeiger, Auswahl im localStorage
   render.js           Canvas-Darstellung, Partikel, Anzeige, Meldungen, Auswahl-Ansicht
   effects.js          Benutzbare Möbel: Leuchten und Effekte (Flammen, Wasser, Dampf …)
   furniture.js        Einrichtung: Möbel, zerstörbare Sachen, Wände, Böden, Wandschmuck je Thema
@@ -50,6 +50,7 @@ test/weapons.test.js  Wirkungen der Waffen und Verbesserungen, Flug bei Host und
 test/special.test.js  Raumfolge, Türschild, Labyrinth, Lava, Rutschpartie, Mottenalarm, auch beim Mitspieler
 test/music.test.js    Notentexte vollständig, richtiges Stück zum Spielzustand
 test/crosshair.test.js  Farben des Fadenkreuzes
+test/difficulty.test.js Schwierigkeit: Zahl der Gegner, Beute, Schaden, voller Stand
 test/lexikon.test.js  Lexikon vollständig, jede Szene läuft
 test/sid.test.js      SID-Nachbau: Tonhöhe, Hüllkurve, Stücke vollständig
 server.js             statischer Entwicklungs-Server
@@ -99,6 +100,7 @@ und Fehler mit einem Seed nachstellen.
 {
   tick, seed, rng, nextId,
   alt, plan[],                 // Reihenfolge der Themen (Bitmaske), Raumfolge der Ebene
+  diff,                        // Schwierigkeit: Platz in DIFFS (data.js)
   floor, roomIndex,            // Ebene (ab 1) und Raum innerhalb der Ebene
   status,                      // 'playing' | 'gameover' | 'won'
   room:    { type, theme, tiles[], furni[], gear{}, cleared, guaranteed[] },
@@ -240,6 +242,12 @@ Welche Gegner und welcher Boss erscheinen, bestimmt das Thema der Ebene (`themeF
 selbst nichts mit, sie bekommen die Statistik erst mit diesem Ereignis. Gewonnen ist der Lauf beim Verlassen eines Raums
 mit `room.next === 'win'`, das setzt `enterRoom` beim Endgegner der letzten Ebene (`FLOORS`). `drawEnd` zeichnet beide Endbildschirme.
 
+### Schwierigkeit
+
+`DIFFS` in `data.js`, gewählt über `createGame({ diff })`. `more(s, n)` in `level.js` liefert die zusätzlichen Gegner; sie tragen `summoned` und lassen
+deshalb nichts fallen. Im Kampfraum kommen sie zuletzt dazu, damit derselbe Seed auf jeder Stufe denselben Raum ergibt. Der Schaden steigt in `hurtPlayer`
+nur, wenn ein Gegner die Quelle ist (`from`), also nicht bei Lava.
+
 ### Labyrinth
 
 - **Erzeugung:** `carveMaze` in `level.js` gräbt per Tiefensuche 9 × 5 Zellen aus einem vollen Raum und öffnet
@@ -325,7 +333,7 @@ kein Vollbild, bleibt der Knopf versteckt und der Musik-Knopf rückt an seine St
 
 - `sample(device, player, screenToWorld)` liefert die neutrale Eingabe für ein Gerät. Die Maus braucht die
   Umrechnung Bildschirm → Welt, weil der Zielwinkel von der Spielerposition abhängt.
-- `pollActs()` liefert Menü-Aktionen seit dem letzten Aufruf: `join`, `left`, `right`, `online`, `book`, `back`, `tap` (mit Position).
+- `pollActs()` liefert Menü-Aktionen seit dem letzten Aufruf: `join`, `left`, `right`, `up`, `down`, `online`, `book`, `back`, `tap` (mit Position).
   Gamepads werden dabei abgefragt, Tastatur/Maus/Touch kommen aus Ereignissen.
 - Touch: Die linke Bildschirmhälfte ist der Lauf-Stick, die rechte der Ziel-Stick; beide entstehen dort,
   wo der Daumen aufsetzt. „Sprint" und „Benutzen" sind feste Kreise.
@@ -347,7 +355,7 @@ kein Vollbild, bleibt der Knopf versteckt und der Musik-Knopf rückt an seine St
 - **Figuren:** `drawHero` zeichnet eine Figur an beliebiger Stelle; die Auswahl nutzt dieselbe Funktion
   vergrößert.
 - **Auswahl:** `drawLobby` merkt sich die anklickbaren Flächen, `lobbyHit(x, y)` liefert die getroffene.
-- **Fadenkreuz:** `crosshair.js` baut fünf SVG-Bilder und setzt das gewählte als `cursor` des Canvas. Die Auswahl zeichnet `drawLobby`
+- **Fadenkreuz:** `crosshair.js` baut zehn SVG-Bilder und setzt das gewählte als `cursor` des Canvas. Die Auswahl zeichnet `drawLobby`
   aus `ui.aims`; gespeichert wird sie unter `couchfight-fadenkreuz`. Neues Fadenkreuz: Eintrag in `SHAPES`.
   Die Farbfelder (`#aimcol`, `<input type="color">`) liegen als HTML daneben; ihren Platz gibt `drawLobby` in `view.aimCol` vor. Die Farben
   stehen je Form als `[innen, außen]` unter `couchfight-fadenkreuz-farben`.

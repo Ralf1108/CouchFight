@@ -1,6 +1,6 @@
 // Darstellung: liest den Spielzustand nur, verändert ihn nie.
 import { FS_PAD } from './input.js';
-import { TILE, COLS, ROWS, W, H, T, GEAR, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, ROOMS_PER_FLOOR, CHARACTERS, THEMES, FLOORS, MAZE, FLICKER, roomClass } from '../sim/data.js';
+import { TILE, COLS, ROWS, W, H, T, GEAR, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, ROOMS_PER_FLOOR, CHARACTERS, THEMES, FLOORS, MAZE, FLICKER, DIFFS, roomClass } from '../sim/data.js';
 import { playerStats, findInteractable, sellValue, priceFor, atDoor } from '../sim/game.js';
 import { weaponStats, maxedUpgrade } from '../sim/stats.js';
 import { weaponScene } from './lexikon.js';
@@ -34,6 +34,7 @@ const DOOR_SIGN = {
   shop: { name: 'Händler', color: '#f7d154' }, boss: { name: 'Endgegner', color: '#ff5d73' },
   win: { name: 'dein Sieg', color: '#9be564' },
 };
+const DIFF_COL = ['#9be564', '#f7d154', '#ff9b42', '#ff5d73'];
 const roomLabel = r => (r.type === 'shop' ? 'Laden' : r.type === 'boss' ? 'Endgegner' : `Raum ${r.nr}/${ROOMS_PER_FLOOR}`);
 const MSG = { nokey: 'Dir fehlt ein Schlüssel', noart: 'Du hast keine Artefakte zum Verkaufen', hpfull: 'Deine Herzen sind voll', poor: 'Zu wenig Münzen', maxed: 'Mehr davon kannst du nicht tragen',
   youhost: 'Der Host ist gegangen. Du bist jetzt der Host!', newhost: 'Der Host ist gegangen. Ein Mitspieler übernimmt.' };
@@ -1254,7 +1255,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     text(sub, vw / 2, y, u * 0.95, '#ffffff', 'center');
     y += u * 1.6;
     const sec = Math.floor(st.ticks / 60), time = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
-    text(`Zeit ${time} · Räume ${st.rooms} · Endgegner ${st.bosses}/${FLOORS} · Gegner ${st.kills}`, vw / 2, y, u * 0.95, '#ffe9a8', 'center');
+    text(`Zeit ${time} · Räume ${st.rooms} · Endgegner ${st.bosses}/${FLOORS} · Gegner ${st.kills} · ${(DIFFS[state.diff] || DIFFS[0]).name}`, vw / 2, y, u * 0.95, '#ffe9a8', 'center');
     y += u * 1.1;
     const labelW = u * 9.6, colW = Math.min(u * 6.5, (vw - 24 - labelW) / n), bw = labelW + colW * n, bx = (vw - bw) / 2;
     const headH = u * 3.4;
@@ -1304,6 +1305,14 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     fx.over(state);
     drawParticles();
     drawDarkness(state, ui);
+    drawTouchAim(state, ui);
+  }
+  // Beim Zielen mit dem Daumen gibt es keinen Mauszeiger: Das gewählte Fadenkreuz schwebt vor der Figur
+  function drawTouchAim(state, ui) {
+    const r = ui && ui.touch && ui.touch.right, img = ui && ui.aimImage;
+    if (!r || !img || !img.naturalWidth || Math.hypot(r.x - r.ox, r.y - r.oy) < 12) return;
+    const p = state.players[(ui.devices || []).findIndex(d => d && d.type === 'touch')];
+    if (p && p.alive) ctx.drawImage(img, p.x + Math.cos(p.aim) * 62 - 10, p.y + Math.sin(p.aim) * 62 - 10, 20, 20);
   }
 
   // Auswahl. main.js gibt vor, was zu sehen ist:
@@ -1334,8 +1343,11 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     }
     const statusLines = ui.status ? wrap(ui.status, Math.min(w - 28, 620), s, 700) : [];
     const hintLines = ui.hint ? wrap(ui.hint, w - 24, s * 0.85) : [];
-    const cols = view.portrait ? 2 : 4, rows = 4 / cols, gap = 8, bh = 44, ah = ui.aims ? 50 : 0;   // ah: Fadenkreuz-Auswahl
-    const footer = (ah && ah + s * 1.7 + 8) + statusLines.length * s * 1.3 + bh + hintLines.length * s * 1.1 + 38;
+    const cols = view.portrait ? 2 : 4, rows = 4 / cols, gap = 8, bh = 44;
+    // Fadenkreuz und Schwierigkeit: untereinander, bei wenig Höhe nebeneinander
+    const ah = 50, side = !!ui.diff && h < 560 && w >= 640, aimW = 116 + 3 * Math.min(60, (w - 24 - 116 - 24) / 3) + 24;
+    const info = ui.diff ? wrap(`${DIFFS[ui.diff.at].name}${ui.diff.host ? ' (bestimmt der Host)' : ''}: ${DIFFS[ui.diff.at].info}.`, Math.min(w - 24, 640), s * 0.85) : [];
+    const footer = ah + s * 1.7 + 8 + (ui.diff ? (side ? 0 : 36 + s * 1.7 + 4) + info.length * s * 1.1 + 6 : 0) + statusLines.length * s * 1.3 + bh + hintLines.length * s * 1.1 + 38;
     const cw = Math.min((w - 16 - (cols - 1) * gap) / cols, 250);
     const ch = Math.max(90, Math.min((h - top - footer - (rows - 1) * gap) / rows, 220));
     const gx = (w - (cols * cw + (cols - 1) * gap)) / 2;
@@ -1371,18 +1383,36 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     }
     let by = top + rows * ch + (rows - 1) * gap + 12;
     view.aimCol = null;
-    if (ui.aims) {                                          // die letzten drei Plätze: Farbfelder innen, außen und „Vorgabe“ (HTML)
-      const n = ui.aims.images.length, all = n + 3, g = 8, aw = Math.min(60, Math.floor((w - 24 - (all - 1) * g) / all)), left = Math.round(cx - (all * aw + (all - 1) * g) / 2), pic = Math.min(40, aw - 2);
-      text(`Fadenkreuz: ${ui.aims.name}`, cx, by + s * 0.5, s * 0.9, '#e6e0ee', 'center', 600); by += s * 1.7;
-      ui.aims.images.forEach((img, i) => {
-        const x = left + i * (aw + g), on = i === ui.aims.index;
-        ctx.fillStyle = on ? 'rgba(77,255,94,.16)' : 'rgba(255,255,255,.07)'; rr(x, by, aw, ah, 10); ctx.fill();
-        ctx.strokeStyle = on ? '#4dff5e' : 'rgba(255,255,255,.2)'; ctx.lineWidth = on ? 2.5 : 1; ctx.stroke();
-        if (img.complete && img.naturalWidth) ctx.drawImage(img, x + aw / 2 - pic / 2, by + ah / 2 - pic / 2, pic, pic);
-        lobbyHits.push({ x, y: by, w: aw, h: ah, type: 'aim', i });
+    const g = 8, diffW = side ? w - 24 - aimW - 20 : w - 24, dn = DIFFS.length, dw = Math.min(side ? 110 : 120, (diffW - (dn - 1) * g) / dn), dAll = dn * dw + (dn - 1) * g;
+    const left = Math.round(side ? cx - (aimW + 20 + dAll) / 2 : cx - aimW / 2), head = s * 0.9;
+    if (ui.aims) {                                          // vor und zurück wie bei den Charakteren; rechts daneben die Farbfelder (HTML)
+      text(`Fadenkreuz: ${ui.aims.name} (${ui.aims.at}/${ui.aims.of})`, left + aimW / 2, by + s * 0.5, head, '#e6e0ee', 'center', 600);
+      const y = by + s * 1.7, img = ui.aims.image;
+      ctx.fillStyle = 'rgba(255,255,255,.08)'; rr(left, y, 116, ah, 10); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,.3)'; ctx.lineWidth = 1; ctx.stroke();
+      text('‹', left + 14, y + ah / 2 - 2, s * 2.2, 'rgba(255,255,255,.7)', 'center', 700);
+      text('›', left + 102, y + ah / 2 - 2, s * 2.2, 'rgba(255,255,255,.7)', 'center', 700);
+      if (img && img.complete && img.naturalWidth) ctx.drawImage(img, left + 38, y + ah / 2 - 20, 40, 40);
+      lobbyHits.push({ x: left, y, w: 48, h: ah, type: 'aim', dir: -1 }, { x: left + 48, y, w: 68, h: ah, type: 'aim', dir: 1 });
+      view.aimCol = { x: left + 116 + g, y: Math.round(y), w: Math.round(aimW - 116 - g), h: ah };
+    }
+    if (!side) by += ah + s * 1.7 + 8;
+    if (ui.diff) {
+      const dx = side ? left + aimW + 20 : cx - dAll / 2, bhh = side ? ah : 36, y = by + s * 1.7;
+      text('Schwierigkeit', dx + dAll / 2, by + s * 0.5, head, '#e6e0ee', 'center', 600);
+      DIFFS.forEach((d, i) => {
+        const x = dx + i * (dw + g), on = i === ui.diff.at;
+        ctx.globalAlpha = on || ui.diff.editable ? 1 : 0.4;
+        ctx.fillStyle = on ? DIFF_COL[i] : 'rgba(255,255,255,.07)'; rr(x, y, dw, bhh, 10); ctx.fill();
+        if (!on) { ctx.strokeStyle = DIFF_COL[i]; ctx.lineWidth = 1.5; ctx.stroke(); }
+        ctx.font = `800 ${Math.min(s, (dw - 8) / 5.4)}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = on ? '#16121c' : '#fff'; ctx.fillText(d.name, x + dw / 2, y + bhh / 2 + 1);
+        ctx.globalAlpha = 1;
+        if (ui.diff.editable) lobbyHits.push({ x, y, w: dw, h: bhh, type: 'diff', i });
       });
-      view.aimCol = { x: left + n * (aw + g), y: Math.round(by), w: 3 * aw + 2 * g, h: ah };
-      by += ah + 8;
+      by = y + bhh + 4;
+      for (const l of info) { text(l, cx, by + s * 0.6, s * 0.85, '#d8d0e4', 'center', 500); by += s * 1.1; }
+      by += 6;
     }
     for (const l of statusLines) { text(l, cx, by + s * 0.6, s, '#ffe9a8', 'center', 700); by += s * 1.3; }
     if (statusLines.length) by += 4;

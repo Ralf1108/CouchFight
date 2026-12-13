@@ -373,7 +373,7 @@ export const PAGES = [
     { title: 'Artefakte', intro: `Schwächen das ganze Team, solange ihr sie tragt. Beim Händler werden sie zu Geld, und zwar für jeden Spieler. Liegt eines am Boden, verschwindet es nach ${sec(LOOT_LIFE.artifact.time)} Sekunden.`,
       entries: of(ARTIFACTS).map(id => skillEntry(id, ARTIFACTS[id], { text: 'bringt ' + ARTIFACTS[id].value + ' Münzen', tone: 'purple' })) }] },
   { id: 'monster', name: 'Monster', sub: 'Wer dir im Weg steht', cover: 'crawler', sections: [
-    { intro: 'Mit jeder Ebene halten alle mehr aus. Die Werte gelten für Ebene 1.', entries: of(ENEMIES, e => e.boss).map(monsterEntry) }] },
+    { intro: 'Mit jeder Ebene halten alle mehr aus. Die Werte gelten für Ebene 1 und die Schwierigkeit Leicht.', entries: of(ENEMIES, e => e.boss).map(monsterEntry) }] },
   { id: 'bosse', name: 'Endgegner', sub: 'Am Ende jeder Ebene', cover: 'duck', sections: [
     { intro: 'Jede Ebene endet mit einem Endgegner. In einem Lauf triffst du auf alle acht; sind sie besiegt, hast du gewonnen. Je zwei tauschen von Lauf zu Lauf die Reihenfolge.', entries: BY_FLOOR.map(bossEntry) }] },
   { id: 'level', name: 'Level', sub: 'Ebenen und Räume', cover: 'lava', sections: [

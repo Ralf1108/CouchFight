@@ -47,6 +47,7 @@ URL-Parameter zum Prüfen:
 | `?maze=1`, `lava`, `ice`, `swarm`, `treasure`, `belt`, `pillow`, `flicker`, `double`, `nest`, `haunt`, `bubble`, `pepper`, `laundry`, `piggy` | startet das lokale Spiel in diesem Spezialraum (auch mit `demo`, `floor`) |
 | `?boss=1` | startet beim Endgegner der Ebene (mit `floor`) |
 | `?win=1` | geht (nach `ff`) durch die letzte Tür und zeigt den Siegbildschirm |
+| `?diff=schwer` | Schwierigkeit: `leicht`, `mittel`, `schwer`, `unmoeglich` (sonst gilt die gespeicherte) |
 | `?floor=2` | startet in dieser Ebene (1 bis 8); welches der beiden Themen der Stufe kommt, entscheidet der Seed |
 | `?theme=garage` | legt Thema und Ebene fest: `living`, `kids` (1), `kitchen`, `garden` (3), `bath`, `attic` (5), `cellar`, `garage` (7) |
 | `?char=brummer` | Charakter im Demo-Modus (`polster`, `flitzi`, `brummer`, `kraemer`, `knopf`, `plumeau`, `schlummi`, `brilli`, `smutje`, `fuchs`, `flora`, `funki`) |
@@ -119,7 +120,7 @@ msedge --headless=new --window-size=1280,720 --virtual-time-budget=3000 \
 - Mehrspieler online: geprüft mit Bots über den lokalen Relay, noch nicht von Hand über das Internet.
   Weitere Grenzen in MULTIPLAYER.md.
 - Die vier neueren Themen (Kinderzimmer, Garten, Dachboden, Garage) haben eigene Möbel und Endgegner, aber keinen
-  Teppich und je nur eine eigene Gegnerart (Garage keine). Stärke der neuen Endgegner, Waffen und Fähigkeiten ist von Menschen noch nicht beurteilt.
+  Teppich und je nur eine eigene Gegnerart (Garage keine). Auch die Schwierigkeitsstufen hat noch kein Mensch beurteilt. Stärke der neuen Endgegner, Waffen und Fähigkeiten ist von Menschen noch nicht beurteilt.
 - Die Charaktere unterscheiden sich nur in Startwerten, eine eigene Sonderfähigkeit haben sie noch nicht.
 - Musik: Lautheit, Takt und Umschalten sind gemessen, der Klang ist noch nicht von einem Menschen beurteilt.
 - Im Browser geprüft wurde nur per Screenshot im Demo-Modus (Edge). Tastatur, Maus, Gamepad und echte

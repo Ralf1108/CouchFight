@@ -14,6 +14,11 @@ const SHAPES = [
   ['Volles Kreuz', GREEN, (i, o) => two(ring(19), 4, o) + two(cross(0, 12), 4, i)],
   ['Vier Bögen', GREEN, (i, o) => two(ring(17, 'stroke-dasharray="15.7 11" stroke-dashoffset="-5.5"') + cross(11, 21), 3.8, o) + dot(2.8, i)],
   ['Kontrast', '#ffffff', (i, o) => two(ring(19), 3.6, o) + two(cross(6, 13), 4, i) + dot(2.6, o)],
+  ['Punkt im Ring', GREEN, (i, o) => two(ring(13), 3.2, o) + dot(4.4, i)],
+  ['Doppelring', GREEN, (i, o) => two(ring(20), 3, o) + two(ring(9), 3, i)],
+  ['Ecken', GREEN, (i, o) => two('<path d="M6 15V6H15M33 6H42V15M42 33V42H33M15 42H6V33" stroke-linejoin="round"/>', 3.8, o) + two(cross(0, 7), 3.4, i)],
+  ['Raute', GREEN, (i, o) => two('<path d="M24 5L43 24L24 43L5 24Z" stroke-linejoin="round"/>', 3.4, o) + two(cross(0, 6), 3.4, i)],
+  ['Pfeile', GREEN, (i, o) => two('<path d="M18 5L24 13L30 5M18 43L24 35L30 43M5 18L13 24L5 30M43 18L35 24L43 30" stroke-linejoin="round"/>', 3.8, o) + dot(3.6, i)],
 ];
 const DEFAULT = 4;
 export const CROSSHAIRS = SHAPES.map(([name, inner, draw]) => ({ name, inner, outer: GREEN, url: (i, o) => 'data:image/svg+xml,' + encodeURIComponent(
@@ -51,6 +56,6 @@ export function createCrosshair(el, box) {
   return {
     images,
     get index() { return at; },
-    set(i) { if (!CROSSHAIRS[i]) return; at = i; show(); save(KEY, i); },
+    turn(dir) { at = (at + dir + CROSSHAIRS.length) % CROSSHAIRS.length; show(); save(KEY, at); },
   };
 }

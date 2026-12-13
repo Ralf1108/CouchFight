@@ -80,12 +80,13 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 
 1. Seite öffnen und beitreten: **Enter** oder Klick, am Gamepad **(A)**, am Handy tippen.
 2. Charakter wählen: **A/D** oder Pfeiltasten, Steuerkreuz, oder auf die Karte tippen.
-3. Starten mit **Enter**, **(A)** oder dem Start-Knopf.
-4. Alle Gegner im Raum besiegen, dann durch die Tür – zu mehreren erst, wenn alle dort stehen. In Spezialräumen gilt, was die Meldung am Anfang sagt.
-5. Nach drei Räumen kommt der Endgegner. Irgendwo dazwischen wartet der Trödler: Artefakte verkaufen, Waffen
+3. Schwierigkeit wählen: Leicht, Mittel, Schwer oder Unmöglich. Mehr Gegner, härtere Treffer, aber gleiche Beute.
+4. Starten mit **Enter**, **(A)** oder dem Start-Knopf.
+5. Alle Gegner im Raum besiegen, dann durch die Tür – zu mehreren erst, wenn alle dort stehen. In Spezialräumen gilt, was die Meldung am Anfang sagt.
+6. Nach drei Räumen kommt der Endgegner. Irgendwo dazwischen wartet der Trödler: Artefakte verkaufen, Waffen
    und Herzen kaufen.
-6. Türschilder: Schwerter = normaler Raum, Stern = Spezialraum, Münze = Händler, Totenkopf = Endgegner.
-7. Nach dem Endgegner kommt die nächste Ebene mit neuem Thema. Nach allen acht Ebenen hast du gewonnen.
+7. Türschilder: Schwerter = normaler Raum, Stern = Spezialraum, Münze = Händler, Totenkopf = Endgegner.
+8. Nach dem Endgegner kommt die nächste Ebene mit neuem Thema. Nach allen acht Ebenen hast du gewonnen.
 
 ### Steuerung
 
@@ -95,7 +96,7 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 | Gamepad | linker Stick | rechter Stick | RT | A | X |
 | Handy | linker Daumen | rechter Daumen | automatisch beim Zielen | Knopf „Sprint" | Knopf „Benutzen" |
 
-- **Fadenkreuz:** Unter den Charakteren wählst du eines von fünf für die Maus, dazu für jedes eine Innen- und eine Außenfarbe.
+- **Fadenkreuz:** Unter den Charakteren blätterst du durch zehn Formen, dazu gibt es für jede eine Innen- und eine Außenfarbe. Am Handy siehst du es beim Zielen.
 - **Vollbild:** Knopf oben rechts, Taste **V** oder direkt vor dem Start im Bereit-Kasten (nicht auf dem iPhone).
 - **Musik:** Der Knopf mit der Note schaltet sie aus und an.
 - **Verlassen:** Der Knopf mit der Tür oder **Esc** bringt dich nach einer Abfrage zurück ins Hauptmenü. Allein oder zu mehreren an einem Gerät ist **Esc** zugleich die Pause.

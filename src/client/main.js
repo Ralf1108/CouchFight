@@ -4,7 +4,7 @@
 // oder als Mitspieler (zeigt eine Kopie des Zustands, die der Host füttert).
 import { createGame, step, removePlayer, addPlayer, freeSlot, playerStats } from '../sim/game.js';
 import { botInput } from '../sim/bot.js';
-import { TICK_RATE, SPECIALS, CHARACTERS, WEAPONS, UPGRADES, THEMES, altOf } from '../sim/data.js';
+import { TICK_RATE, DIFFS, SPECIALS, CHARACTERS, WEAPONS, UPGRADES, THEMES, altOf } from '../sim/data.js';
 import { altFor } from '../sim/level.js';
 import { connect, roomId } from '../net/relay.js';
 import { createHost, packState, unpackState } from '../net/host.js';
@@ -22,8 +22,8 @@ const canvas = document.getElementById('game');
 const input = createInput(canvas, { forceTouch: params.has('touch') });
 const renderer = createRenderer(canvas);
 const crosshair = createCrosshair(canvas, document.getElementById('aimcol'));
-// Auswahl unter den Figuren; mit dem Finger zielt man ohne Mauszeiger, dann fehlt sie
-const aims = () => (input.touch.enabled ? null : { images: crosshair.images, index: crosshair.index, name: CROSSHAIRS[crosshair.index].name });
+// Auswahl unter den Charakteren. Mit dem Finger gibt es keinen Mauszeiger, dort zeigt der Renderer das Fadenkreuz beim Zielen.
+const aims = () => ({ image: crosshair.images[crosshair.index], name: CROSSHAIRS[crosshair.index].name, at: crosshair.index + 1, of: CROSSHAIRS.length });
 const audio = createAudio(), music = createMusic(audio.context);
 music.bindButton(document.getElementById('snd'));
 // Ton darf erst nach einer Bedienung starten, auf manchen Handys nur direkt aus dem Ereignis heraus.
@@ -47,6 +47,7 @@ const isLocal = ['localhost', '127.0.0.1', ''].includes(location.hostname);
 const RELAY_URL = params.get('relay') || (isLocal ? 'ws://localhost:8090' : RELAY_PROD);
 const ROOM = roomId((params.get('room') || 'CouchFight') + ' v' + NET_VERSION, 'bestGameEver!');
 const SNAP_EVERY = 3;        // Schnappschuss alle 3 Ticks (20 je Sekunde)
+const CROWD = 28;            // bei mehr Gegnern nur halb so oft, sonst wird es für den Relay zu viel
 const CONNECT_SLOW = 12000;  // ab hier sagt die Auswahl, dass der Server auf sich warten lässt (ms)
 const CONNECT_GIVE_UP = 45000;   // ab hier gilt der Server als nicht erreichbar
 const HOLD_TICKS = 45;       // so lange gedrückt halten heißt „Bereit“
@@ -65,7 +66,7 @@ let devices = [];            // lokales Spiel: devices[i] steuert players[i]; je
 let state = null;
 let overAt = 0, notice = '';
 const net = {
-  c: null, status: '', note: '', busy: false, open: false, busyPeer: 0, since: 0,  // since: Beginn des Verbindungsversuchs (ms)
+  c: null, status: '', note: '', busy: false, open: false, busyPeer: 0, diff: 0, since: 0,  // since: Beginn des Verbindungsversuchs (ms)
   me: 0, hostPeer: 0, members: [], roster: new Map(),     // roster: Peer -> { char }
   dev: null,                                              // das Gerät, mit dem ich online spiele
   role: null, pids: [], localPid: 0, gameHost: 0,         // laufendes Spiel: 'host' | 'client', Peer je Spielerplatz
@@ -84,7 +85,26 @@ const forcedTheme = THEMES.find(t => t.id === params.get('theme'));
 const startFloor = () => (forcedTheme ? forcedTheme.floor : Number(params.get('floor')) || 1);
 const altBit = th => 1 << ((th.floor - 1) / 2);
 const themesFor = seed => (forcedTheme ? (altFor(seed) & ~altBit(forcedTheme)) | altOf(forcedTheme) : altFor(seed));
-const newGame = chars => { const seed = seedNow(); return createGame({ seed, chars, floor: startFloor(), alt: themesFor(seed) }); };
+const newGame = chars => { const seed = seedNow(); return createGame({ seed, chars, floor: startFloor(), alt: themesFor(seed), diff }); };
+
+// Schwierigkeit: gilt lokal und wenn ich der Host bin; der Browser merkt sie sich. Online sagt der Host sie den anderen (net.diff).
+const DIFF_KEY = 'couchfight-schwierigkeit';
+let diff = 0;
+try { diff = Math.max(0, DIFFS.findIndex(d => d.id === (params.get('diff') || localStorage.getItem(DIFF_KEY)))); } catch { /* kein Speicher */ }
+const sendDiff = to => { if (net.c && net.me && isHost()) net.c.send({ t: 'diff', v: diff }, to); };
+function setDiff(i) {
+  if (!DIFFS[i] || i === diff) return;
+  diff = i;
+  try { localStorage.setItem(DIFF_KEY, DIFFS[i].id); } catch { /* kein Speicher */ }
+  if (mode === 'online') sendDiff();
+}
+// Tasten hoch/runter und Tippen auf eine Stufe. Liefert true, wenn die Eingabe damit erledigt ist.
+function diffAct(a, hit) {
+  if (a.act === 'up' || a.act === 'down') setDiff(diff + (a.act === 'up' ? 1 : -1));
+  else if (hit && hit.type === 'diff') setDiff(hit.i);
+  else return false;
+  return true;
+}
 
 function cycleChar(dev, dir) {
   const i = CHAR_IDS.indexOf(dev.char);
@@ -235,10 +255,13 @@ function onMsg(from, d) {
   if (!d || typeof d !== 'object') return;
   if (d.t === 'hello') {
     net.roster.set(from, { char: CHARACTERS[d.char] ? d.char : 'polster' });
-    if (mode === 'game' && net.role === 'host') net.c.send({ t: 'busy', open: freeSlot(state, MAX_PLAYERS) >= 0 }, from);   // Nachzügler: Runde läuft schon
+    if (mode === 'game' && net.role === 'host') net.c.send({ t: 'busy', open: freeSlot(state, MAX_PLAYERS) >= 0, diff: state.diff }, from);   // Nachzügler: Runde läuft schon
+    else if (mode === 'online') sendDiff(from);
+  } else if (d.t === 'diff') {
+    if (from === net.hostPeer && DIFFS[d.v]) net.diff = d.v;
   } else if (d.t === 'busy') {
     if (mode !== 'online') return;
-    net.busy = true; net.open = !!d.open; net.busyPeer = from;
+    net.busy = true; net.open = !!d.open; net.busyPeer = from; if (DIFFS[d.diff]) net.diff = d.diff;
     if (demo) askJoin();                                    // Bots steigen von selbst ein
   } else if (d.t === 'join') {
     if (mode === 'game' && net.role === 'host') admit(from, CHARACTERS[d.char] ? d.char : 'polster');
@@ -398,7 +421,7 @@ function tickGame() {
     if (net.role === 'host') {
       net.host.collect();
       // nach dem Ende der Runde nur noch selten senden
-      if (++net.frame % (state.status === 'playing' ? SNAP_EVERY : 30) === 0) net.c.sendBin(net.host.snapshot(), 0);
+      if (++net.frame % (state.status !== 'playing' ? 30 : state.enemies.length > CROWD ? SNAP_EVERY * 2 : SNAP_EVERY) === 0) net.c.sendBin(net.host.snapshot(), 0);
       if (net.frame % 60 === 0 || state.events.some(e => e.t === 'room' || e.t === 'gameover' || e.t === 'won')) sendBackup();
     }
   }
@@ -423,8 +446,8 @@ function lobbyAct(a) {
   const hit = a.act === 'tap' ? renderer.lobbyHit(a.x, a.y) : null;
   if (a.act === 'online' || (hit && hit.type === 'online')) return goOnline(a.dev);
   if (a.act === 'book' || (hit && hit.type === 'book')) return openBook();
-  if (hit && hit.type === 'aim') return crosshair.set(hit.i);
-  if (a.act === 'back') return;
+  if (hit && hit.type === 'aim') return crosshair.turn(hit.dir);
+  if (a.act === 'back' || diffAct(a, hit)) return;
   const slot = devices.findIndex(d => keyOf(d) === keyOf(a.dev));
   if (slot < 0) {
     if (devices.length < MAX_PLAYERS) devices.push({ ...a.dev, char: CHAR_IDS[devices.length % CHAR_IDS.length] });
@@ -439,6 +462,7 @@ function lobbyAct(a) {
 
 function onlineAct(a) {
   if (a.act === 'back') return leaveOnline();
+  if (a.act === 'up' || a.act === 'down') { if (isHost() && !net.busy) diffAct(a); return; }
   // das zuletzt benutzte Gerät steuert meine Figur
   if (keyOf(a.dev) !== keyOf(net.dev) && (a.act !== 'tap' || a.dev.type === 'touch')) net.dev = { ...a.dev, char: net.dev.char };
   if (a.act === 'left' || a.act === 'right') { cycleChar(net.dev, a.act === 'left' ? -1 : 1); hello(); }
@@ -446,7 +470,8 @@ function onlineAct(a) {
   else if (a.act === 'tap') {
     const hit = renderer.lobbyHit(a.x, a.y);
     if (!hit) return;
-    if (hit.type === 'aim') crosshair.set(hit.i);
+    if (hit.type === 'aim') crosshair.turn(hit.dir);
+    else if (hit.type === 'diff') diffAct(a, hit);
     else if (hit.type === 'start') hostStart();
     else if (hit.type === 'retry') enterRoom();
     else if (hit.type === 'enter') askJoin();
@@ -495,12 +520,12 @@ function lobbyUi() {
   if (mode === 'lobby') {
     const cards = [0, 1, 2, 3].map(i => (devices[i] ? { char: devices[i].char, label: deviceLabel(devices[i]), editable: true } : null));
     return {
-      touch, cards, subtitle: SUBTITLE, status: notice, aims: aims(),
+      touch, cards, subtitle: SUBTITLE, status: notice, aims: aims(), diff: { at: diff, editable: true },
       freeHint: touch.enabled ? 'Tippen zum Mitspielen' : 'Enter · Klick · (A)',
       buttons: [...(devices.length ? [{ id: 'start', label: 'Start', primary: true, color: '#9be564' }] : []), { id: 'online', label: 'Mehrspieler online', color: '#5bc0ff' }, { id: 'book', label: 'Lexikon', color: '#ff8a5b' }],
       hint: !devices.length ? (touch.enabled ? 'Zusammen an einem Gerät oder online mit anderen' : 'Zusammen an einem Gerät: Enter, Klick oder (A) am Gamepad · Online: Taste M · Lexikon: Taste L')
         : touch.enabled ? 'Auf deine Karte tippen: Charakter wechseln'
-        : 'A/D oder ◄ ► wechselt den Charakter · Enter oder (A) startet · weitere Gamepads: (A)',
+        : '◄ ► wechselt den Charakter · ▲ ▼ die Schwierigkeit · Enter oder (A) startet · weitere Gamepads: (A)',
     };
   }
   const players = net.members.slice(0, MAX_PLAYERS);
@@ -526,7 +551,7 @@ function lobbyUi() {
     : isHost() ? (players.length < 2 ? 'Du bist der Host. Warte auf Mitspieler – oder starte allein.' : 'Du bist der Host: Du startest das Spiel.')
     : 'Warte, bis der Host startet …';
   return {
-    touch, cards, aims: aims(), subtitle: 'Mehrspieler online: Wer zuerst im Raum ist, ist der Host und startet das Spiel.', status,
+    touch, cards, aims: aims(), diff: joined ? { at: isHost() && !net.busy ? diff : net.diff, editable: isHost() && !net.busy, host: !isHost() || net.busy } : null, subtitle: 'Mehrspieler online: Wer zuerst im Raum ist, ist der Host und startet das Spiel.', status,
     freeHint: joined ? 'wartet auf Mitspieler' : '',
     buttons: [...(joined && isHost() && !net.busy ? [{ id: 'start', label: `Start (${players.length} Spieler)`, primary: true, color: '#9be564' }] : []),
       ...(joined && net.busy && net.open ? [{ id: 'enter', label: 'Einsteigen', primary: true, color: '#9be564' }] : []),
@@ -534,7 +559,7 @@ function lobbyUi() {
       { id: 'leave', label: 'Zum Hauptmenü' }],
     hint: net.status === 'failed' ? (touch.enabled ? '' : 'Enter versucht es noch einmal · Esc führt zurück ins Hauptmenü')
       : !joined ? (touch.enabled ? '' : 'Esc führt zurück ins Hauptmenü')
-      : touch.enabled ? 'Auf deine Karte tippen: Charakter wechseln' : 'A/D oder ◄ ► wechselt den Charakter · Esc führt zurück ins Hauptmenü',
+      : touch.enabled ? 'Auf deine Karte tippen: Charakter wechseln' : (isHost() ? '◄ ► wechselt den Charakter · ▲ ▼ die Schwierigkeit · Esc führt zurück ins Hauptmenü' : '◄ ► wechselt den Charakter · Esc führt zurück ins Hauptmenü'),
   };
 }
 
@@ -643,7 +668,7 @@ function countFrame(now) {
 function frame(now) {
   countFrame(now);
   advance(now);
-  if (mode === 'game') renderer.draw(state, gameUi());
+  if (mode === 'game') renderer.draw(state, { ...gameUi(), aimImage: aims().image });
   else if (mode === 'book') lexikon.update(now);
   else renderer.drawLobby(lobbyUi());
   music.update(mode === 'game' ? state : null);

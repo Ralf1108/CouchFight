@@ -1,13 +1,19 @@
 // Host-Seite des Netz-Mehrspielers: sammelt, was seit dem letzten Schnappschuss passiert ist, und verwaltet
 // die Eingaben der Mitspieler. Der Host rechnet das Spiel mit step() wie im lokalen Spiel. Ohne DOM.
 import { encodeSnapshot, decodeInputs } from './codec.js';
+import { ENEMIES } from '../sim/data.js';
 
 const round = v => Math.round(v * 10) / 10;
+
+// Felder eines Gegners, die meist auf diesem Wert stehen: Sie bleiben im vollen Stand weg (bei vielen Gegnern wäre er sonst zu groß).
+const REST = { roam: 0, back: false, spawnT: 0, flash: 0, t: 0, dx: 0, dy: 0, stuck: 0, detour: 0, next: 'spiral', ang: 0, n: 0, cd2: 70, cd3: 240, mode: 'idle',
+  summoned: false, dead: false, kx: 0, ky: 0, slowT: 0, burnT: 0 };
+const slim = e => Object.fromEntries(Object.entries(e).filter(([k, v]) => k !== 'r' && REST[k] !== v));
 
 // Voller Spielstand für den Nachfolger des Hosts. Geschosse bleiben weg (sie sind in einer Sekunde ohnehin verflogen),
 // Zahlen werden gerundet. Der Relay nimmt höchstens 16 kB je Nachricht: Im Notfall bleiben Münzen liegen.
 export function packState(state) {
-  const pack = pickups => JSON.stringify({ ...state, pickups, bullets: [], events: [], room: { ...state.room, tiles: state.room.tiles.join('') } },
+  const pack = pickups => JSON.stringify({ ...state, pickups, enemies: state.enemies.map(slim), bullets: [], events: [], room: { ...state.room, tiles: state.room.tiles.join('') } },
     (k, v) => (typeof v === 'number' ? Math.round(v * 1000) / 1000 : v));
   const text = pack(state.pickups);
   return text.length < 15000 ? text : pack(state.pickups.filter(p => p.kind !== 'coin'));
@@ -15,6 +21,7 @@ export function packState(state) {
 export function unpackState(text) {
   const s = JSON.parse(text);
   s.room.tiles = Array.from(s.room.tiles, Number);
+  s.enemies = s.enemies.map(e => ({ ...REST, r: ENEMIES[e.kind].r, ...e }));
   for (const p of s.players) p.invuln = Math.max(p.invuln, 60);   // kurzer Schutz, bis alle den neuen Host haben
   return s;
 }
@@ -29,7 +36,7 @@ export function createHost(state) {
   let pickSig = '';
 
   const roomEvent = () => ({
-    t: 'room', type: state.room.type, theme: state.room.theme, floor: state.floor, index: state.roomIndex,
+    t: 'room', type: state.room.type, theme: state.room.theme, floor: state.floor, diff: state.diff, index: state.roomIndex,
     nr: state.room.nr, next: state.room.next, left: state.room.left,
     belt: state.room.belt, weapon: state.room.weapon, doubles: state.room.doubles, cleared: state.room.cleared, tiles: state.room.tiles.join(''), furni: state.room.furni, gear: state.room.gear,
     props: state.props.map(p => ({ id: p.id, kind: p.kind, x: p.x, y: p.y, open: !!p.open })),

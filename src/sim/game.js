@@ -2,7 +2,7 @@
 //   createGame({seed, players})  -> state (reines JSON, serialisierbar)
 //   step(state, inputs)          -> ein fester Tick (1/60 s); inputs[i] gehört zu players[i]
 // state.events enthält die Ereignisse des letzten Ticks (für Partikel, Ton, Meldungen).
-import { TILE, COLS, ROWS, W, H, T, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, CHARACTERS, MAZE, SWARM, TREASURE, BELT, isRun, themeFor, FLOORS, stageOf, rise, toughness, GEAR, MAGNET, PIGGY, LOOT_LIFE, NEST } from './data.js';
+import { TILE, COLS, ROWS, W, H, T, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, CHARACTERS, MAZE, SWARM, TREASURE, BELT, isRun, themeFor, FLOORS, stageOf, rise, toughness, GEAR, MAGNET, PIGGY, LOOT_LIFE, diffOf, NEST } from './data.js';
 import { findGear, gearSpot, startGear, tickGear } from './gear.js';
 import { playerStats, sellValue, priceFor, teamStats, maxedUpgrade, openUpgrades } from './stats.js';
 import { rand, randInt, pick } from './rng.js';
@@ -17,12 +17,12 @@ const WEAPON_DROP = 20;       // so weit hinter dem Spieler landet die alte Waff
 export { playerStats, sellValue, priceFor };
 
 // chars: Figur je Spieler (Schlüssel aus CHARACTERS). floor: Start-Ebene (zum Testen der Themen).
-// alt: welches der beiden Themen einer Stufe zuerst kommt (je Stufe ein Bit, siehe themeFor).
-export function createGame({ seed = 1, players = 1, chars = null, floor = 1, alt = 0 } = {}) {
+// diff: Schwierigkeit (Platz in DIFFS). alt: welches der beiden Themen einer Stufe zuerst kommt (je Stufe ein Bit, siehe themeFor).
+export function createGame({ seed = 1, players = 1, chars = null, floor = 1, alt = 0, diff = 0 } = {}) {
   chars = chars || new Array(players).fill('polster');
   const s = {
     tick: 0, seed, rng: seed | 0, nextId: 1,
-    floor: Math.max(1, floor | 0), alt: alt & ((1 << FLOORS / 2) - 1), roomIndex: 0, status: 'playing', overTick: 0,
+    floor: Math.max(1, floor | 0), alt: alt & ((1 << FLOORS / 2) - 1), roomIndex: 0, diff, status: 'playing', overTick: 0,
     room: null, players: [], enemies: [], bullets: [], pickups: [], props: [], hazards: [], events: [],
     stats: {
       kills: 0, rooms: 0, bosses: 0, ticks: 0,
@@ -149,7 +149,7 @@ function openDoor(s) {
 
 export function spawnEnemy(s, kind, x, y, extra) {
   const def = ENEMIES[kind];
-  const hp = Math.round(def.hp * toughness(s.floor));
+  const hp = Math.round(def.hp * toughness(s.floor) * (def.boss ? diffOf(s).boss : 1));
   const e = {
     id: s.nextId++, kind, x, y, hx: x, hy: y, wx: x, wy: y, roam: 0, back: false, r: def.r, hp, maxHp: hp, spawnT: 50, flash: 0,
     cd: randInt(s, 40, 100), cd2: 70, cd3: 240, mode: 'idle', t: 0, dx: 0, dy: 0,
@@ -448,6 +448,7 @@ function openChest(s, pr) {
 function hurtPlayer(s, p, dmg, from) {
   if (!p.alive || p.invuln > 0 || p.dashT > 0) return false;
   const st = playerStats(p);
+  if (from) dmg *= diffOf(s).dmg;
   p.invuln = Math.round(INVULN * st.invuln);             // auch nach dem Abprallen: Berührung prüft jeden Tick neu
   if (from && st.hitChance < 1 && rand(s) >= st.hitChance) {
     s.events.push({ t: 'dodge', pid: p.id, x: p.x, y: p.y, a: Math.round(Math.atan2(from.y - p.y, from.x - p.x) * 100) / 100, shot: !!from.shot });
@@ -528,9 +529,9 @@ function killEnemy(s, e, noLoot) {
   s.events.push({ t: 'die', kind: e.kind, x: e.x, y: e.y });
   const def = ENEMIES[e.kind], team = teamStats(s);
   if (e.kind === 'splitter')                     // Teigklops zerfällt in zwei Krümel
-    for (const o of [-6, 6]) spawnEnemy(s, 'crumb', e.x + o, e.y, { spawnT: 12 });
+    for (const o of [-6, 6]) spawnEnemy(s, 'crumb', e.x + o, e.y, { spawnT: 12, summoned: e.summoned });
   if (e.kind === 'pile')                         // im Wäscheberg stecken zwei Socken
-    for (const o of [-7, 7]) spawnEnemy(s, 'sock', e.x + o, e.y, { spawnT: 14 });
+    for (const o of [-7, 7]) spawnEnemy(s, 'sock', e.x + o, e.y, { spawnT: 14, summoned: e.summoned });
   if (e.kind === 'bubble') {                     // Seifenblase platzt in sechs Spritzer
     const off = rand(s) * 6.28;
     for (let k = 0; k < 6; k++) enemyShot(s, e, off + k * 1.0472, 1.4);
@@ -625,8 +626,8 @@ function updateSwarm(s) {
     return;
   }
   if (--r.spawnT > 0) return;
-  r.spawnT = Math.max(SWARM.everyMin, SWARM.every - (s.floor - 1) * 2 - (n - 1) * 6);
-  if (r.left < 90 || s.enemies.length >= SWARM.maxAlive + (n - 1) * 3) return;
+  r.spawnT = Math.round(Math.max(SWARM.everyMin, SWARM.every - (s.floor - 1) * 2 - (n - 1) * 6) / diffOf(s).enemies);
+  if (r.left < 90 || s.enemies.length >= (SWARM.maxAlive + (n - 1) * 3) * diffOf(s).enemies) return;
   const pool = ['buzzer', ...themeFor(s.floor, s.alt).pool[0].filter(k => k !== 'splitter')];
   for (let k = 0; k < 8; k++) {                          // vom Rand, aber nicht direkt neben einem Spieler
     const side = randInt(s, 0, 3), a = rand(s);
@@ -651,7 +652,7 @@ function updateTreasure(s) {
   for (const p of s.players) if (p.y < TILE + p.r) p.y = TILE + p.r + 0.5;   // niemand bleibt in der Tür stecken
   s.events.push({ t: 'lock' });
   const pool = themeFor(s.floor, s.alt).pool.flat(), alive = s.players.filter(p => p.alive);
-  let n = 7 + s.floor + (alive.length - 1) * 2;
+  let n = Math.round((7 + s.floor + (alive.length - 1) * 2) * diffOf(s).enemies);
   for (let k = 0; k < 200 && n > 0; k++) {
     const x = TILE * (2 + rand(s) * (COLS - 4)), y = TILE * (3 + rand(s) * (ROWS - 5.5));
     if (alive.some(p => Math.hypot(p.x - x, p.y - y) < 70)) continue;
@@ -693,7 +694,7 @@ function updateRun(s) {
   };
   if (--r.spawnT <= 0) {
     const n = s.players.filter(p => p.alive).length, maze = r.type === 'maze';
-    r.spawnT = Math.max(MAZE.spawnMin, MAZE.spawnEvery - Math.round(rise(s.floor) * 15) - (n - 1) * 25);
+    r.spawnT = Math.round(Math.max(MAZE.spawnMin, MAZE.spawnEvery - Math.round(rise(s.floor) * 15) - (n - 1) * 25) / diffOf(s).enemies);
     const near = playerField(s), door = doorPos(r.tiles), exit = distField(r.tiles, [tileIndex(door.x, door.y)]);
     if (maze && n) {                                       // wer weit hinter allen Spielern liegt und nicht zu sehen ist, macht Platz für neue
       const alive = s.players.filter(p => p.alive), last = Math.max(...alive.map(p => exit[tileIndex(p.x, p.y)]));
@@ -702,7 +703,7 @@ function updateRun(s) {
         return near[i] < MAZE.forget || exit[i] < last || alive.some(p => Math.hypot(p.x - e.x, p.y - e.y) < MAZE.vision * 2);
       });
     }
-    if (s.enemies.length < MAZE.maxAlive + stageOf(s.floor) - 1 + (n - 1) * 2) {
+    if (s.enemies.length < (MAZE.maxAlive + stageOf(s.floor) - 1 + (n - 1) * 2) * diffOf(s).enemies) {
       const way = Math.min(...near.map((d, i) => (d < 0 ? Infinity : d + exit[i])));
       const free = i => { const c = tileCenter(i); return !maze || s.enemies.every(e => Math.hypot(e.hx - c.x, e.hy - c.y) > MAZE.apart); };
       const inRange = i => near[i] >= 7 && near[i] <= 18 && free(i);   // im Labyrinth nie zwei Reviere übereinander

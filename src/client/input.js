@@ -3,7 +3,7 @@
 export function createInput(canvas, { forceTouch = false } = {}) {
   const keys = new Set();
   const mouse = { x: 0, y: 0, down: false };
-  const acts = [];   // Menü-Aktionen: {dev, act: 'join'|'left'|'right'|'online'|'book'|'back'|'tap', x, y}
+  const acts = [];   // Menü-Aktionen: {dev, act: 'join'|'left'|'right'|'up'|'down'|'online'|'book'|'back'|'tap', x, y}
   const padPrev = {};
   const touch = {
     enabled: forceTouch || 'ontouchstart' in window || navigator.maxTouchPoints > 0,
@@ -26,6 +26,7 @@ export function createInput(canvas, { forceTouch = false } = {}) {
       const act = e.code === 'Enter' || e.code === 'Space' ? 'join'
         : e.code === 'KeyA' || e.code === 'ArrowLeft' ? 'left'
         : e.code === 'KeyD' || e.code === 'ArrowRight' ? 'right'
+        : e.code === 'KeyW' || e.code === 'ArrowUp' ? 'up' : e.code === 'KeyS' || e.code === 'ArrowDown' ? 'down'
         : e.code === 'KeyM' ? 'online' : e.code === 'KeyL' ? 'book' : e.code === 'Escape' ? 'back' : null;
       if (act) acts.push({ dev: { type: 'kb' }, act });
     }
@@ -82,12 +83,13 @@ export function createInput(canvas, { forceTouch = false } = {}) {
         join: !!(gp.buttons[0]?.pressed || gp.buttons[9]?.pressed),
         left: !!gp.buttons[14]?.pressed || (gp.axes[0] || 0) < -0.6,
         right: !!gp.buttons[15]?.pressed || (gp.axes[0] || 0) > 0.6,
+        up: !!gp.buttons[12]?.pressed, down: !!gp.buttons[13]?.pressed,
         online: !!gp.buttons[3]?.pressed,          // (Y)
         book: !!gp.buttons[2]?.pressed,            // (X)
         back: !!gp.buttons[8]?.pressed,            // Select/Back
       };
       const prev = padPrev[gp.index] || {};
-      for (const act of ['join', 'left', 'right', 'online', 'book', 'back'])
+      for (const act of ['join', 'left', 'right', 'up', 'down', 'online', 'book', 'back'])
         if (now[act] && !prev[act]) acts.push({ dev: { type: 'pad', index: gp.index }, act });
       padPrev[gp.index] = now;
     }

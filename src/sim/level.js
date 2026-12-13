@@ -1,6 +1,6 @@
 // Prozedurale Raum-Erzeugung. Liefert nur Beschreibungen (Kacheln + Spawn-Listen),
 // die game.js dann in den Spielzustand einbaut.
-import { TILE, COLS, ROWS, W, H, T, WEAPONS, UPGRADES, SHOP_PRICES, ENEMIES, MAZE, SWARM, TREASURE, ROOMS_PER_FLOOR, SPECIALS, SECOND_SPECIAL, FLOORS, stageOf, FURNITURE, themeFor } from './data.js';
+import { TILE, COLS, ROWS, W, H, T, WEAPONS, UPGRADES, SHOP_PRICES, ENEMIES, MAZE, SWARM, TREASURE, ROOMS_PER_FLOOR, SPECIALS, SECOND_SPECIAL, FLOORS, stageOf, FURNITURE, themeFor, diffOf } from './data.js';
 import { teamStats, openUpgrades } from './stats.js';
 import { rand, randInt, pick } from './rng.js';
 
@@ -26,6 +26,8 @@ export function planFloor(seed, floor) {
   plan.push('boss');
   return plan;
 }
+// Wie viele Gegner wegen der Schwierigkeit zu n dazukommen. Sie tragen `summoned`, lassen also nichts fallen.
+const more = (s, n) => Math.round(n * (diffOf(s).enemies - 1));
 // Wievielter der drei Räume ist das? (Laden und Boss zählen nicht mit)
 export const roomNumber = (plan, index) => plan.slice(0, index + 1).filter(t => t !== 'shop' && t !== 'boss').length;
 
@@ -202,8 +204,9 @@ function generateLava(s, room) {
   room.spawn = { x: (cx(0) + 1.5) * TILE, y: (cy(sr) + 1.5) * TILE };
   const isles = [];
   for (let c = 1; c < nc; c++) for (let r = 0; r < nr; r++) isles.push({ x: (cx(c) + 1.5) * TILE, y: (cy(r) + 1.5) * TILE });
-  for (let k = 2 + stageOf(s.floor) + teamStats(s).extraEnemies; k > 0 && isles.length > 4; k--)
-    room.enemies.push({ kind: pick(s, runPool(s)), ...takeSpot(s, isles) });
+  const few = 2 + stageOf(s.floor) + teamStats(s).extraEnemies;
+  for (let k = 0; k < few + more(s, few) && isles.length > 4; k++)
+    room.enemies.push({ kind: pick(s, runPool(s)), ...takeSpot(s, isles), extra: { summoned: k >= few } });
   for (let k = 0; k < 4; k++) {
     const p = takeSpot(s, isles);
     if (p) for (const o of [-5, 5]) room.pickups.push({ kind: 'coin', x: p.x + o, y: p.y });
@@ -223,8 +226,9 @@ function generateMaze(s, room) {
   const spots = [], ends = [];
   best.tiles.forEach((t, i) => { if (t === T.FLOOR && best.dist[i] >= 9) spots.push(tileCenter(i)); });
   const pool = runPool(s);
-  for (let k = MAZE.startEnemies + stageOf(s.floor) - 1 + teamStats(s).extraEnemies; k > 0 && spots.length; k--)
-    room.enemies.push({ kind: pick(s, pool), ...takeSpot(s, spots) });
+  const few = MAZE.startEnemies + stageOf(s.floor) - 1 + teamStats(s).extraEnemies;
+  for (let k = 0; k < few + more(s, few) && spots.length; k++)
+    room.enemies.push({ kind: pick(s, pool), ...takeSpot(s, spots), extra: { summoned: k >= few } });
   // Sackgassen: Zellen mit nur einem Zugang. In drei davon liegen Münzen.
   MZ_C.forEach((c, ci) => MZ_R.forEach((r, ri) => {
     const free = (a, b) => best.tiles[idx(a, b)] !== T.WALL;
@@ -313,7 +317,8 @@ export function generateRoom(s) {
 
   if (type === 'double') {                               // je Spieler eine Kopie mit seiner Figur und Waffe
     const ps = s.players.filter(p => !p.gone);
-    ps.forEach((p, i) => room.enemies.push({ kind: 'double', x: W / 2 + (i - (ps.length - 1) / 2) * 60, y: 1.55 * TILE, extra: { dup: { pid: p.id, char: p.char, weapon: p.weapon } } }));
+    for (let row = 0; row < Math.floor(diffOf(s).enemies); row++)   // ab „Schwer" mehrere Reihen
+      ps.forEach((p, i) => room.enemies.push({ kind: 'double', x: W / 2 + (i - (ps.length - 1) / 2) * 60 + (row % 2) * 30, y: (1.55 + row * 1.5) * TILE, extra: { summoned: row > 0, dup: { pid: p.id, char: p.char, weapon: p.weapon } } }));
     room.guaranteed = ['upgrade'];
     return room;
   }
@@ -332,9 +337,10 @@ export function generateRoom(s) {
     const extra = teamStats(s).extraEnemies;
     if (type === 'piggy') room.enemies.push({ kind: 'piggy', x: W / 2, y: 4.5 * TILE });
     cast.forEach(([kind, n], k) => {
-      for (let i = n + (k === cast.length - 1 ? extra : 0); i > 0 && spots.length; i--) {
+      const few = n + (k === cast.length - 1 ? extra : 0), plus = more(s, few);
+      for (let i = 0; i < few + (kind && ENEMIES[kind].fixed ? Math.round(plus / 2) : plus) && spots.length; i++) {   // feststehende nur halb so viele mehr
         const p = takeSpot(s, spots);
-        room.enemies.push({ kind: kind || pick(s, theme.pool[0]), x: p.x, y: p.y });
+        room.enemies.push({ kind: kind || pick(s, theme.pool[0]), x: p.x, y: p.y, extra: { summoned: i >= few } });
       }
     });
     room.guaranteed = type === 'piggy' ? ['key'] : type === 'pepper' || type === 'bubble' ? ['upgrade'] : ['artifact'];
@@ -359,6 +365,10 @@ export function generateRoom(s) {
   if (type !== 'pillow' && ((first === 1 && type === 'combat') || type === 'ice' || rand(s) < 0.4) && spots.length) {
     const p = takeSpot(s, spots);
     room.props.push({ kind: 'chest', x: p.x, y: p.y, open: false });
+  }
+  for (let i = more(s, count); i > 0 && spots.length; i--) {   // zuletzt, damit der Raum selbst auf jeder Stufe gleich ist
+    const p = takeSpot(s, spots);
+    room.enemies.push({ kind: pick(s, pool), x: p.x, y: p.y, extra: { summoned: true } });
   }
   return room;
 }

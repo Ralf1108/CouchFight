@@ -18,6 +18,15 @@ export const roomClass = type => (type === 'combat' ? 'normal' : SPECIALS.includ
 // Mottenalarm: so lange überleben (Ticks)
 export const SWARM = { time: 1500, every: 48, everyMin: 26, maxAlive: 12, coins: 8 };
 // Schatzkammer: so lange regnet es Münzen und die Tür ist offen. Danach sitzt man mit Gegnern fest.
+// Schwierigkeit: Faktor für die Zahl der Gegner, Herzen je Treffer durch Gegner, Faktor fürs Leben der Endgegner.
+// Die Beute bleibt überall gleich: Zusätzliche Gegner lassen nichts fallen.
+export const DIFFS = [
+  { id: 'leicht', name: 'Leicht', enemies: 1, dmg: 1, boss: 1, info: 'normale Zahl an Gegnern, ein Treffer kostet ein Herz' },
+  { id: 'mittel', name: 'Mittel', enemies: 1.5, dmg: 1, boss: 1.25, info: '1,5-mal so viele Gegner, Endgegner halten ein Viertel mehr aus, gleiche Beute' },
+  { id: 'schwer', name: 'Schwer', enemies: 2, dmg: 2, boss: 1.5, info: 'doppelt so viele Gegner, ein Treffer kostet zwei Herzen, Endgegner halten die Hälfte mehr aus, gleiche Beute' },
+  { id: 'unmoeglich', name: 'Unmöglich', enemies: 3, dmg: 3, boss: 2, info: 'dreimal so viele Gegner, ein Treffer kostet drei Herzen, Endgegner halten doppelt so viel aus, gleiche Beute' },
+];
+export const diffOf = s => DIFFS[s.diff] || DIFFS[0];
 // Fallen gelassene Beute verschwindet nach so vielen Ticks; die letzten `fade` Ticks blinkt sie. Anderes bleibt liegen.
 export const LOOT_LIFE = { coin: { time: 300, fade: 120 }, artifact: { time: 600, fade: 180 } };
 export const TREASURE = { time: 900, every: 28 };

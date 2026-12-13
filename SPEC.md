@@ -20,7 +20,7 @@ Grafik und Räume sind eigene: Sofakissen-Helden räumen eine Wohnung auf.
 1. **Auswahl.** Jedes Eingabegerät tritt mit einem Tastendruck bei, bis zu vier Spieler. Jeder Platz ist eine
    Karte mit dem gewählten Charakter. Charakter wechseln: A/D oder Pfeiltasten, Steuerkreuz oder Stick am Gamepad,
    Tippen/Klicken auf die linke oder rechte Kartenhälfte. Start: Enter, (A) oder der Start-Knopf.
-   Die Knöpfe haben feste Farben: Start grün, Mehrspieler online blau, Lexikon orange.
+   Darunter stehen Fadenkreuz (siehe „Steuerung") und Schwierigkeit (siehe unten). Die Knöpfe haben feste Farben: Start grün, Mehrspieler online blau, Lexikon orange.
 2. **Ebene.** Eine Ebene besteht aus drei Räumen und dem Endgegner. Einer der drei ist ein **Spezialraum**
    (siehe unten), ab Ebene 2 mit 50 % Chance auch zwei; die übrigen sind normale Kampfräume. Der Laden liegt
    zufällig nach dem ersten, zweiten oder dritten Raum, genau einmal je Ebene, und zählt nicht als Raum.
@@ -43,6 +43,23 @@ Grafik und Räume sind eigene: Sofakissen-Helden räumen eine Wohnung auf.
 5. **Ende.** Sind alle Spieler ausgeknockt, ist die Runde vorbei. Wer den Endgegner der achten Ebene besiegt und
    durch die Tür geht, hat gewonnen. Beides zeigt den Endbildschirm (siehe unten), danach geht es zur Auswahl.
    Es gibt keinen dauerhaften Fortschritt.
+
+## Schwierigkeit
+
+In der Auswahl unter dem Fadenkreuz, per Klick, Tippen oder Pfeiltasten/Steuerkreuz hoch und runter. Vorgabe ist Leicht; der Browser merkt sich die Wahl.
+Unter den vier Knöpfen steht, was die gewählte Stufe ändert. Sie gilt für den ganzen Lauf und steht im Endbildschirm.
+
+| Stufe | Gegner je Raum | Herzen je Treffer | Leben der Endgegner |
+|---|---|---|---|
+| Leicht | × 1 | 1 | × 1 |
+| Mittel | × 1,5 | 1 | × 1,25 |
+| Schwer | × 2 | 2 | × 1,5 |
+| Unmöglich | × 3 | 3 | × 2 |
+
+Die Belohnung bleibt auf jeder Stufe gleich: Nur so viele Gegner wie auf Leicht lassen etwas fallen, die zusätzlichen nie.
+Je Raum bleibt es bei einem Endgegner. In Labyrinth, Mottenalarm und Schatzkammer kommt auch der Nachschub entsprechend schneller und es dürfen mehr
+gleichzeitig leben. Feststehende Gegner (Nester, Streuer) wachsen nur halb so stark an, Doppelgänger gibt es ab Schwer zwei und auf Unmöglich drei je Spieler.
+In Labyrinth und Lava ist bei vollem Raum Schluss. Lava kostet immer ein Herz.
 
 ## Themen
 
@@ -136,6 +153,7 @@ Die Farbe gehört zum Spielerplatz, die Form zum Charakter.
   Karte die Marke „DU". Nur der Host sieht den Start-Knopf und startet die Runde – auch allein.
 - **Mitspieler:** Bis zu vier Spieler, beim Start die ersten vier im Raum. Jeder Browser stellt einen Spieler und
   wählt seinen Charakter auf der eigenen Karte.
+- **Schwierigkeit:** bestimmt der Host, die anderen sehen sie in der Auswahl. Wird ein anderer Host, gilt in der Auswahl dessen Wahl; ein laufendes Spiel behält seine Stufe.
 - **Bereit-Runde:** Nach dem Start sehen alle das erste Level, es steht aber noch still. Jeder bestätigt „Bereit", indem er
   etwa eine Dreiviertelsekunde den Finger auf dem Display, die Maus, die Leertaste oder (A) gedrückt hält. Ein Kasten
   zeigt, auf wen noch gewartet wird. Sind alle bereit, geht es sofort los. Dieselbe Bereit-Runde gibt es im lokalen
@@ -171,7 +189,7 @@ Technik und Datenformat: [MULTIPLAYER.md](MULTIPLAYER.md).
 | Nach einem Treffer | 60 Ticks unverwundbar |
 | Aufheben | Münzen, Herzen, Schlüssel automatisch (Magnet ab 42 Einheiten; Magnetgürtel 105, Sparfuchs 84, beides zusammen 147); alles andere mit „Benutzen" in 22 Einheiten Nähe. Freie Waffen am Boden nur, wenn man darauf steht (11 Einheiten); Waffen im Laden aus 22 Einheiten |
 
-Jeder Treffer kostet ein Herz. Im Koop steht ein ausgeknockter Spieler im nächsten Raum mit einem Herz
+Jeder Treffer kostet ein Herz, auf Schwer zwei, auf Unmöglich drei. Im Koop steht ein ausgeknockter Spieler im nächsten Raum mit einem Herz
 wieder auf. Münzen, Schlüssel, Waffe und Verbesserungen hat jeder Spieler für sich, Artefakte gehören dem ganzen Team.
 
 ### Steuerung
@@ -182,10 +200,11 @@ wieder auf. Münzen, Schlüssel, Waffe und Verbesserungen hat jeder Spieler für
 | Gamepad | linker Stick | rechter Stick | RT / RB oder Stick voll durchdrücken | A / LT / LB | X / Y |
 | Touch | linker Daumen | rechter Daumen | automatisch beim Zielen | Knopf „Sprint" | Knopf „Benutzen" |
 
-Der Mauszeiger ist ein eigenes grünes Fadenkreuz mit dunklem Rand (48 Pixel). Unter den Charakteren wählt man per Klick eines von fünf: Klassiker,
-Zielfernrohr, Volles Kreuz, Vier Bögen, Kontrast (Vorgabe, grün mit weißem Kreuz). Rechts daneben stehen zwei Farbfelder: „Innen" und „Außen" öffnen die Farbwahl des Browsers
-und färben das gewählte Fadenkreuz sofort um. Jede der fünf Formen hat ihre eigenen zwei Farben, der dunkle Rand bleibt immer. „Vorgabe" setzt die
-Farben der gewählten Form zurück. Der Browser merkt sich alles; bei Touch-Bedienung fehlt die Auswahl.
+Der Mauszeiger ist ein eigenes grünes Fadenkreuz mit dunklem Rand (48 Pixel). Unter den Charakteren blättert man mit ‹ und › durch zehn
+Formen, genau wie durch die Charaktere: Klassiker, Zielfernrohr, Volles Kreuz, Vier Bögen, Kontrast (Vorgabe, grün mit weißem Kreuz), Punkt im Ring, Doppelring, Ecken,
+Raute, Pfeile. Rechts daneben stehen zwei Farbfelder: „Innen" und „Außen" öffnen die Farbwahl des Browsers und färben das gewählte Fadenkreuz sofort um. Jede Form
+hat ihre eigenen zwei Farben, der dunkle Rand bleibt immer. „Vorgabe" setzt die Farben der gewählten Form zurück. Der Browser merkt sich alles.
+Bei Touch-Bedienung gibt es keinen Mauszeiger; dort schwebt das gewählte Fadenkreuz beim Zielen vor der eigenen Figur.
 
 ## Waffen
 
@@ -582,7 +601,7 @@ Unter halbem Leben des Endgegners wird seine Musik 12 % schneller, und (wie er s
 ## Endbildschirm
 
 Erscheint nach Sieg („Geschafft!", mit Konfetti und Fanfare) und Niederlage („Ausgeknockt!"). Oben stehen Zeit,
-geschaffte Räume, besiegte Endgegner und Gegner des ganzen Laufs. Darunter je Spieler: besiegte Gegner, Schaden, Schüsse
+geschaffte Räume, besiegte Endgegner, Gegner des ganzen Laufs und die Schwierigkeit. Darunter je Spieler: besiegte Gegner, Schaden, Schüsse
 (Abzüge), kassierte Treffer, wie oft ausgeknockt, gesammelte Münzen, aufgehobene Artefakte und Verbesserungen. Zu
 mehreren ist der beste Wert jeder Zeile golden (außer bei Schüssen). Online sehen alle dieselben Zahlen.
 
