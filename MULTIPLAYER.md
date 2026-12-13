@@ -60,11 +60,22 @@ Nachrichten als JSON über den Relay:
 |---|---|---|
 | `hello` | jedem, nach jeder Änderung der Mitgliederliste und der Figur | `{ char }` |
 | `start` | Host | `{ players: [Peer…], chars: [Figur…] }` – Platz im Spiel = Stelle in der Liste |
+| `ready` | Mitspieler → Host | hat „Bereit“ bestätigt |
+| `ready` | Host → alle | `{ pids: [Platz…] }` – wer schon bereit ist |
+| `go` | Host | alle sind bereit, das Spiel läuft |
 | `busy` | Host, als Antwort auf `hello` während einer Runde | Nachzügler wartet |
 | `lobby` | Host | Runde vorbei, alle zurück in die Auswahl |
 | `sync` | Mitspieler | Kopie passt nicht mehr: Raum und Inventare noch einmal schicken |
 
 Die ersten vier Mitglieder in Beitrittsreihenfolge spielen mit. Jeder Browser stellt genau einen Spieler.
+
+### Bereit-Runde
+
+Nach `start` sehen alle das erste Level, aber es steht still: `net.ready` ist gesetzt, `tickGame()` ruft nur `tickReady()`
+auf. Wer etwa eine Dreiviertelsekunde (`HOLD_TICKS`) Finger, Maus, Leertaste, Enter oder (A) gedrückt hält, ist bereit und
+kann loslassen. Der Druck auf „Start“ zählt nicht mit, dazwischen muss man einmal loslassen. Sind alle bereit, schickt der
+Host `go`. Verlässt jemand den Raum, wird nicht mehr auf ihn gewartet. Solange jemand nicht bestätigt, beginnt das Spiel
+nicht. Bots (`?demo=1`) bestätigen von selbst.
 
 ## Datenformat
 

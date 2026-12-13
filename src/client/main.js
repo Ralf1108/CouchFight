@@ -37,6 +37,7 @@ const isLocal = ['localhost', '127.0.0.1', ''].includes(location.hostname);
 const RELAY_URL = params.get('relay') || (isLocal ? 'ws://localhost:8090' : RELAY_PROD);
 const ROOM = roomId((params.get('room') || 'CouchFight') + ' v' + NET_VERSION, 'bestGameEver!');
 const SNAP_EVERY = 3;        // Schnappschuss alle 3 Ticks (20 je Sekunde)
+const HOLD_TICKS = 45;       // so lange gedrückt halten heißt „Bereit“
 const CLOSED_TEXT = {
   connect: 'Der Mehrspieler-Server ist nicht erreichbar.',
   lost: 'Die Verbindung zum Mehrspieler-Server ist abgebrochen.',
@@ -57,6 +58,7 @@ const net = {
   dev: null,                                              // das Gerät, mit dem ich online spiele
   role: null, pids: [], localPid: 0, gameHost: 0,         // laufendes Spiel: 'host' | 'client', Peer je Spielerplatz
   host: null, replica: null, outbox: [], frame: 0,
+  ready: null,                                           // Bereit-Runde vor dem ersten Raum: { pids: [bereite Plätze], hold, armed, sent }
   info: '', infoAt: 0, infoSent: 0, infoRecv: 0,
 };
 const keyOf = d => d.type + (d.index ?? '');
@@ -135,6 +137,7 @@ function onMembers(list, host) {
   if (mode !== 'game') return;
   if (net.role === 'host') {
     net.pids.forEach((peer, pid) => { if (!list.some(m => m.peer === peer)) removePlayer(state, pid); });
+    if (net.ready) checkReady();                             // auf wen wir nicht mehr warten müssen
   } else if (net.role === 'client' && !list.some(m => m.peer === net.gameHost)) {
     endNetGame('Der Host hat das Spiel verlassen.');
   }
@@ -154,8 +157,15 @@ function onMsg(from, d) {
     net.replica = createReplica({ chars: d.chars, localPid: pid });
     state = net.replica.state;
     net.role = 'client'; net.pids = d.players; net.localPid = pid; net.gameHost = from; net.outbox = []; net.note = '';
+    net.ready = newReady();
     renderer.reset();
     mode = 'game';
+  } else if (d.t === 'ready') {
+    if (mode !== 'game' || !net.ready) return;
+    if (net.role === 'host') setReady(net.pids.indexOf(from));
+    else if (from === net.gameHost && Array.isArray(d.pids)) net.ready.pids = d.pids;
+  } else if (d.t === 'go') {
+    if (mode === 'game' && net.role === 'client' && from === net.gameHost) net.ready = null;
   } else if (d.t === 'lobby') {
     net.busy = false;
     if (mode === 'game' && net.role === 'client' && from === net.gameHost) endNetGame('');
@@ -197,9 +207,39 @@ function hostStart() {
   net.host = createHost(state);
   net.host.collect();
   net.role = 'host'; net.pids = pids; net.localPid = pids.indexOf(net.me); net.gameHost = net.me; net.frame = 0; net.note = '';
+  net.ready = newReady();
+  net.c.sendBin(net.host.snapshot(), 0);                    // alle sehen das Level, gespielt wird erst nach „Bereit“
   renderer.reset();
-  renderer.onEvents(state.events);
   mode = 'game';
+}
+
+// Bereit-Runde: Das Level ist zu sehen, aber es steht still, bis jeder Spieler „Bereit“ bestätigt hat.
+// Jeder meldet sich beim Host, der Host schickt allen die Liste und am Ende den Start.
+const newReady = () => ({ pids: [], hold: 0, armed: false, sent: false });
+
+function setReady(pid) {
+  if (pid < 0 || net.ready.pids.includes(pid)) return;
+  net.ready.pids.push(pid);
+  net.c.send({ t: 'ready', pids: net.ready.pids });
+  checkReady();
+}
+function checkReady() {
+  if (state.players.some(p => !p.gone && !net.ready.pids.includes(p.id))) return;
+  net.c.send({ t: 'go' });
+  net.ready = null;
+  renderer.onEvents(state.events);                          // jetzt erst die Meldung zum Raum
+}
+function tickReady() {
+  const r = net.ready;
+  if (net.role === 'host' && ++net.frame % 30 === 0) net.c.sendBin(net.host.snapshot(), 0);
+  if (r.sent) return;
+  const held = demo || input.holding();
+  if (!held) r.armed = true;                                // der Druck auf „Start“ zählt nicht mit
+  r.hold = held && (r.armed || demo) ? r.hold + 1 : 0;
+  if (r.hold < HOLD_TICKS) return;
+  r.sent = true;
+  if (net.role === 'host') setReady(net.localPid);
+  else net.c.send({ t: 'ready' }, net.gameHost);
 }
 
 // Runde im Netz ist vorbei: zurück in die Online-Auswahl
@@ -215,6 +255,7 @@ function localInput(dev, p) {
 }
 
 function tickGame() {
+  if (net.role && net.ready) return tickReady();
   if (net.role === 'client') {
     const me = state.players[net.localPid];
     net.outbox.push(net.replica.tick(localInput(net.dev, me)));
@@ -339,6 +380,7 @@ function gameUi() {
   }
   return {
     devices: map, touch: input.touch, localPid: net.localPid, netInfo: net.info,
+    ready: net.ready && { pids: net.ready.pids, hold: net.ready.hold / HOLD_TICKS, sent: net.ready.sent, device: net.dev.type },
     overText: net.role === 'host' ? (input.touch.enabled ? 'Tippen: zurück zur Auswahl' : 'Enter / Klick / (A): zurück zur Auswahl') : 'Warte auf den Host …',
   };
 }

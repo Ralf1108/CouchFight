@@ -118,14 +118,14 @@ export function createRenderer(canvas) {
         case 'msg': toast(MSG[e.code] || e.code, '#ffb3a8'); break;
         case 'sell':
           burst(e.x, e.y, 20, '#f7d154', 2, 2);
-          toast(`${e.count} Artefakt${e.count > 1 ? 'e' : ''} verkauft: +${e.coins} Münzen`, '#f7d154');
+          toast(`${e.count} Artefakt${e.count > 1 ? 'e' : ''} verkauft: +${e.coins} Münzen${e.team > 1 ? ' für jeden' : ''}`, '#f7d154');
           break;
         case 'chest':
           burst(e.x, e.y, 14, '#f7d154', 1.8, 2);
           toast(CHEST_MSG[e.result], e.result === 'swarm' ? '#ffb3a8' : '#f7d154');
           break;
         case 'pickup':
-          if (e.kind === 'artifact') toast(`Artefakt genommen: ${ARTIFACTS[e.ref].name} – ${ARTIFACTS[e.ref].desc}`, '#d9a8ff');
+          if (e.kind === 'artifact') toast(`Artefakt${e.team > 1 ? ' für alle' : ' genommen'}: ${ARTIFACTS[e.ref].name} – ${ARTIFACTS[e.ref].desc}`, '#d9a8ff');
           else if (e.kind === 'upgrade') toast(`${UPGRADES[e.ref].name}: ${UPGRADES[e.ref].desc}`, '#9be564');
           else if (e.kind === 'weapon') toast(`Neue Waffe: ${WEAPONS[e.ref].name} – ${WEAPONS[e.ref].desc}`, '#ffe9a8');
           else if (e.kind === 'key') toast('Schlüssel – öffnet eine Truhe', '#ffe9a8');
@@ -316,9 +316,9 @@ export function createRenderer(canvas) {
     const dp = doorPos(t);
     drawDoorSign(dp.x, dp.y, state.room.next, state.tick, state.room.cleared);
     if (state.room.type === 'shop') {                       // Teppich
-      ctx.fillStyle = 'rgba(120,60,90,.55)'; rr(3.5 * TILE, 4.5 * TILE, 23 * TILE, 7.5 * TILE, 6); ctx.fill();
+      ctx.fillStyle = 'rgba(120,60,90,.55)'; rr(3.5 * TILE, 3.6 * TILE, 23 * TILE, 9.9 * TILE, 6); ctx.fill();
       ctx.strokeStyle = 'rgba(255,220,160,.5)'; ctx.lineWidth = 1;
-      rr(3.5 * TILE + 3, 4.5 * TILE + 3, 23 * TILE - 6, 7.5 * TILE - 6, 4); ctx.stroke();
+      rr(3.5 * TILE + 3, 3.6 * TILE + 3, 23 * TILE - 6, 9.9 * TILE - 6, 4); ctx.stroke();
     }
   }
 
@@ -697,16 +697,16 @@ export function createRenderer(canvas) {
     if (it.type === 'prop' && o.kind === 'chest')
       return { title: 'Truhe', desc: 'Glück oder Pech – kostet 1 Schlüssel', act: actionLabel(dev, 'Öffnen'), col: '#ffe9a8' };
     if (it.type === 'prop') {
-      const n = p.artifacts.length, sum = sellValue(p);
+      const n = p.artifacts.length, sum = sellValue(state), team = state.players.filter(q => !q.gone).length > 1;
       return {
         title: 'Trödler', col: '#f7d154', act: actionLabel(dev, 'Verkaufen'),
-        desc: n ? `Kauft deine ${n} Artefakt${n > 1 ? 'e' : ''} für ${sum} Münzen` : 'Kauft Artefakte für gutes Geld',
+        desc: n ? `Kauft ${team ? 'eure' : 'deine'} ${n} Artefakt${n > 1 ? 'e' : ''} für ${sum} Münzen${team ? ' – jeder bekommt den vollen Betrag' : ''}` : 'Kauft Artefakte für gutes Geld',
       };
     }
     const buy = verb => actionLabel(dev, o.price ? `Kaufen (${priceFor(p, o)} Münzen)` : verb);
     if (o.kind === 'artifact') {
-      const a = ARTIFACTS[o.ref];
-      return { title: `Artefakt: ${a.name}`, desc: `Nachteil: ${a.desc}. Beim Trödler ${Math.round(a.value * playerStats(p).sell)} Münzen wert.`, act: actionLabel(dev, 'Nehmen'), col: '#d9a8ff' };
+      const a = ARTIFACTS[o.ref], team = state.players.filter(q => !q.gone).length > 1;
+      return { title: `Artefakt: ${a.name}`, desc: `Nachteil${team ? ' für alle' : ''}: ${a.desc}. Beim Trödler ${sellValue(state, [o.ref])} Münzen${team ? ' für jeden' : ' wert'}.`, act: actionLabel(dev, 'Nehmen'), col: '#d9a8ff' };
     }
     if (o.kind === 'weapon') return { title: WEAPONS[o.ref].name, desc: WEAPONS[o.ref].how, table: weaponTable(p, o.ref), act: buy('Tauschen'), col: '#ffe9a8' };
     if (o.kind === 'upgrade') return { title: UPGRADES[o.ref].name, desc: UPGRADES[o.ref].desc, act: buy('Nehmen'), col: '#9be564' };
@@ -750,8 +750,8 @@ export function createRenderer(canvas) {
 
   function drawHud(state, ui) {
     const u = Math.max(11, Math.min(16, view.w / 26, view.h / 22));
-    const rowH = u * 2.3;
-    state.players.filter(p => !p.gone).forEach((p, i) => {
+    const rowH = u * 1.7, team = state.players.filter(p => !p.gone);
+    team.forEach((p, i) => {
       const st = playerStats(p), y = 8 + u + i * rowH;
       let x = 10;
       ctx.fillStyle = PCOL[p.id % 4]; rr(x, y - u * 0.7, u * 0.5, u * 1.4, u * 0.25); ctx.fill();
@@ -763,19 +763,25 @@ export function createRenderer(canvas) {
       x += u * 0.8 + String(p.coins).length * u * 0.62 + u * 1.1;
       key(x, y, u * 0.5); text(String(p.keys), x + u * 0.9, y, u, '#ffe9a8'); x += u * 2.4;
       if (view.w - x > u * 17) text(WEAPONS[p.weapon].name, x, y, u * 0.9, '#fff');
-      // getragene Artefakte = aktive Nachteile
-      let ax = 10 + u * 1.5;
-      const ay = y + u * 1.2;
-      for (const a of p.artifacts) {
-        const label = ARTIFACTS[a].name;
-        ctx.font = `600 ${u * 0.72}px ${FONT}`;
-        const tw = ctx.measureText(label).width + u * 0.9;
-        if (ax + tw > view.w - 8) break;
-        ctx.fillStyle = 'rgba(123,63,196,.9)'; rr(ax, ay - u * 0.5, tw, u, u * 0.5); ctx.fill();
-        ctx.fillStyle = '#f0deff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(label, ax + u * 0.45, ay + 0.5);
-        ax += tw + 4;
-      }
     });
+    // Artefakte des Teams = aktive Nachteile für alle, gesammelt unter den Spielern (höchstens drei Zeilen)
+    const arts = state.players[0].artifacts, left = 10 + u * (team.length > 1 ? 0 : 1.5), right = Math.min(view.w - 50, 620);
+    let ax = left, ay = 8 + u + (team.length - 1) * rowH + u * (team.length > 1 ? 1.5 : 1.2), line = 1;
+    const tag = (label, bg, more = 0) => {                   // more: Platz lassen für „+3“ am Ende der letzten Zeile
+      ctx.font = `600 ${u * 0.72}px ${FONT}`;
+      const tw = ctx.measureText(label).width + u * 0.9;
+      if (ax + tw + (line === 3 ? more : 0) > right && ax > left) {
+        if (line === 3) return false;
+        ax = left; ay += u * 1.2; line++;
+      }
+      ctx.fillStyle = bg; rr(ax, ay - u * 0.5, tw, u, u * 0.5); ctx.fill();
+      ctx.fillStyle = '#f0deff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(label, ax + u * 0.45, ay + 0.5);
+      ax += tw + 4;
+      return true;
+    };
+    if (arts.length && team.length > 1) tag('Für alle:', 'rgba(22,18,28,.75)');
+    for (let i = 0; i < arts.length; i++)
+      if (!tag(ARTIFACTS[arts[i]].name, 'rgba(123,63,196,.9)', i < arts.length - 1 ? u * 2.6 : 0)) { tag(`+${arts.length - i}`, 'rgba(123,63,196,.9)'); break; }
     text(`Ebene ${state.floor}/${THEMES.length} · ${roomLabel(state.room)}`, view.w - 10 - FS_PAD, 8 + u, u * 0.9, '#ffe9a8', 'right');
     if (ui.netInfo) text(ui.netInfo, view.w - 10 - FS_PAD, 8 + u * 2.2, u * 0.65, 'rgba(255,255,255,.6)', 'right', 500);
 
@@ -835,6 +841,30 @@ export function createRenderer(canvas) {
     }
   }
 
+  // Bereit-Runde im Netzspiel: Wer ist schon bereit, und was muss ich tun? Hochformat: unter dem Raum.
+  function drawReady(state, ui) {
+    const r = ui.ready, team = state.players.filter(p => !p.gone), u = Math.max(12, Math.min(17, view.w / 26, view.h / 22));
+    const w = Math.min(view.w - 20, 440), h = u * 12.4, x = (view.w - w) / 2, cx = view.w / 2;
+    const y = view.portrait ? Math.min(HUD_TOP + H * view.scale + 14, view.h - h - 10) : (view.h - h) / 2;
+    ctx.fillStyle = 'rgba(22,18,28,.86)'; rr(x, y, w, h, 14); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,233,168,.5)'; ctx.lineWidth = 1.5; ctx.stroke();
+    text(r.sent ? 'Du bist bereit!' : 'Bereit?', cx, y + u * 1.4, u * 1.5, r.sent ? '#9be564' : '#ffe9a8', 'center', 800);
+    const cw = w / Math.max(2, team.length), k = u / 8;
+    team.forEach((p, i) => {
+      const px = cx + (i - (team.length - 1) / 2) * cw, ok = r.pids.includes(p.id);
+      ctx.save(); ctx.translate(px, y + u * 4.1); ctx.scale(k, k); ctx.globalAlpha = ok ? 1 : 0.55;
+      drawHero(0, 0, p.char, PCOL[p.id % 4], -0.4, now() / 16, { moving: ok }); ctx.restore();
+      text(p.id === ui.localPid ? 'Du' : CHARACTERS[p.char].name, px, y + u * 6, u * 0.85, '#fff', 'center');
+      text(ok ? '✓ bereit' : 'wartet …', px, y + u * 7.2, u * 0.8, ok ? '#9be564' : 'rgba(255,255,255,.6)', 'center');
+    });
+    if (r.sent) return text(`Warte auf die anderen (${r.pids.length}/${team.length}) …`, cx, y + u * 10, u, '#ffe9a8', 'center');
+    const how = r.device === 'touch' ? 'Finger auf dem Display halten' : r.device === 'pad' ? '(A) gedrückt halten' : 'Leertaste oder Maus gedrückt halten';
+    const bw = w - u * 2, by = y + u * 8.7, bh = u * 2.5;     // der Balken füllt sich, solange man hält
+    ctx.fillStyle = 'rgba(255,255,255,.12)'; rr(x + u, by, bw, bh, bh / 2); ctx.fill();
+    ctx.save(); ctx.clip(); ctx.fillStyle = '#4f9a3a'; ctx.fillRect(x + u, by, bw * Math.min(1, r.hold), bh); ctx.restore();
+    text(how, cx, by + bh / 2, u * 0.95, '#fff', 'center', 700);
+  }
+
   // „Trübe Linse“ und Labyrinth: alles außerhalb des Sichtkreises wird abgedunkelt. Im Labyrinth ist es ganz
   // schwarz, nur der Ausgang und Herzen leuchten.
   function drawDarkness(state, ui) {
@@ -870,7 +900,7 @@ export function createRenderer(canvas) {
   // Endbildschirm nach Sieg oder Niederlage: Überschrift, Lauf in Zahlen, Tabelle je Spieler
   const STAT_ROWS = [
     ['Besiegte Gegner', q => q.kills, 1], ['Schaden', q => Math.round(q.dmg), 1], ['Schüsse', q => q.shots, 0], ['Treffer kassiert', q => q.hits, -1],
-    ['Ausgeknockt', q => q.downs, -1], ['Münzen gesammelt', q => q.coins, 1], ['Artefakte verkauft', q => q.sold, 1],
+    ['Ausgeknockt', q => q.downs, -1], ['Münzen gesammelt', q => q.coins, 1], ['Artefakte genommen', q => q.arts, 1],
   ];
   function drawEnd(state, ui) {
     const won = state.status === 'won', t = now(), vw = view.w, vh = view.h;
@@ -932,9 +962,9 @@ export function createRenderer(canvas) {
     drawParticles();
     drawDarkness(state, ui);
     ctx.setTransform(d, 0, 0, d, 0, 0);
-    drawTooltips(state, ui);
     drawHud(state, ui);
-    drawTouch(ui, state);
+    if (!ui.ready) drawTooltips(state, ui);                   // über der Anzeige, sonst ist er im Querformat verdeckt
+    if (ui.ready) drawReady(state, ui); else drawTouch(ui, state);
     if (state.status !== 'playing') drawEnd(state, ui);
   }
 

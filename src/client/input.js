@@ -126,7 +126,14 @@ export function createInput(canvas, { forceTouch = false } = {}) {
     return inp;
   }
 
-  return { touch, pollActs, sample };
+  // Wird gerade irgendetwas gedrückt gehalten? Damit bestätigt man im Netzspiel „Bereit“.
+  function holding() {
+    if (mouse.down || keys.has('Space') || keys.has('Enter') || touch.left || touch.right || Object.keys(touch.held).length) return true;
+    for (const gp of navigator.getGamepads ? navigator.getGamepads() : []) if (gp && gp.buttons[0]?.pressed) return true;
+    return false;
+  }
+
+  return { touch, pollActs, sample, holding };
 }
 
 // ---------------------------------------------------------------- Vollbild
