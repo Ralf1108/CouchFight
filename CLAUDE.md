@@ -47,8 +47,8 @@ URL-Parameter zum Prüfen:
 | `?maze=1`, `lava`, `ice`, `swarm`, `treasure`, `belt`, `pillow`, `flicker`, `double`, `nest`, `haunt`, `bubble`, `pepper`, `laundry`, `piggy` | startet das lokale Spiel in diesem Spezialraum (auch mit `demo`, `floor`) |
 | `?boss=1` | startet beim Endgegner der Ebene (mit `floor`) |
 | `?win=1` | geht (nach `ff`) durch die letzte Tür und zeigt den Siegbildschirm |
-| `?floor=2` | startet in dieser Ebene (1 bis 4); welches der beiden Themen kommt, entscheidet der Seed |
-| `?theme=garage` | legt Thema und Ebene fest: `living`, `kids` (1), `kitchen`, `garden` (2), `bath`, `attic` (3), `cellar`, `garage` (4) |
+| `?floor=2` | startet in dieser Ebene (1 bis 8); welches der beiden Themen der Stufe kommt, entscheidet der Seed |
+| `?theme=garage` | legt Thema und Ebene fest: `living`, `kids` (1), `kitchen`, `garden` (3), `bath`, `attic` (5), `cellar`, `garage` (7) |
 | `?char=brummer` | Figur im Demo-Modus (`polster`, `flitzi`, `brummer`, `kraemer`, `knopf`, `plumeau`, `schlummi`, `brilli`, `smutje`, `fuchs`, `flora`, `funki`) |
 | `?lexikon=waffen` | öffnet das Lexikon auf dieser Seite (`waffen`, `skills`, `monster`, `bosse`, `level`; leer: Übersicht); `&at=rocket` springt zum Eintrag, `&ff=300` spult die Szenen vor |
 | `?start=2` | startet sofort ein lokales Spiel mit so vielen Plätzen, ohne Bot – zeigt die Bereit-Runde |
@@ -70,8 +70,8 @@ msedge --headless=new --window-size=1280,720 --virtual-time-budget=3000 \
 - Headless-Edge hat eine Mindestfensterbreite von etwa 500 px. Für Handygrößen `shots/frame.html` benutzen
   (lädt das Spiel in einem iframe fester Größe: `?w=390&h=844&u=<url-kodierte Parameter>`).
 - `shots/` ist Arbeitsordner und nicht im Repo. Die Bilder fürs README liegen in `docs/screenshots/`:
-  Seit es je Ebene zwei Themen gibt, gehört zu jedem Bild `&theme=…` (hier schon eingetragen), sonst wählt der Seed.
-  `auswahl` (`?lobby=4`, 1280×560), `lexikon` (`?lexikon=waffen&ff=100`), `wohnzimmer` (`?demo=1&seed=4&theme=living&ff=150`), `kueche` (Testseite `shots/gearlive.html?f=2&k=stove&n=40&seed=9`: benutzt das Möbel `k`),
+  Weil der Seed die Reihenfolge der Themen tauscht, gehört zu jedem Bild `&theme=…` (hier schon eingetragen), sonst wählt der Seed.
+  `auswahl` (`?lobby=4`, 1280×560), `lexikon` (`?lexikon=waffen&ff=100`), `wohnzimmer` (`?demo=1&seed=4&theme=living&ff=150`), `kueche` (Testseite `shots/gearlive.html?f=3&k=stove&n=40&seed=9`: benutzt das Möbel `k`),
   `laden` (`?demo=1&seed=1&theme=living&char=kraemer&shop=1`), `bad-boss` (`?demo=1&seed=1&theme=bath&char=brummer&boss=1&ff=168`),
   `labyrinth` (`?demo=1&seed=10&theme=living&maze=1&ff=330`), `lava` (`?demo=1&seed=8&theme=living&lava=1&ff=200`),
   `sieg` (Testseite `shots/end.html`: vier Bots spielen einen Lauf bis zum Sieg, zuletzt `?seed=51&t=60000`; der Seed dafür ändert sich mit der

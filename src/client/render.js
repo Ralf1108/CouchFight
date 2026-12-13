@@ -1063,6 +1063,10 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
   function drawHud(state, ui) {
     const u = Math.max(11, Math.min(16, view.w / 26, view.h / 22));
     const rowH = u * 1.7, team = state.players.filter(p => !p.gone);
+    const place = themeName(state.room.theme), at = `Ebene ${state.floor}/${FLOORS} · ${roomLabel(state.room)}`;
+    ctx.font = `600 ${u * 0.9}px ${FONT}`;
+    const wide = ctx.measureText(`${place} · ${at}`).width + 20 + FS_PAD;   // Platz der Ortsangabe oben rechts, einzeilig
+    let free = view.w;
     team.forEach((p, i) => {
       const st = playerStats(p), y = 8 + u + i * rowH;
       let x = 10;
@@ -1074,7 +1078,8 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       coin(x, y, u * 0.5); text(String(p.coins), x + u * 0.8, y, u, st.noCoins ? '#ff8a8a' : '#f7d154');
       x += u * 0.8 + String(p.coins).length * u * 0.62 + u * 1.1;
       key(x, y, u * 0.5); text(String(p.keys), x + u * 0.9, y, u, '#ffe9a8'); x += u * 2.4;
-      if (view.w - x > u * 17) text(WEAPONS[p.weapon].name, x, y, u * 0.9, '#fff');
+      free = Math.min(free, view.w - x);
+      if (view.w - x > wide + u * 10) text(WEAPONS[p.weapon].name, x, y, u * 0.9, '#fff');
     });
     // Artefakte des Teams = aktive Nachteile für alle, gesammelt unter den Spielern (höchstens drei Zeilen)
     const arts = state.players[0].artifacts, left = 10 + u * (team.length > 1 ? 0 : 1.5), right = Math.min(view.w - 50, 620);
@@ -1094,8 +1099,10 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     if (arts.length && team.length > 1) tag('Für alle:', 'rgba(22,18,28,.75)');
     for (let i = 0; i < arts.length; i++)
       if (!tag(ARTIFACTS[arts[i]].name, 'rgba(123,63,196,.9)', i < arts.length - 1 ? u * 2.6 : 0)) { tag(`+${arts.length - i}`, 'rgba(123,63,196,.9)'); break; }
-    text(`Ebene ${state.floor}/${FLOORS} · ${roomLabel(state.room)}`, view.w - 10 - FS_PAD, 8 + u, u * 0.9, '#ffe9a8', 'right');
-    if (ui.netInfo) text(ui.netInfo, view.w - 10 - FS_PAD, 8 + u * 2.2, u * 0.65, 'rgba(255,255,255,.6)', 'right', 500);
+    const px = view.w - 10 - FS_PAD, two = free < wide;      // schmal (Handy hochkant): Name und Ebene untereinander
+    if (two) { text(place, px, 8 + u * 0.5, u * 0.9, '#ffe9a8', 'right'); text(at, px, 8 + u * 1.6, u * 0.8, '#ffe9a8', 'right'); }
+    else text(`${place} · ${at}`, px, 8 + u, u * 0.9, '#ffe9a8', 'right');
+    if (ui.netInfo) text(ui.netInfo, px, 8 + u * (two ? 2.5 : 2.2), u * 0.65, 'rgba(255,255,255,.6)', 'right', 500);
 
     const roomBottom = view.portrait ? HUD_TOP + H * view.scale : view.h;
     if (state.room.left > 0) {                               // Restzeit: Mottenalarm und Schatzkammer

@@ -1,7 +1,7 @@
 // Lexikon: Inhalte und kleine Spielszenen zu jedem Eintrag. Kein DOM (die Ansicht steht in lexikon-view.js).
 // Die Szenen rechnet die echte Spiellogik: Was im Lexikon zu sehen ist, verhält sich wie im Spiel.
 // Werte kommen aus data.js; nur Beschreibungen, die es dort nicht gibt, stehen hier.
-import { TILE, COLS, W, H, T, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, GEAR, FURNITURE, THEMES, altOf, CHARACTERS, MAZE, SWARM, TREASURE, BELT, FLICKER, SHOP_PRICES, SPECIALS, PIGGY } from '../sim/data.js';
+import { TILE, COLS, W, H, T, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, GEAR, FURNITURE, THEMES, altOf, CHARACTERS, MAZE, SWARM, TREASURE, BELT, FLICKER, SHOP_PRICES, SPECIALS, PIGGY, toughness } from '../sim/data.js';
 import { createGame, step, spawnEnemy } from '../sim/game.js';
 import { weaponStats, playerStats } from '../sim/stats.js';
 import { botInput } from '../sim/bot.js';
@@ -306,20 +306,20 @@ const BOSS_RAGE = {
 const bossEntry = (t, i) => {
   const def = ENEMIES[t.boss];
   return { id: t.boss, name: def.name, text: `${BOSS_TEXT[t.boss]} Unter halbem Leben ${BOSS_RAGE[t.boss]}`, scene: () => bossScene(t.boss, t),
-    facts: [['Leben', Math.round(def.hp * (1 + 0.35 * (t.floor - 1)))]], tags: [{ text: `Ebene ${t.floor}: ${t.name}`, tone: TONE.home }, { text: coins(def), tone: TONE.loot }] };
+    facts: [['Leben', `${Math.round(def.hp * toughness(t.floor))}–${Math.round(def.hp * toughness(t.floor + 1))}`]], tags: [{ text: `Ebene ${t.floor} oder ${t.floor + 1}: ${t.name}`, tone: TONE.home }, { text: coins(def), tone: TONE.loot }] };
 };
 
 const THEME_TEXT = {
   living: 'Hier geht es los, zwischen Sofa, Fernseher, Kamin und Bücherregal. Es warten Staubmäuse, dazu Kakteen und Saugroboter.',
   kitchen: 'Herd, Spüle, Kühlschrank und gedeckte Tische. Teig und platzender Mais: Hier fliegt viel durch die Luft.',
   bath: 'Toilette, Badewanne, Dusche und Wäscheständer. Von allem etwas: schnelle Krümel und Knallmotten zwischen schießenden Gegnern.',
-  cellar: 'Heizkessel, Werkbank, Weinregal und Einmachgläser. Die letzte Ebene mit den zähesten Gegnern. Danach wartet der Sieg.',
+  cellar: 'Heizkessel, Werkbank, Weinregal und Einmachgläser. Gehört zu den beiden letzten Ebenen mit den zähesten Gegnern.',
 };
 Object.assign(THEME_TEXT, {
-  kids: 'Hochbett, Spielzeugkiste, Bauklötze und Schaukelpferd. Die zweite mögliche erste Ebene: flinke Krümel, hüpfender Mais und springende Stinkesocken zwischen dem Spielzeug.',
+  kids: 'Hochbett, Spielzeugkiste, Bauklötze und Schaukelpferd. Gehört zu den ersten beiden Ebenen: flinke Krümel, hüpfender Mais und springende Stinkesocken zwischen dem Spielzeug.',
   garden: 'Grill, Rasensprenger, Planschbecken und Liegestühle. Draußen fliegt viel: Knallmotten, Seifenblasen und die Stacheln der Kakteen.',
   attic: 'Überseekoffer, Grammofon, Kleiderschrank und Umzugskartons. Staubig, eng gestellt und mit Gegnern aller Art, darunter Staubgespenster, die neben dir auftauchen.',
-  garage: 'Werkbank, Kompressor, eine alte Rostlaube und Benzinkanister. Die zweite mögliche letzte Ebene mit den zähesten Gegnern.',
+  garage: 'Werkbank, Kompressor, eine alte Rostlaube und Benzinkanister. Gehört zu den beiden letzten Ebenen mit den zähesten Gegnern.',
 });
 const ROOM_TEXT = {
   combat: ['Kampfraum', 'Besiege alle Gegner, dann öffnet sich die Tür. Kleine Sachen wie Kartons, Mehlsäcke oder Klopapier kannst du zerschießen, Truhen brauchen einen Schlüssel.'],
@@ -343,7 +343,7 @@ const ROOM_TEXT = {
 const roomEntry = (type, floor) => ({ id: type, name: ROOM_TEXT[type][0], text: ROOM_TEXT[type][1], scene: () => roomScene(type, floor, type === 'shop' || type === 'lava' ? 'all' : 'follow'), facts: [], tags: [] });
 const BY_FLOOR = [...THEMES].sort((a, b) => a.floor - b.floor || a.alt - b.alt);
 const themeEntry = (t, i) => ({ id: t.id, name: t.name, text: THEME_TEXT[t.id], scene: () => roomScene('combat', t.floor, 'pan', 20 + i, altOf(t)), facts: [],
-  tags: [{ text: 'Ebene ' + t.floor, tone: 'blue' }, { text: 'Endgegner: ' + ENEMIES[t.boss].name, tone: 'red' }] });
+  tags: [{ text: `Ebene ${t.floor} oder ${t.floor + 1}`, tone: 'blue' }, { text: 'Endgegner: ' + ENEMIES[t.boss].name, tone: 'red' }] });
 
 const gearHome = kind => THEMES.find(t => [...t.wall, ...t.free, ...t.bossSet.map(b => b[0])].includes(kind));
 const gearEntry = kind => {
@@ -364,9 +364,9 @@ export const PAGES = [
   { id: 'monster', name: 'Monster', sub: 'Wer dir im Weg steht', cover: 'crawler', sections: [
     { intro: 'Mit jeder Ebene halten alle mehr aus. Die Werte gelten für Ebene 1.', entries: of(ENEMIES, e => e.boss).map(monsterEntry) }] },
   { id: 'bosse', name: 'Endgegner', sub: 'Am Ende jeder Ebene', cover: 'duck', sections: [
-    { intro: 'Jede Ebene endet mit einem Endgegner. Welcher es ist, hängt davon ab, welches der beiden Themen der Lauf für diese Ebene zeigt. Nach vier Ebenen hast du gewonnen.', entries: BY_FLOOR.map(bossEntry) }] },
+    { intro: 'Jede Ebene endet mit einem Endgegner. In einem Lauf triffst du auf alle acht; sind sie besiegt, hast du gewonnen. Je zwei tauschen von Lauf zu Lauf die Reihenfolge.', entries: BY_FLOOR.map(bossEntry) }] },
   { id: 'level', name: 'Level', sub: 'Ebenen und Räume', cover: 'lava', sections: [
-    { title: 'Ebenen', intro: 'Ein Lauf hat vier Ebenen mit je drei Räumen, einem Laden und einem Endgegner. Für jede Ebene gibt es zwei Themen, der Zufall wählt eines davon. Das Schild über der Tür zeigt, was dahinter wartet.', entries: BY_FLOOR.map(themeEntry) },
+    { title: 'Ebenen', intro: 'Ein Lauf führt durch alle acht Ebenen, jede mit drei Räumen, einem Laden und einem Endgegner. Je zwei benachbarte tauschen von Lauf zu Lauf die Reihenfolge. Das Schild über der Tür zeigt, was dahinter wartet.', entries: BY_FLOOR.map(themeEntry) },
     { title: 'Möbel zum Benutzen', intro: 'Was leuchtet, kannst du benutzen: hingehen und „Benutzen“ drücken (E, am Gamepad X). Mitspieler werden dabei nie verletzt.', entries: of(GEAR, g => g === GEAR.loveseat).map(gearEntry) },
     { title: 'Räume', entries: ['combat', 'shop'].map(t => roomEntry(t, 1)) },
     { title: 'Spezialräume', intro: 'Mindestens einer in jeder Ebene, in einem Lauf nie derselbe zweimal.',

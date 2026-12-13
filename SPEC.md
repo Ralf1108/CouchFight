@@ -39,27 +39,28 @@ Grafik und Räume sind eigene: Sofakissen-Helden räumen eine Wohnung auf.
    | Pokal | grün | der Sieg (nach dem letzten Endgegner) |
 
 4. **Nach dem Boss** beginnt die nächste Ebene mit dem nächsten **Thema** (siehe unten). Gegner haben je
-   Ebene 35 % mehr Leben, je Raum kommen zwei Gegner dazu.
-5. **Ende.** Sind alle Spieler ausgeknockt, ist die Runde vorbei. Wer den Endgegner der vierten Ebene besiegt und
+   Ebene 17,5 % mehr Leben (bezogen auf Ebene 1), je Raum kommt ein Gegner dazu.
+5. **Ende.** Sind alle Spieler ausgeknockt, ist die Runde vorbei. Wer den Endgegner der achten Ebene besiegt und
    durch die Tür geht, hat gewonnen. Beides zeigt den Endbildschirm (siehe unten), danach geht es zur Auswahl.
    Es gibt keinen dauerhaften Fortschritt.
 
 ## Themen
 
-Jede Ebene hat ein Thema mit eigener Optik, eigenen Gegnern und eigenem Boss. Vier Ebenen ergeben einen ganzen Lauf.
-Für jede Ebene gibt es zwei Themen. Welches ein Lauf zeigt, entscheidet der Seed je Ebene einzeln (16 Kombinationen);
+Jede Ebene hat ein Thema mit eigener Optik, eigenen Gegnern und eigenem Boss. Ein Lauf hat acht Ebenen und
+führt durch alle acht Themen, man muss also alle acht Endgegner besiegen. Je zwei Themen bilden eine Stufe (Ebene 1 und 2, 3 und 4,
+5 und 6, 7 und 8). Welches der beiden zuerst kommt, entscheidet der Seed je Stufe einzeln (16 Reihenfolgen);
 im Mehrspieler sehen alle dasselbe.
 
 | Ebene | Thema | Boden und Möbel | Gegner | Boss |
 |---|---|---|---|---|
-| 1 | Wohnzimmer | Dielen, Perserteppich; Fernseher, Bücherregale, Kamin, Standuhr, Sofas, Sessel, Couchtisch, Zimmerpflanzen | Staubmaus, Knallmotte, Stachelkaktus, Saugrobo | Wollmaus-König |
-| 2 | Küche | Schachbrettfliesen; Herd mit Backofen, Spüle, Kühlschrank, Küchenzeile, gedeckte Esstische, Arbeitstische, Kochtopf, Mülleimer | Teigkrümel, Teigklops, Knallmotte, Popcornmais, Saugrobo | Toaster-Tyrann |
-| 3 | Badezimmer | kleine Fliesen, Badvorleger; Toilette, Badewanne, Dusche, Waschbecken, Wäscheständer, Wäschekorb, Waschzuber | Knallmotte, Teigkrümel, Staubmaus, Popcornmais, Stachelkaktus, Saugrobo, Teigklops | Quietsche-Admiral |
-| 4 | Keller | Beton, Ziegelwand; Heizkessel, Regal mit Einmachgläsern, Werkbank, Weinregal, Fässer, Reifen, Kohlehaufen, Fahrrad | Staubmaus, Knallmotte, Teigkrümel, Stachelkaktus, Popcornmais, Teigklops, Saugrobo | Schleudergang |
-| 1 | Kinderzimmer | Teppichboden, Tupfentapete; Hochbett, Spielzeugkiste, Bücherregale, Bauklotztürme, Schaukelpferde, Trommel, Sessel | Staubmaus, Teigkrümel, Knallmotte, Popcornmais, Stachelkaktus, Saugrobo | Brummbär Balduin |
-| 2 | Garten | Rasen, Lattenzaun; Grill, Rasensprenger, Schubkarre, Planschbecken, Gartenliegen, Gartenzwerge, Sonnenschirme, Kübelpflanzen | Staubmaus, Knallmotte, Stachelkaktus, Popcornmais, Teigklops, Saugrobo | Zwergenkönig Zipfel |
-| 3 | Dachboden | breite Dielen, Holzverschlag; Überseekoffer, Grammofon, Kleiderschrank, Standuhr, Umzugskartons, Schneiderpuppen, Ventilator | Knallmotte, Teigkrümel, Staubmaus, Stachelkaktus, Popcornmais, Saugrobo, Teigklops | Laken-Lord |
-| 4 | Garage | Beton mit Parklinien, Betonsteine; Werkbank, Kompressor, Werkzeugwagen, alte Rostlaube, Benzinkanister, Reifen, Fahrrad, Fass | Staubmaus, Knallmotte, Teigkrümel, Stachelkaktus, Popcornmais, Teigklops, Saugrobo | Magnet-Magnus |
+| 1 oder 2 | Wohnzimmer | Dielen, Perserteppich; Fernseher, Bücherregale, Kamin, Standuhr, Sofas, Sessel, Couchtisch, Zimmerpflanzen | Staubmaus, Knallmotte, Stachelkaktus, Saugrobo | Wollmaus-König |
+| 1 oder 2 | Kinderzimmer | Teppichboden, Tupfentapete; Hochbett, Spielzeugkiste, Bücherregale, Bauklotztürme, Schaukelpferde, Trommel, Sessel | Staubmaus, Teigkrümel, Knallmotte, Popcornmais, Stachelkaktus, Saugrobo | Brummbär Balduin |
+| 3 oder 4 | Küche | Schachbrettfliesen; Herd mit Backofen, Spüle, Kühlschrank, Küchenzeile, gedeckte Esstische, Arbeitstische, Kochtopf, Mülleimer | Teigkrümel, Teigklops, Knallmotte, Popcornmais, Saugrobo | Toaster-Tyrann |
+| 3 oder 4 | Garten | Rasen, Lattenzaun; Grill, Rasensprenger, Schubkarre, Planschbecken, Gartenliegen, Gartenzwerge, Sonnenschirme, Kübelpflanzen | Staubmaus, Knallmotte, Stachelkaktus, Popcornmais, Teigklops, Saugrobo | Zwergenkönig Zipfel |
+| 5 oder 6 | Badezimmer | kleine Fliesen, Badvorleger; Toilette, Badewanne, Dusche, Waschbecken, Wäscheständer, Wäschekorb, Waschzuber | Knallmotte, Teigkrümel, Staubmaus, Popcornmais, Stachelkaktus, Saugrobo, Teigklops | Quietsche-Admiral |
+| 5 oder 6 | Dachboden | breite Dielen, Holzverschlag; Überseekoffer, Grammofon, Kleiderschrank, Standuhr, Umzugskartons, Schneiderpuppen, Ventilator | Knallmotte, Teigkrümel, Staubmaus, Stachelkaktus, Popcornmais, Saugrobo, Teigklops | Laken-Lord |
+| 7 oder 8 | Keller | Beton, Ziegelwand; Heizkessel, Regal mit Einmachgläsern, Werkbank, Weinregal, Fässer, Reifen, Kohlehaufen, Fahrrad | Staubmaus, Knallmotte, Teigkrümel, Stachelkaktus, Popcornmais, Teigklops, Saugrobo | Schleudergang |
+| 7 oder 8 | Garage | Beton mit Parklinien, Betonsteine; Werkbank, Kompressor, Werkzeugwagen, alte Rostlaube, Benzinkanister, Reifen, Fahrrad, Fass | Staubmaus, Knallmotte, Teigkrümel, Stachelkaktus, Popcornmais, Teigklops, Saugrobo | Magnet-Magnus |
 
 An der Rückwand stehen links und rechts der Tür die typischen Möbel des Themas; die zwei wichtigsten (Fernseher und
 Bücherregal, Herd und Spüle, Toilette und Badewanne, Heizkessel und Einmachregal, Hochbett und Spielzeugkiste, Grill und
@@ -68,7 +69,7 @@ Ausnahmen: Labyrinth und Lava haben keine Möbel, Endgegner nur die festen Plät
 tragen Fenster, Bilder, Hängeschränke, Spiegel oder Rohre. Wandschmuck und Teppiche sind nur Zierde.
 
 Je Thema gilt: die leichten Gegner kommen sofort, die mittleren ab dem zweiten Raum, die schweren im dritten
-Raum. Ab Ebene 3 sind alle von Anfang an dabei.
+Raum. Ab Ebene 5 sind alle von Anfang an dabei.
 
 ## Möbel zum Benutzen
 
@@ -105,7 +106,7 @@ erklärt sie eine Meldung. Die Wirkung trifft nur Gegner, nie Mitspieler. Liegt 
 Die Möbel der vier neueren Themen wirken wie ein Stück aus den ersten vier (Grill wie Herd, Rasensprenger wie Toilette,
 Trommel und Grammofon wie Fernseher, Ventilator und Kompressor wie Heizkessel, Kanister wie Fass, Kiste und Koffer wie Sofa).
 
-Der Schaden wächst je Ebene um 35 %, wie das Leben der Gegner. Endgegner lassen sich nicht wegschieben und nur leicht bremsen.
+Der Schaden wächst je Ebene um 17,5 %, wie das Leben der Gegner. Endgegner lassen sich nicht wegschieben und nur leicht bremsen.
 Esstische bzw. Badewannen heilen zusammen nur einmal je Raum; bei vollen Herzen wird nichts verbraucht.
 
 ## Figuren
@@ -338,7 +339,7 @@ Im Labyrinth und bei Lava ist der Ausgang rechts von Anfang an offen; erreicht i
 24 Inseln (3 × 3 Kacheln) in einem Lavasee. Schmale Stege verbinden alle Inseln, der Weg zu Fuß ist aber oft ein
 Umweg: Mit dem Sprint kommt man direkt über die Lava. Wer darin steht, verliert ein Herz und hat danach die übliche
 Sekunde Schutz, um herauszukommen. Bodengegner bleiben auf Inseln und Stegen, Knallmotten fliegen darüber.
-Zu Beginn drei Gegner (je weiterer Ebene einer mehr), Nachschub und Herzen wie im Labyrinth. Auf vier Inseln
+Zu Beginn drei Gegner (je zwei weitere Ebenen einer mehr), Nachschub und Herzen wie im Labyrinth. Auf vier Inseln
 liegen je zwei Münzen. Anders als im Labyrinth verfolgen die Gegner einen überall hin. Der Ausgang liegt nie auf Höhe des Starts.
 
 ### Rutschpartie
@@ -357,7 +358,7 @@ je Spieler).
 
 15 Sekunden lang regnet es Münzen (etwa alle halbe Sekunde eine, acht liegen schon da), und die Tür steht offen. Wer
 geht, behält alles. Wer bleibt, bis die Zeit um ist, wird eingeschlossen: Die Tür fällt zu, und es erscheinen sechs
-Gegner plus zwei je Ebene und Mitspieler. Sie lassen nichts fallen. Sind sie besiegt, geht die Tür wieder auf.
+Gegner plus einer je Ebene und zwei je Mitspieler. Sie lassen nichts fallen. Sind sie besiegt, geht die Tür wieder auf.
 
 ### Fließband
 
@@ -384,16 +385,16 @@ Zu mehreren schießen die Kopien seltener. Die letzte lässt sicher eine Verbess
 ### Räume mit eigenen Gegnern
 
 Sechs Spezialräume haben eine feste Besetzung aus Gegnern, die es sonst kaum gibt. Geschafft sind sie wie ein Kampfraum,
-wenn kein Gegner mehr lebt. Die Zahlen gelten für Ebene 1 und 2, in Klammern ab Ebene 3.
+wenn kein Gegner mehr lebt. Die Zahlen gelten für Ebene 1 bis 4, in Klammern ab Ebene 5. Eine Stufe sind zwei Ebenen.
 
 | Raum | Besetzung | sicher am Ende |
 |---|---|---|
 | Mottennester | 3 (4) Mottennester, dazu 2 leichte Gegner des Themas | Artefakt |
-| Geisterstunde | 5 Staubgespenster plus eines je Ebene | Artefakt |
-| Schaumparty | 8 Seifenblasen plus zwei je Ebene | Verbesserung |
+| Geisterstunde | 5 Staubgespenster plus eines je Stufe | Artefakt |
+| Schaumparty | 9 Seifenblasen plus eine je Ebene | Verbesserung |
 | Pfefferregen | 3 (4) Pfefferstreuer, dazu 3 leichte Gegner des Themas | Verbesserung |
-| Waschtag | 2 (3) Wäscheberge, dazu 3 Stinkesocken plus eine je Ebene | Artefakt |
-| Schweinejagd | ein Sparschwein, dazu 3 leichte Gegner plus einer je Ebene | Schlüssel |
+| Waschtag | 2 (3) Wäscheberge, dazu 3 Stinkesocken plus eine je Stufe | Artefakt |
+| Schweinejagd | ein Sparschwein, dazu 3 leichte Gegner plus einer je Stufe | Schlüssel |
 
 **Schweinejagd:** Das Sparschwein greift nicht an und flieht. Über sein Leben verteilt verliert es 10 Münzen, besiegt lässt es
 8 bis 10 Münzen und eine Verbesserung fallen. Nach 25 Sekunden türmt es, die letzten 5 Sekunden blinkt es. Der Raum ist
@@ -409,9 +410,9 @@ durchzukommen: Start ist links, der Ausgang liegt in der rechten Wand.
   jeder nur seinen eigenen.
 - **Gänge:** Jedes Mal neu erzeugt, zwei Kacheln breit, mit einigen Querverbindungen. Die Wände sind nicht
   zerstörbar, auch fliegende Gegner kommen nicht darüber. Der kürzeste Weg misst mindestens etwa 45 Kacheln.
-- **Gegner:** Zu Beginn vier (je weiterer Ebene einer mehr). Danach kommt alle 3,5 Sekunden einer nach, mit
+- **Gegner:** Zu Beginn vier (je zwei weitere Ebenen einer mehr). Danach kommt alle 3,5 Sekunden einer nach, mit
   jeder Ebene und jedem Mitspieler etwas schneller (mindestens 110 Ticks Abstand), solange höchstens sechs
-  leben (je Ebene einer, je Mitspieler zwei mehr). Meist erscheinen sie auf dem Weg zum Ausgang, 7 bis 18
+  leben (je zwei Ebenen einer, je Mitspieler zwei mehr). Meist erscheinen sie auf dem Weg zum Ausgang, 7 bis 18
   Kacheln vom Spieler entfernt. Sie schießen nur, wenn sie freie Bahn haben.
   **Revier:** Jeder bleibt im Umkreis von 80 Einheiten (fünf Kacheln) um seinen Startpunkt und streift dort langsam
   umher. Erst wenn ein Spieler hineinkommt und höchstens zehn Kacheln Weg entfernt ist, greift er an; verlässt der
@@ -479,9 +480,9 @@ halb so schnell wie Laufen; im Sprint zieht nichts) und stampft dann auf: Schade
 Schrauben rundum. Danach schießt er Salven aus je drei schnellen Schrauben auf sein Ziel. Unter halbem Leben zieht er
 stärker (1,1) und länger, und nach dem Stampfer fliegen 14 Schrauben.
 
-Die Leben gelten für Ebene 1; mit 35 % mehr je Ebene hat der Schleudergang in Ebene 4 rund 370.
+Die Leben gelten für Ebene 1; mit 17,5 % mehr je Ebene hat der Schleudergang in Ebene 7 rund 370, in Ebene 8 rund 400.
 
-Ein Kampfraum hat 5 Gegner im ersten, 6 im zweiten und 8 im dritten Raum, dazu zwei je weiterer Ebene.
+Ein Kampfraum hat 5 Gegner im ersten, 6 im zweiten und 8 im dritten Raum, dazu einer je weiterer Ebene.
 
 ## Räume
 
@@ -496,10 +497,11 @@ Gleicher Seed ergibt die gleiche Raumfolge.
 
 Oben links je Spieler: Herzen, Münzen, Schlüssel, Waffe. Unter allen Spielern stehen einmal gesammelt die Artefakte des
 Teams als lila Marken (höchstens drei Zeilen, dann „+3“).
-Oben rechts: Ebene und Raum (1 bis 3, Laden oder Endgegner), im Netzspiel darunter die Datenmenge je Sekunde. Ganz in der Ecke oben rechts
+Oben rechts: Name der Ebene, ihre Nummer und der Raum, zum Beispiel „Garage · Ebene 7/8 · Raum 1/3" (statt des Raums auch Laden oder
+Endgegner; am Handy im Hochformat zweizeilig), im Netzspiel darunter die Datenmenge je Sekunde. Ganz in der Ecke oben rechts
 sitzt in Auswahl und Spiel der Vollbild-Knopf; ein zweiter Klick (oder Esc) verlässt das Vollbild. Auf Geräten
 ohne Vollbild-Unterstützung (iPhone) fehlt der Knopf. Die Taste V schaltet ebenfalls um. In der Bereit-Runde steht zusätzlich ein
-großer Knopf „Vollbild einschalten" im Kasten, solange das Vollbild aus ist; er zählt nicht als „Bereit". Direkt darunter schaltet ein Knopf mit Note die Musik aus und an
+großer Knopf „Vollbild einschalten" im Kasten, solange das Vollbild aus ist (auch F11 zählt als an); er zählt nicht als „Bereit". Direkt darunter schaltet ein Knopf mit Note die Musik aus und an
 (der Browser merkt sich die Wahl, Geräusche bleiben), und während des Spiels einer zum Verlassen. Steht man neben etwas, zeigt ein Kasten Name, Wirkung, Preis und die Taste.
 Bei Waffen beschreibt er genau, wie sie schießen, und stellt Schaden, Schüsse je Sekunde und Reichweite den
 Werten der eigenen Waffe gegenüber (grün besser, rot schlechter). Artefakte und Verbesserungen sind eingerechnet.
@@ -516,7 +518,7 @@ Der Knopf „Lexikon" im Hauptmenü (Taste L, am Gamepad (X)) öffnet ein Nachsc
 | Skills | 14 Verbesserungen und 21 Artefakte, mit Preis bzw. Verkaufswert |
 | Monster | 15 Gegner mit Leben, Tempo, Fundort und Münzen |
 | Endgegner | die 8 Endgegner mit Angriffen und dem Leben auf ihrer Ebene |
-| Level | 8 Themen für die 4 Ebenen, 23 Möbel zum Benutzen, Kampfraum, Trödelladen und 15 Spezialräume |
+| Level | die 8 Ebenen, 23 Möbel zum Benutzen, Kampfraum, Trödelladen und 15 Spezialräume |
 
 Links neben jedem Eintrag läuft eine kleine Spielszene: Die Waffe schießt auf Staubmäuse, der Gegner jagt eine Figur,
 im Raum spielt ein Bot. Die meisten Skills zeigen zwei Figuren, oben ohne, unten mit der Wirkung; wo es nichts

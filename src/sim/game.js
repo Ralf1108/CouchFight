@@ -2,7 +2,7 @@
 //   createGame({seed, players})  -> state (reines JSON, serialisierbar)
 //   step(state, inputs)          -> ein fester Tick (1/60 s); inputs[i] gehört zu players[i]
 // state.events enthält die Ereignisse des letzten Ticks (für Partikel, Ton, Meldungen).
-import { TILE, COLS, ROWS, W, H, T, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, CHARACTERS, MAZE, SWARM, TREASURE, BELT, isRun, themeFor, FLOORS, GEAR, MAGNET, PIGGY, NEST } from './data.js';
+import { TILE, COLS, ROWS, W, H, T, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, CHARACTERS, MAZE, SWARM, TREASURE, BELT, isRun, themeFor, FLOORS, stageOf, rise, toughness, GEAR, MAGNET, PIGGY, NEST } from './data.js';
 import { findGear, gearSpot, startGear, tickGear } from './gear.js';
 import { playerStats, sellValue, priceFor, teamStats } from './stats.js';
 import { rand, randInt, pick } from './rng.js';
@@ -17,12 +17,12 @@ const WEAPON_DROP = 20;       // so weit hinter dem Spieler landet die alte Waff
 export { playerStats, sellValue, priceFor };
 
 // chars: Figur je Spieler (Schlüssel aus CHARACTERS). floor: Start-Ebene (zum Testen der Themen).
-// alt: welche Themen der Lauf zeigt (je Ebene ein Bit, siehe themeFor). Ohne Angabe die ersten vier.
+// alt: welche Themen der Lauf zeigt zuerst (je Stufe ein Bit, siehe themeFor).
 export function createGame({ seed = 1, players = 1, chars = null, floor = 1, alt = 0 } = {}) {
   chars = chars || new Array(players).fill('polster');
   const s = {
     tick: 0, seed, rng: seed | 0, nextId: 1,
-    floor: Math.max(1, floor | 0), alt: alt & ((1 << FLOORS) - 1), roomIndex: 0, status: 'playing', overTick: 0,
+    floor: Math.max(1, floor | 0), alt: alt & ((1 << FLOORS / 2) - 1), roomIndex: 0, status: 'playing', overTick: 0,
     room: null, players: [], enemies: [], bullets: [], pickups: [], props: [], hazards: [], events: [],
     stats: {
       kills: 0, rooms: 0, bosses: 0, ticks: 0,
@@ -120,7 +120,7 @@ function openDoor(s) {
 
 export function spawnEnemy(s, kind, x, y, extra) {
   const def = ENEMIES[kind];
-  const hp = Math.round(def.hp * (1 + 0.35 * (s.floor - 1)));
+  const hp = Math.round(def.hp * toughness(s.floor));
   const e = {
     id: s.nextId++, kind, x, y, hx: x, hy: y, wx: x, wy: y, roam: 0, back: false, r: def.r, hp, maxHp: hp, spawnT: 50, flash: 0,
     cd: randInt(s, 40, 100), cd2: 70, cd3: 240, mode: 'idle', t: 0, dx: 0, dy: 0,
@@ -355,7 +355,7 @@ function interact(s, p, it) {
 // ---------------------------------------------------------------- Möbel benutzen
 
 const inReach = (s, g, range) => s.enemies.filter(e => !e.dead && e.spawnT <= 0 && Math.hypot(e.x - g.x, e.y - g.y) < range + e.r);
-const gearDmg = (s, def) => def.dmg * (1 + 0.35 * (s.floor - 1));   // wächst wie das Leben der Gegner
+const gearDmg = (s, def) => def.dmg * toughness(s.floor);   // wächst wie das Leben der Gegner
 const away = (g, e) => { const d = Math.hypot(e.x - g.x, e.y - g.y) || 1; return { x: (e.x - g.x) / d, y: (e.y - g.y) / d }; };
 
 // Startet ein Möbel: sofortige Wirkung hier, alles Andauernde in runGear
@@ -590,7 +590,7 @@ function updateSwarm(s) {
     return;
   }
   if (--r.spawnT > 0) return;
-  r.spawnT = Math.max(SWARM.everyMin, SWARM.every - (s.floor - 1) * 4 - (n - 1) * 6);
+  r.spawnT = Math.max(SWARM.everyMin, SWARM.every - (s.floor - 1) * 2 - (n - 1) * 6);
   if (r.left < 90 || s.enemies.length >= SWARM.maxAlive + (n - 1) * 3) return;
   const pool = ['buzzer', ...themeFor(s.floor, s.alt).pool[0].filter(k => k !== 'splitter')];
   for (let k = 0; k < 8; k++) {                          // vom Rand, aber nicht direkt neben einem Spieler
@@ -616,7 +616,7 @@ function updateTreasure(s) {
   for (const p of s.players) if (p.y < TILE + p.r) p.y = TILE + p.r + 0.5;   // niemand bleibt in der Tür stecken
   s.events.push({ t: 'lock' });
   const pool = themeFor(s.floor, s.alt).pool.flat(), alive = s.players.filter(p => p.alive);
-  let n = 6 + s.floor * 2 + (alive.length - 1) * 2;
+  let n = 7 + s.floor + (alive.length - 1) * 2;
   for (let k = 0; k < 200 && n > 0; k++) {
     const x = TILE * (2 + rand(s) * (COLS - 4)), y = TILE * (3 + rand(s) * (ROWS - 5.5));
     if (alive.some(p => Math.hypot(p.x - x, p.y - y) < 70)) continue;
@@ -658,7 +658,7 @@ function updateRun(s) {
   };
   if (--r.spawnT <= 0) {
     const n = s.players.filter(p => p.alive).length, maze = r.type === 'maze';
-    r.spawnT = Math.max(MAZE.spawnMin, MAZE.spawnEvery - (s.floor - 1) * 15 - (n - 1) * 25);
+    r.spawnT = Math.max(MAZE.spawnMin, MAZE.spawnEvery - Math.round(rise(s.floor) * 15) - (n - 1) * 25);
     const near = playerField(s), door = doorPos(r.tiles), exit = distField(r.tiles, [tileIndex(door.x, door.y)]);
     if (maze && n) {                                       // wer weit hinter allen Spielern liegt und nicht zu sehen ist, macht Platz für neue
       const alive = s.players.filter(p => p.alive), last = Math.max(...alive.map(p => exit[tileIndex(p.x, p.y)]));
@@ -667,7 +667,7 @@ function updateRun(s) {
         return near[i] < MAZE.forget || exit[i] < last || alive.some(p => Math.hypot(p.x - e.x, p.y - e.y) < MAZE.vision * 2);
       });
     }
-    if (s.enemies.length < MAZE.maxAlive + s.floor - 1 + (n - 1) * 2) {
+    if (s.enemies.length < MAZE.maxAlive + stageOf(s.floor) - 1 + (n - 1) * 2) {
       const way = Math.min(...near.map((d, i) => (d < 0 ? Infinity : d + exit[i])));
       const free = i => { const c = tileCenter(i); return !maze || s.enemies.every(e => Math.hypot(e.hx - c.x, e.hy - c.y) > MAZE.apart); };
       const inRange = i => near[i] >= 7 && near[i] <= 18 && free(i);   // im Labyrinth nie zwei Reviere übereinander
@@ -756,7 +756,7 @@ function updateEnemies(s) {
     } else if (e.kind === 'nest') {                      // steht fest und brütet Knallmotten aus, bis es zerstört ist
       if (--e.cd <= 0) {
         const n = s.players.filter(p => p.alive).length;
-        e.cd = Math.max(90, NEST.every - (s.floor - 1) * 15);
+        e.cd = Math.max(90, NEST.every - Math.round(rise(s.floor) * 15));
         if (s.enemies.filter(x => !x.dead && x.kind === 'buzzer').length < NEST.max + (n - 1) * 2) {
           const a = rand(s) * 6.28;
           spawnEnemy(s, 'buzzer', e.x + Math.cos(a) * 12, e.y + Math.sin(a) * 12, { summoned: true, spawnT: 20 });
@@ -795,7 +795,7 @@ function updateEnemies(s) {
           e.ang += 0.34 * e.n;
           if (e.t % 24 === 0) s.events.push({ t: 'eshot', x: e.x, y: e.y });
         }
-        if (e.t <= 0) { e.mode = 'rest'; e.t = Math.max(60, 110 - (s.floor - 1) * 12); }
+        if (e.t <= 0) { e.mode = 'rest'; e.t = Math.max(60, 110 - (s.floor - 1) * 6); }
       }
     } else if (e.kind === 'sock') {                      // hüpft: ducken, dann ein Satz auf den Spieler zu
       if (e.mode === 'idle') {

@@ -103,7 +103,7 @@ test('Möbel: Werkbank verdoppelt die Schussfolge, Dampf löst Kugeln auf, Fass 
 
 test('Möbel: typische Geräte stehen in jedem Thema, Mitspieler und neuer Host sehen denselben Stand', () => {
   for (const t of THEMES) assert.ok([...t.wall.slice(0, 2)].some(k => GEAR[k]), t.id);
-  const { s } = scene('stove', { floor: 2 }), host = createHost(s), rep = createReplica({ chars: ['polster', 'flitzi'], localPid: 1 });
+  const { s } = scene('stove', { floor: 3 }), host = createHost(s), rep = createReplica({ chars: ['polster', 'flitzi'], localPid: 1 });
   host.resync(); rep.apply(host.snapshot());
   const run = n => { for (let i = 0; i < n; i++) { step(s, [{ interact: i === 3 }]); host.collect(); rep.apply(host.snapshot()); rep.tick({}); } };
   run(40);
@@ -118,7 +118,7 @@ test('Möbel: typische Geräte stehen in jedem Thema, Mitspieler und neuer Host 
 test('Möbel: der Bot benutzt sie im Kampf, jedes Thema', () => {
   const seen = new Set();
   for (let seed = 1; seed <= 60; seed++) {
-    const s = createGame({ seed, floor: 1 + seed % 4, chars: ['polster', 'brummer'] });
+    const s = createGame({ seed, floor: 1 + seed % 8, chars: ['polster', 'brummer'] });
     for (let i = 0; i < 1500 && s.status === 'playing'; i++) { for (const p of s.players) p.hp = 3; step(s, s.players.map(p => botInput(s, p))); for (const e of s.events) if (e.t === 'use') seen.add(e.kind); }
   }
   assert.ok(seen.size >= 6, [...seen].join());

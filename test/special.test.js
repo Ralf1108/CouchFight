@@ -126,7 +126,7 @@ test('Raumfolge: drei Räume, ein Laden dazwischen, am Ende der Boss', () => {
 
 test('Raumfolge: kein Spezialraum kommt in einem Lauf doppelt vor', () => {
   for (let seed = 1; seed <= 500; seed++) {
-    const all = [1, 2, 3, 4].flatMap(f => planFloor(seed, f)).filter(t => SPECIALS.includes(t));
+    const all = Array.from({ length: FLOORS }, (_, i) => i + 1).flatMap(f => planFloor(seed, f)).filter(t => SPECIALS.includes(t));
     assert.equal(new Set(all).size, all.length, `Seed ${seed}: ${all}`);
   }
 });
@@ -254,7 +254,7 @@ test('Doppelgänger: einer je Spieler, mit Figur und Waffe, für jede Waffe lauf
 });
 
 test('Endgegner aller Ebenen bleiben im Raum und wechseln ihre Angriffe', () => {
-  assert.equal(FLOORS, 4);
+  assert.equal(FLOORS, 8);
   THEMES.forEach((th, i) => {
     const s = special('boss', 7, { floor: th.floor, alt: altOf(th) }), modes = new Set();
     assert.equal(s.room.theme, th.id);
@@ -314,22 +314,30 @@ test('Möbel: jedes feste Hindernis gehört zu einem Möbelstück, die typischen
   }
 });
 
-test('Themen: je Ebene zwei, der Seed wählt, Magnet-Magnus zieht heran', () => {
-  assert.equal(THEMES.length, 2 * FLOORS);
-  for (let f = 1; f <= FLOORS; f++) {
-    assert.equal(themeFor(f, 0).floor, f);
-    assert.equal(themeFor(f, 15).floor, f);
-    assert.notEqual(themeFor(f, 0).id, themeFor(f, 15).id);
-  }
-  const seen = new Set();
+test('Themen: ein Lauf zeigt jedes genau einmal, der Seed tauscht die Paare, Magnet-Magnus zieht heran', () => {
+  assert.equal(THEMES.length, FLOORS);
+  const first = new Set();
   for (let seed = 1; seed <= 60; seed++) {
-    const alt = altFor(seed);
-    assert.equal(alt, altFor(seed));
+    const alt = altFor(seed), run = Array.from({ length: FLOORS }, (_, i) => themeFor(i + 1, alt));
     assert.ok(alt >= 0 && alt < 16);
-    for (let f = 1; f <= FLOORS; f++) seen.add(themeFor(f, alt).id);
-    assert.equal(createGame({ seed, alt }).room.theme, themeFor(1, alt).id);
+    assert.equal(new Set(run.map(t => t.id)).size, FLOORS, 'Seed ' + seed);
+    assert.equal(new Set(run.map(t => t.boss)).size, FLOORS);
+    run.forEach((t, i) => assert.ok(i + 1 === t.floor || i === t.floor));
+    assert.equal(createGame({ seed, alt }).room.theme, run[0].id);
+    first.add(run[0].id);
   }
-  assert.equal(seen.size, THEMES.length);
+  assert.deepEqual([...first].sort(), ['kids', 'living']);
+  for (const t of THEMES) assert.equal(themeFor(t.floor, altOf(t)).id, t.id);
+  // ganzer Lauf: alle Endgegner, erst nach dem achten ist Schluss
+  const run = createGame({ seed: 9, alt: 5 }), bosses = [];
+  for (let k = 0; k < 60 && run.status === 'playing'; k++) {
+    if (run.room.type === 'boss') bosses.push(run.enemies[0].kind);
+    run.enemies = []; run.room.cleared = true; run.room.left = 0; run.room.tiles = run.room.tiles.map(t => (t === T.DOOR ? T.DOOR_OPEN : t));
+    const p = run.players[0], d = doorPos(run.room.tiles); p.x = d.x; p.y = d.y; if (d.x < W - TILE * 2) p.y = 0; else p.x = W;
+    step(run, []);
+  }
+  assert.equal(run.status, 'won');
+  assert.equal(new Set(bosses).size, FLOORS);
   const garage = THEMES.find(t => t.id === 'garage'), s = special('boss', 7, { floor: garage.floor, alt: altOf(garage) });
   const e = s.enemies[0], p = s.players[0];
   assert.equal(e.kind, 'magnet');
@@ -356,7 +364,7 @@ const lone = (type, kind) => {                            // Raum dieses Typs, n
 test('Neue Spezialräume: Besetzung stimmt, Bots stürzen nicht ab', () => {
   const want = { nest: 'nest', haunt: 'spook', bubble: 'bubble', pepper: 'shaker', laundry: 'pile', piggy: 'piggy' };
   for (const [type, kind] of Object.entries(want)) for (let seed = 1; seed <= 12; seed++) {
-    const s = special(type, seed, { chars: ['polster', 'flitzi'], floor: 1 + seed % 4 });
+    const s = special(type, seed, { chars: ['polster', 'flitzi'], floor: 1 + seed % 8 });
     assert.ok(s.enemies.some(e => e.kind === kind), type + ' ohne ' + kind);
     assert.equal(s.room.cleared, false);
     for (let i = 0; i < 900 && s.status === 'playing' && s.room.type === type; i++) step(s, s.players.map(p => botInput(s, p)));

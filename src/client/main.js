@@ -75,7 +75,8 @@ const seedNow = () => (params.has('seed') ? Number(params.get('seed')) : (Date.n
 // ?theme=garage legt Thema und Ebene fest; sonst wählt der Seed je Ebene eines der beiden Themen
 const forcedTheme = THEMES.find(t => t.id === params.get('theme'));
 const startFloor = () => (forcedTheme ? forcedTheme.floor : Number(params.get('floor')) || 1);
-const themesFor = seed => (forcedTheme ? (altFor(seed) & ~(1 << (forcedTheme.floor - 1))) | altOf(forcedTheme) : altFor(seed));
+const altBit = th => 1 << ((th.floor - 1) / 2);
+const themesFor = seed => (forcedTheme ? (altFor(seed) & ~altBit(forcedTheme)) | altOf(forcedTheme) : altFor(seed));
 const newGame = chars => { const seed = seedNow(); return createGame({ seed, chars, floor: startFloor(), alt: themesFor(seed) }); };
 
 function cycleChar(dev, dir) {

@@ -82,24 +82,28 @@ export const GEAR = {
   bench:    { name: 'Werkbank', does: 'Waffe ölen', desc: 'Du schießt 10 Sekunden lang doppelt so schnell', time: 30, cd: 1800, boost: 600 },
 };
 
-// Ein Lauf hat FLOORS Ebenen. Für jede Ebene gibt es zwei Themen (floor: Ebene, alt: 0 oder 1), je Lauf kommt eines davon dran.
-// Jedes Thema hat eigene Möbel, eigene Gegner und einen eigenen Boss. Nach dem letzten Boss ist das Spiel gewonnen.
-export const FLOORS = 4;
+// Ein Lauf hat FLOORS Ebenen und zeigt jedes Thema genau einmal. Je zwei Themen bilden eine Stufe (gleiches floor: die erste
+// ihrer beiden Ebenen). alt: 0 oder 1, welches der beiden zuerst kommt, entscheidet der Lauf.
+export const FLOORS = 8;
+// Schwierigkeit: stage zählt die Stufen (1 bis 4), rise wächst je Ebene um eine halbe Stufe (0 bis 3,5)
+export const stageOf = floor => Math.ceil(floor / 2);
+export const rise = floor => (floor - 1) / 2;
+export const toughness = floor => 1 + 0.35 * rise(floor);   // Leben der Gegner, Schaden der Möbel
 // wall: Möbel an der Rückwand (die ersten beiden stehen immer da), free: mitten im Raum, bossSet: feste Plätze beim Endgegner [Möbel, Spalte, Zeile]
 export const THEMES = [
   { id: 'living', name: 'Wohnzimmer', floor: 1, alt: 0, boss: 'boss',
     pool: [['crawler', 'crawler', 'buzzer'], ['spitter', 'spitter'], ['charger', 'charger']],
     wall: ['tv', 'shelf', 'hearth', 'clock', 'plant', 'shelf'], free: ['sofa', 'sofa', 'table', 'loveseat', 'armchair', 'plant', 'armchair'],
     bossSet: [['loveseat', 7, 5], ['loveseat', 21, 5], ['table', 7, 11], ['table', 21, 11]] },
-  { id: 'kitchen', name: 'Küche', floor: 2, alt: 0, boss: 'toaster',
+  { id: 'kitchen', name: 'Küche', floor: 3, alt: 0, boss: 'toaster',
     pool: [['crumb', 'crumb', 'splitter', 'buzzer'], ['popper', 'popper', 'splitter'], ['charger', 'popper']],
     wall: ['stove', 'sink', 'fridge', 'counter', 'counter'], free: ['dining', 'island', 'pot', 'dining', 'bin', 'island'],
     bossSet: [['fridge', 5, 4], ['fridge', 24, 4], ['pot', 5, 12], ['bin', 24, 12], ['stove', 14, 8]] },
-  { id: 'bath', name: 'Badezimmer', floor: 3, alt: 0, boss: 'duck',
+  { id: 'bath', name: 'Badezimmer', floor: 5, alt: 0, boss: 'duck',
     pool: [['buzzer', 'crumb', 'crawler'], ['popper', 'spitter'], ['charger', 'splitter']],
     wall: ['toilet', 'tub', 'shower', 'basin', 'basin'], free: ['tub', 'toilet', 'rack', 'hamper', 'washtub', 'basin', 'rack'],
     bossSet: [['basin', 6, 8], ['basin', 23, 8], ['toilet', 10, 4], ['toilet', 19, 4], ['washtub', 10, 12], ['hamper', 19, 12]] },
-  { id: 'cellar', name: 'Keller', floor: 4, alt: 0, boss: 'washer',
+  { id: 'cellar', name: 'Keller', floor: 7, alt: 0, boss: 'washer',
     pool: [['crawler', 'buzzer', 'crumb'], ['spitter', 'popper', 'splitter'], ['charger', 'charger']],
     wall: ['boiler', 'jars', 'bench', 'wine', 'wine'], free: ['barrel', 'bike', 'coal', 'tires', 'barrel', 'bench', 'tires'],
     bossSet: [['barrel', 6, 4], ['tires', 23, 4], ['tires', 6, 12], ['barrel', 23, 12]] },
@@ -107,25 +111,26 @@ export const THEMES = [
     pool: [['crawler', 'crumb', 'buzzer'], ['sock', 'popper', 'spitter'], ['charger', 'popper']],
     wall: ['bunk', 'toybox', 'shelf', 'plant', 'shelf'], free: ['blocks', 'rocker', 'drum', 'table', 'armchair', 'blocks', 'rocker'],
     bossSet: [['blocks', 7, 5], ['blocks', 22, 5], ['drum', 7, 11], ['toybox', 21, 11]] },
-  { id: 'garden', name: 'Garten', floor: 2, alt: 1, boss: 'gnome',
+  { id: 'garden', name: 'Garten', floor: 3, alt: 1, boss: 'gnome',
     pool: [['crawler', 'buzzer', 'buzzer'], ['bubble', 'spitter', 'popper', 'splitter'], ['charger', 'spitter']],
     wall: ['grill', 'sprinkler', 'plant', 'barrow', 'plant'], free: ['pond', 'lounger', 'gnomefig', 'parasol', 'plant', 'lounger', 'gnomefig'],
     bossSet: [['sprinkler', 6, 4], ['sprinkler', 23, 4], ['parasol', 6, 12], ['parasol', 23, 12], ['grill', 14, 8]] },
-  { id: 'attic', name: 'Dachboden', floor: 3, alt: 1, boss: 'ghost',
+  { id: 'attic', name: 'Dachboden', floor: 5, alt: 1, boss: 'ghost',
     pool: [['buzzer', 'crumb', 'crawler'], ['spook', 'spitter', 'popper'], ['charger', 'splitter']],
     wall: ['trunk', 'gramophone', 'wardrobe', 'clock', 'shelf'], free: ['box', 'mannequin', 'fan', 'armchair', 'box', 'table', 'mannequin'],
     bossSet: [['fan', 6, 8], ['fan', 23, 8], ['box', 10, 4], ['box', 19, 4], ['mannequin', 10, 12], ['mannequin', 19, 12]] },
-  { id: 'garage', name: 'Garage', floor: 4, alt: 1, boss: 'magnet',
+  { id: 'garage', name: 'Garage', floor: 7, alt: 1, boss: 'magnet',
     pool: [['crawler', 'buzzer', 'crumb'], ['spitter', 'popper', 'splitter'], ['charger', 'charger']],
     wall: ['bench', 'compressor', 'toolcart', 'jars', 'tires'], free: ['car', 'canister', 'tires', 'bike', 'canister', 'barrel', 'toolcart'],
     bossSet: [['canister', 6, 4], ['tires', 23, 4], ['tires', 6, 12], ['canister', 23, 12]] },
 ];
 // alt: je Ebene ein Bit (Bit 0 = Ebene 1), 1 = das zweite Thema dieser Ebene
 export const themeFor = (floor, alt = 0) => {
-  const f = (floor - 1) % FLOORS + 1, a = (alt >> (f - 1)) & 1;
-  return THEMES.find(t => t.floor === f && t.alt === a);
+  const f = (floor - 1) % FLOORS, pair = f >> 1, a = ((alt >> pair) & 1) ^ (f & 1);   // zweite Ebene der Stufe: das andere Thema
+  return THEMES.find(t => t.floor === pair * 2 + 1 && t.alt === a);
 };
-export const altOf = theme => theme.alt << (theme.floor - 1);
+// alt, mit dem dieses Thema in seiner Ebene `floor` erscheint
+export const altOf = theme => theme.alt << ((theme.floor - 1) / 2);
 // Magnet-Magnus zieht beim Aufladen alle Spieler heran (Einheiten je Tick, zum Vergleich: Lauftempo 1,7)
 export const MAGNET = { pull: 0.85, rage: 1.1 };
 

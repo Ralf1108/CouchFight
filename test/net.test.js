@@ -142,7 +142,7 @@ test('Datenmenge bleibt klein', () => {
 });
 
 test('Küche mit vier Spielern läuft, ein Spieler darf gehen', () => {
-  const { state, reps } = session({ seed: 4, chars: ['polster', 'flitzi', 'brummer', 'kraemer'], floor: 2, ticks: 1500, onTick(t, s) { if (t === 300) removePlayer(s, 2); } });
+  const { state, reps } = session({ seed: 4, chars: ['polster', 'flitzi', 'brummer', 'kraemer'], floor: 3, ticks: 1500, onTick(t, s) { if (t === 300) removePlayer(s, 2); } });
   assert.equal(state.players[2].gone, true);
   assert.equal(reps[1].state.players[2].gone, true);
   assert.equal(reps[1].state.room.theme, 'kitchen');

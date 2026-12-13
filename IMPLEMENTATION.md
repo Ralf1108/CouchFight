@@ -270,9 +270,11 @@ Im Netzspiel nennt `ui.localPid` die eigene Figur für Kamera, Dunkelheit und Hi
 
 ### Themen
 
-- `THEMES` (`data.js`) hat acht Einträge, je Ebene zwei (`floor`, `alt`). `themeFor(floor, alt)` wählt daraus;
-  `state.alt` ist eine Bitmaske mit einem Bit je Ebene. `createGame({ alt })` nimmt ohne Angabe 0, also die ersten vier
-  Themen; so bleiben Tests und Lexikon-Szenen fest. Das Spiel selbst übergibt `altFor(seed)` (`level.js`), `main.js` → `newGame()`.
+- `THEMES` (`data.js`) hat acht Einträge, ein Lauf (`FLOORS` = 8) zeigt jeden einmal. Je zwei bilden eine Stufe: `floor` ist die erste
+  ihrer beiden Ebenen (1, 3, 5, 7), `alt` (0/1) unterscheidet sie. `themeFor(floor, alt)` wählt; `state.alt` ist eine Bitmaske mit einem
+  Bit je Stufe und tauscht die Reihenfolge. `createGame({ alt })` nimmt ohne Angabe 0; so bleiben Tests und Lexikon-Szenen fest.
+  Das Spiel übergibt `altFor(seed)` (`level.js`), `main.js` → `newGame()`. Die Schwierigkeit hängt an `rise`, `stageOf` und `toughness`.
+- 15 Spezialräume reichen genau für acht Ebenen ohne Wiederholung (8 feste, 7 mögliche zweite): nicht weniger anbieten.
 - Die Themenwahl verbraucht keinen Zufall aus `state.rng`: Gleicher Seed mit gleichem Thema ergibt dieselben Räume wie vorher.
 - Neues Thema: Eintrag in `THEMES`, Möbel in `FURNITURE` und `DRAW` (`furniture.js`), Farben in `THEME_GFX`, Boden und Wand
   in `floor()` / `wall()`, Wandschmuck in `DECOR`, Kisten in `CRATES`, Text in `THEME_TEXT` (`lexikon.js`).

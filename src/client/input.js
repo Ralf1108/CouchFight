@@ -152,6 +152,8 @@ const root = document.documentElement;
 const request = root.requestFullscreen || root.webkitRequestFullscreen;
 const exit = document.exitFullscreen || document.webkitExitFullscreen;
 const active = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+// Vollbild über die Taste F11 kennt das Dokument nicht, nur die Medienabfrage.
+const f11 = matchMedia('(display-mode: fullscreen)');
 
 // Platz, den die Anzeige oben rechts für den Knopf frei lässt. Ohne Vollbild (iPhone) sitzt dort der Musik-Knopf.
 export const FS_PAD = 40;
@@ -182,5 +184,5 @@ export function initFullscreen(btn, ready) {
   document.addEventListener('webkitfullscreenchange', update);
   update();
   btn.hidden = false;
-  return () => !active();
+  return () => !active() && !f11.matches;
 }

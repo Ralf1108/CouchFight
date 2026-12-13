@@ -171,11 +171,11 @@ test('Wucherzins verdoppelt Preise, Wadenkrampf sperrt den Sprint', () => {
   assert.equal(p.dashT, 0);
 });
 
-test('Ebene 2 ist die Küche mit eigenem Boss; Bot-Läufe dort stürzen nicht ab', () => {
+test('Ebene 3 ist die Küche mit eigenem Boss; Bot-Läufe dort stürzen nicht ab', () => {
   assert.equal(THEMES[1].boss, 'toaster');
   let bossSeen = false;
   for (let seed = 1; seed <= 12; seed++) {
-    const s = createGame({ seed, floor: 2, chars: ['brummer', 'flitzi'] });
+    const s = createGame({ seed, floor: 3, chars: ['brummer', 'flitzi'] });
     assert.equal(s.room.theme, 'kitchen');
     for (let i = 0; i < 60 * 150 && s.status === 'playing'; i++) {
       step(s, s.players.map(p => botInput(s, p)));

@@ -1,6 +1,6 @@
 // Prozedurale Raum-Erzeugung. Liefert nur Beschreibungen (Kacheln + Spawn-Listen),
 // die game.js dann in den Spielzustand einbaut.
-import { TILE, COLS, ROWS, W, H, T, WEAPONS, UPGRADES, SHOP_PRICES, ENEMIES, MAZE, SWARM, TREASURE, ROOMS_PER_FLOOR, SPECIALS, SECOND_SPECIAL, FLOORS, FURNITURE, themeFor } from './data.js';
+import { TILE, COLS, ROWS, W, H, T, WEAPONS, UPGRADES, SHOP_PRICES, ENEMIES, MAZE, SWARM, TREASURE, ROOMS_PER_FLOOR, SPECIALS, SECOND_SPECIAL, FLOORS, stageOf, FURNITURE, themeFor } from './data.js';
 import { teamStats } from './stats.js';
 import { rand, randInt, pick } from './rng.js';
 
@@ -11,7 +11,7 @@ const SPAWN_C = 15, SPAWN_R = ROWS - 3;
 const idx = (c, r) => r * COLS + c;
 
 // Welche Themen ein Lauf zeigt: je Ebene ein Bit, nur vom Seed abhängig.
-export const altFor = seed => randInt({ rng: (seed ^ 0x2545F491) | 0 }, 0, (1 << FLOORS) - 1);
+export const altFor = seed => randInt({ rng: (seed ^ 0x2545F491) | 0 }, 0, (1 << FLOORS / 2) - 1);
 
 // Raumfolge einer Ebene. Hängt nur von Seed und Ebene ab, damit die Boss-Tür schon die nächste Ebene kennt.
 export function planFloor(seed, floor) {
@@ -202,7 +202,7 @@ function generateLava(s, room) {
   room.spawn = { x: (cx(0) + 1.5) * TILE, y: (cy(sr) + 1.5) * TILE };
   const isles = [];
   for (let c = 1; c < nc; c++) for (let r = 0; r < nr; r++) isles.push({ x: (cx(c) + 1.5) * TILE, y: (cy(r) + 1.5) * TILE });
-  for (let k = 3 + s.floor - 1 + teamStats(s).extraEnemies; k > 0 && isles.length > 4; k--)
+  for (let k = 2 + stageOf(s.floor) + teamStats(s).extraEnemies; k > 0 && isles.length > 4; k--)
     room.enemies.push({ kind: pick(s, runPool(s)), ...takeSpot(s, isles) });
   for (let k = 0; k < 4; k++) {
     const p = takeSpot(s, isles);
@@ -223,7 +223,7 @@ function generateMaze(s, room) {
   const spots = [], ends = [];
   best.tiles.forEach((t, i) => { if (t === T.FLOOR && best.dist[i] >= 9) spots.push(tileCenter(i)); });
   const pool = runPool(s);
-  for (let k = MAZE.startEnemies + s.floor - 1 + teamStats(s).extraEnemies; k > 0 && spots.length; k--)
+  for (let k = MAZE.startEnemies + stageOf(s.floor) - 1 + teamStats(s).extraEnemies; k > 0 && spots.length; k--)
     room.enemies.push({ kind: pick(s, pool), ...takeSpot(s, spots) });
   // Sackgassen: Zellen mit nur einem Zugang. In drei davon liegen Münzen.
   MZ_C.forEach((c, ci) => MZ_R.forEach((r, ri) => {
@@ -325,12 +325,12 @@ export function generateRoom(s) {
 
   // Spezialräume mit eigenen Gegnern: feste Besetzung, dazu ein paar leichte aus dem Thema
   const cast = {
-    nest:    [['nest', s.floor > 2 ? 4 : 3], [null, 2]],
-    haunt:   [['spook', 5 + s.floor]],
-    bubble:  [['bubble', 8 + s.floor * 2]],
-    pepper:  [['shaker', s.floor > 2 ? 4 : 3], [null, 3]],
-    laundry: [['pile', s.floor > 2 ? 3 : 2], ['sock', 3 + s.floor]],
-    piggy:   [[null, 3 + s.floor]],
+    nest:    [['nest', s.floor > 4 ? 4 : 3], [null, 2]],
+    haunt:   [['spook', 5 + stageOf(s.floor)]],
+    bubble:  [['bubble', 9 + s.floor]],
+    pepper:  [['shaker', s.floor > 4 ? 4 : 3], [null, 3]],
+    laundry: [['pile', s.floor > 4 ? 3 : 2], ['sock', 3 + stageOf(s.floor)]],
+    piggy:   [[null, 3 + stageOf(s.floor)]],
   }[type];
   if (cast) {
     const extra = teamStats(s).extraEnemies;
@@ -348,11 +348,11 @@ export function generateRoom(s) {
   const nth = roomNumber(s.plan, s.roomIndex), depth = [0, 1, 3][nth - 1] ?? 3;
   const first = s.floor === 1 ? s.plan.slice(0, s.roomIndex).filter(t => t === 'combat').length : -1;   // wievielter Kampfraum des Laufs
   // Gegnerauswahl des Themas: leichte sofort, die mittleren ab Raum 2, die schweren in Raum 3
-  const stage = depth + (s.floor > 2 ? 9 : 0);
+  const stage = depth + (s.floor > 4 ? 9 : 0);
   const pool = [...theme.pool[0]];
   if (stage >= 1) pool.push(...theme.pool[1]);
   if (stage >= 3) pool.push(...theme.pool[2]);
-  const count = 5 + depth + (s.floor - 1) * 2 + teamStats(s).extraEnemies;
+  const count = 5 + depth + s.floor - 1 + teamStats(s).extraEnemies;
   for (let i = 0; i < count && spots.length; i++) {
     const p = takeSpot(s, spots);
     room.enemies.push({ kind: pick(s, pool), x: p.x, y: p.y });

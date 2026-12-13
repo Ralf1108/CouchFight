@@ -19,8 +19,8 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
   Schlüssel, Kleber, Bratpfanne …
 - **21 Artefakte**, 14 Verbesserungen, Truhen mit Glück oder Pech
 - **15 Gegnerarten**, vom Stachelkaktus über das Staubgespenst bis zum fliehenden Sparschwein
-- **4 Ebenen, 8 Themen, 8 Endgegner:** Jede Ebene zeigt eines von zwei Themen, also Wohnzimmer oder Kinderzimmer,
-  Küche oder Garten, Badezimmer oder Dachboden, Keller oder Garage. Jedes hat eigene Möbel und einen eigenen Endgegner,
+- **8 Ebenen, 8 Endgegner:** Ein Lauf führt durch Wohnzimmer, Kinderzimmer, Küche, Garten, Badezimmer, Dachboden, Keller und
+  Garage; benachbarte Ebenen tauschen von Lauf zu Lauf die Reihenfolge. Jede hat eigene Möbel und einen eigenen Endgegner,
   vom Wollmaus-König bis zu Magnet-Magnus – am Ende wartet der Siegbildschirm mit Statistik
 - **15 Spezialräume**: dunkles Labyrinth, Der Boden ist Lava, Rutschpartie, Mottenalarm, Schatzkammer, Fließband,
   Kissenschlacht, Wackelkontakt, Doppelgänger, Mottennester, Geisterstunde, Schaumparty, Pfefferregen, Waschtag und Schweinejagd
@@ -42,7 +42,7 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 
 ![Alle zwölf Figuren](docs/screenshots/figuren.png)
 
-### Acht Themen
+### Acht Ebenen
 
 | Kinderzimmer | Dachboden |
 |---|---|
@@ -81,7 +81,7 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 5. Nach drei Räumen kommt der Endgegner. Irgendwo dazwischen wartet der Trödler: Artefakte verkaufen, Waffen
    und Herzen kaufen.
 6. Türschilder: Schwerter = normaler Raum, Stern = Spezialraum, Münze = Händler, Totenkopf = Endgegner.
-7. Nach dem Endgegner kommt die nächste Ebene mit neuem Thema. Nach vier Ebenen hast du gewonnen.
+7. Nach dem Endgegner kommt die nächste Ebene mit neuem Thema. Nach allen acht Ebenen hast du gewonnen.
 
 ### Steuerung
 
