@@ -34,20 +34,33 @@ export const MAZE = {
   minPath: 45,                                           // kürzester Weg zum Ausgang in Kacheln
 };
 
+// Möbel: Grundfläche in Kacheln [breit, tief]. Alle sind feste Hindernisse (T.ROCK), das Aussehen steht in client/furniture.js.
+export const FURNITURE = {
+  tv: [3, 1], shelf: [2, 1], hearth: [2, 1], clock: [1, 1], plant: [1, 1], sofa: [3, 1], loveseat: [2, 1], armchair: [1, 1], table: [2, 1],
+  stove: [2, 1], fridge: [1, 1], sink: [2, 1], counter: [2, 1], dining: [3, 2], island: [2, 1], pot: [1, 1], bin: [1, 1],
+  toilet: [1, 1], tub: [3, 1], shower: [2, 1], basin: [1, 1], hamper: [1, 1], washtub: [1, 1], rack: [2, 1],
+  boiler: [2, 1], jars: [2, 1], wine: [2, 1], bench: [3, 1], barrel: [1, 1], tires: [1, 1], coal: [2, 1], bike: [2, 1],
+};
+
 // Jede Ebene hat ein Thema mit eigenen Gegnern und eigenem Boss. Nach dem letzten Boss ist das Spiel gewonnen.
+// wall: Möbel an der Rückwand (die ersten beiden stehen immer da), free: mitten im Raum, bossSet: feste Plätze beim Endgegner [Möbel, Spalte, Zeile]
 export const THEMES = [
   { id: 'living', name: 'Wohnzimmer', boss: 'boss',
     pool: [['crawler', 'crawler', 'buzzer'], ['spitter', 'spitter'], ['charger', 'charger']],
-    bossRocks: [[7, 5], [8, 5], [21, 5], [22, 5], [7, 11], [8, 11], [21, 11], [22, 11]] },
+    wall: ['tv', 'shelf', 'hearth', 'clock', 'plant', 'shelf'], free: ['sofa', 'sofa', 'table', 'loveseat', 'armchair', 'plant', 'armchair'],
+    bossSet: [['loveseat', 7, 5], ['loveseat', 21, 5], ['table', 7, 11], ['table', 21, 11]] },
   { id: 'kitchen', name: 'Küche', boss: 'toaster',
     pool: [['crumb', 'crumb', 'splitter', 'buzzer'], ['popper', 'popper', 'splitter'], ['charger', 'popper']],
-    bossRocks: [[5, 4], [24, 4], [5, 12], [24, 12], [14, 8], [15, 8]] },
+    wall: ['stove', 'sink', 'fridge', 'counter', 'counter'], free: ['dining', 'island', 'pot', 'dining', 'bin', 'island'],
+    bossSet: [['fridge', 5, 4], ['fridge', 24, 4], ['pot', 5, 12], ['bin', 24, 12], ['stove', 14, 8]] },
   { id: 'bath', name: 'Badezimmer', boss: 'duck',
     pool: [['buzzer', 'crumb', 'crawler'], ['popper', 'spitter'], ['charger', 'splitter']],
-    bossRocks: [[6, 8], [23, 8], [10, 4], [19, 4], [10, 12], [19, 12]] },
+    wall: ['toilet', 'tub', 'shower', 'basin', 'basin'], free: ['tub', 'toilet', 'rack', 'hamper', 'washtub', 'basin', 'rack'],
+    bossSet: [['basin', 6, 8], ['basin', 23, 8], ['toilet', 10, 4], ['toilet', 19, 4], ['washtub', 10, 12], ['hamper', 19, 12]] },
   { id: 'cellar', name: 'Keller', boss: 'washer',
     pool: [['crawler', 'buzzer', 'crumb'], ['spitter', 'popper', 'splitter'], ['charger', 'charger']],
-    bossRocks: [[6, 4], [23, 4], [6, 12], [23, 12]] },
+    wall: ['boiler', 'jars', 'bench', 'wine', 'wine'], free: ['barrel', 'bike', 'coal', 'tires', 'barrel', 'bench', 'tires'],
+    bossSet: [['barrel', 6, 4], ['tires', 23, 4], ['tires', 6, 12], ['barrel', 23, 12]] },
 ];
 export const themeFor = floor => THEMES[(floor - 1) % THEMES.length];
 

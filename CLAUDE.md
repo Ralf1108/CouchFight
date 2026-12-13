@@ -68,10 +68,10 @@ msedge --headless=new --window-size=1280,720 --virtual-time-budget=3000 \
 - Headless-Edge hat eine Mindestfensterbreite von etwa 500 px. Für Handygrößen `shots/frame.html` benutzen
   (lädt das Spiel in einem iframe fester Größe: `?w=390&h=844&u=<url-kodierte Parameter>`).
 - `shots/` ist Arbeitsordner und nicht im Repo. Die Bilder fürs README liegen in `docs/screenshots/`:
-  `auswahl` (`?lobby=4`, 1280×560), `lexikon` (`?lexikon=waffen&ff=100`), `wohnzimmer` (`?demo=1&seed=66&ff=1257`),
+  `auswahl` (`?lobby=4`, 1280×560), `lexikon` (`?lexikon=waffen&ff=100`), `wohnzimmer` (`?demo=1&seed=4&ff=150`), `kueche` (`?demo=1&seed=9&floor=2&ff=150`),
   `laden` (`?demo=1&seed=1&char=kraemer&shop=1`), `bad-boss` (`?demo=1&seed=1&floor=3&char=brummer&boss=1&ff=168`),
   `labyrinth` (`?demo=1&seed=10&maze=1&ff=330`), `lava` (`?demo=1&seed=8&lava=1&ff=200`),
-  `sieg` (Testseite `shots/end.html`: vier Bots spielen einen Lauf bis zum Sieg, der Seed dafür ändert sich mit der Spiellogik; einfacher geht es mit `?demo=1&ff=2000&win=1`).
+  `sieg` (Testseite `shots/end.html`: vier Bots spielen einen Lauf bis zum Sieg, zuletzt `?seed=51&t=60000`, der Seed dafür ändert sich mit der Spiellogik; einfacher geht es mit `?demo=1&ff=2000&win=1`).
   Ändert sich die Spiellogik, verschieben sich diese Zeitpunkte.
 
 ### Mehrspieler prüfen

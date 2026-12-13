@@ -4,6 +4,7 @@ import { TILE, COLS, ROWS, W, H, T, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, ROOMS
 import { playerStats, findInteractable, sellValue, priceFor } from '../sim/game.js';
 import { weaponStats } from '../sim/stats.js';
 import { doorPos, beltDir } from '../sim/level.js';
+import { THEME_GFX, createFurniture } from './furniture.js';
 
 const PCOL = ['#ff8a5b', '#5bc0ff', '#9be564', '#f7d154'];
 const ROOM_NAME = { combat: 'Kampfraum', shop: 'Trödelladen', boss: 'Endgegner', maze: 'Labyrinth', lava: 'Der Boden ist Lava', ice: 'Rutschpartie', swarm: 'Mottenalarm',
@@ -28,13 +29,7 @@ const roomLabel = r => (r.type === 'shop' ? 'Laden' : r.type === 'boss' ? 'Endge
 const MSG = { nokey: 'Dir fehlt ein Schlüssel', noart: 'Du hast keine Artefakte zum Verkaufen', hpfull: 'Deine Herzen sind voll', poor: 'Zu wenig Münzen',
   youhost: 'Der Host ist gegangen. Du bist jetzt der Host!', newhost: 'Der Host ist gegangen. Ein Mitspieler übernimmt.' };
 const CHEST_MSG = { weapon: 'Truhe: eine Waffe!', coins: 'Truhe: Münzregen!', upgrade: 'Truhe: eine Verbesserung!', swarm: 'Truhe: Pech – Knallmotten!' };
-// Farben je Thema
-const THEME_GFX = {
-  living:  { floorA: '#6e4c3b', floorB: '#674636', wall: '#2f3a57', wallMid: '#3c4a6e', wallHi: '#4b5b85' },
-  kitchen: { floorA: '#46555f', floorB: '#3b4851', wall: '#3f6660', wallMid: '#5f948c', wallHi: '#a9d6cd' },
-  bath:    { floorA: '#5d8ea3', floorB: '#507f94', wall: '#7c5a78', wallMid: '#a67d9f', wallHi: '#dcbcd4' },
-  cellar:  { floorA: '#4a4a4f', floorB: '#434348', wall: '#4d2f29', wallMid: '#7a4a3c', wallHi: '#9c6653' },
-};
+const NO_RUG = ['maze', 'lava', 'ice', 'belt', 'shop'];    // hier liegt kein Teppich
 const DIE_COLOR = { buzzer: '#f7d154', splitter: '#e8d9b5', crumb: '#e8d9b5', popper: '#fff3b0', toaster: '#b9c4cf', duck: '#ffd93b', washer: '#e6ebf0', double: '#7d6a96' };
 const themeName = id => (THEMES.find(t => t.id === id) || THEMES[0]).name;
 const FONT = 'system-ui, "Segoe UI", Roboto, sans-serif';
@@ -44,6 +39,7 @@ const HUD_TOP = 52; // Platz für die Anzeige über dem Raum im Hochformat (CSS-
 export function createRenderer(canvas, { offscreen = false } = {}) {
   const ctx = canvas.getContext('2d');
   const mask = document.createElement('canvas'), mctx = mask.getContext('2d');
+  const deco = createFurniture(ctx);
   const view = { scale: 1, camX: 0, camY: 0, w: 0, h: 0, dpr: 1, portrait: false };
   let particles = [], toasts = [], shake = 0;
   const t0 = performance.now();
@@ -184,52 +180,6 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
   }
 
   // ------------------------------------------------------------ Welt
-  function drawObstacle(theme, v, x, y) {
-    if (theme === 'kitchen' && v === T.ROCK) {              // Kochtopf
-      shadow(x + 8, y + 14, 8);
-      ctx.fillStyle = '#5d6873'; ctx.fillRect(x - 0.5, y + 6, 17, 2.5);            // Griffe
-      ctx.fillStyle = '#7f8b98'; rr(x + 1.5, y + 4, 13, 11, 2.5); ctx.fill();
-      ctx.fillStyle = '#c3ccd6'; ctx.beginPath(); ctx.ellipse(x + 8, y + 4.5, 6.5, 2.6, 0, 0, 6.2832); ctx.fill();
-      ctx.fillStyle = '#2a3038'; circle(x + 8, y + 4, 1.4); ctx.fill();
-      ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(x + 3, y + 8, 1.5, 5);
-    } else if (theme === 'kitchen') {                       // Mehlsack
-      shadow(x + 8, y + 14, 7);
-      ctx.fillStyle = '#cfc5ae'; rr(x + 2.5, y + 4, 11, 11.5, 4); ctx.fill();
-      ctx.fillStyle = '#efe8d8'; rr(x + 2.5, y + 3, 11, 10.5, 4); ctx.fill();
-      ctx.fillStyle = '#a5946f'; ctx.fillRect(x + 5, y + 3.5, 6, 1.5);
-      ctx.fillStyle = '#b9ab8a'; ctx.fillRect(x + 5.5, y + 7.5, 5, 1); ctx.fillRect(x + 5.5, y + 9.5, 5, 1);
-    } else if (theme === 'bath' && v === T.ROCK) {          // Waschzuber mit Schaum
-      shadow(x + 8, y + 14, 8);
-      ctx.fillStyle = '#c9d3dc'; rr(x + 1, y + 4, 14, 11, 5); ctx.fill();
-      ctx.fillStyle = '#f2f6fa'; rr(x + 1, y + 2, 14, 10, 5); ctx.fill();
-      ctx.fillStyle = '#8fd3ea'; ctx.beginPath(); ctx.ellipse(x + 8, y + 6.5, 5.4, 3.2, 0, 0, 6.2832); ctx.fill();
-      ctx.fillStyle = '#ffffff'; circle(x + 6, y + 5.8, 1.7); ctx.fill(); circle(x + 9, y + 6.8, 1.3); ctx.fill();
-    } else if (theme === 'bath') {                          // Stapel Handtücher
-      shadow(x + 8, y + 14, 7);
-      ['#e58fa8', '#f5e6c8', '#79c2b5'].forEach((col, i) => { ctx.fillStyle = col; rr(x + 2.5, y + 10.5 - i * 3.6, 11, 4, 1.8); ctx.fill(); });
-    } else if (theme === 'cellar' && v === T.ROCK) {        // Fass
-      shadow(x + 8, y + 14, 8);
-      ctx.fillStyle = '#3f5f57'; rr(x + 2, y + 3, 12, 12, 3); ctx.fill();
-      ctx.fillStyle = '#2c443e'; ctx.fillRect(x + 2, y + 7, 12, 1.4); ctx.fillRect(x + 2, y + 11, 12, 1.4);
-      ctx.fillStyle = '#5f8a7f'; ctx.beginPath(); ctx.ellipse(x + 8, y + 3.6, 6, 2.6, 0, 0, 6.2832); ctx.fill();
-    } else if (theme === 'cellar') {                        // Holzkiste
-      shadow(x + 8, y + 14, 7);
-      ctx.fillStyle = '#7d5a34'; ctx.fillRect(x + 2, y + 3, 12, 12);
-      ctx.strokeStyle = '#b98a55'; ctx.lineWidth = 1.5; ctx.strokeRect(x + 2.8, y + 3.8, 10.4, 10.4);
-      ctx.beginPath(); ctx.moveTo(x + 3, y + 4); ctx.lineTo(x + 13, y + 14); ctx.stroke();
-    } else if (v === T.ROCK) {                              // Hocker
-      shadow(x + 8, y + 14, 8);
-      ctx.fillStyle = '#7d2f48'; rr(x + 1, y + 3, 14, 12, 4); ctx.fill();
-      ctx.fillStyle = '#b5536c'; rr(x + 1, y + 1, 14, 11, 4); ctx.fill();
-      ctx.fillStyle = '#d17a90'; circle(x + 8, y + 6, 1.6); ctx.fill();
-    } else {                                                // Karton
-      shadow(x + 8, y + 14, 7);
-      ctx.fillStyle = '#a07c48'; ctx.fillRect(x + 2, y + 3, 12, 12);
-      ctx.fillStyle = '#c9a26b'; ctx.fillRect(x + 2, y + 2, 12, 10);
-      ctx.fillStyle = '#e8d3a3'; ctx.fillRect(x + 7, y + 2, 2, 10);
-    }
-  }
-
   function drawLava(x, y, c, r, tick) {
     const a = Math.sin(tick / 38 + c * 0.9 + r * 1.7), b = Math.sin(tick / 27 + c * 2.1 - r);
     ctx.fillStyle = `rgb(${196 + a * 22},${58 + a * 20},22)`; ctx.fillRect(x, y, TILE + 0.5, TILE + 0.5);
@@ -272,24 +222,18 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     const t = state.room.tiles, theme = state.room.theme, g = THEME_GFX[theme] || THEME_GFX.living;
     for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
       const x = c * TILE, y = r * TILE, v = t[r * COLS + c];
-      if (v !== T.WALL) {                                   // Boden: Parkett bzw. Fliesen
-        ctx.fillStyle = (c + r) % 2 ? g.floorA : g.floorB; ctx.fillRect(x, y, TILE + 0.5, TILE + 0.5);
-        ctx.fillStyle = 'rgba(0,0,0,.10)'; ctx.fillRect(x, y + TILE - 1, TILE, 1);
-        if (theme === 'kitchen' || theme === 'bath') ctx.fillRect(x + TILE - 1, y, 1, TILE);
+      if (v !== T.WALL) {                                   // Boden: Dielen, Fliesen, Beton
+        deco.floor(theme, x, y, c, r, g);
         if (state.room.type === 'ice') {                    // nasser, spiegelnder Boden
           ctx.fillStyle = (c + r) % 2 ? '#7fb4d0' : '#75a9c6'; ctx.fillRect(x, y, TILE + 0.5, TILE + 0.5);
           if ((c * 7 + r * 5) % 11 === 0) { ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.moveTo(x + 3, y + 12); ctx.lineTo(x + 10, y + 3); ctx.lineTo(x + 12, y + 3); ctx.lineTo(x + 5, y + 12); ctx.fill(); }
         }
       }
       if (v === T.WALL) {
-        ctx.fillStyle = g.wall; ctx.fillRect(x, y, TILE + 0.5, TILE + 0.5);
-        ctx.fillStyle = g.wallMid; ctx.fillRect(x + 1, y + 1, TILE - 2, TILE - 5);
-        ctx.fillStyle = g.wallHi; ctx.fillRect(x + 1, y + 1, TILE - 2, 2);
+        deco.wall(theme, x, y, g);
       } else if (v === T.LAVA) {
         drawLava(x, y, c, r, state.tick);
         if (t[(r - 1) * COLS + c] === T.FLOOR) { ctx.fillStyle = 'rgba(40,12,10,.55)'; ctx.fillRect(x, y, TILE + 0.5, 4); }   // Kante der Insel
-      } else if (v === T.ROCK || v === T.CRATE) {
-        drawObstacle(theme, v, x, y);
       } else if (v === T.DOOR) {
         ctx.fillStyle = '#20151a'; ctx.fillRect(x, y, TILE + 0.5, TILE);
         ctx.fillStyle = '#5a3a2a'; ctx.fillRect(x + 1, y + 2, TILE - 2, TILE - 2);
@@ -301,6 +245,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
         if (side) ctx.fillRect(x - TILE * 1.2, y, TILE * 2.2, TILE + 0.5); else ctx.fillRect(x, y, TILE + 0.5, TILE * 2.2);
       }
     }
+    if (!NO_RUG.includes(state.room.type)) deco.rug(theme, t);
     if (state.room.type === 'belt') {                       // Pfeile laufen in Schubrichtung
       ctx.lineWidth = 1.6; ctx.lineCap = 'round';
       for (let r = 1; r < ROWS - 1; r++) for (let c = 1; c < COLS - 1; c++) {
@@ -312,6 +257,9 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
         ctx.lineTo(x - b.x * 2 - b.y * 4, y - b.y * 2 - b.x * 4); ctx.stroke();
       }
     }
+    deco.decor(theme, t, state.room.furni);
+    for (let r = 1; r < ROWS - 1; r++) for (let c = 1; c < COLS - 1; c++) if (t[r * COLS + c] === T.CRATE) deco.crate(theme, c, r);
+    deco.pieces(state.room.furni, t, state.tick);
     if (state.room.cleared) {                               // Pfeil zur Tür
       const b = Math.sin(state.tick / 10) * 2, door = doorPos(t);
       ctx.save(); ctx.translate(door.x, door.y); if (door.side) ctx.rotate(Math.PI / 2);

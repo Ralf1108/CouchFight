@@ -28,6 +28,8 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 - **Lexikon** im Hauptmenü: alle Waffen, Skills, Monster, Endgegner und Räume, jeweils mit kleiner Spielszene
 - Läuft am Rechner und am Handy, hoch wie quer
 
+![Kampf in der Küche](docs/screenshots/kueche.png)
+
 | Figur wählen | Beim Trödler |
 |---|---|
 | ![Auswahl](docs/screenshots/auswahl.png) | ![Laden](docs/screenshots/laden.png) |

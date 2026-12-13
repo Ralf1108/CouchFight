@@ -34,6 +34,7 @@ src/client/           Browser-Seite
   main.js             Auswahl (Geräte, Figuren), feste 60-Hz-Schleife, verbindet Eingabe → Simulation → Darstellung
   input.js            Tastatur/Maus, Gamepads, Touch → neutrale Eingabe und Menü-Aktionen
   render.js           Canvas-Darstellung, Partikel, Anzeige, Meldungen, Auswahl-Ansicht
+  furniture.js        Einrichtung: Möbel, zerstörbare Sachen, Wände, Böden, Wandschmuck je Thema
   lexikon.js          Lexikon: Inhalte und Spielszenen (ohne DOM)
   lexikon-view.js     Lexikon: Ansicht als HTML über dem Spielfeld
   audio.js            Töne per WebAudio
@@ -95,7 +96,7 @@ und Fehler mit einem Seed nachstellen.
   tick, seed, rng, nextId,
   floor, roomIndex,            // Ebene (ab 1) und Raum innerhalb der Ebene
   status,                      // 'playing' | 'gameover'
-  room:    { type, theme, tiles[], cleared, guaranteed[] },
+  room:    { type, theme, tiles[], furni[], cleared, guaranteed[] },
   players: [{ id, char, x, y, vx, vy, r, hp, alive, aim, weapon, cooldown, burstLeft, burstT,
               dashT, dashCd, invuln, coins, keys, artifacts[], upgrades[], … }],
   enemies: [{ id, kind, x, y, r, hp, maxHp, spawnT, mode, t, cd, cd2, cd3, … }],
@@ -108,6 +109,9 @@ und Fehler mit einem Seed nachstellen.
   stats:   { kills, rooms },
 }
 ```
+
+`room.furni` nennt die Möbel als `[Kennung, Spalte, Zeile]` (linke obere Kachel). Für die Kollision zählen nur die Kacheln
+(`T.ROCK`); jede davon gehört zu genau einem Möbel, das prüft ein Test.
 
 `room.tiles` ist ein flaches Feld mit 30 × 17 Einträgen (`T.FLOOR`, `WALL`, `ROCK`, `CRATE`, `DOOR`,
 `DOOR_OPEN`). Eine Kachel misst 16 Welt-Einheiten, der Raum also 480 × 272.
@@ -300,7 +304,10 @@ kein Vollbild, bleibt der Knopf versteckt und der Musik-Knopf rückt an seine St
   Hinweis-Kasten, Anzeige, Touch-Flächen.
 - **Ereignisse:** `onEvents` macht aus `state.events` Partikel, Wackeln und Meldungen. Partikel gehören nur
   der Darstellung und nutzen `Math.random()`.
-- **Themen:** Farben in `THEME_GFX`, Hindernisse in `drawObstacle`.
+- **Themen:** alles in `furniture.js`: Farben in `THEME_GFX`, Möbel in `DRAW`, Zerstörbares in `CRATES`, Wandschmuck in `DECOR`,
+  dazu `floor`, `wall` und `rug`. Möbel an der Rückwand (Zeile 1) dürfen auf die Wand ragen und bekommen Zubehör (Dunstabzug,
+  Spiegel, Werkzeugtafel). Sie stehen von der Tür nach außen, weil in den oberen Ecken die Anzeige darüber liegt.
+  Teppiche liegen nur in großen Räumen ohne eigenen Bodeneffekt (`NO_RUG`).
 - **Figuren:** `drawHero` zeichnet eine Figur an beliebiger Stelle; die Auswahl nutzt dieselbe Funktion
   vergrößert.
 - **Auswahl:** `drawLobby` merkt sich die anklickbaren Flächen, `lobbyHit(x, y)` liefert die getroffene.
@@ -337,8 +344,10 @@ den Hinweis-Kasten). Die Werte im Kasten rechnet `weaponStats()` in `stats.js`.
 - **Artefakt/Verbesserung:** Eintrag in `ARTIFACTS`/`UPGRADES` mit `mods`. Eine neue Wirkung braucht einen
   Schlüssel in `stats.js` und die Stelle in `game.js`, die ihn auswertet.
 - **Gegner:** Eintrag in `ENEMIES`, Verhalten als Zweig in `updateEnemies`, Aussehen in `drawEnemy`.
-- **Thema:** Eintrag in `THEMES` (Gegner in drei Stufen, Boss, Hindernisse im Bossraum), Farben in
-  `THEME_GFX`, Hindernis-Optik in `drawObstacle`.
+- **Möbel:** Grundfläche in `FURNITURE` (`data.js`), Aussehen unter derselben Kennung in `DRAW` (`furniture.js`), dann in
+  `wall`, `free` oder `bossSet` eines Themas eintragen. Möbel in `wall` sind eine Kachel tief.
+- **Thema:** Eintrag in `THEMES` (Gegner in drei Stufen, Boss, Möbel), dazu Farben, Boden, Wand, `CRATES` und `DECOR`
+  in `furniture.js` und ein Text in `THEME_TEXT` (`lexikon.js`).
 - **Figur:** Eintrag in `CHARACTERS`, Form in `HERO`/`drawHero`.
 
 Danach SPEC.md nachziehen und einen Test ergänzen, wenn neue Logik dazukam.

@@ -80,7 +80,7 @@ function enterRoom(s) {
   for (const p of s.players) if (p.kept) { p.weapon = p.kept; p.kept = null; }   // nach der Kissenschlacht: eigene Waffe zurück
   const g = generateRoom(s);
   const run = isRun(g.type), at = g.spawn || SPAWN;
-  s.room = { type: g.type, theme: g.theme, tiles: g.tiles, cleared: g.type === 'shop' || g.type === 'treasure' || run, guaranteed: g.guaranteed,
+  s.room = { type: g.type, theme: g.theme, tiles: g.tiles, furni: g.furni, cleared: g.type === 'shop' || g.type === 'treasure' || run, guaranteed: g.guaranteed,
     nr: roomNumber(s.plan, s.roomIndex), next: s.plan[s.roomIndex + 1] || (s.floor >= THEMES.length ? 'win' : planFloor(s.seed, s.floor + 1)[0]), left: g.left || 0 };
   if (g.type === 'swarm') s.room.spawnT = 60;
   if (g.type === 'belt') Object.assign(s.room, { belt: randInt(s, 0, 3), beltT: BELT.every });
@@ -518,7 +518,7 @@ function updateSwarm(s) {
   for (let k = 0; k < 8; k++) {                          // vom Rand, aber nicht direkt neben einem Spieler
     const side = randInt(s, 0, 3), a = rand(s);
     const x = side === 0 ? TILE * 2 : side === 1 ? W - TILE * 2 : TILE * 2 + a * (W - TILE * 4);
-    const y = side === 2 ? TILE * 2 : side === 3 ? H - TILE * 2 : TILE * 2 + a * (H - TILE * 4);
+    const y = side === 2 ? TILE * 3 : side === 3 ? H - TILE * 2 : TILE * 3 + a * (H - TILE * 5);   // oben stehen Möbel an der Wand
     if (s.players.some(p => p.alive && Math.hypot(p.x - x, p.y - y) < 90)) continue;
     spawnEnemy(s, pick(s, pool), x, y, { summoned: true });
     return;
@@ -540,7 +540,7 @@ function updateTreasure(s) {
   const pool = themeFor(s.floor).pool.flat(), alive = s.players.filter(p => p.alive);
   let n = 6 + s.floor * 2 + (alive.length - 1) * 2;
   for (let k = 0; k < 200 && n > 0; k++) {
-    const x = TILE * (2 + rand(s) * (COLS - 4)), y = TILE * (2.5 + rand(s) * (ROWS - 5));
+    const x = TILE * (2 + rand(s) * (COLS - 4)), y = TILE * (3 + rand(s) * (ROWS - 5.5));
     if (alive.some(p => Math.hypot(p.x - x, p.y - y) < 70)) continue;
     spawnEnemy(s, pick(s, pool), x, y, { summoned: true });
     n--;

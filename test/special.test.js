@@ -4,9 +4,10 @@ import assert from 'node:assert/strict';
 import { createGame, step } from '../src/sim/game.js';
 import { botInput } from '../src/sim/bot.js';
 import { distField, doorPos, tileIndex, planFloor, roomNumber } from '../src/sim/level.js';
-import { MAZE, SWARM, SPECIALS, T, W, TILE } from '../src/sim/data.js';
+import { MAZE, SWARM, SPECIALS, T, W, TILE, COLS, THEMES, FURNITURE } from '../src/sim/data.js';
 import { createHost } from '../src/net/host.js';
 import { createReplica } from '../src/net/replica.js';
+import { createFurniture } from '../src/client/furniture.js';
 
 const maze = (seed, opt) => special('maze', seed, opt);
 function special(type, seed, opt = {}) {
@@ -194,7 +195,7 @@ test('Mottenalarm: Tür geht erst nach Ablauf der Zeit auf, auch beim Mitspieler
 });
 
 // ---------------------------------------------------------------- weitere Räume, Endgegner, Sieg
-import { THEMES, WEAPONS, TREASURE, ENEMIES } from '../src/sim/data.js';
+import { WEAPONS, TREASURE, ENEMIES } from '../src/sim/data.js';
 
 test('Schatzkammer: rechtzeitig raus geht, sonst fällt die Tür zu, bis alle Gegner besiegt sind', () => {
   const early = special('treasure', 2);
@@ -287,4 +288,26 @@ test('Nach dem letzten Endgegner ist der Lauf gewonnen, Statistik kommt beim Mit
   assert.deepEqual(rep.state.stats, JSON.parse(JSON.stringify(s.stats)));
   const late = createReplica({ chars, localPid: 1 }); host.resync(); late.apply(host.snapshot());
   assert.equal(late.state.status, 'won');
+});
+
+test('Möbel: jedes feste Hindernis gehört zu einem Möbelstück, die typischen stehen immer an der Wand', () => {
+  const kinds = createFurniture({}).kinds;
+  assert.deepEqual([...kinds].sort(), Object.keys(FURNITURE).sort());   // jedes Möbel hat ein Aussehen
+  for (const th of THEMES) for (const k of [...th.wall, ...th.free, ...th.bossSet.map(b => b[0])]) assert.ok(FURNITURE[k], k);
+  for (const type of ['combat', 'shop', 'boss', ...SPECIALS]) for (let seed = 1; seed <= 24; seed++) {
+    const floor = 1 + seed % THEMES.length, th = THEMES[floor - 1], s = special(type, seed, { floor, chars: ['polster', 'flitzi', 'brummer', 'kraemer'] });
+    const covered = new Set();
+    for (const [kind, c, r] of s.room.furni) for (let y = 0; y < FURNITURE[kind][1]; y++) for (let x = 0; x < FURNITURE[kind][0]; x++) {
+      const i = (r + y) * COLS + c + x;
+      assert.ok(!covered.has(i), `${kind} steht in einem anderen Möbel`);
+      covered.add(i);
+    }
+    s.room.tiles.forEach((t, i) => assert.equal(t === T.ROCK, covered.has(i), `${type}, Seed ${seed}, Kachel ${i}`));
+    if (!['boss', 'maze', 'lava'].includes(type)) for (const k of th.wall.slice(0, 2)) assert.ok(s.room.furni.some(f => f[0] === k && f[2] === 1), `${th.id}: ${k} fehlt`);
+    for (const e of s.enemies) assert.notEqual(s.room.tiles[tileIndex(e.x, e.y)], T.ROCK, `${e.kind} steht im Möbel`);
+    const host = createHost(s), rep = createReplica({ chars: s.players.map(p => p.char), localPid: 1 });
+    host.collect(); rep.apply(host.snapshot());
+    for (let k = 0; k < 20; k++) { step(s, []); host.collect(); rep.apply(host.snapshot()); rep.tick({}); }
+    assert.deepEqual(rep.state.room.furni, s.room.furni);
+  }
 });

@@ -48,10 +48,15 @@ Jede Ebene hat ein Thema mit eigener Optik, eigenen Gegnern und eigenem Boss. Vi
 
 | Ebene | Thema | Boden und Möbel | Gegner | Boss |
 |---|---|---|---|---|
-| 1 | Wohnzimmer | Parkett, Hocker, Kartons | Staubmaus, Knallmotte, Stachelkaktus, Saugrobo | Wollmaus-König |
-| 2 | Küche | Fliesen, Kochtöpfe, Mehlsäcke | Teigkrümel, Teigklops, Knallmotte, Popcornmais, Saugrobo | Toaster-Tyrann |
-| 3 | Badezimmer | Fliesen, Waschzuber, Handtuchstapel | Knallmotte, Teigkrümel, Staubmaus, Popcornmais, Stachelkaktus, Saugrobo, Teigklops | Quietsche-Admiral |
-| 4 | Keller | Beton, Fässer, Holzkisten | Staubmaus, Knallmotte, Teigkrümel, Stachelkaktus, Popcornmais, Teigklops, Saugrobo | Schleudergang |
+| 1 | Wohnzimmer | Dielen, Perserteppich; Fernseher, Bücherregale, Kamin, Standuhr, Sofas, Sessel, Couchtisch, Zimmerpflanzen | Staubmaus, Knallmotte, Stachelkaktus, Saugrobo | Wollmaus-König |
+| 2 | Küche | Schachbrettfliesen; Herd mit Backofen, Spüle, Kühlschrank, Küchenzeile, gedeckte Esstische, Arbeitstische, Kochtopf, Mülleimer | Teigkrümel, Teigklops, Knallmotte, Popcornmais, Saugrobo | Toaster-Tyrann |
+| 3 | Badezimmer | kleine Fliesen, Badvorleger; Toilette, Badewanne, Dusche, Waschbecken, Wäscheständer, Wäschekorb, Waschzuber | Knallmotte, Teigkrümel, Staubmaus, Popcornmais, Stachelkaktus, Saugrobo, Teigklops | Quietsche-Admiral |
+| 4 | Keller | Beton, Ziegelwand; Heizkessel, Regal mit Einmachgläsern, Werkbank, Weinregal, Fässer, Reifen, Kohlehaufen, Fahrrad | Staubmaus, Knallmotte, Teigkrümel, Stachelkaktus, Popcornmais, Teigklops, Saugrobo | Schleudergang |
+
+An der Rückwand stehen links und rechts der Tür die typischen Möbel des Themas; die zwei wichtigsten (Fernseher und
+Bücherregal, Herd und Spüle, Toilette und Badewanne, Heizkessel und Einmachregal) sind in jedem Raum mit Rückwand dabei.
+Ausnahmen: Labyrinth und Lava haben keine Möbel, Endgegner nur die festen Plätze in der Raummitte. Freie Wandstücke
+tragen Fenster, Bilder, Hängeschränke, Spiegel oder Rohre. Wandschmuck und Teppiche sind nur Zierde.
 
 Je Thema gilt: die leichten Gegner kommen sofort, die mittleren ab dem zweiten Raum, die schweren im dritten
 Raum. Ab Ebene 3 sind alle von Anfang an dabei.
@@ -196,7 +201,8 @@ oder das im Raum liegt, fällt nicht noch einmal, solange andere frei sind.
 Normale Gegner lassen Münzen fallen und mit einem Wurf zusätzlich: Herz 7 %, Schlüssel 3 %, Artefakt 4 %.
 Dazu lässt in der Hälfte der Kampfräume (zufällig) der letzte Gegner sicher ein Artefakt fallen. Der allererste Raum liefert
 immer ein Artefakt und einen Schlüssel, der zweite immer eine Truhe – so sieht man die Mechanik sofort.
-Kartons und Mehlsäcke zerbrechen bei einem Treffer und enthalten in 35 % der Fälle eine Münze.
+Die kleinen Sachen zerbrechen bei einem Treffer (Kartons und Bücherstapel, Mehlsäcke und Apfelkisten, Handtücher und
+Klopapier, Holzkisten und Farbeimer) und enthalten in 35 % der Fälle eine Münze.
 Ein Boss hinterlässt viele Münzen, eine Verbesserung, ein Artefakt und zwei Herzen.
 
 **Truhen** stehen in 40 % der Kampfräume und kosten einen Schlüssel:
@@ -348,7 +354,7 @@ Ein Kampfraum hat 5 Gegner im ersten, 6 im zweiten und 8 im dritten Raum, dazu z
 ## Räume
 
 30 × 17 Kacheln zu je 16 Einheiten, außen Wand, Tür oben in der Mitte, Start unten in der Mitte.
-Im Labyrinth und bei Lava liegt der Start links und die Tür rechts. Kampfräume bekommen 3–6 Gruppen fester Hindernisse und 4–9 zerstörbare. Startplatz und Weg zur Tür
+Im Labyrinth und bei Lava liegt der Start links und die Tür rechts. Kampfräume bekommen eine möblierte Rückwand, dazu 4–6 Möbel mitten im Raum (mit einer Kachel Luft ringsum) und 4–9 zerstörbare Sachen. Startplatz und Weg zur Tür
 bleiben frei. Ein Raum wird neu gewürfelt, wenn die Tür nicht erreichbar ist oder weniger als 90 % des
 Bodens zusammenhängen. Bossräume haben eine feste Anordnung je Thema.
 

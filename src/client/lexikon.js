@@ -22,7 +22,7 @@ function hall(size, { chars = ['polster'], theme = 'living', seed = 7 } = {}) {
     if (x >= 15 - c / 2 && x < 15 + c / 2 && y >= 8 - (r - 1) / 2 && y <= 8 + (r - 1) / 2) return T.FLOOR;
     return t === T.DOOR ? t : T.WALL;
   });
-  Object.assign(s.room, { theme, type: 'combat', cleared: false, left: Infinity, guaranteed: [] });   // left: der Raum endet nie; keine Beute
+  Object.assign(s.room, { theme, type: 'combat', furni: [], cleared: false, left: Infinity, guaranteed: [] });   // left: der Raum endet nie; keine Beute
   s.enemies = []; s.pickups = []; s.props = [];
   for (const p of s.players) { p.x = CX; p.y = CY; p.invuln = 0; }
   const w = (c + 1) * TILE, h = w * 0.6;
@@ -49,7 +49,7 @@ function weaponScene(id, setup) {
   const around = AROUND.includes(id);
   p.weapon = id; if (!around) p.x = CX - half + 14;
   if (setup) setup(p);
-  let wait = 0;
+  let wait = 0, dodge = 0, side = 1;
   sc.tick = () => {
     heal(s);
     if (!s.enemies.length && --wait <= 0) {
@@ -62,7 +62,9 @@ function weaponScene(id, setup) {
     let aim = aimAt(s, p);
     if (id === 'homing') aim += Math.sin(s.tick / 40) * 0.8;   // absichtlich daneben: die Kugel lenkt selbst
     if (id === 'bouncer') aim = 0.75;
-    const run = id === 'keys' ? round(p, s.tick * 1.5, half - 34, 32) : {};   // die Schlüssel kreisen weiter außen: hier wird gelaufen
+    const e = nearest(s, p);
+    if (e && Math.hypot(e.x - p.x, e.y - p.y) < 12 && dodge < -30) { dodge = 30; side = p.x < CX ? 1 : -1; }   // sitzt sie auf der Figur, geht jeder Schuss daneben: zur anderen Seite laufen
+    const run = id === 'keys' ? round(p, s.tick * 1.5, half - 34, 32) : --dodge > 0 ? { mx: side } : {};   // die Schlüssel kreisen weiter außen: hier wird gelaufen
     step(s, [{ ...run, aim, fire: s.enemies.some(e => e.spawnT <= 0) }]);
   };
   return sc;
@@ -162,13 +164,15 @@ function springScene(id) {                                   // vierfach, damit 
   return sc;
 }
 
-// Ein echter Raum, in dem der Test-Bot spielt. Die Kamera folgt ihm, bei overview ist der ganze Raum zu sehen.
-function roomScene(type, floor = 1, overview = false, seed = 11) {
-  const sc = { cam: { x: 0, y: 0, w: 300, h: 180 } };
+// Ein echter Raum, in dem der Test-Bot spielt. Die Kamera folgt ihm, bei view 'all' ist der ganze Raum zu sehen,
+// bei 'pan' fährt sie langsam an der Rückwand entlang und zeigt die Einrichtung.
+function roomScene(type, floor = 1, view = 'follow', seed = 11) {
+  const sc = { cam: view === 'pan' ? { x: 0, y: 0, w: 220, h: 132 } : { x: 0, y: 0, w: 300, h: 180 }, pan: view === 'pan' };
+  let at = 0;
   let start = 0;
   const fresh = () => {
     const s = createGame({ seed: seed + start++, floor });
-    if (type !== 'combat') {
+    if (s.room.type !== type) {
       s.plan = ['combat', type, 'combat', 'shop', 'boss'];
       s.roomIndex = 0; s.room.type = 'combat'; s.room.cleared = true; s.room.left = 0; s.enemies = []; s.players[0].y = 0;
       step(s, []);
@@ -179,7 +183,8 @@ function roomScene(type, floor = 1, overview = false, seed = 11) {
   };
   const follow = () => {
     const c = sc.cam, p = sc.s.players[0];
-    if (overview) return Object.assign(c, { x: 0, y: (H - W * 0.6) / 2, w: W, h: W * 0.6 });
+    if (view === 'pan') { c.x = (W - c.w) * (0.5 - 0.5 * Math.cos(at++ / 260)); return; }
+    if (view === 'all') return Object.assign(c, { x: 0, y: (H - W * 0.6) / 2, w: W, h: W * 0.6 });
     c.x = Math.max(0, Math.min(W - c.w, p.x - c.w / 2)); c.y = Math.max(0, Math.min(H - c.h, p.y - c.h / 2));
   };
   sc.tick = () => {
@@ -257,11 +262,13 @@ const bossEntry = (t, i) => {
 };
 
 const THEME_TEXT = {
-  living: 'Hier geht es los: Sofas, Kartons und Staubmäuse, dazu Kakteen und Saugroboter.', kitchen: 'Fliesen, Teig und platzender Mais. Hier fliegt viel durch die Luft.',
-  bath: 'Von allem etwas: schnelle Krümel und Knallmotten zwischen schießenden Gegnern.', cellar: 'Die letzte Ebene mit den zähesten Gegnern. Danach wartet der Sieg.',
+  living: 'Hier geht es los, zwischen Sofa, Fernseher, Kamin und Bücherregal. Es warten Staubmäuse, dazu Kakteen und Saugroboter.',
+  kitchen: 'Herd, Spüle, Kühlschrank und gedeckte Tische. Teig und platzender Mais: Hier fliegt viel durch die Luft.',
+  bath: 'Toilette, Badewanne, Dusche und Wäscheständer. Von allem etwas: schnelle Krümel und Knallmotten zwischen schießenden Gegnern.',
+  cellar: 'Heizkessel, Werkbank, Weinregal und Einmachgläser. Die letzte Ebene mit den zähesten Gegnern. Danach wartet der Sieg.',
 };
 const ROOM_TEXT = {
-  combat: ['Kampfraum', 'Besiege alle Gegner, dann öffnet sich die Tür. Kartons und Mehlsäcke kannst du zerschießen, Truhen brauchen einen Schlüssel.'],
+  combat: ['Kampfraum', 'Besiege alle Gegner, dann öffnet sich die Tür. Kleine Sachen wie Kartons, Mehlsäcke oder Klopapier kannst du zerschießen, Truhen brauchen einen Schlüssel.'],
   shop: ['Trödelladen', `Einmal je Ebene. Der Händler verkauft Waffen, Verbesserungen, Schlüssel (${SHOP_PRICES.key}) und Herzen (${SHOP_PRICES.heart}) und kauft dem Team alle Artefakte ab: Jeder bekommt den vollen Betrag.`],
   maze: ['Labyrinth', `Im Dunkeln siehst du nur dein Umfeld. Finde den Ausgang auf der rechten Seite. Jeder Gegner bewacht sein Revier und lässt dich in Ruhe, wenn du Abstand hältst. Höchstens ${MAZE.maxHearts} Herzen tauchen unterwegs auf.`],
   lava: ['Der Boden ist Lava', 'Bleib auf den Inseln und Stegen. Mit dem Sprint kommst du über die Lava, wer darin steht, verliert ein Herz. Der Ausgang rechts ist offen.'],
@@ -273,8 +280,8 @@ const ROOM_TEXT = {
   flicker: ['Wackelkontakt', `Alle ${sec(FLICKER.period)} Sekunden geht das Licht aus, dann siehst du nur noch dein Umfeld. Merk dir, wo die Gegner stehen.`],
   double: ['Doppelgänger', 'Je Spieler eine dunkle Kopie mit seiner Figur und seiner Waffe. Die letzte lässt sicher eine Verbesserung fallen.'],
 };
-const roomEntry = (type, floor) => ({ id: type, name: ROOM_TEXT[type][0], text: ROOM_TEXT[type][1], scene: () => roomScene(type, floor, type === 'shop' || type === 'lava'), facts: [], tags: [] });
-const themeEntry = (t, i) => ({ id: t.id, name: `${i + 1}. ${t.name}`, text: THEME_TEXT[t.id], scene: () => roomScene('combat', i + 1, true, 20 + i), facts: [], tags: [{ text: 'Endgegner: ' + ENEMIES[t.boss].name, tone: 'red' }] });
+const roomEntry = (type, floor) => ({ id: type, name: ROOM_TEXT[type][0], text: ROOM_TEXT[type][1], scene: () => roomScene(type, floor, type === 'shop' || type === 'lava' ? 'all' : 'follow'), facts: [], tags: [] });
+const themeEntry = (t, i) => ({ id: t.id, name: `${i + 1}. ${t.name}`, text: THEME_TEXT[t.id], scene: () => roomScene('combat', i + 1, 'pan', 20 + i), facts: [], tags: [{ text: 'Endgegner: ' + ENEMIES[t.boss].name, tone: 'red' }] });
 
 const of = (data, skip = () => false) => Object.keys(data).filter(id => !skip(data[id]));
 export const PAGES = [

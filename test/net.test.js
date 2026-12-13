@@ -61,7 +61,7 @@ test('Eingaben und Schnappschuss überstehen Hin- und Rückweg', () => {
 });
 
 test('Kopie des Mitspielers folgt dem Host: Raum, Gegner, Inventar, Figuren', () => {
-  const { state, reps, maxErr } = session({ seed: 5, ticks: 2400 });
+  const { state, reps, maxErr } = session({ seed: 5, ticks: 2398 });   // endet genau auf einem Schnappschuss (jeder dritte Tick)
   const r = reps[1].state;
   assert.ok(state.stats.rooms >= 1, 'der Lauf sollte mindestens einen Raum schaffen');
   assert.equal(r.floor, state.floor);

@@ -33,7 +33,7 @@ test('Lexikon: jede Szene läuft 40 Sekunden, ohne stehen zu bleiben', () => {
       die += sc.s.events.filter(q => q.t === 'die').length;
       if (p.id === 'waffen' || p.id === 'monster' || p.id === 'bosse') assert.equal(sc.s.pickups.filter(k => k.kind !== 'coin').length, 0, `${e.id}: Beute liegt herum`);
       const h = sc.s.players[0];
-      assert.ok(h.x > sc.cam.x && h.x < sc.cam.x + sc.cam.w && h.y > sc.cam.y - 1 && h.y < sc.cam.y + sc.cam.h, `${e.id}: Figur außerhalb des Bildes`);
+      if (!sc.pan) assert.ok(h.x > sc.cam.x && h.x < sc.cam.x + sc.cam.w && h.y > sc.cam.y - 1 && h.y < sc.cam.y + sc.cam.h, `${e.id}: Figur außerhalb des Bildes`);
       assert.ok(sc.s.bullets.length < 400 && sc.s.pickups.length < 60, e.id);
     }
     if (p.id === 'waffen') assert.ok(shots > 200 && die >= 3, `${e.id}: Schüsse ${shots}, besiegt ${die}`);
