@@ -386,21 +386,21 @@ function runGear(s, i, st) {
 }
 
 // Truhe: Glück oder Pech
+// Eine Truhe kostet einen Schlüssel, also lohnt sie sich immer: Münzen gibt es in jedem Fall, dazu den Hauptgewinn.
 function openChest(s, pr) {
-  const roll = rand(s);
+  const roll = rand(s), coins = (a, b) => { for (let i = randInt(s, a, b); i > 0; i--) drop(s, 'coin', pr.x, pr.y); };
   let result;
-  if (roll < 0.35) {
+  if (roll < 0.4) {
     const ids = Object.keys(WEAPONS).filter(id => WEAPONS[id].price > 0);
-    drop(s, 'weapon', pr.x, pr.y + 12, { ref: pick(s, ids) }, true); result = 'weapon';
-  } else if (roll < 0.6) {
-    for (let i = randInt(s, 8, 12); i > 0; i--) drop(s, 'coin', pr.x, pr.y);
-    result = 'coins';
-  } else if (roll < 0.8) {
-    drop(s, 'upgrade', pr.x, pr.y + 12, { ref: pick(s, Object.keys(UPGRADES)) }, true); result = 'upgrade';
-  } else {
+    drop(s, 'weapon', pr.x, pr.y + 12, { ref: pick(s, ids) }, true); coins(6, 10); result = 'weapon';
+  } else if (roll < 0.7) {
+    drop(s, 'upgrade', pr.x, pr.y + 12, { ref: pick(s, Object.keys(UPGRADES)) }, true); coins(6, 10); result = 'upgrade';
+  } else if (roll < 0.88) {
+    coins(18, 24); drop(s, 'heart', pr.x, pr.y + 12, {}, true); result = 'coins';
+  } else {                                               // Falle – aber mit Beute
     for (let i = 0; i < 5; i++)
       spawnEnemy(s, 'buzzer', pr.x + (rand(s) - 0.5) * 20, pr.y + (rand(s) - 0.5) * 20, { summoned: true, spawnT: 25 });
-    result = 'swarm';
+    coins(12, 16); result = 'swarm';
   }
   s.events.push({ t: 'chest', x: pr.x, y: pr.y, result });
 }

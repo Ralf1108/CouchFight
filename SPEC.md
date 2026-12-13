@@ -232,14 +232,14 @@ Die kleinen Sachen zerbrechen bei einem Treffer (Kartons und Bücherstapel, Mehl
 Klopapier, Holzkisten und Farbeimer) und enthalten in 35 % der Fälle eine Münze.
 Ein Boss hinterlässt viele Münzen, eine Verbesserung, ein Artefakt und zwei Herzen.
 
-**Truhen** stehen in 40 % der Kampfräume und kosten einen Schlüssel:
+**Truhen** stehen in 40 % der Kampfräume und kosten einen Schlüssel. Münzen gibt es immer, dazu den Hauptgewinn:
 
 | Inhalt | Chance |
 |---|---|
-| Waffe | 35 % |
-| 8–12 Münzen | 25 % |
-| Verbesserung | 20 % |
-| Fünf Knallmotten | 20 % |
+| Waffe und 6–10 Münzen | 40 % |
+| Verbesserung und 6–10 Münzen | 30 % |
+| Münzregen: 18–24 Münzen und ein Herz | 18 % |
+| Fünf Knallmotten, dazu 12–16 Münzen | 12 % |
 
 ## Laden
 

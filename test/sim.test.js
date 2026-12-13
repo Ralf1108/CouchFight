@@ -214,3 +214,26 @@ test('Wucherzins: nach dem Verkauf beim Trödler bleibt die Ware dieses Ladens d
   step(s, [{}]); step(s, [{ interact: true }]);
   assert.equal(priceFor(p, ware), base * 2);
 });
+
+test('Truhe: immer Münzen, dazu Waffe, Verbesserung, Münzregen mit Herz oder Motten', () => {
+  const seen = {};
+  for (let seed = 1; seed <= 60; seed++) {
+    const s = createGame({ seed });
+    s.enemies = []; s.pickups = [];
+    const p = s.players[0];
+    s.props.push({ id: s.nextId++, kind: 'chest', x: p.x, y: p.y - 14, open: false });
+    p.keys = 1;
+    step(s, [{ interact: true }]);
+    const e = s.events.find(x => x.t === 'chest');
+    assert.ok(e, 'Truhe nicht geöffnet');
+    seen[e.result] = (seen[e.result] || 0) + 1;
+    const count = k => s.pickups.filter(x => x.kind === k).length;
+    assert.ok(count('coin') >= 6, 'Münzen: ' + count('coin'));
+    if (e.result === 'weapon') assert.equal(count('weapon'), 1);
+    if (e.result === 'upgrade') assert.equal(count('upgrade'), 1);
+    if (e.result === 'coins') { assert.ok(count('coin') >= 18); assert.equal(count('heart'), 1); }
+    if (e.result === 'swarm') { assert.equal(s.enemies.length, 5); assert.ok(count('coin') >= 12); }
+  }
+  assert.deepEqual(Object.keys(seen).sort(), ['coins', 'swarm', 'upgrade', 'weapon']);
+  assert.ok(seen.weapon > seen.swarm);
+});
