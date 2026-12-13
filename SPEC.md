@@ -204,7 +204,7 @@ verlassen hat, bekommt nichts, seine Artefakte bleiben beim Team.
 | Stumpfes Pulver | 30 % weniger Schaden | 30 |
 | Träger Abzug | 30 % langsamer schießen | 30 |
 | Kurzer Atem | Schüsse fliegen nur halb so weit | 30 |
-| Wucherzins | im Laden kostet alles das Doppelte | 30 |
+| Wucherzins | im Laden kostet alles das Doppelte – auch nach dem Verkauf bleibt die Ware dieses Ladens doppelt so teuer | 30 |
 | Zitterhand | Schüsse streuen stark | 25 |
 | Trübe Linse | Sicht nur noch im Umkreis von 70 Einheiten | 35 |
 | Rutschsocken | man schlittert wie auf Eis | 35 |

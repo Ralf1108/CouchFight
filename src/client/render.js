@@ -323,7 +323,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     }
   }
 
-  function drawPickup(pk, tick) {
+  function drawPickup(pk, tick, shopper) {
     const bob = Math.sin(tick / 14 + pk.id) * 1.5, x = pk.x, y = pk.y + bob;
     if (pk.price) { ctx.fillStyle = 'rgba(0,0,0,.3)'; rr(pk.x - 9, pk.y + 6, 18, 5, 2); ctx.fill(); }
     else shadow(pk.x, pk.y + 6, 4);
@@ -340,7 +340,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     }
     if (pk.price) {
       ctx.font = `600 6px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#f7d154';
-      ctx.fillText(pk.price, pk.x + 3, pk.y + 17.5); coin(pk.x - 6, pk.y + 17, 2);
+      ctx.fillText(shopper ? priceFor(shopper, pk) : pk.price, pk.x + 3, pk.y + 17.5); coin(pk.x - 6, pk.y + 17, 2);
     }
   }
 
@@ -957,7 +957,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     drawTiles(state);
     for (const pr of state.props) drawProp(pr, state.tick);
     for (const hz of state.hazards) drawHazard(hz, state.room.theme);
-    for (const pk of state.pickups) drawPickup(pk, state.tick);
+    for (const pk of state.pickups) drawPickup(pk, state.tick, state.players[0]);
     for (const e of state.enemies) { drawEnemy(e, state.tick, state.room); drawEnemyStatus(e, state.tick); }
     for (const p of state.players) drawPlayer(p, state.tick);
     drawBullets(state);

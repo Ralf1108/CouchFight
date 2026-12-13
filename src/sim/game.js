@@ -306,6 +306,10 @@ function interact(s, p, it) {
       const sum = sellValue(s), team = s.players.filter(q => !q.gone);
       s.events.push({ t: 'sell', pid: p.id, count: p.artifacts.length, coins: sum, team: team.length, x: pr.x, y: pr.y });
       for (const q of team) q.coins += sum;              // jeder bekommt den vollen Betrag
+      // Preis-Artefakte (Wucherzins) wirken in diesem Laden weiter, sonst wäre Verkaufen ein Ausweg ohne Nachteil:
+      // Ihr Aufschlag wandert fest in die Preise der Ware, die noch daliegt.
+      const markup = p.artifacts.reduce((m, a) => m * (ARTIFACTS[a].mods.priceMul || 1), 1);
+      if (markup !== 1) for (const pk of s.pickups) if (pk.price) pk.price = Math.round(pk.price * markup);
       for (const q of s.players) q.artifacts = [];
     }
     return;

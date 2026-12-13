@@ -193,3 +193,24 @@ test('Tür: weiter geht es erst, wenn alle lebenden Spieler darin stehen', () =>
   solo.players[0].y = 4; step(solo, []);
   assert.equal(solo.roomIndex, 1);                       // allein wie bisher
 });
+
+test('Wucherzins: nach dem Verkauf beim Trödler bleibt die Ware dieses Ladens doppelt so teuer', () => {
+  const s = createGame({ seed: 6, chars: ['polster', 'flitzi'] });
+  s.plan[1] = 'shop'; s.enemies = []; s.room.cleared = true; s.room.left = 0;
+  s.players.forEach(q => { q.y = 0; }); step(s, []);
+  assert.equal(s.room.type, 'shop');
+  const [p, q] = s.players, ware = s.pickups.find(k => k.kind === 'heart' && k.price), base = ware.price;
+  const merchant = s.props.find(k => k.kind === 'merchant');
+  for (const x of s.players) x.artifacts.push('usury');
+  assert.equal(priceFor(p, ware), base * 2);
+  p.x = merchant.x; p.y = merchant.y + 14; p.coins = 0;
+  step(s, [{ interact: true }]);
+  assert.deepEqual(p.artifacts, []);
+  assert.equal(p.coins, 30);
+  assert.equal(priceFor(p, ware), base * 2);             // der Aufschlag steckt jetzt im Preis
+  assert.equal(priceFor(q, ware), base * 2);
+  // ohne Wucherzins ändert der Verkauf nichts an den Preisen
+  for (const x of s.players) x.artifacts.push('cramp');
+  step(s, [{}]); step(s, [{ interact: true }]);
+  assert.equal(priceFor(p, ware), base * 2);
+});
