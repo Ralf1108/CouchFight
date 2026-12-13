@@ -2,7 +2,7 @@
 // Die Szenen rechnet die echte Spiellogik: Was im Lexikon zu sehen ist, verhält sich wie im Spiel.
 // Werte kommen aus data.js; nur Beschreibungen, die es dort nicht gibt, stehen hier.
 import { TILE, COLS, W, H, T, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, GEAR, FURNITURE, THEMES, altOf, CHARACTERS, MAZE, SWARM, TREASURE, BELT, FLICKER, SHOP_PRICES, SPECIALS, PIGGY, toughness } from '../sim/data.js';
-import { createGame, step, spawnEnemy } from '../sim/game.js';
+import { createGame, step, spawnEnemy, newPlayer } from '../sim/game.js';
 import { weaponStats, playerStats } from '../sim/stats.js';
 import { botInput } from '../sim/bot.js';
 
@@ -241,6 +241,15 @@ function weaponEntry(id) {
   };
 }
 
+// Figuren: jede schießt in einer kleinen Halle mit ihrer Startwaffe. Werte ohne Verbesserungen, Schaden und Tempo im Vergleich zu Polster.
+const heroScene = id => weaponScene(CHARACTERS[id].weapon, p => { const x = p.x, y = p.y; Object.assign(p, newPlayer(0, id), { x, y }); });
+function heroEntry(id) {
+  const c = CHARACTERS[id], st = playerStats({ ...POLSTER, char: id }), rel = v => (v === 1 ? 'normal' : (v > 1 ? '+' : '−') + Math.round(Math.abs(v - 1) * 100) + '\u00a0%');
+  return { id, name: c.name, text: c.desc.replaceAll(' %', '\u00a0%'), scene: () => heroScene(id),
+    facts: [['Herzen', c.hp], ['Tempo', rel(st.speed)], ['Schaden', rel(st.damage)]],
+    tags: [{ text: 'Startwaffe: ' + WEAPONS[c.weapon].name, tone: 'blue' }, ...(c.coins ? [{ text: c.coins + ' Münzen', tone: 'gold' }] : []), ...(c.keys ? [{ text: '1 Schlüssel', tone: 'gold' }] : [])] };
+}
+
 const compare = what => id => compareScene(id, what);
 const badge = b => () => ({ badge: b, tick() {} });
 const SKILL_SCENE = {
@@ -322,13 +331,13 @@ Object.assign(THEME_TEXT, {
   garage: 'Werkbank, Kompressor, eine alte Rostlaube und Benzinkanister. Gehört zu den beiden letzten Ebenen mit den zähesten Gegnern.',
 });
 const ROOM_TEXT = {
-  combat: ['Kampfraum', 'Besiege alle Gegner, dann öffnet sich die Tür. Kleine Sachen wie Kartons, Mehlsäcke oder Klopapier kannst du zerschießen, Truhen brauchen einen Schlüssel.'],
-  shop: ['Trödelladen', `Einmal je Ebene. Der Händler verkauft Waffen, Verbesserungen, Schlüssel (${SHOP_PRICES.key}) und Herzen (${SHOP_PRICES.heart}) und kauft dem Team alle Artefakte ab: Jeder bekommt den vollen Betrag.`],
+  combat: ['Kampfraum', 'Besiege alle Gegner, dann öffnet sich die Tür. Weiter geht es, wenn alle Spieler darin stehen. Kleine Sachen wie Kartons, Mehlsäcke oder Klopapier kannst du zerschießen, Truhen brauchen einen Schlüssel.'],
+  shop: ['Trödelladen', `Einmal je Ebene. Der Händler verkauft Waffen, Verbesserungen (nur solche, die im Team noch jemandem fehlen), Schlüssel (${SHOP_PRICES.key}) und Herzen (${SHOP_PRICES.heart}) und kauft dem Team alle Artefakte ab: Jeder bekommt den vollen Betrag.`],
   maze: ['Labyrinth', `Im Dunkeln siehst du nur dein Umfeld. Finde den Ausgang auf der rechten Seite. Jeder Gegner bewacht sein Revier und lässt dich in Ruhe, wenn du Abstand hältst. Höchstens ${MAZE.maxHearts} Herzen tauchen unterwegs auf.`],
   lava: ['Der Boden ist Lava', 'Bleib auf den Inseln und Stegen. Mit dem Sprint kommst du über die Lava, wer darin steht, verliert ein Herz. Der Ausgang rechts ist offen.'],
   ice: ['Rutschpartie', 'Frisch gewischt: Du rutschst nach, die Gegner nicht. Dafür steht hier immer eine Truhe.'],
   swarm: ['Mottenalarm', `Halte ${sec(SWARM.time)} Sekunden durch, während immer neue Gegner kommen. Zur Belohnung gibt es ein Artefakt und viele Münzen.`],
-  treasure: ['Schatzkammer', `${sec(TREASURE.time)} Sekunden lang regnet es Münzen. Geh rechtzeitig durch die Tür – sonst fällt sie zu und du sitzt mit Gegnern fest.`],
+  treasure: ['Schatzkammer', `${sec(TREASURE.time)} Sekunden lang regnet es Münzen. Geht rechtzeitig alle durch die Tür – sonst fällt sie zu und ihr sitzt mit Gegnern fest.`],
   belt: ['Fließband', `Der Boden schiebt dich und die Gegner, jede zweite Bahn andersherum. Alle ${sec(BELT.every)} Sekunden wechselt die Richtung. Im Sprint schiebt dich nichts.`],
   pillow: ['Kissenschlacht', 'Alle Spieler bekommen für diesen Raum dieselbe zufällige Waffe. Der letzte Gegner lässt sicher ein Artefakt fallen.'],
   flicker: ['Wackelkontakt', `Alle ${sec(FLICKER.period)} Sekunden geht das Licht aus, dann siehst du nur noch dein Umfeld. Merk dir, wo die Gegner stehen.`],
@@ -354,6 +363,8 @@ const gearEntry = kind => {
 
 const of = (data, skip = () => false) => Object.keys(data).filter(id => !skip(data[id]));
 export const PAGES = [
+  { id: 'figuren', name: 'Figuren', sub: 'Wen du spielen kannst', cover: 'smutje', sections: [
+    { intro: 'Vor dem Start wählt jeder seine Figur. Sie unterscheiden sich in Herzen, Startwaffe und einer Besonderheit. Die Farbe hängt vom Spielerplatz ab.', entries: of(CHARACTERS).map(heroEntry) }] },
   { id: 'waffen', name: 'Waffen', sub: 'Womit du schießt', cover: 'rocket', sections: [
     { intro: 'Du trägst immer eine Waffe. Neue gibt es beim Händler und in Truhen.', entries: of(WEAPONS, w => w.part).map(weaponEntry) }] },
   { id: 'skills', name: 'Skills', sub: 'Verbesserungen und Artefakte', cover: 'extra', sections: [
