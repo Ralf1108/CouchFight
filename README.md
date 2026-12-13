@@ -21,6 +21,7 @@ Wer gierig sammelt, kämpft geschwächt bis zum nächsten Laden. Wer nichts nimm
   (Quietsche-Admiral) und Keller (Schleudergang) – am Ende wartet der Siegbildschirm mit Statistik
 - **9 Spezialräume**: dunkles Labyrinth, Der Boden ist Lava, Rutschpartie, Mottenalarm, Schatzkammer, Fließband,
   Kissenschlacht, Wackelkontakt und Doppelgänger
+- **Eigene Musik** für jeden Spezialraum und jeden Endgegner, live im Browser erzeugt
 - Das Schild auf der Tür verrät, was dahinter wartet: normaler Raum, Spezialraum, Händler oder Endgegner
 - Räume werden zufällig erzeugt, jede Runde ist anders
 - Läuft am Rechner und am Handy, hoch wie quer
@@ -56,7 +57,7 @@ Wer gierig sammelt, kämpft geschwächt bis zum nächsten Laden. Wer nichts nimm
 | Gamepad | linker Stick | rechter Stick | RT | A | X |
 | Handy | linker Daumen | rechter Daumen | automatisch beim Zielen | Knopf „Sprint" | Knopf „Nimm" |
 
-Oben rechts schaltet ein Knopf ins **Vollbild** (nicht auf dem iPhone).
+Oben rechts schaltet ein Knopf ins **Vollbild** (nicht auf dem iPhone), der mit der Note schaltet die **Musik** aus und an.
 
 Für mehrere Spieler an einem Gerät: Jedes weitere Gamepad tritt in der Auswahl mit **(A)** bei.
 

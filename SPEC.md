@@ -343,11 +343,35 @@ Gleicher Seed ergibt die gleiche Raumfolge.
 Oben links je Spieler: Herzen, Münzen, Schlüssel, Waffe, darunter die getragenen Artefakte als lila Marken.
 Oben rechts: Ebene und Raum (1 bis 3, Laden oder Endgegner), im Netzspiel darunter die Datenmenge je Sekunde. Ganz in der Ecke oben rechts
 sitzt in Auswahl und Spiel der Vollbild-Knopf; ein zweiter Klick (oder Esc) verlässt das Vollbild. Auf Geräten
-ohne Vollbild-Unterstützung (iPhone) fehlt der Knopf. Steht man neben etwas, zeigt ein Kasten Name, Wirkung, Preis und die Taste.
+ohne Vollbild-Unterstützung (iPhone) fehlt der Knopf. Direkt darunter schaltet ein Knopf mit Note die Musik aus und an
+(der Browser merkt sich die Wahl, Geräusche bleiben). Steht man neben etwas, zeigt ein Kasten Name, Wirkung, Preis und die Taste.
 Bei Waffen beschreibt er genau, wie sie schießen, und stellt Schaden, Schüsse je Sekunde und Reichweite den
 Werten der eigenen Waffe gegenüber (grün besser, rot schlechter). Artefakte und Verbesserungen sind eingerechnet.
 Ereignisse erscheinen als kurze Meldung. Im Hochformat füllt der Raum die obere Bildschirmhälfte und die
 Kamera folgt dem Spieler; unten liegen die Daumenflächen.
+
+## Musik
+
+Nur Spezialräume und Endgegner haben Musik, normale Räume und der Laden bleiben ruhig. In Kampfräumen endet sie mit dem
+letzten Gegner, in Labyrinth und Lava läuft sie bis zum Ausgang.
+
+| Wo | Stück |
+|---|---|
+| Labyrinth | Schleichmusik auf Zehenspitzen |
+| Lava | treibend, mit Marimba |
+| Rutschpartie | Eislauf-Walzer mit Ausrutschern |
+| Mottenalarm | schwirrender Schwarm, in den letzten fünf Sekunden schneller |
+| Schatzkammer | glitzernd und fröhlich, zum Schluss schneller; fällt die Tür zu, wechselt sie zu Alarm |
+| Fließband | stampfende Fabrik |
+| Kissenschlacht | alberne Blaskapelle mit Kazoo |
+| Wackelkontakt | Gruselmusik, klingt dumpf, solange das Licht aus ist |
+| Doppelgänger | Western-Duell mit Pfeifen |
+| Wollmaus-König | schwerer, bedrohlicher Marsch |
+| Toaster-Tyrann | harte Maschinenmusik |
+| Quietsche-Admiral | Seemannslied bei Sturm, mit Quietschen |
+| Schleudergang | schnelle Actionmusik |
+
+Unter halbem Leben des Endgegners wird seine Musik 12 % schneller, und (wie er selbst) wütender: Eine Stimme kommt dazu.
 
 ## Endbildschirm
 
@@ -363,4 +387,4 @@ mehreren ist der beste Wert jeder Zeile golden (außer bei Schüssen). Online se
 - eigene Gegnerarten für Badezimmer und Keller, Nebenräume hinter verschlossenen Türen, andere Raumformen
 - eigene Sonderfähigkeit je Figur (bisher nur unterschiedliche Startwerte)
 - Versus-Modus, Bestenliste, Tages-Seed
-- Musik, Einstellungen, Pause
+- Musik für normale Räume, Laden und Auswahl; Lautstärkeregler, Pause

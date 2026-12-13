@@ -12,12 +12,16 @@ import { encodeInputs, NET_VERSION, MSG_INPUT, MSG_SNAP } from '../net/codec.js'
 import { createInput, initFullscreen } from './input.js';
 import { createRenderer } from './render.js';
 import { createAudio } from './audio.js';
+import { createMusic } from './music.js';
 
 const params = new URLSearchParams(location.search);
 const canvas = document.getElementById('game');
 const input = createInput(canvas, { forceTouch: params.has('touch') });
 const renderer = createRenderer(canvas);
-const audio = createAudio();
+const audio = createAudio(), music = createMusic(audio.context);
+music.bindButton(document.getElementById('snd'));
+// Ton darf erst nach einer Bedienung starten, auf manchen Handys nur direkt aus dem Ereignis heraus.
+for (const ev of ['pointerdown', 'pointerup', 'touchend', 'keydown']) addEventListener(ev, audio.unlock, { capture: true, passive: true });
 initFullscreen(document.getElementById('fs'));
 const demo = params.has('demo');
 const MAX_PLAYERS = 4;
@@ -387,6 +391,7 @@ function frame(now) {
   advance(now);
   if (mode === 'game') renderer.draw(state, gameUi());
   else renderer.drawLobby(lobbyUi());
+  music.update(mode === 'game' ? state : null);
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

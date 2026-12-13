@@ -35,11 +35,13 @@ src/client/           Browser-Seite
   input.js            Tastatur/Maus, Gamepads, Touch → neutrale Eingabe und Menü-Aktionen
   render.js           Canvas-Darstellung, Partikel, Anzeige, Meldungen, Auswahl-Ansicht
   audio.js            Töne per WebAudio
+  music.js            Musik für Spezialräume und Endgegner: Notentexte, Klänge, Abspielen
   ticker.js           Worker-Takt, damit ein Netzspiel im Hintergrund weiterläuft
 test/sim.test.js      Tests der Spiellogik
 test/net.test.js      Tests des Mehrspielers ohne Relay
 test/weapons.test.js  Wirkungen der Waffen und Verbesserungen, Flug bei Host und Mitspieler gleich
 test/special.test.js  Raumfolge, Türschild, Labyrinth, Lava, Rutschpartie, Mottenalarm, auch beim Mitspieler
+test/music.test.js    Notentexte vollständig, richtiges Stück zum Spielzustand
 server.js             statischer Entwicklungs-Server
 .github/workflows/    Test + Veröffentlichung auf GitHub Pages
 docs/screenshots/     Bilder fürs README
@@ -240,13 +242,25 @@ mit eigener Eingabe und den Eingaben aus dem Netz, dazu Schnappschüsse senden) 
 Knöpfe und Texte (`lobbyUi()`), der Renderer kennt den Unterschied zwischen lokal und online nicht.
 Im Netzspiel nennt `ui.localPid` die eigene Figur für Kamera, Dunkelheit und Hinweise.
 
+### Musik (`music.js`)
+
+- Die Stücke stehen als Notentext in `TRACKS`, der Aufbau ist am Dateianfang erklärt. Neues Stück: Eintrag mit der
+  Kennung des Raumtyps oder Endgegners anlegen. Der Test prüft, dass jeder Takt voll ist.
+- `musicFor(state)` leitet das Stück allein aus dem Zustand ab. Darum braucht es keine Ereignisse, und Mitspieler
+  im Netz hören dasselbe.
+- `update(state)` läuft einmal je Bild und plant die Noten der nächsten 0,25 s auf der Uhr des AudioContext voraus,
+  so bleibt der Takt auch bei ruckelndem Bild gleichmäßig.
+- `playStep` nimmt auch einen `OfflineAudioContext`, damit lassen sich Lautheit und Übersteuerung messen.
+- Browser erlauben Ton erst nach einer Bedienung, deshalb ruft `main.js` `audio.unlock` bei jedem Tippen und Tastendruck auf.
+- Der Knopf `#snd` speichert die Wahl unter `couchfight-musik` im `localStorage`.
+
 ### Vollbild (in `input.js`)
 
-Der Knopf ist das einzige HTML-Bedienelement (`<button id="fs">` in `index.html`). Browser erlauben
+Vollbild- und Musik-Knopf sind die einzigen HTML-Bedienelemente (`<button id="fs">` und `"snd"` in `index.html`). Browser erlauben
 Vollbild nur direkt aus einem Klick oder Tipp heraus; Eingaben auf dem Canvas werden aber erst im nächsten
 Bild ausgewertet, ein gezeichneter Knopf käme zu spät. Ins Vollbild geht die ganze Seite, damit der Knopf
-sichtbar bleibt. `FS_PAD` ist der Platz, den `render.js` oben rechts dafür frei lässt (0, wenn der Browser
-kein Vollbild kann – dann bleibt der Knopf versteckt).
+sichtbar bleibt. `FS_PAD` ist der Platz, den `render.js` oben rechts dafür frei lässt. Kann der Browser
+kein Vollbild, bleibt der Knopf versteckt und der Musik-Knopf rückt an seine Stelle.
 
 ### Eingabe (`input.js`)
 

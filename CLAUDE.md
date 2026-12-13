@@ -28,7 +28,7 @@ am Genre-Vorbild „Blazing Beaks"; Name, Figuren, Grafik und Level sind eigene 
 
 ```
 npm start        # Dev-Server auf http://localhost:5173 (ES-Module laufen nicht über file://)
-npm test         # Tests von Spiellogik und Mehrspieler (node --test), kein Browser und kein Relay nötig
+npm test         # Tests von Spiellogik, Mehrspieler und Musik (node --test), kein Browser und kein Relay nötig
 ```
 
 Kein Build-Schritt, keine Abhängigkeiten. Node wird nur für Dev-Server und Tests gebraucht.
@@ -107,5 +107,6 @@ msedge --headless=new --window-size=1280,720 --virtual-time-budget=3000 \
 - Mehrspieler online: geprüft mit Bots über den lokalen Relay, noch nicht von Hand über das Internet.
   Weitere Grenzen in MULTIPLAYER.md.
 - Die Figuren unterscheiden sich nur in Startwerten, eine eigene Sonderfähigkeit haben sie noch nicht.
+- Musik: Lautheit, Takt und Umschalten sind gemessen, der Klang ist noch nicht von einem Menschen beurteilt.
 - Im Browser geprüft wurde nur per Screenshot im Demo-Modus (Edge). Tastatur, Maus, Gamepad und echte
   Touch-Eingabe sind noch nicht von Hand getestet.

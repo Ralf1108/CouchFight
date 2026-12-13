@@ -33,5 +33,5 @@ export function createAudio() {
     const done = new Set();
     for (const e of events) if (SFX[e.t] && !done.has(e.t)) { done.add(e.t); SFX[e.t](); }
   }
-  return { unlock, onEvents };
+  return { unlock, onEvents, context: () => ctx };
 }

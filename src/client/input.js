@@ -140,14 +140,14 @@ const request = root.requestFullscreen || root.webkitRequestFullscreen;
 const exit = document.exitFullscreen || document.webkitExitFullscreen;
 const active = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
 
-// Platz, den die Anzeige oben rechts für den Knopf frei lässt (0, wenn der Browser kein Vollbild kann, z. B. iPhone)
-export const FS_PAD = request && exit ? 40 : 0;
+// Platz, den die Anzeige oben rechts für den Knopf frei lässt. Ohne Vollbild (iPhone) sitzt dort der Musik-Knopf.
+export const FS_PAD = 40;
 
 const ICON_ENTER = 'M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5';
 const ICON_EXIT = 'M8 3v5H3M21 8h-5V3M16 21v-5h5M3 16h5v5';
 
 export function initFullscreen(btn) {
-  if (!FS_PAD) return;
+  if (!request || !exit) return;
   const path = btn.querySelector('path');
   const update = () => {
     path.setAttribute('d', active() ? ICON_EXIT : ICON_ENTER);
