@@ -1244,7 +1244,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
 
   // Auswahl. main.js gibt vor, was zu sehen ist:
   //   ui.cards[4]:  null (frei) oder { char, label, me, host, editable }
-  //   ui.buttons:   [{ id, label, primary }]   ui.status, ui.hint, ui.freeHint, ui.subtitle: Texte
+  //   ui.buttons:   [{ id, label, primary, color }] (primary pulsiert, color färbt)   ui.status, ui.hint, ui.freeHint, ui.subtitle: Texte
   // Linke/rechte Hälfte einer eigenen Karte wechselt die Figur. lobbyHit(x, y) liefert die getroffene Fläche.
   let lobbyHits = [];
   const lobbyHit = (x, y) => lobbyHits.find(h => x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) || null;
@@ -1312,12 +1312,13 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     let bx = cx - (n * bw + (n - 1) * bgap) / 2;
     for (const b of ui.buttons) {
       ctx.globalAlpha = b.primary ? 0.85 + Math.sin(t / 300) * 0.15 : 1;
-      ctx.fillStyle = b.primary ? '#ff8a5b' : 'rgba(255,255,255,.14)'; rr(bx, by, bw, bh, 12); ctx.fill();
+      const fill = b.color || (b.primary ? '#ff8a5b' : '');
+      ctx.fillStyle = fill || 'rgba(255,255,255,.14)'; rr(bx, by, bw, bh, 12); ctx.fill();
       ctx.globalAlpha = 1;
-      if (!b.primary) { ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1.5; ctx.stroke(); }
+      if (!fill) { ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1.5; ctx.stroke(); }
       const fs = Math.min(s * 1.15, bw / (b.label.length * 0.6));
       ctx.font = `800 ${fs}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillStyle = b.primary ? '#16121c' : '#fff'; ctx.fillText(b.label, bx + bw / 2, by + bh / 2 + 1);
+      ctx.fillStyle = fill ? '#16121c' : '#fff'; ctx.fillText(b.label, bx + bw / 2, by + bh / 2 + 1);
       lobbyHits.push({ x: bx, y: by, w: bw, h: bh, type: b.id });
       bx += bw + bgap;
     }

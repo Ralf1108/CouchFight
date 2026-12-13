@@ -434,7 +434,7 @@ function lobbyUi() {
     return {
       touch, cards, subtitle: SUBTITLE, status: notice,
       freeHint: touch.enabled ? 'Tippen zum Mitspielen' : 'Enter · Klick · (A)',
-      buttons: [...(devices.length ? [{ id: 'start', label: 'Start', primary: true }] : []), { id: 'online', label: 'Mehrspieler online' }, { id: 'book', label: 'Lexikon' }],
+      buttons: [...(devices.length ? [{ id: 'start', label: 'Start', primary: true, color: '#9be564' }] : []), { id: 'online', label: 'Mehrspieler online', color: '#5bc0ff' }, { id: 'book', label: 'Lexikon', color: '#ff8a5b' }],
       hint: !devices.length ? (touch.enabled ? 'Zusammen an einem Gerät oder online mit anderen' : 'Zusammen an einem Gerät: Enter, Klick oder (A) am Gamepad · Online: Taste M · Lexikon: Taste L')
         : touch.enabled ? 'Auf deine Karte tippen: Figur wechseln'
         : 'A/D oder ◄ ► wechselt die Figur · Enter oder (A) startet · weitere Gamepads: (A)',
@@ -464,7 +464,7 @@ function lobbyUi() {
   return {
     touch, cards, subtitle: 'Mehrspieler online: Wer zuerst im Raum ist, ist der Host und startet das Spiel.', status,
     freeHint: joined ? 'wartet auf Mitspieler' : '',
-    buttons: [...(joined && isHost() && !net.busy ? [{ id: 'start', label: `Start (${players.length} Spieler)`, primary: true }] : []),
+    buttons: [...(joined && isHost() && !net.busy ? [{ id: 'start', label: `Start (${players.length} Spieler)`, primary: true, color: '#9be564' }] : []),
       ...(net.status === 'failed' ? [{ id: 'retry', label: 'Erneut versuchen', primary: true }] : []),
       { id: 'leave', label: 'Zum Hauptmenü' }],
     hint: net.status === 'failed' ? (touch.enabled ? '' : 'Enter versucht es noch einmal · Esc führt zurück ins Hauptmenü')
