@@ -249,7 +249,7 @@ verlassen hat, bekommt nichts, seine Artefakte bleiben beim Team.
 | Stumpfes Pulver | 30 % weniger Schaden | 30 |
 | Träger Abzug | 30 % langsamer schießen | 30 |
 | Kurzer Atem | Schüsse fliegen nur halb so weit | 30 |
-| Wucherzins | im Laden kostet alles das Doppelte – auch nach dem Verkauf bleibt die Ware dieses Ladens doppelt so teuer | 30 |
+| Wucherzins | im Laden kostet alles das Doppelte – auch nach dem Verkauf bleibt die Ware dieses Ladens doppelt so teuer | 60 |
 | Zitterhand | Schüsse streuen stark | 25 |
 | Trübe Linse | Sicht nur noch im Umkreis von 70 Einheiten | 35 |
 | Rutschsocken | man schlittert wie auf Eis | 35 |
@@ -257,7 +257,7 @@ verlassen hat, bekommt nichts, seine Artefakte bleiben beim Team.
 | Herzloser Fluch | Gegner lassen keine Herzen fallen | 35 |
 | Scharfe Brise | gegnerische Geschosse fliegen 35 % schneller | 35 |
 | Löchriger Beutel | keine Münzen aufheben | 40 |
-| Dünne Haut | nach einem Treffer nur 15 statt 60 Ticks geschützt | 40 |
+| Dünne Haut | nach einem Treffer nur eine Viertelsekunde unverwundbar statt einer ganzen (15 statt 60 Ticks) | 40 |
 | Zornige Brut | besiegte Gegner schießen im Sterben vier Kugeln | 40 |
 | Lockvogel | zwei Gegner mehr in jedem Raum, unabhängig von der Spielerzahl | 40 |
 | Schwere Tasche | Sprint lädt doppelt so lange | 30 |
@@ -286,7 +286,7 @@ Ein Boss hinterlässt viele Münzen, eine Verbesserung, ein Artefakt und zwei He
 | Waffe und 6–10 Münzen | 40 % |
 | Verbesserung und 6–10 Münzen | 30 % |
 | Münzregen: 18–24 Münzen und ein Herz | 18 % |
-| Fünf Knallmotten, dazu 12–16 Münzen | 12 % |
+| Fünf Knallmotten (schlüpfen erst nach gut einer Sekunde), dazu 12–16 Münzen | 12 % |
 
 ## Laden
 

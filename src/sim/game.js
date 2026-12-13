@@ -8,6 +8,7 @@ import { playerStats, sellValue, priceFor, teamStats } from './stats.js';
 import { rand, randInt, pick } from './rng.js';
 import { generateRoom, SPAWN, distField, tileIndex, tileCenter, doorPos, runPool, planFloor, roomNumber, beltDir } from './level.js';
 
+const CHEST_SWARM_WAIT = 80;                             // Ticks, bis die Knallmotten aus der Truhe losfliegen
 const PLAYER_SPEED = 1.7, DASH_SPEED = 5, DASH_TICKS = 9, DASH_CD = 55, INVULN = 60;
 const INTERACT_RANGE = 22;
 const WEAPON_RANGE = 11;      // freie Waffen am Boden: nur, wer darauf steht – sonst tauscht man sie aus Versehen
@@ -406,8 +407,8 @@ function openChest(s, pr) {
   } else if (roll < 0.88) {
     coins(18, 24); drop(s, 'heart', pr.x, pr.y + 12, {}, true); result = 'coins';
   } else {                                               // Falle – aber mit Beute
-    for (let i = 0; i < 5; i++)
-      spawnEnemy(s, 'buzzer', pr.x + (rand(s) - 0.5) * 20, pr.y + (rand(s) - 0.5) * 20, { summoned: true, spawnT: 25 });
+    for (let i = 0; i < 5; i++)                          // schlüpfen erst nach gut einer Sekunde: Zeit zum Weglaufen
+      spawnEnemy(s, 'buzzer', pr.x + (rand(s) - 0.5) * 36, pr.y + (rand(s) - 0.5) * 36, { summoned: true, spawnT: CHEST_SWARM_WAIT });
     coins(12, 16); result = 'swarm';
   }
   s.events.push({ t: 'chest', x: pr.x, y: pr.y, result });

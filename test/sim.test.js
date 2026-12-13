@@ -206,7 +206,7 @@ test('Wucherzins: nach dem Verkauf beim Trödler bleibt die Ware dieses Ladens d
   p.x = merchant.x; p.y = merchant.y + 14; p.coins = 0;
   step(s, [{ interact: true }]);
   assert.deepEqual(p.artifacts, []);
-  assert.equal(p.coins, 30);
+  assert.equal(p.coins, 60);
   assert.equal(priceFor(p, ware), base * 2);             // der Aufschlag steckt jetzt im Preis
   assert.equal(priceFor(q, ware), base * 2);
   // ohne Wucherzins ändert der Verkauf nichts an den Preisen
