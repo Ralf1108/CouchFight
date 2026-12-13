@@ -47,6 +47,11 @@ export function sellValue(s, list = s.players[0].artifacts) {
   return Math.round(sum * sell);
 }
 
+// Hat der Spieler diese Verbesserung schon so oft, wie es geht?
+export const maxedUpgrade = (p, id) => p.upgrades.filter(u => u === id).length >= (UPGRADES[id].max || Infinity);
+// Verbesserungen, die noch jemand im Team brauchen kann
+export const openUpgrades = s => Object.keys(UPGRADES).filter(id => s.players.some(p => !p.gone && !maxedUpgrade(p, id)));
+
 // Was dieser Spieler für eine Ware im Laden zahlt (0 = liegt frei herum)
 export function priceFor(p, pk) {
   return pk.price ? Math.round(pk.price * playerStats(p).priceMul) : 0;

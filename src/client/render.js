@@ -2,7 +2,7 @@
 import { FS_PAD } from './input.js';
 import { TILE, COLS, ROWS, W, H, T, GEAR, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, ROOMS_PER_FLOOR, CHARACTERS, THEMES, FLOORS, MAZE, FLICKER, roomClass } from '../sim/data.js';
 import { playerStats, findInteractable, sellValue, priceFor, atDoor } from '../sim/game.js';
-import { weaponStats } from '../sim/stats.js';
+import { weaponStats, maxedUpgrade } from '../sim/stats.js';
 import { weaponScene } from './lexikon.js';
 import { doorPos, beltDir } from '../sim/level.js';
 import { THEME_GFX, createFurniture } from './furniture.js';
@@ -35,7 +35,7 @@ const DOOR_SIGN = {
   win: { name: 'dein Sieg', color: '#9be564' },
 };
 const roomLabel = r => (r.type === 'shop' ? 'Laden' : r.type === 'boss' ? 'Endgegner' : `Raum ${r.nr}/${ROOMS_PER_FLOOR}`);
-const MSG = { nokey: 'Dir fehlt ein Schlüssel', noart: 'Du hast keine Artefakte zum Verkaufen', hpfull: 'Deine Herzen sind voll', poor: 'Zu wenig Münzen',
+const MSG = { nokey: 'Dir fehlt ein Schlüssel', noart: 'Du hast keine Artefakte zum Verkaufen', hpfull: 'Deine Herzen sind voll', poor: 'Zu wenig Münzen', maxed: 'Mehr davon kannst du nicht tragen',
   youhost: 'Der Host ist gegangen. Du bist jetzt der Host!', newhost: 'Der Host ist gegangen. Ein Mitspieler übernimmt.' };
 const CHEST_MSG = { weapon: 'Truhe: eine Waffe!', coins: 'Truhe: Münzregen!', upgrade: 'Truhe: eine Verbesserung!', swarm: 'Truhe: Knallmotten – aber mit Münzen!' };
 const NO_RUG = ['maze', 'lava', 'ice', 'belt', 'shop'];    // hier liegt kein Teppich
@@ -981,6 +981,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     // die Tabelle rechnet beide Waffen mit allem, was der Spieler trägt – das steht dabei, sobald er etwas trägt
     const geared = p.upgrades.length || p.artifacts.length ? ' Werte mit deinen Verbesserungen und Artefakten gerechnet.' : '';
     if (o.kind === 'weapon') return { title: WEAPONS[o.ref].name, desc: WEAPONS[o.ref].how + geared, preview: o.ref, table: weaponTable(p, o.ref), act: buy('Tauschen'), col: '#ffe9a8' };
+    if (o.kind === 'upgrade' && maxedUpgrade(p, o.ref)) return { title: UPGRADES[o.ref].name, desc: UPGRADES[o.ref].desc, act: `✓ Hast du schon ${UPGRADES[o.ref].max}×, mehr geht nicht`, col: '#a8a2b4' };
     const have = o.kind === 'upgrade' ? p.upgrades.filter(u => u === o.ref).length : 0;
     if (o.kind === 'upgrade') return { title: UPGRADES[o.ref].name, desc: UPGRADES[o.ref].desc + (have ? `. Schon ${have}× dabei, die Wirkung summiert sich.` : ''), act: buy('Nehmen'), col: '#9be564' };
     if (o.kind === 'heart') return { title: 'Herz', desc: 'Heilt ein Herz', act: buy('Nehmen'), col: '#ff9aa8' };

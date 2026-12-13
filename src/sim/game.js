@@ -4,7 +4,7 @@
 // state.events enthält die Ereignisse des letzten Ticks (für Partikel, Ton, Meldungen).
 import { TILE, COLS, ROWS, W, H, T, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, CHARACTERS, MAZE, SWARM, TREASURE, BELT, isRun, themeFor, FLOORS, stageOf, rise, toughness, GEAR, MAGNET, PIGGY, LOOT_LIFE, NEST } from './data.js';
 import { findGear, gearSpot, startGear, tickGear } from './gear.js';
-import { playerStats, sellValue, priceFor, teamStats } from './stats.js';
+import { playerStats, sellValue, priceFor, teamStats, maxedUpgrade, openUpgrades } from './stats.js';
 import { rand, randInt, pick } from './rng.js';
 import { generateRoom, SPAWN, distField, tileIndex, tileCenter, doorPos, runPool, planFloor, roomNumber, beltDir } from './level.js';
 
@@ -355,6 +355,7 @@ function interact(s, p, it) {
   const pk = it.ref;
   const st = playerStats(p);
   if (pk.kind === 'heart' && p.hp >= st.maxHp) return msg('hpfull');
+  if (pk.kind === 'upgrade' && maxedUpgrade(p, pk.ref)) return msg('maxed');
   const price = priceFor(p, pk);
   if (price) {
     if (p.coins < price) return msg('poor');
@@ -487,7 +488,7 @@ function drop(s, kind, x, y, extra, still) {
   s.pickups.push(pk);
 }
 
-const dropUpgrade = (s, x, y, still) => drop(s, 'upgrade', x, y, { ref: pick(s, Object.keys(UPGRADES)) }, still);
+const dropUpgrade = (s, x, y, still) => drop(s, 'upgrade', x, y, { ref: pick(s, openUpgrades(s)) }, still);
 
 function randomArtifact(s) {
   const held = new Set(s.players[0].artifacts);

@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createGame, step, enemyBullet, spawnEnemy } from '../src/sim/game.js';
 import { WEAPONS, UPGRADES, ENEMIES, T } from '../src/sim/data.js';
-import { playerStats, teamStats } from '../src/sim/stats.js';
+import { playerStats, teamStats, openUpgrades } from '../src/sim/stats.js';
 import { createHost } from '../src/net/host.js';
 import { createReplica } from '../src/net/replica.js';
 
@@ -254,6 +254,17 @@ test('Verbesserungen: jede wirkt mehrmals, der Laden bietet immer sechs verschie
     while (g.room.type !== 'shop') { g.enemies = []; g.room.cleared = true; g.room.left = 0; g.players[0].y = 0; step(g, []); }
     assert.equal(new Set(g.pickups.filter(k => k.kind === 'upgrade').map(k => k.ref)).size, 6);
   }
+});
+
+test('Turnschuhe: höchstens zwei je Spieler, danach bietet sie niemand mehr an', () => {
+  const { s, p } = arena('pistol'), offer = price => { s.pickups = [{ id: 9000 + s.tick, kind: 'upgrade', ref: 'shoes', price, x: p.x, y: p.y, vx: 0, vy: 0 }]; step(s, [{ aim: 0 }]); step(s, [{ aim: 0, interact: true }]); return s.events; };
+  p.coins = 100; offer(25); offer(25);
+  assert.deepEqual(p.upgrades, ['shoes', 'shoes']);
+  for (const price of [25, 0]) assert.ok(offer(price).some(e => e.t === 'msg' && e.code === 'maxed'));
+  assert.equal(p.upgrades.length, 2); assert.equal(p.coins, 50); assert.equal(s.pickups.length, 1);
+  assert.ok(!openUpgrades(s).includes('shoes'));
+  const t = createGame({ seed: 8, chars: ['polster', 'flitzi'] }); t.players[0].upgrades = ['shoes', 'shoes'];
+  assert.ok(openUpgrades(t).includes('shoes'), 'dem zweiten Spieler fehlen sie noch');
 });
 
 test('Rempler: jeder weitere schadet mehr und stößt weiter weg', () => {
