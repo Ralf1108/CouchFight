@@ -75,7 +75,7 @@ const net = {
   info: '', infoAt: 0, infoSent: 0, infoRecv: 0,
 };
 const lexikon = createLexikon(document.getElementById('book'), () => { mode = 'lobby'; });
-function openBook(page, at, ff) { notice = ''; mode = 'book'; lexikon.open(page, at, ff); }
+function openBook(page, at, ff) { document.getElementById('fps').textContent = ''; notice = ''; mode = 'book'; lexikon.open(page, at, ff); }
 const keyOf = d => d.type + (d.index ?? '');
 const isHost = () => !!net.me && net.hostPeer === net.me;
 const seedNow = () => (params.has('seed') ? Number(params.get('seed')) : (Date.now() & 0x7fffffff));
@@ -630,7 +630,18 @@ function placeAimColors(on) {
   for (const [k, v] of [['left', b.x], ['top', b.y], ['width', b.w], ['height', b.h]]) if (aimBox.style[k] !== v + 'px') aimBox.style[k] = v + 'px';
 }
 
+// Bilder je Sekunde, oben links. Zweimal je Sekunde neu, sonst flimmert die Zahl. Im Lexikon sitzt dort der Zurück-Knopf.
+const fpsBox = document.getElementById('fps');
+let fpsFrom = performance.now(), fpsFrames = 0;
+function countFrame(now) {
+  fpsFrames++;
+  if (now - fpsFrom < 500) return;
+  fpsBox.textContent = mode === 'book' ? '' : Math.round(fpsFrames * 1000 / (now - fpsFrom)) + ' FPS';
+  fpsFrom = now; fpsFrames = 0;
+}
+
 function frame(now) {
+  countFrame(now);
   advance(now);
   if (mode === 'game') renderer.draw(state, gameUi());
   else if (mode === 'book') lexikon.update(now);
