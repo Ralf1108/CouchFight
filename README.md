@@ -98,7 +98,7 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 - **Fadenkreuz:** Unter den Figuren wählst du eines von fünf für die Maus.
 - **Vollbild:** Knopf oben rechts, Taste **V** oder direkt vor dem Start im Bereit-Kasten (nicht auf dem iPhone).
 - **Musik:** Der Knopf mit der Note schaltet sie aus und an.
-- **Verlassen:** Der Knopf mit der Tür bringt dich zurück ins Hauptmenü.
+- **Verlassen:** Der Knopf mit der Tür oder **Esc** bringt dich nach einer Abfrage zurück ins Hauptmenü. Allein oder zu mehreren an einem Gerät ist **Esc** zugleich die Pause.
 
 Für mehrere Spieler an einem Gerät: Jedes weitere Gamepad tritt in der Auswahl mit **(A)** bei.
 

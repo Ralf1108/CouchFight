@@ -153,8 +153,8 @@ Die Farbe gehört zum Spielerplatz, die Form zur Figur.
   Online-Auswahl stehen und zeigt die Knöpfe „Erneut versuchen" (auch Enter) und „Zum Hauptmenü" (auch Esc). Schon
   während des Verbindens gibt es „Zum Hauptmenü"; nach 12 Sekunden sagt die Statuszeile, dass der Server auf sich
   warten lässt.
-- **Verlassen:** Der Knopf mit der Tür oben rechts (oder Esc, am Gamepad Select) führt zurück ins Hauptmenü; der Knopf
-  fragt einmal nach. Geht ein Mitspieler, verschwindet seine Figur und sein Platz wird frei.
+- **Verlassen:** Der Knopf mit der Tür oben rechts (oder Esc, am Gamepad Select) führt zurück ins Hauptmenü, nach einer
+  Abfrage (siehe „Anzeige"). In der Online-Auswahl geht es ohne Abfrage zurück. Geht ein Mitspieler, verschwindet seine Figur und sein Platz wird frei.
 - **Host geht:** Der Mitspieler, der am längsten im Raum ist, wird Host, und die Runde läuft weiter.
   Verlässt der Host das Spiel über Knopf oder Esc, geht es nahtlos weiter. Bricht seine Verbindung ab, springt das Spiel
   höchstens etwa eine Sekunde zurück. Alle sind danach eine Sekunde lang unverwundbar.
@@ -514,7 +514,9 @@ Endgegner; am Handy im Hochformat zweizeilig), im Netzspiel darunter die Datenme
 sitzt in Auswahl und Spiel der Vollbild-Knopf; ein zweiter Klick (oder Esc) verlässt das Vollbild. Auf Geräten
 ohne Vollbild-Unterstützung (iPhone) fehlt der Knopf. Die Taste V schaltet ebenfalls um. In der Bereit-Runde steht zusätzlich ein
 großer Knopf „Vollbild einschalten" im Kasten, solange das Vollbild aus ist (auch F11 zählt als an); er zählt nicht als „Bereit". Direkt darunter schaltet ein Knopf mit Note die Musik aus und an
-(der Browser merkt sich die Wahl, Geräusche bleiben), und während des Spiels einer zum Verlassen. Steht man neben etwas, zeigt ein Kasten Name, Wirkung, Preis und die Taste.
+(der Browser merkt sich die Wahl, Geräusche bleiben), und während des Spiels einer zum Verlassen. Vor dem Verlassen (Tür-Knopf, Esc oder Select am Gamepad) fragt ein Fenster „Zurück zum Hauptmenü?" mit
+„Weiterspielen" und „Zum Hauptmenü"; ein zweites Esc heißt weiterspielen. Im Vollbild beendet Esc auch das Vollbild. Ein lokales Spiel ist so lange
+angehalten, online läuft es weiter und die eigene Figur steht still. Nach dem Ende des Laufs kommt keine Abfrage. Steht man neben etwas, zeigt ein Kasten Name, Wirkung, Preis und die Taste.
 Bei Waffen beschreibt er genau, wie sie schießen, und stellt Schaden, Schüsse je Sekunde und Reichweite den
 Werten der eigenen Waffe gegenüber (grün besser, rot schlechter). Artefakte und Verbesserungen sind eingerechnet.
 Ereignisse erscheinen als kurze Meldung. Im Hochformat füllt der Raum die obere Bildschirmhälfte und die

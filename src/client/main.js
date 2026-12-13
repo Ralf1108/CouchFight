@@ -29,7 +29,10 @@ music.bindButton(document.getElementById('snd'));
 // Ton darf erst nach einer Bedienung starten, auf manchen Handys nur direkt aus dem Ereignis heraus.
 for (const ev of ['pointerdown', 'pointerup', 'touchend', 'keydown']) addEventListener(ev, audio.unlock, { capture: true, passive: true });
 const fsReady = document.getElementById('fsready');
-const canFullscreen = initFullscreen(document.getElementById('fs'), fsReady);
+const canFullscreen = initFullscreen(document.getElementById('fs'), fsReady, () => { if (mode === 'game' && state.status === 'playing' && !asking()) askLeave(); });
+const askBox = document.getElementById('ask'), [stayBtn, menuBtn] = askBox.querySelectorAll('button');
+let askAt = 0;
+const asking = () => !askBox.hidden, closeAsk = () => { askBox.hidden = true; stayBtn.blur(); menuBtn.blur(); };
 const demo = params.has('demo');
 const MAX_PLAYERS = 4;
 const CHAR_IDS = Object.keys(CHARACTERS);
@@ -341,7 +344,7 @@ function tickReady() {
   const r = net.ready;
   if (net.role === 'host' && ++net.frame % 30 === 0) { net.c.sendBin(net.host.snapshot(), 0); sendBackup(); }
   if (r.sent) return;
-  const held = demo || input.holding();
+  const held = demo || (!asking() && input.holding());
   if (!held) r.armed = true;                                // der Druck auf „Start“ zählt nicht mit
   r.hold = held && (r.armed || demo) ? r.hold + 1 : 0;
   if (r.hold < HOLD_TICKS) return;
@@ -374,10 +377,12 @@ function endNetGame(text) {
 }
 
 function localInput(dev, p) {
+  if (asking() && !demo) return { mx: 0, my: 0, aim: p.aim, fire: false, dash: false, interact: false };
   return demo ? botInput(state, p) : input.sample(dev, p, renderer.screenToWorld);
 }
 
 function tickGame() {
+  if (asking() && !net.role) return;                        // Abfrage offen: Das lokale Spiel wartet
   if (net.ready) return net.role ? tickReady() : tickLocalReady();
   if (net.role === 'client') {
     const me = state.players[net.localPid];
@@ -451,22 +456,36 @@ function onlineAct(a) {
 }
 
 function gameAct(a) {
-  if (a.act === 'back') return net.role ? leaveOnline() : (net.ready = null, mode = 'lobby');
+  if (asking()) return askAct(a.act);
+  if (a.act === 'back') return askLeave();
   if (state.status === 'playing' || renderer.now() - overAt < 1200 || (a.act !== 'join' && a.act !== 'tap')) return;
   if (!net.role) { if (devices.some(d => keyOf(d) === keyOf(a.dev))) mode = 'lobby'; }
   else if (net.role === 'host') endNetGame('');
 }
 
-// Knopf oben rechts: Spiel verlassen. Der erste Druck fragt nach, der zweite verlässt.
+// Zurück zum Hauptmenü (Esc, Select am Gamepad, Knopf oben rechts): erst nachfragen. Ein lokales Spiel steht so lange still,
+// online geht es weiter und die eigene Figur bleibt stehen. HTML statt Canvas, damit die Knöpfe auch ohne Mauszeiger-Umrechnung gehen.
+const toMenu = () => { if (net.role) leaveOnline(); else { net.ready = null; mode = 'lobby'; } };
+function askLeave() {
+  if (state.status !== 'playing') return toMenu();          // nach dem Ende gibt es nichts zu verlieren
+  const others = net.role && net.members.length > 1;
+  askBox.querySelector('p').textContent = others ? 'Das Spiel läuft weiter. Gehst du, spielen die anderen ohne dich.'
+    : net.role ? 'Das Spiel läuft weiter. Gehst du, ist dieser Lauf vorbei.' : 'Das Spiel ist angehalten. Gehst du, ist dieser Lauf vorbei.';
+  askBox.hidden = false; askAt = performance.now();
+  stayBtn.focus();
+}
+function askAct(act) {
+  if (act === 'left') stayBtn.focus();
+  else if (act === 'right') menuBtn.focus();
+  else if (act === 'join') (document.activeElement === menuBtn ? menuBtn : stayBtn).click();
+  else if (act === 'back' && performance.now() - askAt > 400) closeAsk();   // Esc im Vollbild kann doppelt ankommen
+}
+stayBtn.addEventListener('click', closeAsk);
+menuBtn.addEventListener('click', () => { closeAsk(); if (mode === 'game') toMenu(); });
+// Enter und Leertaste kommen schon über askAct, der Browser soll den Knopf nicht noch einmal drücken
+for (const ev of ['keydown', 'keyup']) askBox.addEventListener(ev, e => { if (e.code === 'Enter' || e.code === 'Space') e.preventDefault(); });
 const quit = document.getElementById('quit');
-let quitAsk = 0;
-const askQuit = on => { clearTimeout(quitAsk); quit.classList.toggle('ask', on); if (on) quitAsk = setTimeout(() => askQuit(false), 3000); };
-quit.addEventListener('click', () => {
-  quit.blur();
-  if (!quit.classList.contains('ask')) return askQuit(true);
-  askQuit(false);
-  if (mode === 'game') gameAct({ act: 'back' });
-});
+quit.addEventListener('click', () => { quit.blur(); if (mode === 'game' && !asking()) askLeave(); });
 addEventListener('pagehide', sendBackup);                  // Host schließt den Tab: Stand noch schnell übergeben
 
 const deviceLabel = d => (d.type === 'kb' ? 'Tastatur + Maus' : d.type === 'pad' ? `Gamepad ${d.index + 1}` : 'Touch');
@@ -609,7 +628,8 @@ function frame(now) {
   else renderer.drawLobby(lobbyUi());
   music.update(mode === 'game' ? state : null);
   placeFsReady(mode === 'game' && net.ready && canFullscreen());
-  if (quit.hidden !== (mode !== 'game')) { quit.hidden = mode !== 'game'; askQuit(false); }
+  if (quit.hidden !== (mode !== 'game')) quit.hidden = mode !== 'game';
+  if (mode !== 'game' && asking()) closeAsk();              // die Runde endete, während die Abfrage offen war
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

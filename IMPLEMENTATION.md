@@ -315,7 +315,8 @@ so lassen sich Audiodateien rechnen. Das Spiel lädt sie noch nicht; bisher gibt
 Vollbild, Musik und Verlassen sind neben dem Lexikon die einzigen HTML-Bedienelemente (`<button>` `fs`, `fsready`, `snd` und `quit` in `index.html`).
 Browser erlauben Vollbild nur direkt aus einem Klick, Tipp oder Tastendruck heraus (deshalb hört die Taste V hier selbst auf `keydown`); Eingaben auf dem Canvas werden aber erst im nächsten
 Bild ausgewertet, ein gezeichneter Knopf käme zu spät. Ins Vollbild geht die ganze Seite, damit der Knopf
-sichtbar bleibt. Ein zweiter Knopf (`fsready`) liegt in der Bereit-Runde über dem gezeichneten Kasten;
+sichtbar bleibt. Esc im Vollbild meldet der Browser der Seite nicht als Taste; endet das
+Vollbild ohne unsere Knöpfe, öffnet `onEsc` deshalb die Abfrage vor dem Verlassen (`#ask`, `askLeave` in `main.js`). Ein zweiter Knopf (`fsready`) liegt in der Bereit-Runde über dem gezeichneten Kasten;
 seinen Platz gibt `drawReady` in `view.fsReady` vor, `main.js` setzt ihn je Bild. `FS_PAD` ist der Platz, den `render.js` oben rechts dafür frei lässt. Kann der Browser
 kein Vollbild, bleibt der Knopf versteckt und der Musik-Knopf rückt an seine Stelle.
 

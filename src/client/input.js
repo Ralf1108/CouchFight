@@ -162,7 +162,8 @@ const ICON_ENTER = 'M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5';
 const ICON_EXIT = 'M8 3v5H3M21 8h-5V3M16 21v-5h5M3 16h5v5';
 
 // ready: zweiter Knopf im Bereit-Kasten (Aufschrift statt Symbol). Liefert, ob Vollbild möglich und gerade aus ist.
-export function initFullscreen(btn, ready) {
+// onEsc: Das Vollbild endete ohne unsere Knöpfe, also mit Esc. Die Taste selbst meldet der Browser der Seite dann nicht.
+export function initFullscreen(btn, ready, onEsc) {
   if (!request || !exit) return () => false;
   const path = btn.querySelector('path');
   const update = () => {
@@ -170,7 +171,10 @@ export function initFullscreen(btn, ready) {
     btn.title = active() ? 'Vollbild verlassen (V)' : 'Vollbild (V)';
     btn.setAttribute('aria-label', btn.title);
   };
+  let own = false;
+  const changed = () => { update(); if (!active() && !own) onEsc(); own = false; };
   const toggle = () => {
+    own = active();
     try {
       const r = active() ? exit.call(document) : request.call(root);
       if (r && r.catch) r.catch(() => {});
@@ -180,8 +184,8 @@ export function initFullscreen(btn, ready) {
   btn.addEventListener('click', toggle);
   ready.addEventListener('click', toggle);
   addEventListener('keydown', e => { if (e.code === 'KeyV' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && e.target.tagName !== 'INPUT') toggle(); });
-  document.addEventListener('fullscreenchange', update);
-  document.addEventListener('webkitfullscreenchange', update);
+  document.addEventListener('fullscreenchange', changed);
+  document.addEventListener('webkitfullscreenchange', changed);
   update();
   btn.hidden = false;
   return () => !active() && !f11.matches;
