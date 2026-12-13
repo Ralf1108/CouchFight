@@ -58,8 +58,8 @@ Nachrichten als JSON über den Relay:
 
 | Nachricht | Von | Inhalt |
 |---|---|---|
-| `hello` | jedem, nach jeder Änderung der Mitgliederliste und der Figur | `{ char }` |
-| `start` | Host | `{ players: [Peer…], chars: [Figur…] }` – Platz im Spiel = Stelle in der Liste |
+| `hello` | jedem, nach jeder Änderung der Mitgliederliste und des Charakters | `{ char }` |
+| `start` | Host | `{ players: [Peer…], chars: [Charakter…] }` – Platz im Spiel = Stelle in der Liste |
 | `diff` | Host, bei jeder Änderung und als Antwort auf `hello` | `{ v }` – Schwierigkeit (Platz in `DIFFS`); während einer Runde steht sie in `busy` |
 | `ready` | Mitspieler → Host | hat „Bereit“ bestätigt |
 | `ready` | Host → alle | `{ pids: [Platz…] }` – wer schon bereit ist |
@@ -86,7 +86,7 @@ Wer während einer Runde in den Raum kommt, sieht bei freiem Platz (`freeSlot()`
 
 Bis zum nächsten Raum schaut der Neue zu (`joining`, nicht am Leben), `enterRoom()` stellt ihn mit vollen Herzen hin. Läuft noch die
 Bereit-Runde (`now`), steht er sofort neben den anderen und bestätigt wie sie. Verlassene Plätze stehen in `net.pids` als 0. Wer
-hinausfällt, kommt auf demselben Weg zurück, aber als neue Figur. Bots (`?demo=1`) steigen von selbst ein.
+hinausfällt, kommt auf demselben Weg zurück, aber als neuer Charakter. Bots (`?demo=1`) steigen von selbst ein.
 
 ### Keine Verbindung
 
@@ -133,7 +133,7 @@ die zwölf Schnipsel der Konfettikanone kosten so nur 12 Bytes. Danach fliegen s
 (`updateBullets()` mit `state.replica`); der Host meldet nur, welches Geschoss getroffen hat.
 Zerplatzt ein Geschoss (Eierwerfer), meldet der Host die Splitter als eigenen Schuss.
 
-Gemessen im Test mit Bots: Der Host sendet bei zwei Spielern rund 2,6 kB/s, bei vier Spielern rund 9 kB/s
+Gemessen im Test mit Bots: Der Host sendet bei zwei Spielern rund 2 kB/s, bei vier Spielern rund 9 kB/s
 (gezählt je Empfänger), ein Mitspieler rund 0,5 kB/s.
 Auf Unmöglich mit vier Spielern in Ebene 8 sind es bis zu 63 Gegner. Über 28 Gegnern (`CROWD`) schickt der Host deshalb nur
 zehn statt zwanzig Schnappschüsse je Sekunde und bleibt so unter 30 kB/s; sonst käme er dem Limit des Relays zu nahe.

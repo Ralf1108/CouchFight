@@ -91,7 +91,7 @@ Raum. Ab Ebene 5 sind alle von Anfang an dabei.
 ## Möbel zum Benutzen
 
 Möbel, die leuchten, kann man benutzen: hingehen und „Benutzen" drücken. Ein kleines Schild nennt die Wirkung, danach
-erklärt sie eine Meldung. Die Wirkung trifft nur Gegner, nie Mitspieler. Liegt Beute oder eine Truhe in Reichweite, geht die vor.
+erklärt sie eine Sprechblase am Möbel. Die Wirkung trifft nur Gegner, nie Mitspieler. Liegt Beute oder eine Truhe in Reichweite, geht die vor.
 
 | Raum | Möbel | Wirkung | wieder bereit |
 |---|---|---|---|
@@ -308,6 +308,8 @@ oder das im Raum liegt, fällt nicht noch einmal, solange andere frei sind.
 
 ## Beute
 
+Die Werte gelten auf jeder Schwierigkeit gleich; die zusätzlichen Gegner der höheren Stufen lassen nichts fallen.
+
 Normale Gegner lassen Münzen fallen und mit einem Wurf zusätzlich: Herz 7 %, Schlüssel 3 %, Artefakt 4 %.
 Dazu lässt in der Hälfte der Kampfräume (zufällig) der letzte Gegner sicher ein Artefakt fallen. Der allererste Raum liefert
 immer ein Artefakt und einen Schlüssel, der zweite immer eine Truhe – so sieht man die Mechanik sofort.
@@ -456,7 +458,7 @@ durchzukommen: Start ist links, der Ausgang liegt in der rechten Wand.
 - **Beute:** Nur die ersten 14 nachgekommenen Gegner lassen etwas fallen, endlos sammeln lohnt also nicht. In bis
   zu drei Sackgassen liegen je drei Münzen.
 - **Herzen:** Alle 10 Sekunden erscheint mit 60 % Chance irgendwo ein Herz, höchstens drei je Labyrinth. Eine
-  Meldung kündigt es an.
+  Schild am unteren Rand kündigt es an.
 
 ## Gegner
 

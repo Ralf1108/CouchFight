@@ -24,11 +24,13 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
   vom Wollmaus-König bis zu Magnet-Magnus – am Ende wartet der Siegbildschirm mit Statistik
 - **15 Spezialräume**: dunkles Labyrinth, Der Boden ist Lava, Rutschpartie, Mottenalarm, Schatzkammer, Fließband,
   Kissenschlacht, Wackelkontakt, Doppelgänger, Mottennester, Geisterstunde, Schaumparty, Pfefferregen, Waschtag und Schweinejagd
+- **Vier Schwierigkeiten** von Leicht bis Unmöglich: bis zu dreimal so viele Gegner und härtere Treffer, die Beute bleibt gleich
 - **Eigene Musik** für jeden Spezialraum und jeden Endgegner, live im Browser erzeugt
 - Das Schild auf der Tür verrät, was dahinter wartet: normaler Raum, Spezialraum, Händler oder Endgegner
 - Räume werden zufällig erzeugt, jede Runde ist anders
-- **Der Laden zeigt, was er verkauft:** Jede Waffe trägt ihr Schussbild, jede Verbesserung ein Sinnbild; im Schild läuft eine kleine Vorschau
+- **Jeder Laden ist anders:** Waffen, Verbesserungen, Herzen und Schlüssel liegen bunt gemischt. Jede Waffe trägt ihr Schussbild, jede Verbesserung ein Sinnbild; im Schild läuft eine kleine Vorschau
 - **Möbel helfen mit:** Was leuchtet, kannst du benutzen. Der Herd spuckt Flammen, die Toilette läuft über, der Kühlschrank friert Gegner ein
+- **Meldungen dort, wo etwas passiert:** Sprechblasen direkt bei der Figur, der Truhe oder dem Möbel, damit zu mehreren jeder sieht, was gemeint ist
 - **Lexikon** im Hauptmenü: alle Charaktere, Waffen, Fähigkeiten, Monster, Endgegner und Räume, jeweils mit kleiner Spielszene
 - Läuft am Rechner und am Handy, hoch wie quer
 
@@ -37,6 +39,10 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 | Charakter wählen | Beim Trödler |
 |---|---|
 | ![Auswahl](docs/screenshots/auswahl.png) | ![Laden](docs/screenshots/laden.png) |
+
+| Meldungen direkt am Ort | Garten auf „Unmöglich" |
+|---|---|
+| ![Sprechblasen im Raum und Schild am unteren Rand](docs/screenshots/meldungen.png) | ![Sehr viele Gegner im Garten](docs/screenshots/unmoeglich.png) |
 
 ### Zwölf Charaktere
 
@@ -66,7 +72,7 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 
 ### Zu viert online
 
-![Online-Runde mit vier Spielern, Grün ist gerade ausgeknockt](docs/screenshots/online.png)
+![Online-Runde mit vier Spielern im Wohnzimmer](docs/screenshots/online.png)
 
 ### Lexikon und Sieg
 
@@ -79,12 +85,12 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 ## So geht's los
 
 1. Seite öffnen und beitreten: **Enter** oder Klick, am Gamepad **(A)**, am Handy tippen.
-2. Charakter wählen: **A/D** oder Pfeiltasten, Steuerkreuz, oder auf die Karte tippen.
-3. Schwierigkeit wählen: Leicht, Mittel, Schwer oder Unmöglich. Mehr Gegner, härtere Treffer, aber gleiche Beute.
+2. Charakter wählen: **◄ ►** oder A/D, Steuerkreuz, oder auf die Karte tippen.
+3. Schwierigkeit wählen (**▲ ▼** oder antippen): Leicht, Mittel, Schwer oder Unmöglich. Je höher, desto mehr Gegner und härtere Treffer, aber gleiche Beute. Online bestimmt sie der Host.
 4. Starten mit **Enter**, **(A)** oder dem Start-Knopf.
-5. Alle Gegner im Raum besiegen, dann durch die Tür – zu mehreren erst, wenn alle dort stehen. In Spezialräumen gilt, was die Meldung am Anfang sagt.
-6. Nach drei Räumen kommt der Endgegner. Irgendwo dazwischen wartet der Trödler: Artefakte verkaufen, Waffen
-   und Herzen kaufen.
+5. Alle Gegner im Raum besiegen, dann durch die Tür – zu mehreren erst, wenn alle dort stehen. In Spezialräumen gilt, was das Schild am Anfang unten sagt.
+6. Nach drei Räumen kommt der Endgegner. Irgendwo dazwischen wartet der Trödler: Artefakte verkaufen, Waffen,
+   Verbesserungen, Herzen und Schlüssel kaufen.
 7. Türschilder: Schwerter = normaler Raum, Stern = Spezialraum, Münze = Händler, Totenkopf = Endgegner.
 8. Nach dem Endgegner kommt die nächste Ebene mit neuem Thema. Nach allen acht Ebenen hast du gewonnen.
 
@@ -134,7 +140,7 @@ npm start     # http://localhost:5173
 npm test      # Tests von Spiellogik, Mehrspieler, Lexikon und Musik
 ```
 
-Praktisch zum Ausprobieren: `?theme=garden` startet im Garten (`living`, `kids`, `kitchen`, `garden`, `bath`, `attic`, `cellar`, `garage`), `?boss=1` dazu beim Endgegner, `?maze=1`, `?lava=1`, `?ice=1` usw. in einem Spezialraum (alle in CLAUDE.md), `?demo=1` lässt einen Bot spielen,
+Praktisch zum Ausprobieren: `?theme=garden` startet im Garten (`living`, `kids`, `kitchen`, `garden`, `bath`, `attic`, `cellar`, `garage`), `?boss=1` dazu beim Endgegner, `?maze=1`, `?lava=1`, `?ice=1` usw. in einem Spezialraum (alle in CLAUDE.md), `?diff=schwer` wählt die Schwierigkeit, `?demo=1` lässt einen Bot spielen,
 `?seed=7` erzeugt immer dieselben Räume.
 
 ## Mehr dazu

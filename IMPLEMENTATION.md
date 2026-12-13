@@ -19,9 +19,9 @@ Eingabegeräte ──► input.js ──► neutrale Eingabe ──► step(stat
 ```
 index.html            Canvas + Einstieg
 src/sim/              Spiellogik – kein DOM, kein window, läuft auch in Node
-  data.js             Spieldaten: Charaktere, Waffen, Artefakte, Verbesserungen, Gegner, Themen, Raumfolge
+  data.js             Spieldaten: Charaktere, Waffen, Artefakte, Verbesserungen, Gegner, Themen, Schwierigkeit, Raumfolge
   rng.js              deterministischer Zufall, Zustand liegt im Spielzustand
-  stats.js            Werte eines Spielers aus Figur + Artefakten + Verbesserungen; Preise, Verkaufswert
+  stats.js            Werte eines Spielers aus Charakter + Artefakten + Verbesserungen; Preise, Verkaufswert
   level.js            Raum-Erzeugung (Kacheln, Gegner, Truhen, Laden)
   gear.js             Benutzbare Möbel: bereit, Ort, Uhren
   game.js             createGame(), step(), findInteractable(); Spieler, Gegner, Geschosse, Gefahrenfelder
@@ -32,7 +32,7 @@ src/net/              Mehrspieler online – ebenfalls ohne DOM, siehe MULTIPLAY
   host.js             Host-Seite: Ereignisse sammeln, Eingaben der Mitspieler
   replica.js          Mitspieler-Seite: Kopie des Zustands mit Vorhersage
 src/client/           Browser-Seite
-  main.js             Auswahl (Geräte, Charaktere), feste 60-Hz-Schleife, verbindet Eingabe → Simulation → Darstellung
+  main.js             Auswahl (Geräte, Charaktere, Schwierigkeit), feste 60-Hz-Schleife, verbindet Eingabe → Simulation → Darstellung
   input.js            Tastatur/Maus, Gamepads, Touch → neutrale Eingabe und Menü-Aktionen
   crosshair.js        Zehn Fadenkreuze als Mauszeiger, Auswahl im localStorage
   render.js           Canvas-Darstellung, Partikel, Anzeige, Meldungen, Auswahl-Ansicht
@@ -47,6 +47,7 @@ src/client/           Browser-Seite
 test/sim.test.js      Tests der Spiellogik
 test/net.test.js      Tests des Mehrspielers ohne Relay
 test/weapons.test.js  Wirkungen der Waffen und Verbesserungen, Flug bei Host und Mitspieler gleich
+test/gear.test.js     Wirkung jedes benutzbaren Möbels, Abgleich mit dem Mitspieler
 test/special.test.js  Raumfolge, Türschild, Labyrinth, Lava, Rutschpartie, Mottenalarm, auch beim Mitspieler
 test/music.test.js    Notentexte vollständig, richtiges Stück zum Spielzustand
 test/crosshair.test.js  Farben des Fadenkreuzes
@@ -229,7 +230,7 @@ Welche Gegner und welcher Boss erscheinen, bestimmt das Thema der Ebene (`themeF
   Funktion. Ein Wechsel geht als Ereignis `belt` ins Netz.
 - **Kissenschlacht:** `enterRoom` legt die eigene Waffe in `p.kept` ab und gibt sie beim nächsten Raum zurück.
 - **Wackelkontakt** gibt es nur in der Darstellung, der Takt hängt an `state.tick` (`FLICKER`).
-- **Doppelgänger:** Gegnerart `double` mit `e.dup` (Spieler, Figur, Waffe). Fürs Aussehen steht dasselbe in `room.doubles`,
+- **Doppelgänger:** Gegnerart `double` mit `e.dup` (Spieler, Charakter, Waffe). Fürs Aussehen steht dasselbe in `room.doubles`,
   weil der Schnappschuss nur die Gegnerart kennt. `doubleShot` übersetzt die Waffe in Gegnerkugeln.
 - **Räume mit eigenen Gegnern** (`nest`, `haunt`, `bubble`, `pepper`, `laundry`, `piggy`): Die Besetzung steht in `cast` in
   `generateRoom`, das Verhalten je Gegnerart in `updateEnemies`. Sie brauchen keinen eigenen Raumzustand und damit nichts
@@ -276,7 +277,7 @@ Breitensuche auf dem Kachelraster. Er dient den Tests und dem Demo-Modus, nicht 
 
 `requestAnimationFrame` sammelt die vergangene Zeit und rechnet so viele feste Ticks, wie hineinpassen
 (höchstens 100 ms Rückstand). Gezeichnet wird einmal je Bild. Vier Zustände: `lobby` (Auswahl am Gerät), `online` (Auswahl im Netz-Raum), `book` (Lexikon) und `game`.
-`devices[i]` ist das Eingabegerät von `players[i]` und merkt sich die gewählte Figur.
+`devices[i]` ist das Eingabegerät von `players[i]` und merkt sich den gewählten Charakter.
 
 Ein Spiel läuft in einer von drei Rollen: lokal (`step()` mit den Eingaben aller Geräte), als Host (`step()`
 mit eigener Eingabe und den Eingaben aus dem Netz, dazu Schnappschüsse senden) oder als Mitspieler
@@ -386,7 +387,7 @@ Die Darstellung hat keine automatischen Tests. Sie wird per Screenshot im Demo-M
 
 ## Inhalte ergänzen
 
-Jede Waffe braucht zwei Texte: `desc` (kurz, für die Meldung beim Aufheben) und `how` (genaue Beschreibung für
+Jede Waffe braucht zwei Texte: `desc` (kurz, für die Sprechblase beim Aufheben) und `how` (genaue Beschreibung für
 den Hinweis-Kasten). Die Werte im Kasten rechnet `weaponStats()` in `stats.js`.
 
 - **Waffe:** Eintrag in `WEAPONS`. Eigene Geschoss-Optik bei Bedarf in `drawBullets`.
@@ -400,6 +401,9 @@ den Hinweis-Kasten). Die Werte im Kasten rechnet `weaponStats()` in `stats.js`.
 - **Thema:** Eintrag in `THEMES` (Gegner in drei Stufen, Boss, Möbel), dazu Farben, Boden, Wand, `CRATES` und `DECOR`
   in `furniture.js` und ein Text in `THEME_TEXT` (`lexikon.js`).
 - **Charakter:** Eintrag in `CHARACTERS` (Herzen, Startwaffe, `mods`, wahlweise `coins` und `keys`), Form in `HERO`/`drawHero`. Das Lexikon zeigt sie von selbst.
+
+- **Schwierigkeit:** Eintrag in `DIFFS` (`data.js`); die Auswahl zeigt ihn von selbst, dazu eine Farbe in `DIFF_COL` (`render.js`).
+- **Meldung:** in `onEvents` (`render.js`) `say()` für etwas an einer Stelle, `banner()` für etwas, das alle betrifft.
 
 Danach SPEC.md nachziehen und einen Test ergänzen, wenn neue Logik dazukam.
 
