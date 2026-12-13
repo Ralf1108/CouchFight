@@ -14,7 +14,7 @@ langsamer laufen, weniger Schaden, eingeschränkte Sicht. Der Trödler im Laden 
 Wer gierig sammelt, kämpft geschwächt bis zum nächsten Laden. Wer nichts nimmt, kann sich dort nichts leisten.
 Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim Verkauf bekommt jeder das volle Geld.
 
-- **4 Figuren** mit eigenen Startwerten: Polster, Flitzi, Brummer, Krämer
+- **12 Figuren** mit eigenen Startwerten, vom ausgewogenen Polster über die winzige Knöpfchen bis zum Smutje mit der Bratpfanne
 - **38 Waffen** mit eigener Reichweite und Schussart – Bumerang, Flammenstrahl, Blitzketten, Minen, kreisende
   Schlüssel, Kleber, Bratpfanne …
 - **21 Artefakte**, 14 Verbesserungen, Truhen mit Glück oder Pech
@@ -37,6 +37,10 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 | Figur wählen | Beim Trödler |
 |---|---|
 | ![Auswahl](docs/screenshots/auswahl.png) | ![Laden](docs/screenshots/laden.png) |
+
+### Zwölf Figuren
+
+![Alle zwölf Figuren](docs/screenshots/figuren.png)
 
 ### Acht Themen
 

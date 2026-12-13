@@ -692,7 +692,8 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
   }
 
   // Sofakissen-Helden. Jede Figur hat eine eigene Form; die Farbe gehört zum Spielerplatz.
-  const HERO = { polster: [13, 13, 4], flitzi: [11, 11, 5.5], brummer: [16, 14, 4.5], kraemer: [13, 13, 3] };
+  const HERO = { polster: [13, 13, 4], flitzi: [11, 11, 5.5], brummer: [16, 14, 4.5], kraemer: [13, 13, 3],
+    knopf: [10, 10, 3.5], plumeau: [17, 12, 5.5], schlummi: [13, 13, 5.5], brilli: [15, 11, 2.5], smutje: [14, 12, 4], fuchs: [14, 12, 5], flora: [12, 12, 6], funki: [13, 11, 1.5] };
   function drawHero(x, y, char, col, aim, tick, o = {}) {
     const [bw, bh, br] = HERO[char] || HERO.polster;
     const stepOff = o.moving ? Math.sin(tick / 4) * 1.5 : 0, top = -bh / 2 - 0.5;
@@ -708,17 +709,60 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       ctx.moveTo(bx, top + 3); ctx.lineTo(bx - Math.cos(aim) * 4, top + 5 - fl);
       ctx.stroke();
     }
+    if (char === 'fuchs') {                                 // spitze Ohren und buschige Rute
+      ctx.fillStyle = col;
+      ctx.save(); ctx.translate(-Math.sign(Math.cos(aim) || 1) * 7.5, 3); ctx.rotate(Math.sign(Math.cos(aim) || 1) * (0.7 + Math.sin(tick / 9) * 0.15));
+      ctx.beginPath(); ctx.ellipse(0, 0, 2.6, 5, 0, 0, 6.2832); ctx.fill(); ctx.fillStyle = '#fff6e8'; circle(0, -3.4, 1.6); ctx.fill(); ctx.restore();
+      for (const k of [-1, 1]) {
+        ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(k * 6.6, top + 4); ctx.lineTo(k * 6, top - 4.5); ctx.lineTo(k * 1.6, top + 0.8); ctx.fill();
+        ctx.fillStyle = '#2a2030'; ctx.beginPath(); ctx.moveTo(k * 5.4, top + 1); ctx.lineTo(k * 5.3, top - 2.4); ctx.lineTo(k * 3.2, top + 0.6); ctx.fill();
+      }
+    } else if (char === 'funki') {                          // zwei Antennen, die Spitzen blinken abwechselnd
+      ctx.strokeStyle = '#c9ced6'; ctx.lineWidth = 1; ctx.lineCap = 'round';
+      for (const k of [-1, 1]) {
+        const tx = k * 5.5 + Math.sin(tick / 7) * 0.5;
+        ctx.beginPath(); ctx.moveTo(k * 2.5, top + 1); ctx.lineTo(tx, top - 5); ctx.stroke();
+        ctx.fillStyle = (Math.floor(tick / 14) % 2 ? 1 : -1) === k ? '#fff3b0' : '#ff5d73'; circle(tx, top - 5.2, 1.4); ctx.fill();
+      }
+    }
     ctx.fillStyle = 'rgba(0,0,0,.25)'; rr(-bw / 2, top + 1, bw, bh, br); ctx.fill();
     ctx.fillStyle = col; rr(-bw / 2, top, bw, bh, br); ctx.fill();
     ctx.fillStyle = 'rgba(255,255,255,.3)'; rr(-bw / 2 + 1.5, top + 1, bw - 3, 3, 2); ctx.fill();
     if (char === 'flitzi') { ctx.fillStyle = '#e0364f'; ctx.fillRect(-bw / 2, top + 2, bw, 1.8); }
-    eyes(0, -1, bw * 0.2, bw * 0.145, Math.cos(aim), Math.sin(aim));
+    if (char === 'plumeau') {                               // Steppnähte
+      ctx.strokeStyle = 'rgba(42,32,48,.32)'; ctx.lineWidth = 0.8; ctx.beginPath();
+      for (const o of [-4.2, 0, 4.2]) { ctx.moveTo(o, top + bh * 0.62); ctx.lineTo(o, top + bh - 0.6); }
+      ctx.moveTo(-bw / 2 + 1, top + bh * 0.62); ctx.lineTo(bw / 2 - 1, top + bh * 0.62); ctx.stroke();
+    } else if (char === 'fuchs') { ctx.fillStyle = '#fff6e8'; ctx.beginPath(); ctx.ellipse(0, top + bh - 3, 4.6, 2.6, 0, 0, 6.2832); ctx.fill(); }
+    eyes(0, -1, char === 'plumeau' ? 2.8 : bw * 0.2, char === 'plumeau' ? 2 : bw * 0.145, Math.cos(aim), Math.sin(aim));
     if (char === 'brummer') {                               // grimmige Brauen
       ctx.strokeStyle = '#2a2030'; ctx.lineWidth = 1.3; ctx.lineCap = 'round'; ctx.beginPath();
       ctx.moveTo(-6, -5); ctx.lineTo(-1.5, -3.6); ctx.moveTo(6, -5); ctx.lineTo(1.5, -3.6); ctx.stroke();
     } else if (char === 'kraemer') {                        // Hut mit Band
       ctx.fillStyle = '#6a5488'; rr(-7.5, top - 1, 15, 2.2, 1); ctx.fill(); rr(-4.5, top - 6.5, 9, 6, 1.5); ctx.fill();
       ctx.fillStyle = '#f7d154'; ctx.fillRect(-4.5, top - 2.6, 9, 1.4);
+    } else if (char === 'knopf') {                          // großer Knopf auf dem Kopf
+      ctx.fillStyle = '#a8352f'; ctx.beginPath(); ctx.ellipse(0, top - 0.4, 4.8, 3.1, 0, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = '#e8584f'; ctx.beginPath(); ctx.ellipse(0, top - 1.2, 4.8, 3, 0, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = '#5c1a17'; for (const [a, b] of [[-1.3, -0.7], [1.3, -0.7], [-1.3, 0.7], [1.3, 0.7]]) { circle(a, top - 1.2 + b, 0.55); ctx.fill(); }
+    } else if (char === 'schlummi') {                       // Schlafmütze mit Bommel
+      const sw = Math.sin(tick / 10) * 0.8;
+      ctx.fillStyle = '#4f6fb5'; ctx.beginPath(); ctx.moveTo(-6, top + 2); ctx.quadraticCurveTo(-3, top - 7, 4, top - 5.5); ctx.quadraticCurveTo(8, top - 4.5, 9 + sw, top + 1.5);
+      ctx.quadraticCurveTo(6.5, top - 1.5, 6, top + 2); ctx.fill();
+      ctx.fillStyle = '#f4f1ea'; rr(-6.8, top + 0.6, 13.6, 2.4, 1.2); ctx.fill(); circle(9 + sw, top + 2.4, 1.9); ctx.fill();
+    } else if (char === 'brilli') {                         // eckige rote Lesebrille mit geschwungenen Ecken
+      ctx.strokeStyle = '#c2304a'; ctx.lineWidth = 1.2; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.beginPath();
+      for (const k of [-1, 1]) { ctx.moveTo(k * 0.7, -3); ctx.lineTo(k * 6.4, -4.2); ctx.lineTo(k * 5.6, 1.4); ctx.lineTo(k * 1, 1.4); ctx.closePath(); }
+      ctx.moveTo(-0.7, -2); ctx.lineTo(0.7, -2); ctx.stroke();
+    } else if (char === 'smutje') {                         // Kochmütze
+      ctx.fillStyle = '#dcd6cc'; rr(-5, top - 2.6, 10, 3.6, 1); ctx.fill();
+      ctx.fillStyle = '#fffaf0'; for (const [a, b, q] of [[-3.6, -4, 2.5], [3.6, -4, 2.5], [0, -4.8, 3]]) { circle(a, top + b, q); ctx.fill(); }
+      ctx.fillRect(-4.6, top - 3.6, 9.2, 2.2);
+    } else if (char === 'flora') {                          // Blüte auf dem Kopf
+      const sw = Math.sin(tick / 12) * 0.8;
+      ctx.strokeStyle = '#4f9a4a'; ctx.lineWidth = 1.2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(0, top + 0.6); ctx.lineTo(sw, top - 2.6); ctx.stroke();
+      ctx.fillStyle = '#ffd0e4'; for (let k = 0; k < 5; k++) { const a = k * 1.2566 - 1.5708 + sw * 0.2; circle(sw + Math.cos(a) * 2.3, top - 4 + Math.sin(a) * 2.3, 1.7); ctx.fill(); }
+      ctx.fillStyle = '#f7b52c'; circle(sw, top - 4, 1.4); ctx.fill();
     }
     ctx.restore();
     ctx.save(); ctx.translate(x, y + 1); ctx.rotate(aim);

@@ -81,7 +81,7 @@ import { CHARACTERS, WEAPONS, THEMES, ENEMIES } from '../src/sim/data.js';
 import { priceFor, sellValue } from '../src/sim/game.js';
 
 test('Figuren starten mit eigenen Werten', () => {
-  const s = createGame({ seed: 1, chars: Object.keys(CHARACTERS) });
+  const s = createGame({ seed: 1, chars: ['polster', 'flitzi', 'brummer', 'kraemer'] });
   const [polster, flitzi, brummer, kraemer] = s.players;
   assert.equal(flitzi.hp, 3);
   assert.equal(brummer.hp, 5);
@@ -92,6 +92,18 @@ test('Figuren starten mit eigenen Werten', () => {
   assert.equal(sellValue(s), Math.round(ARTIFACTS.lead.value * 1.25), 'der Krämer verbessert den Preis für alle');
   kraemer.gone = true;
   assert.equal(sellValue(s), ARTIFACTS.lead.value);
+});
+
+test('Alle Figuren: gültige Ausstattung, Startwerte kommen an, Bots spielen sie ohne Absturz', () => {
+  assert.equal(Object.keys(CHARACTERS).length, 12);
+  for (const [id, c] of Object.entries(CHARACTERS)) {
+    const s = createGame({ seed: 4, chars: [id] }), p = s.players[0];
+    assert.ok(WEAPONS[c.weapon] && !WEAPONS[c.weapon].part, id);
+    assert.deepEqual([p.char, p.hp, p.weapon, p.coins, p.keys], [id, c.hp, c.weapon, c.coins || 0, c.keys || 0]);
+    for (const [k, v] of Object.entries(c.mods)) assert.equal(playerStats(p)[k], v, id + ' ' + k);
+    for (let i = 0; i < 900 && s.status === 'playing'; i++) step(s, [botInput(s, p)]);
+  }
+  assert.equal(createGame({ seed: 4, chars: ['plumeau'] }).players[0].shield, 1);   // schon im ersten Raum geladen
 });
 
 test('Artefakte gelten fürs ganze Team, beim Verkauf bekommt jeder den vollen Betrag', () => {

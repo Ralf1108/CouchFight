@@ -49,7 +49,7 @@ URL-Parameter zum Prüfen:
 | `?win=1` | geht (nach `ff`) durch die letzte Tür und zeigt den Siegbildschirm |
 | `?floor=2` | startet in dieser Ebene (1 bis 4); welches der beiden Themen kommt, entscheidet der Seed |
 | `?theme=garage` | legt Thema und Ebene fest: `living`, `kids` (1), `kitchen`, `garden` (2), `bath`, `attic` (3), `cellar`, `garage` (4) |
-| `?char=brummer` | Figur im Demo-Modus (`polster`, `flitzi`, `brummer`, `kraemer`) |
+| `?char=brummer` | Figur im Demo-Modus (`polster`, `flitzi`, `brummer`, `kraemer`, `knopf`, `plumeau`, `schlummi`, `brilli`, `smutje`, `fuchs`, `flora`, `funki`) |
 | `?lexikon=waffen` | öffnet das Lexikon auf dieser Seite (`waffen`, `skills`, `monster`, `bosse`, `level`; leer: Übersicht); `&at=rocket` springt zum Eintrag, `&ff=300` spult die Szenen vor |
 | `?start=2` | startet sofort ein lokales Spiel mit so vielen Plätzen, ohne Bot – zeigt die Bereit-Runde |
 | `?lobby=3` | füllt so viele Plätze der Auswahl vor (nur zum Ansehen) |
@@ -79,7 +79,7 @@ msedge --headless=new --window-size=1280,720 --virtual-time-budget=3000 \
   `kinderzimmer` (`?demo=1&seed=4&theme=kids&ff=120`), `dachboden` (`?demo=1&seed=7&theme=attic&ff=140`),
   `garten-boss` und `garage-boss` (`?demo=1&seed=2&theme=garden&boss=1&char=brummer&ff=260`, ebenso `garage`),
   `waschtag` (`?demo=1&seed=6&theme=bath&laundry=1&ff=220`), `schweinejagd` (`?demo=1&seed=6&theme=kids&piggy=1&ff=200`),
-  `monster` (`?lexikon=monster&ff=300`). Alle Spielbilder 1280×720.
+  `figuren` (Testseite `shots/heroes.html`), `monster` (`?lexikon=monster&ff=300`). Alle Spielbilder 1280×720.
   Ändert sich die Spiellogik, verschieben sich diese Zeitpunkte.
 
 ### Mehrspieler prüfen

@@ -42,7 +42,7 @@ export function newPlayer(i, c) {
   return {
     id: i, char, x: 0, y: 0, vx: 0, vy: 0, r: 6, hp: def.hp, alive: true, gone: false, aim: -Math.PI / 2, moving: false,
     weapon: def.weapon, cooldown: 0, burstLeft: 0, burstT: 0, dashT: 0, dashCd: 0, dashDx: 0, dashDy: 0, invuln: 0,
-    coins: 0, keys: def.keys || 0, artifacts: [], upgrades: [], shield: 0, leechN: 0, ramHit: [], prevDash: false, prevInteract: false, kept: null, boost: 0,
+    coins: def.coins || 0, keys: def.keys || 0, artifacts: [], upgrades: [], shield: 0, leechN: 0, ramHit: [], prevDash: false, prevInteract: false, kept: null, boost: 0,
   };
 }
 

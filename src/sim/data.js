@@ -129,12 +129,20 @@ export const altOf = theme => theme.alt << (theme.floor - 1);
 // Magnet-Magnus zieht beim Aufladen alle Spieler heran (Einheiten je Tick, zum Vergleich: Lauftempo 1,7)
 export const MAGNET = { pull: 0.85, rage: 1.1 };
 
-// Spielfiguren
+// Spielfiguren. hp, weapon, keys, coins: Ausstattung beim Start. mods wie bei den Verbesserungen.
 export const CHARACTERS = {
   polster: { name: 'Polster', desc: 'Ausgewogen: 4 Herzen und Erbsenpistole.', hp: 4, weapon: 'pistol', mods: {} },
   flitzi:  { name: 'Flitzi',  desc: 'Flink, Sprint lädt schnell. Nur 3 Herzen.', hp: 3, weapon: 'twin', mods: { speed: 1.2, dashCd: 0.6 } },
   brummer: { name: 'Brummer', desc: '5 Herzen und Streubüchse, dafür träge.', hp: 5, weapon: 'shotgun', mods: { speed: 0.86 } },
   kraemer: { name: 'Krämer',  desc: 'Artefakte bringen 25 % mehr. Startet mit Schlüssel.', hp: 4, weapon: 'pistol', keys: 1, mods: { sell: 1.25 } },
+  knopf:   { name: 'Knöpfchen', desc: 'Winzig, aber 40 % mehr Schaden. Nur 2 Herzen.', hp: 2, weapon: 'pistol', mods: { damage: 1.4 } },
+  plumeau: { name: 'Plumeau', desc: 'Dick gefüttert: Jeder Raum ein Treffer frei. Etwas träge.', hp: 4, weapon: 'pistol', mods: { shield: 1, speed: 0.9 } },
+  schlummi: { name: 'Schlummi', desc: 'Nach Treffern doppelt so lange geschützt. Schießt gemütlich.', hp: 4, weapon: 'bubble', mods: { invuln: 2, fireRate: 0.9 } },
+  brilli:  { name: 'Brilli',  desc: 'Scharfblick: Nadelwerfer und 25 % mehr Reichweite. 3 Herzen.', hp: 3, weapon: 'needle', mods: { range: 1.25 } },
+  smutje:  { name: 'Smutje',  desc: '5 Herzen und Bratpfanne. Muss nah ran.', hp: 5, weapon: 'pan', mods: {} },
+  fuchs:   { name: 'Sparfuchs', desc: 'Startet mit 30 Münzen und zieht Beute von weiter her an.', hp: 4, weapon: 'pistol', coins: 30, mods: { magnet: 2 } },
+  flora:   { name: 'Flora',   desc: 'Blüht auf: Alle 15 Siege ein Herz zurück. 3 Herzen.', hp: 3, weapon: 'pistol', mods: { leech: 1 } },
+  funki:   { name: 'Funki',   desc: 'Rattermax und 15 % mehr Feuerrate. Nur 3 Herzen.', hp: 3, weapon: 'smg', mods: { fireRate: 1.15 } },
 };
 
 // Waffen. range = Reichweite in Welt-Einheiten (Raum: 480 breit), rate = Ticks zwischen zwei Schüssen.

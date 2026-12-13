@@ -118,6 +118,14 @@ Die Farbe gehört zum Spielerplatz, die Form zur Figur.
 | Flitzi | 3 | Zwillingsschleuder | 20 % schneller, Sprint lädt in 60 % der Zeit |
 | Brummer | 5 | Streubüchse | 14 % langsamer |
 | Krämer | 4 | Erbsenpistole | Artefakte bringen 25 % mehr (für das ganze Team), startet mit einem Schlüssel |
+| Knöpfchen | 2 | Erbsenpistole | 40 % mehr Schaden |
+| Plumeau | 4 | Erbsenpistole | fängt in jedem Raum einen Treffer ab (mit Kissenpanzer zwei), 10 % langsamer |
+| Schlummi | 4 | Seifenblaser | nach Treffern zwei Sekunden statt einer geschützt, 10 % weniger Feuerrate |
+| Brilli | 3 | Nadelwerfer | 25 % mehr Reichweite |
+| Smutje | 5 | Bratpfanne | viele Herzen, dafür Nahkampf |
+| Sparfuchs | 4 | Erbsenpistole | startet mit 30 Münzen, Beute fliegt aus doppelter Entfernung zu ihm |
+| Flora | 3 | Erbsenpistole | alle 15 Siege ein Herz zurück (mit Herzdieb alle 7,5) |
+| Funki | 3 | Rattermax | 15 % mehr Feuerrate |
 
 ## Mehrspieler online
 
