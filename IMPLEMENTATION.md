@@ -36,12 +36,14 @@ src/client/           Browser-Seite
   render.js           Canvas-Darstellung, Partikel, Anzeige, Meldungen, Auswahl-Ansicht
   audio.js            Töne per WebAudio
   music.js            Musik für Spezialräume und Endgegner: Notentexte, Klänge, Abspielen
+  sid.js              Probe, noch nicht im Spiel: Nachbau des C64-Soundchips mit zwei Stücken
   ticker.js           Worker-Takt, damit ein Netzspiel im Hintergrund weiterläuft
 test/sim.test.js      Tests der Spiellogik
 test/net.test.js      Tests des Mehrspielers ohne Relay
 test/weapons.test.js  Wirkungen der Waffen und Verbesserungen, Flug bei Host und Mitspieler gleich
 test/special.test.js  Raumfolge, Türschild, Labyrinth, Lava, Rutschpartie, Mottenalarm, auch beim Mitspieler
 test/music.test.js    Notentexte vollständig, richtiges Stück zum Spielzustand
+test/sid.test.js      SID-Nachbau: Tonhöhe, Hüllkurve, Stücke vollständig
 server.js             statischer Entwicklungs-Server
 .github/workflows/    Test + Veröffentlichung auf GitHub Pages
 docs/screenshots/     Bilder fürs README
@@ -253,6 +255,13 @@ Im Netzspiel nennt `ui.localPid` die eigene Figur für Kamera, Dunkelheit und Hi
 - `playStep` nimmt auch einen `OfflineAudioContext`, damit lassen sich Lautheit und Übersteuerung messen.
 - Browser erlauben Ton erst nach einer Bedienung, deshalb ruft `main.js` `audio.unlock` bei jedem Tippen und Tastendruck auf.
 - Der Knopf `#snd` speichert die Wahl unter `couchfight-musik` im `localStorage`.
+
+### C64-Klang (`sid.js`, Probe)
+
+Eigener, vereinfachter Nachbau des SID ohne fremden Code: drei Stimmen, ADSR, Ringmodulation, ein gemeinsames Filter.
+Der Player ändert Klänge wie damals 50-mal je Sekunde (`INSTRUMENTS`: Wellenform- und Tonfolgen, daher die Arpeggios).
+Trommel und Bass teilen sich eine Stimme. Die Datei ist zugleich das AudioWorklet (`couch-sid`) und läuft auch in Node,
+so lassen sich Audiodateien rechnen. Das Spiel lädt sie noch nicht; bisher gibt es `washer` und `pillow`.
 
 ### Vollbild (in `input.js`)
 
