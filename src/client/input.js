@@ -126,8 +126,14 @@ export function createInput(canvas, { forceTouch = false } = {}) {
     return inp;
   }
 
-  // Wird gerade irgendetwas gedrückt gehalten? Damit bestätigt man im Netzspiel „Bereit“.
-  function holding() {
+  // Wird gerade irgendetwas gedrückt gehalten? Damit bestätigt man „Bereit“.
+  // Mit Gerät: nur dessen Tasten (lokales Spiel, jeder bestätigt für sich).
+  function holding(device) {
+    if (device) {
+      if (device.type === 'kb') return mouse.down || keys.has('Space') || keys.has('Enter');
+      if (device.type === 'pad') return !!(navigator.getGamepads ? navigator.getGamepads()[device.index] : null)?.buttons[0]?.pressed;
+      return !!(touch.left || touch.right || Object.keys(touch.held).length);
+    }
     if (mouse.down || keys.has('Space') || keys.has('Enter') || touch.left || touch.right || Object.keys(touch.held).length) return true;
     for (const gp of navigator.getGamepads ? navigator.getGamepads() : []) if (gp && gp.buttons[0]?.pressed) return true;
     return false;

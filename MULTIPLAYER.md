@@ -72,6 +72,9 @@ Die ersten vier Mitglieder in Beitrittsreihenfolge spielen mit. Jeder Browser st
 
 ### Bereit-Runde
 
+Auch das lokale Spiel beginnt damit (`startLocal()` setzt `net.ready`, `tickLocalReady()` fragt je Platz
+`input.holding(Gerät)` ab). Ausnahme: Im Demo-Modus spielt der Bot sofort. Der Rest dieses Abschnitts beschreibt das Netzspiel.
+
 Nach `start` sehen alle das erste Level, aber es steht still: `net.ready` ist gesetzt, `tickGame()` ruft nur `tickReady()`
 auf. Wer etwa eine Dreiviertelsekunde (`HOLD_TICKS`) Finger, Maus, Leertaste, Enter oder (A) gedrückt hält, ist bereit und
 kann loslassen. Der Druck auf „Start“ zählt nicht mit, dazwischen muss man einmal loslassen. Sind alle bereit, schickt der

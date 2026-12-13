@@ -100,8 +100,9 @@ function startLocal() {
     state.players.forEach((p, i) => { p.coins = 200; p.x = w.x + i * 18; p.y = w.y + 12; p.invuln = 0; });
   }
   net.role = null;
+  net.ready = demo ? null : newReady();                     // Bereit-Runde auch allein; der Bot im Demo-Modus spielt sofort
   renderer.reset();
-  renderer.onEvents(state.events);
+  if (!net.ready) renderer.onEvents(state.events);
   mode = 'game';
 }
 
@@ -265,7 +266,8 @@ function hostStart() {
 
 // Bereit-Runde: Das Level ist zu sehen, aber es steht still, bis jeder Spieler „Bereit“ bestätigt hat.
 // Jeder meldet sich beim Host, der Host schickt allen die Liste und am Ende den Start.
-const newReady = () => ({ pids: [], hold: 0, armed: false, sent: false });
+// Im lokalen Spiel bestätigt jeder Spieler an seinem eigenen Gerät (holds und arms je Platz).
+const newReady = () => ({ pids: [], hold: 0, armed: false, sent: false, holds: [], arms: [] });
 
 function setReady(pid) {
   if (pid < 0 || net.ready.pids.includes(pid)) return;
@@ -292,6 +294,21 @@ function tickReady() {
   else net.c.send({ t: 'ready' }, net.gameHost);
 }
 
+function tickLocalReady() {
+  const r = net.ready;
+  state.players.forEach((p, i) => {
+    if (r.pids.includes(p.id)) return;
+    const held = input.holding(devices[i]);
+    if (!held) r.arms[i] = true;                            // der Druck auf „Start“ zählt nicht mit
+    r.holds[i] = held && r.arms[i] ? (r.holds[i] || 0) + 1 : 0;
+    if (r.holds[i] >= HOLD_TICKS) r.pids.push(p.id);
+  });
+  r.hold = Math.max(0, ...state.players.map((p, i) => (r.pids.includes(p.id) ? 0 : r.holds[i] || 0)));
+  if (state.players.some(p => !r.pids.includes(p.id))) return;
+  net.ready = null;
+  renderer.onEvents(state.events);                          // jetzt erst die Meldung zum Raum
+}
+
 // Runde im Netz ist vorbei: zurück in die Online-Auswahl
 function endNetGame(text) {
   if (net.role === 'host' && net.c) net.c.send({ t: 'lobby' });
@@ -305,7 +322,7 @@ function localInput(dev, p) {
 }
 
 function tickGame() {
-  if (net.role && net.ready) return tickReady();
+  if (net.ready) return net.role ? tickReady() : tickLocalReady();
   if (net.role === 'client') {
     const me = state.players[net.localPid];
     net.outbox.push(net.replica.tick(localInput(net.dev, me)));
@@ -374,7 +391,7 @@ function onlineAct(a) {
 }
 
 function gameAct(a) {
-  if (a.act === 'back') return net.role ? leaveOnline() : (mode = 'lobby');
+  if (a.act === 'back') return net.role ? leaveOnline() : (net.ready = null, mode = 'lobby');
   if (state.status === 'playing' || renderer.now() - overAt < 1200 || (a.act !== 'join' && a.act !== 'tap')) return;
   if (!net.role) { if (devices.some(d => keyOf(d) === keyOf(a.dev))) mode = 'lobby'; }
   else if (net.role === 'host') endNetGame('');
@@ -434,7 +451,10 @@ function lobbyUi() {
 }
 
 function gameUi() {
-  if (!net.role) return { devices, touch: input.touch };
+  if (!net.role) {
+    const kinds = new Set(devices.map(d => d.type));
+    return { devices, touch: input.touch, ready: net.ready && { pids: net.ready.pids, hold: net.ready.hold / HOLD_TICKS, sent: false, device: kinds.size > 1 ? 'mix' : devices[0].type } };
+  }
   const map = [];
   map[net.localPid] = net.dev;
   const t = renderer.now();
@@ -469,6 +489,12 @@ if (params.has('mp')) {
   }
   // ?win=1: danach durch die letzte Tür, zeigt den Siegbildschirm
   if (params.has('win') && state.status === 'playing') { state.room.cleared = true; state.room.next = 'win'; state.players[0].y = 0; step(state, []); }
+}
+// ?start=2: startet sofort ein lokales Spiel mit so vielen Plätzen, ohne Bot – zeigt die Bereit-Runde
+if (params.has('start') && !demo && !params.has('mp')) {
+  const n = Math.max(1, Math.min(MAX_PLAYERS, Number(params.get('start')) || 1));
+  devices = Array.from({ length: n }, (_, i) => (i ? { type: 'pad', index: i - 1, char: CHAR_IDS[i % CHAR_IDS.length] } : { type: params.has('touch') ? 'touch' : 'kb', char: CHAR_IDS[0] }));
+  startLocal();
 }
 // ?lobby=3 füllt drei Plätze vor (nur zum Prüfen der Auswahl-Ansicht)
 if (params.has('lobby'))

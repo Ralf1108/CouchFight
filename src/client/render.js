@@ -827,7 +827,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     }
   }
 
-  // Bereit-Runde im Netzspiel: Wer ist schon bereit, und was muss ich tun? Hochformat: unter dem Raum.
+  // Bereit-Runde vor dem ersten Raum (lokal und im Netz): Wer ist schon bereit, und was muss ich tun? Hochformat: unter dem Raum.
   function drawReady(state, ui) {
     const r = ui.ready, team = state.players.filter(p => !p.gone), u = Math.max(12, Math.min(17, view.w / 26, view.h / 22));
     const w = Math.min(view.w - 20, 440), h = u * 12.4, x = (view.w - w) / 2, cx = view.w / 2;
@@ -844,7 +844,8 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       text(ok ? '✓ bereit' : 'wartet …', px, y + u * 7.2, u * 0.8, ok ? '#9be564' : 'rgba(255,255,255,.6)', 'center');
     });
     if (r.sent) return text(`Warte auf die anderen (${r.pids.length}/${team.length}) …`, cx, y + u * 10, u, '#ffe9a8', 'center');
-    const how = r.device === 'touch' ? 'Finger auf dem Display halten' : r.device === 'pad' ? '(A) gedrückt halten' : 'Leertaste oder Maus gedrückt halten';
+    const how = r.device === 'touch' ? 'Finger auf dem Display halten' : r.device === 'pad' ? '(A) gedrückt halten'
+      : r.device === 'mix' ? 'Jeder hält: Leertaste, Maus oder (A)' : 'Leertaste oder Maus gedrückt halten';
     const bw = w - u * 2, by = y + u * 8.7, bh = u * 2.5;     // der Balken füllt sich, solange man hält
     ctx.fillStyle = 'rgba(255,255,255,.12)'; rr(x + u, by, bw, bh, bh / 2); ctx.fill();
     ctx.save(); ctx.clip(); ctx.fillStyle = '#4f9a3a'; ctx.fillRect(x + u, by, bw * Math.min(1, r.hold), bh); ctx.restore();

@@ -50,6 +50,7 @@ URL-Parameter zum Prüfen:
 | `?floor=2` | startet in dieser Ebene (1 Wohnzimmer, 2 Küche, 3 Badezimmer, 4 Keller) |
 | `?char=brummer` | Figur im Demo-Modus (`polster`, `flitzi`, `brummer`, `kraemer`) |
 | `?lexikon=waffen` | öffnet das Lexikon auf dieser Seite (`waffen`, `skills`, `monster`, `bosse`, `level`; leer: Übersicht); `&at=rocket` springt zum Eintrag, `&ff=300` spult die Szenen vor |
+| `?start=2` | startet sofort ein lokales Spiel mit so vielen Plätzen, ohne Bot – zeigt die Bereit-Runde |
 | `?lobby=3` | füllt so viele Plätze der Auswahl vor (nur zum Ansehen) |
 | `?mp=1` | geht sofort in den Mehrspieler-Raum |
 | `?room=test1` | anderer Raumname für den Mehrspieler – bei Tests immer setzen |

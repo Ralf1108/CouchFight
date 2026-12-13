@@ -105,7 +105,8 @@ Die Farbe gehört zum Spielerplatz, die Form zur Figur.
   wählt seine Figur auf der eigenen Karte.
 - **Bereit-Runde:** Nach dem Start sehen alle das erste Level, es steht aber noch still. Jeder bestätigt „Bereit", indem er
   etwa eine Dreiviertelsekunde den Finger auf dem Display, die Maus, die Leertaste oder (A) gedrückt hält. Ein Kasten
-  zeigt, auf wen noch gewartet wird. Sind alle bereit, geht es sofort los.
+  zeigt, auf wen noch gewartet wird. Sind alle bereit, geht es sofort los. Dieselbe Bereit-Runde gibt es im lokalen
+  Spiel, auch allein: Dort bestätigt jeder Spieler an seinem eigenen Gerät (Tastatur und Maus, sein Gamepad oder Touch).
 - **Runde:** Alle spielen denselben Lauf gemeinsam, mit den Regeln des lokalen Koop. Die Kamera, die
   Dunkelheit der Trüben Linse und die Hinweis-Kästen richten sich nach der eigenen Figur.
 - **Keine Pause:** Eine Online-Runde läuft immer weiter, auch wenn jemand das Fenster wechselt oder
