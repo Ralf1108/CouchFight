@@ -17,7 +17,7 @@ const WEAPON_DROP = 20;       // so weit hinter dem Spieler landet die alte Waff
 export { playerStats, sellValue, priceFor };
 
 // chars: Figur je Spieler (Schlüssel aus CHARACTERS). floor: Start-Ebene (zum Testen der Themen).
-// alt: welche Themen der Lauf zeigt zuerst (je Stufe ein Bit, siehe themeFor).
+// alt: welches der beiden Themen einer Stufe zuerst kommt (je Stufe ein Bit, siehe themeFor).
 export function createGame({ seed = 1, players = 1, chars = null, floor = 1, alt = 0 } = {}) {
   chars = chars || new Array(players).fill('polster');
   const s = {

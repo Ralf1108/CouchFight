@@ -60,14 +60,14 @@ docs/screenshots/     Bilder fürs README
 
 ### Schnittstelle
 
-- `createGame({ seed, chars, floor })` liefert den Zustand. `chars` ist die Figur je Spieler
-  (Schlüssel aus `CHARACTERS`), `floor` die Start-Ebene. Ohne `chars` zählt `players` (Anzahl, alle „Polster").
+- `createGame({ seed, chars, floor, alt })` liefert den Zustand. `chars` ist die Figur je Spieler
+  (Schlüssel aus `CHARACTERS`), `floor` die Start-Ebene, `alt` die Reihenfolge der Themen. Ohne `chars` zählt `players` (Anzahl, alle „Polster").
 - `step(state, inputs)` rechnet genau einen Tick (1/60 s) und verändert `state`. `inputs[i]` gehört zu
   `players[i]`.
 - `state.events` enthält nur die Ereignisse des letzten Ticks.
 - `findInteractable(state, player)` liefert das nächste Objekt in Greifweite (nutzt auch die Darstellung
   für den Hinweis-Kasten).
-- `playerStats(p)`, `priceFor(p, pickup)`, `sellValue(p)` aus `stats.js` (über `game.js` weitergereicht).
+- `playerStats(p)`, `priceFor(p, pickup)`, `sellValue(s)`, `ownsUpgrade(p, id)`, `openUpgrades(s)` aus `stats.js` (die ersten drei reicht `game.js` weiter).
 
 Eine Eingabe:
 
@@ -97,11 +97,13 @@ und Fehler mit einem Seed nachstellen.
 ```js
 {
   tick, seed, rng, nextId,
+  alt, plan[],                 // Reihenfolge der Themen (Bitmaske), Raumfolge der Ebene
   floor, roomIndex,            // Ebene (ab 1) und Raum innerhalb der Ebene
-  status,                      // 'playing' | 'gameover'
+  status,                      // 'playing' | 'gameover' | 'won'
   room:    { type, theme, tiles[], furni[], gear{}, cleared, guaranteed[] },
   players: [{ id, char, x, y, vx, vy, r, hp, alive, aim, weapon, cooldown, burstLeft, burstT,
-              dashT, dashCd, invuln, coins, keys, artifacts[], upgrades[], … }],
+              dashT, dashCd, invuln, coins, keys, artifacts[], upgrades[],
+              gone, joining, … }],             // gone: hat verlassen; joining: steigt im nächsten Raum ein
   enemies: [{ id, kind, x, y, r, hp, maxHp, spawnT, mode, t, cd, cd2, cd3, … }],
   bullets: [{ id, owner: 'p'|'e', pid, weapon, x, y, vx, vy, r, dmg, life, age,
               bounce, explode, pierce, hit[], wave, homing, boom, back }],
@@ -109,7 +111,7 @@ und Fehler mit einem Seed nachstellen.
   props:   [{ id, kind: 'chest'|'merchant', x, y, open }],
   hazards: [{ id, x, y, r, t, max }],                  // angekündigte Einschläge
   events:  [{ t, … }],
-  stats:   { kills, rooms },
+  stats:   { kills, rooms, bosses, ticks, players[] },
 }
 ```
 
@@ -152,11 +154,12 @@ Verbesserungen an. Es gibt drei Sorten von Schlüsseln:
 
 | Sorte | Schlüssel | Verrechnung |
 |---|---|---|
-| Faktor | `speed`, `damage`, `fireRate`, `dashCd`, `sell`, `enemyBullet`, `priceMul`, `invuln`, `range` | multipliziert |
-| Summe | `spread`, `maxHp`, `extraEnemies` | addiert |
+| Faktor | `speed`, `damage`, `fireRate`, `dashCd`, `sell`, `enemyBullet`, `priceMul`, `invuln`, `range`, `hitChance`, `enemySpeed` | multipliziert |
+| Summe | `spread`, `maxHp`, `extraEnemies`, `extraShots`, `leech`, `shield`, `ram`, `pierce`, `bang`, `doorToll`, `coinWeight` | addiert |
 | Schalter | `noCoins`, `noHearts`, `slippery`, `revenge`, `noDash` | an, sobald einmal gesetzt |
 
-Dazu `vision` und `coinDrain` (kleinster Wert gewinnt). Nichts davon wird gespeichert; die Werte werden bei
+Dazu `vision` und `coinDrain` (kleinster Wert gewinnt) sowie `magnet`: Dort zählen nur die Zuwächse zusammen (2-fach und 2,5-fach ergeben 3,5-fach).
+Jede Verbesserung hat ein Spieler höchstens einmal: `interact()` lehnt doppelte ab, Laden und `dropUpgrade()` bieten nur an, was `openUpgrades(s)` nennt. Nichts davon wird gespeichert; die Werte werden bei
 jedem Aufruf aus den Listen berechnet. Wirkungen, die alle betreffen (keine Herzen, Racheschüsse, schnellere
 Gegnerkugeln, mehr Gegner), fasst `teamStats(state)` zusammen.
 
@@ -164,7 +167,7 @@ Gegnerkugeln, mehr Gegner), fasst `teamStats(state)` zusammen.
 
 Eine Waffe ist ein Eintrag in `WEAPONS`. `shoot()` zieht einen 16-Bit-Zufallswert und meldet den Schuss als
 Ereignis (Ort, Winkel, Zufallswert); `spawnShot()` baut daraus die Geschosse. So genügt im Netz die kurze
-Meldung, und jeder Mitspieler baut dieselben Geschosse. Die Lebensdauer ergibt sich aus die Lebensdauer ergibt sich aus
+Meldung, und jeder Mitspieler baut dieselben Geschosse. Die Lebensdauer ergibt sich aus
 `range / speed` (mal Reichweiten-Faktor des Spielers). Schussarten sind Felder der Waffe:
 
 | Feld | Wirkung | Umsetzung |
@@ -201,7 +204,7 @@ Bosse tragen `boss: true` und steuern sich über `mode` und Zeitgeber.
 Hindernisse werden gestreut, danach prüft eine Flutfüllung vom Startplatz, ob die Tür erreichbar ist und
 mindestens 90 % des Bodens zusammenhängen – sonst wird neu gewürfelt (höchstens 20 Versuche, der letzte
 ohne Hindernisse). Gegner und Truhen kommen nur auf erreichbare Felder mit Abstand zum Startplatz.
-Welche Gegner und welcher Boss erscheinen, bestimmt das Thema der Ebene (`themeFor(floor)`).
+Welche Gegner und welcher Boss erscheinen, bestimmt das Thema der Ebene (`themeFor(floor, alt)`).
 
 ### Raumfolge und Spezialräume
 
@@ -231,7 +234,7 @@ Welche Gegner und welcher Boss erscheinen, bestimmt das Thema der Ebene (`themeF
 
 `endRun(s, 'gameover' | 'won')` setzt den Status und schickt das gleichnamige Ereignis mit `state.stats`. Mitspieler zählen
 selbst nichts mit, sie bekommen die Statistik erst mit diesem Ereignis. Gewonnen ist der Lauf beim Verlassen eines Raums
-mit `room.next === 'win'`, das setzt `enterRoom` beim Boss des letzten Themas. `drawEnd` zeichnet beide Endbildschirme.
+mit `room.next === 'win'`, das setzt `enterRoom` beim Endgegner der letzten Ebene (`FLOORS`). `drawEnd` zeichnet beide Endbildschirme.
 
 ### Labyrinth
 
@@ -306,8 +309,8 @@ so lassen sich Audiodateien rechnen. Das Spiel lädt sie noch nicht; bisher gibt
 
 ### Vollbild (in `input.js`)
 
-Vollbild, Musik und Verlassen sind die einzigen HTML-Bedienelemente (`<button>` `fs`, `snd` und `quit` in `index.html`). Browser erlauben
-Vollbild nur direkt aus einem Klick oder Tipp heraus; Eingaben auf dem Canvas werden aber erst im nächsten
+Vollbild, Musik und Verlassen sind neben dem Lexikon die einzigen HTML-Bedienelemente (`<button>` `fs`, `fsready`, `snd` und `quit` in `index.html`).
+Browser erlauben Vollbild nur direkt aus einem Klick, Tipp oder Tastendruck heraus (deshalb hört die Taste V hier selbst auf `keydown`); Eingaben auf dem Canvas werden aber erst im nächsten
 Bild ausgewertet, ein gezeichneter Knopf käme zu spät. Ins Vollbild geht die ganze Seite, damit der Knopf
 sichtbar bleibt. Ein zweiter Knopf (`fsready`) liegt in der Bereit-Runde über dem gezeichneten Kasten;
 seinen Platz gibt `drawReady` in `view.fsReady` vor, `main.js` setzt ihn je Bild. `FS_PAD` ist der Platz, den `render.js` oben rechts dafür frei lässt. Kann der Browser
@@ -317,7 +320,7 @@ kein Vollbild, bleibt der Knopf versteckt und der Musik-Knopf rückt an seine St
 
 - `sample(device, player, screenToWorld)` liefert die neutrale Eingabe für ein Gerät. Die Maus braucht die
   Umrechnung Bildschirm → Welt, weil der Zielwinkel von der Spielerposition abhängt.
-- `pollActs()` liefert Menü-Aktionen seit dem letzten Aufruf: `join`, `left`, `right`, `tap` (mit Position).
+- `pollActs()` liefert Menü-Aktionen seit dem letzten Aufruf: `join`, `left`, `right`, `online`, `book`, `back`, `tap` (mit Position).
   Gamepads werden dabei abgefragt, Tastatur/Maus/Touch kommen aus Ereignissen.
 - Touch: Die linke Bildschirmhälfte ist der Lauf-Stick, die rechte der Ziel-Stick; beide entstehen dort,
   wo der Daumen aufsetzt. „Sprint" und „Benutzen" sind feste Kreise.
@@ -339,10 +342,12 @@ kein Vollbild, bleibt der Knopf versteckt und der Musik-Knopf rückt an seine St
 - **Figuren:** `drawHero` zeichnet eine Figur an beliebiger Stelle; die Auswahl nutzt dieselbe Funktion
   vergrößert.
 - **Auswahl:** `drawLobby` merkt sich die anklickbaren Flächen, `lobbyHit(x, y)` liefert die getroffene.
+- **Fadenkreuz:** `crosshair.js` baut fünf SVG-Bilder und setzt das gewählte als `cursor` des Canvas. Die Auswahl zeichnet `drawLobby`
+  aus `ui.aims`; gespeichert wird sie unter `couchfight-fadenkreuz`. Neues Fadenkreuz: Eintrag in `SHAPES`.
 
 ### Lexikon (`lexikon.js`, `lexikon-view.js`)
 
-- **Inhalte:** `PAGES` baut alle Seiten aus `data.js`. Eine neue Waffe, ein Artefakt oder eine Verbesserung erscheint von
+- **Inhalte:** `PAGES` baut alle Seiten aus `data.js`. Eine neue Figur, eine Waffe, ein Artefakt oder eine Verbesserung erscheint von
   selbst; von Hand dazu kommen nur Texte für Gegner, Endgegner und Räume (`MONSTER_TEXT`, `BOSS_TEXT`, `ROOM_TEXT`) und
   die Szene eines Skills (`SKILL_SCENE`). Fehlt etwas davon, schlägt `test/lexikon.test.js` an.
 - **Szenen:** Eine Szene ist ein echter Spielzustand `s` mit Kameraausschnitt `cam` (immer 5:3) und `tick()`, das
@@ -356,7 +361,7 @@ kein Vollbild, bleibt der Knopf versteckt und der Musik-Knopf rückt an seine St
 ## Tests
 
 `npm test` läuft ohne Browser (`node --test`). Geprüft wird unter anderem: Reproduzierbarkeit, JSON-Kopie,
-Bot-Läufe über viele Seeds in beiden Themen ohne Absturz, Tür und Raumwechsel, Artefakt kaufen/verkaufen,
+Bot-Läufe über viele Seeds ohne Absturz, jedes Thema und jeder Endgegner genau einmal je Lauf, Tür und Raumwechsel, Artefakt kaufen/verkaufen,
 Startwerte der Figuren, jede Waffe schießt und die Reichweiten sind gestaffelt, Durchschuss, Preise.
 `test/net.test.js` prüft den Mehrspieler ohne Relay (siehe MULTIPLAYER.md).
 
@@ -378,7 +383,7 @@ den Hinweis-Kasten). Die Werte im Kasten rechnet `weaponStats()` in `stats.js`.
   `effects.js`, Ton in `USE` (`audio.js`). Das Lexikon baut den Eintrag selbst, `test/gear.test.js` prüft jede Wirkung.
 - **Thema:** Eintrag in `THEMES` (Gegner in drei Stufen, Boss, Möbel), dazu Farben, Boden, Wand, `CRATES` und `DECOR`
   in `furniture.js` und ein Text in `THEME_TEXT` (`lexikon.js`).
-- **Figur:** Eintrag in `CHARACTERS`, Form in `HERO`/`drawHero`.
+- **Figur:** Eintrag in `CHARACTERS` (Herzen, Startwaffe, `mods`, wahlweise `coins` und `keys`), Form in `HERO`/`drawHero`. Das Lexikon zeigt sie von selbst.
 
 Danach SPEC.md nachziehen und einen Test ergänzen, wenn neue Logik dazukam.
 
@@ -417,6 +422,7 @@ schicken Eingaben und zeigen eine Kopie des Zustands. Die Spiellogik stellt daf�
 | `enemyBullet(id, x, y, angle, speed)` | Geschoss eines Gegners aus der Meldung |
 | `updateBullets(s)` | fliegt Geschosse; mit `s.replica` ohne Treffer, Schaden und zerbrochene Kartons |
 | `removePlayer(s, pid)` | Spieler hat das Spiel verlassen (`gone`), steht nicht wieder auf |
+| `freeSlot(s)`, `addPlayer(s, char, pid, now)` | freier Platz und Einstieg in eine laufende Runde (`joining` bis zum nächsten Raum) |
 | `newPlayer(i, char)` | Spieler-Objekt mit Startwerten |
 
 Ereignisse fürs Netz: `shot` (mit `pid, aim, seed, first`), `eb` (Gegnerschuss), `bx` (Geschoss hat

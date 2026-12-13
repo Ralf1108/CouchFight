@@ -76,7 +76,7 @@ function openBook(page, at, ff) { notice = ''; mode = 'book'; lexikon.open(page,
 const keyOf = d => d.type + (d.index ?? '');
 const isHost = () => !!net.me && net.hostPeer === net.me;
 const seedNow = () => (params.has('seed') ? Number(params.get('seed')) : (Date.now() & 0x7fffffff));
-// ?theme=garage legt Thema und Ebene fest; sonst wählt der Seed je Ebene eines der beiden Themen
+// ?theme=garage legt Thema und Ebene fest; sonst entscheidet der Seed, welches der beiden Themen einer Stufe zuerst kommt
 const forcedTheme = THEMES.find(t => t.id === params.get('theme'));
 const startFloor = () => (forcedTheme ? forcedTheme.floor : Number(params.get('floor')) || 1);
 const altBit = th => 1 << ((th.floor - 1) / 2);

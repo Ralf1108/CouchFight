@@ -1,7 +1,7 @@
 # CouchFight – Spezifikation
 
-Stand: Version 0.2. Diese Datei beschreibt, was das Spiel tut. Technik und Arbeitsweise
-stehen in [CLAUDE.md](CLAUDE.md). Alle Zahlen liegen in `src/sim/data.js` oder oben in `src/sim/game.js`.
+Stand: Version 0.2. Diese Datei beschreibt, was das Spiel tut. Die Technik
+steht in [IMPLEMENTATION.md](IMPLEMENTATION.md), die Arbeitsweise in [CLAUDE.md](CLAUDE.md). Alle Zahlen liegen in `src/sim/data.js` oder oben in `src/sim/game.js`.
 
 ## Idee
 
@@ -134,7 +134,7 @@ Die Farbe gehört zum Spielerplatz, die Form zur Figur.
   gemeinsamen Raum. Es gibt genau einen Raum; wer online geht, trifft alle, die gerade online sind.
 - **Host:** Wer zuerst im Raum ist, ist der Host. Seine Karte trägt die gelbe Marke „♛ HOST", die eigene
   Karte die Marke „DU". Nur der Host sieht den Start-Knopf und startet die Runde – auch allein.
-- **Mitspieler:** Bis zu vier Spieler, die ersten vier im Raum. Jeder Browser stellt einen Spieler und
+- **Mitspieler:** Bis zu vier Spieler, beim Start die ersten vier im Raum. Jeder Browser stellt einen Spieler und
   wählt seine Figur auf der eigenen Karte.
 - **Bereit-Runde:** Nach dem Start sehen alle das erste Level, es steht aber noch still. Jeder bestätigt „Bereit", indem er
   etwa eine Dreiviertelsekunde den Finger auf dem Display, die Maus, die Leertaste oder (A) gedrückt hält. Ein Kasten
@@ -154,7 +154,7 @@ Die Farbe gehört zum Spielerplatz, die Form zur Figur.
   während des Verbindens gibt es „Zum Hauptmenü"; nach 12 Sekunden sagt die Statuszeile, dass der Server auf sich
   warten lässt.
 - **Verlassen:** Der Knopf mit der Tür oben rechts (oder Esc, am Gamepad Select) führt zurück ins Hauptmenü; der Knopf
-  fragt einmal nach. Geht ein Mitspieler, verschwindet seine Figur und steht nicht wieder auf.
+  fragt einmal nach. Geht ein Mitspieler, verschwindet seine Figur und sein Platz wird frei.
 - **Host geht:** Der Mitspieler, der am längsten im Raum ist, wird Host, und die Runde läuft weiter.
   Verlässt der Host das Spiel über Knopf oder Esc, geht es nahtlos weiter. Bricht seine Verbindung ab, springt das Spiel
   höchstens etwa eine Sekunde zurück. Alle sind danach eine Sekunde lang unverwundbar.
@@ -169,7 +169,7 @@ Technik und Datenformat: [MULTIPLAYER.md](MULTIPLAYER.md).
 | Lauftempo | 1,7 Einheiten je Tick (Raum: 480 × 272 Einheiten) |
 | Sprint | 9 Ticks mit Tempo 5, dabei unverwundbar, danach 55 Ticks Pause |
 | Nach einem Treffer | 60 Ticks unverwundbar |
-| Aufheben | Münzen, Herzen, Schlüssel automatisch (Magnet ab 42 Einheiten; Magnetgürtel 105, Sparfuchs 84, beides zusammen 147); alles andere mit „Benutzen" in 22 Einheiten Nähe. Freie Waffen am Boden nur, wenn man darauf steht (11 Einheiten); Waffen im Laden wie bisher |
+| Aufheben | Münzen, Herzen, Schlüssel automatisch (Magnet ab 42 Einheiten; Magnetgürtel 105, Sparfuchs 84, beides zusammen 147); alles andere mit „Benutzen" in 22 Einheiten Nähe. Freie Waffen am Boden nur, wenn man darauf steht (11 Einheiten); Waffen im Laden aus 22 Einheiten |
 
 Jeder Treffer kostet ein Herz. Im Koop steht ein ausgeknockter Spieler im nächsten Raum mit einem Herz
 wieder auf. Münzen, Schlüssel, Waffe und Verbesserungen hat jeder Spieler für sich, Artefakte gehören dem ganzen Team.
@@ -305,7 +305,7 @@ Ein Boss hinterlässt viele Münzen, eine Verbesserung, ein Artefakt und zwei He
 
 ## Laden
 
-Kommt einmal je Ebene an zufälliger Stelle zwischen den Räumen. Keine Gegner, die Tür ist offen. Der Trödler kauft Artefakte. Im Angebot
+Kommt einmal je Ebene an zufälliger Stelle zwischen den Räumen. Keine Gegner, die Tür ist offen. Der Trödler kauft Artefakte.
 Die Ware zeigt, was sie tut: Jede Waffe trägt ihr Schussbild (kleine Bahnen, auf denen die Geschosse laufen, bei
 Nahkampfwaffen ein Schwung), jede Verbesserung ein Sinnbild mit grünem Plus. Im Laden sind drei Reihen: vier Waffen und ein Herz, vier Verbesserungen und ein Schlüssel, zwei Waffen, zwei Verbesserungen und
 noch ein Herz. Alle sechs Waffen und alle sechs Verbesserungen sind verschieden. Ein Herz kostet 8, ein Schlüssel 10 Münzen.
@@ -338,8 +338,8 @@ man so lange geschützt wie nach einem echten Treffer, und ein geladener Kissenp
 
 ## Spezialräume
 
-Neun Arten. Jeder Lauf hat eine eigene zufällige Reihenfolge, in einem Lauf kommt keine doppelt vor.
-Im Labyrinth und bei Lava ist der Ausgang rechts von Anfang an offen; erreicht ihn ein Spieler, geht es für alle weiter.
+Fünfzehn Arten. Jeder Lauf hat eine eigene zufällige Reihenfolge, in einem Lauf kommt keine doppelt vor.
+Im Labyrinth und bei Lava ist der Ausgang rechts von Anfang an offen. Auch dort geht es erst weiter, wenn alle lebenden Spieler darin stehen.
 
 ### Der Boden ist Lava
 
@@ -363,8 +363,8 @@ je Spieler).
 
 ### Schatzkammer
 
-15 Sekunden lang regnet es Münzen (etwa alle halbe Sekunde eine, acht liegen schon da), und die Tür steht offen. Wer
-geht, behält alles. Wer bleibt, bis die Zeit um ist, wird eingeschlossen: Die Tür fällt zu, und es erscheinen sechs
+15 Sekunden lang regnet es Münzen (etwa alle halbe Sekunde eine, acht liegen schon da), und die Tür steht offen. Stehen
+rechtzeitig alle darin, behält jeder, was er hat. Ist die Zeit vorher um, sind alle eingeschlossen: Die Tür fällt zu, und es erscheinen sechs
 Gegner plus einer je Ebene und zwei je Mitspieler. Sie lassen nichts fallen. Sind sie besiegt, geht die Tür wieder auf.
 
 ### Fließband
@@ -517,10 +517,11 @@ Kamera folgt dem Spieler; unten liegen die Daumenflächen.
 
 ## Lexikon
 
-Der Knopf „Lexikon" im Hauptmenü (Taste L, am Gamepad (X)) öffnet ein Nachschlagewerk mit fünf Seiten:
+Der Knopf „Lexikon" im Hauptmenü (Taste L, am Gamepad (X)) öffnet ein Nachschlagewerk mit sechs Seiten:
 
 | Seite | Inhalt |
 |---|---|
+| Figuren | alle 12 mit Herzen, Tempo, Schaden, Startwaffe und Besonderheit |
 | Waffen | alle 38 mit Wirkung, Schaden, Schüssen je Sekunde, Reichweite und Preis |
 | Skills | 14 Verbesserungen und 21 Artefakte, mit Preis bzw. Verkaufswert |
 | Monster | 15 Gegner mit Leben, Tempo, Fundort und Münzen |
@@ -576,8 +577,7 @@ mehreren ist der beste Wert jeder Zeile golden (außer bei Schüssen). Online se
 
 ## Noch nicht enthalten
 
-- Mehrspieler online: Einstieg in eine laufende Runde,
-  private Räume
+- Mehrspieler online: private Räume
 - eigene Gegnerarten für Badezimmer und Keller, Nebenräume hinter verschlossenen Türen, andere Raumformen
 - eigene Sonderfähigkeit je Figur (bisher nur unterschiedliche Startwerte)
 - Versus-Modus, Bestenliste, Tages-Seed

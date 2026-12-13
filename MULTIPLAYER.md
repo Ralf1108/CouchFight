@@ -153,7 +153,7 @@ Gemessen im Test mit Bots: Der Host sendet bei zwei Spielern rund 2,6 kB/s, bei 
 - Je Tick wird pro Mitspieler eine Eingabe aus dessen Warteschlange verbraucht; kommt nichts, gilt die
   letzte weiter. Läuft die Schlange über, wird der Rückstand verworfen.
 - Verlässt ein Mitspieler den Raum, ruft der Host `removePlayer()`: Die Figur verschwindet und steht im
-  nächsten Raum nicht wieder auf.
+  nächsten Raum nicht wieder auf. Ihr Platz ist frei für den Nächsten, der einsteigt.
 
 ## Der Host geht
 
@@ -183,10 +183,11 @@ nächste Spieler übernimmt.
 
 - `npm test` enthält `test/net.test.js`: Host und Kopie tauschen ihre Bytes direkt aus, ohne Relay.
   Geprüft werden Hin- und Rückweg des Formats, dass die Kopie dem Host folgt (Raum, Gegner, Inventar),
-  dass Schüsse auf beiden Seiten dieselben Geschosse ergeben, die Datenmenge und ein Spieler, der geht.
+  dass Schüsse auf beiden Seiten dieselben Geschosse ergeben, die Datenmenge, ein Spieler, der geht, und einer, der mitten im Lauf oder in der Bereit-Runde einsteigt.
 - Im Browser mit lokalem Relay (`D:\Projects\Blindswitch`, Port 8090): mehrere Fenster mit
   `?mp=1&room=test1` öffnen. `&demo=1` lässt Bots spielen, `&autostart=2` beim ersten Fenster startet,
-  sobald zwei im Raum sind. Immer einen eigenen Raumnamen nehmen.
+  sobald zwei im Raum sind. Immer einen eigenen Raumnamen nehmen. Ein später geöffnetes Fenster mit
+  `&demo=1` steigt von selbst in die laufende Runde ein, ohne `demo` zeigt es den Knopf „Einsteigen".
 - Oben rechts zeigt das Netzspiel die gesendete und empfangene Datenmenge je Sekunde.
 
 ## Grenzen

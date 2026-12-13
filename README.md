@@ -17,7 +17,7 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 - **12 Figuren** mit eigenen Startwerten, vom ausgewogenen Polster über die winzige Knöpfchen bis zum Smutje mit der Bratpfanne
 - **38 Waffen** mit eigener Reichweite und Schussart – Bumerang, Flammenstrahl, Blitzketten, Minen, kreisende
   Schlüssel, Kleber, Bratpfanne …
-- **21 Artefakte**, 14 Verbesserungen, Truhen mit Glück oder Pech
+- **21 Artefakte**, 14 Verbesserungen (jede einmal je Spieler), Truhen mit Glück oder Pech
 - **15 Gegnerarten**, vom Stachelkaktus über das Staubgespenst bis zum fliehenden Sparschwein
 - **8 Ebenen, 8 Endgegner:** Ein Lauf führt durch Wohnzimmer, Kinderzimmer, Küche, Garten, Badezimmer, Dachboden, Keller und
   Garage; benachbarte Ebenen tauschen von Lauf zu Lauf die Reihenfolge. Jede hat eigene Möbel und einen eigenen Endgegner,
@@ -29,7 +29,7 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 - Räume werden zufällig erzeugt, jede Runde ist anders
 - **Der Laden zeigt, was er verkauft:** Jede Waffe trägt ihr Schussbild, jede Verbesserung ein Sinnbild; im Schild läuft eine kleine Vorschau
 - **Möbel helfen mit:** Was leuchtet, kannst du benutzen. Der Herd spuckt Flammen, die Toilette läuft über, der Kühlschrank friert Gegner ein
-- **Lexikon** im Hauptmenü: alle Waffen, Skills, Monster, Endgegner und Räume, jeweils mit kleiner Spielszene
+- **Lexikon** im Hauptmenü: alle Figuren, Waffen, Skills, Monster, Endgegner und Räume, jeweils mit kleiner Spielszene
 - Läuft am Rechner und am Handy, hoch wie quer
 
 ![Kampf in der Küche](docs/screenshots/kueche.png)
@@ -64,6 +64,10 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 |---|---|
 | ![Waschtag](docs/screenshots/waschtag.png) | ![Schweinejagd](docs/screenshots/schweinejagd.png) |
 
+### Zu viert online
+
+![Online-Runde mit vier Spielern, Grün ist gerade ausgeknockt](docs/screenshots/online.png)
+
 ### Lexikon und Sieg
 
 | Alle Waffen | Alle Gegner |
@@ -91,19 +95,22 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 | Gamepad | linker Stick | rechter Stick | RT | A | X |
 | Handy | linker Daumen | rechter Daumen | automatisch beim Zielen | Knopf „Sprint" | Knopf „Benutzen" |
 
-Unter den Figuren wählst du eines von fünf **Fadenkreuzen** für die Maus. Oben rechts schaltet ein Knopf ins **Vollbild** (auch mit Taste **V** oder direkt vor dem Start im Bereit-Kasten; nicht auf dem iPhone), der mit der Note schaltet die **Musik** aus und an,
-und der mit der Tür bringt dich zurück ins Hauptmenü.
+- **Fadenkreuz:** Unter den Figuren wählst du eines von fünf für die Maus.
+- **Vollbild:** Knopf oben rechts, Taste **V** oder direkt vor dem Start im Bereit-Kasten (nicht auf dem iPhone).
+- **Musik:** Der Knopf mit der Note schaltet sie aus und an.
+- **Verlassen:** Der Knopf mit der Tür bringt dich zurück ins Hauptmenü.
 
 Für mehrere Spieler an einem Gerät: Jedes weitere Gamepad tritt in der Auswahl mit **(A)** bei.
 
 ### Mehrspieler online
 
 - In der Auswahl auf **Mehrspieler online** klicken (Taste **M**).
-- Läuft schon eine Runde, kommst du mit **Einsteigen** dazu und spielst ab dem nächsten Raum mit.
 - Wer zuerst da ist, ist der **Host** – erkennbar an der gelben Marke auf seiner Karte. Der Host startet.
 - Dann seht ihr das erste Level. Es geht los, sobald jeder **Bereit** bestätigt hat: Finger auf dem Display halten,
   am PC Leertaste oder Maus, am Gamepad (A).
 - Bis zu vier Spieler, jeder an seinem eigenen Gerät. Es gibt einen gemeinsamen Raum für alle.
+- Läuft schon eine Runde und ist noch ein Platz frei, kommst du mit **Einsteigen** dazu. Ab dem nächsten Raum spielst du mit und
+  bekommst ein paar Verbesserungen und Münzen als Starthilfe.
 - Geht der Host, übernimmt der nächste Spieler, und ihr spielt weiter.
 
 ### Tipps
@@ -122,7 +129,7 @@ und die Tests gebraucht.
 
 ```
 npm start     # http://localhost:5173
-npm test      # Tests der Spiellogik
+npm test      # Tests von Spiellogik, Mehrspieler, Lexikon und Musik
 ```
 
 Praktisch zum Ausprobieren: `?theme=garden` startet im Garten (`living`, `kids`, `kitchen`, `garden`, `bath`, `attic`, `cellar`, `garage`), `?boss=1` dazu beim Endgegner, `?maze=1`, `?lava=1`, `?ice=1` usw. in einem Spezialraum (alle in CLAUDE.md), `?demo=1` lässt einen Bot spielen,
