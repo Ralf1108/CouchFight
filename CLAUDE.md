@@ -114,7 +114,7 @@ msedge --headless=new --window-size=1280,720 --virtual-time-budget=3000 \
   Schlüssel zieht der Magnet heraus, der Rest ist vom Nachbarfeld aus greifbar.
 - Balancing ist ungetestet durch Menschen. Der Test-Bot scheitert meist am Boss, er sammelt allerdings
   jedes Artefakt ein und weicht keinem Geschoss aus.
-- Seit jede Verbesserung nur einmal zählt, wachsen die Spieler bis Ebene 8 langsamer als die Gegner (dort gut doppelte Leben). Ob das zu hart ist, hat noch niemand beurteilt.
+- Verbesserungen summieren sich ohne Obergrenze. Ab etwa vier Turnschuhen ist die Pause zwischen zwei Sprints kürzer als der Sprint selbst, man ist dann fast dauernd geschützt.
 - Möbel zum Benutzen: Wirkung und Abgleich sind getestet, Stärke und Nachladezeiten noch nicht von Menschen beurteilt.
 - Mehrspieler online: geprüft mit Bots über den lokalen Relay, noch nicht von Hand über das Internet.
   Weitere Grenzen in MULTIPLAYER.md.

@@ -17,7 +17,7 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 - **12 Figuren** mit eigenen Startwerten, vom ausgewogenen Polster über die winzige Knöpfchen bis zum Smutje mit der Bratpfanne
 - **38 Waffen** mit eigener Reichweite und Schussart – Bumerang, Flammenstrahl, Blitzketten, Minen, kreisende
   Schlüssel, Kleber, Bratpfanne …
-- **21 Artefakte**, 14 Verbesserungen (jede einmal je Spieler), Truhen mit Glück oder Pech
+- **21 Artefakte**, 14 Verbesserungen (die meisten summieren sich), Truhen mit Glück oder Pech
 - **15 Gegnerarten**, vom Stachelkaktus über das Staubgespenst bis zum fliehenden Sparschwein
 - **8 Ebenen, 8 Endgegner:** Ein Lauf führt durch Wohnzimmer, Kinderzimmer, Küche, Garten, Badezimmer, Dachboden, Keller und
   Garage; benachbarte Ebenen tauschen von Lauf zu Lauf die Reihenfolge. Jede hat eigene Möbel und einen eigenen Endgegner,

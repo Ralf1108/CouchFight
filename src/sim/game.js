@@ -488,12 +488,8 @@ function drop(s, kind, x, y, extra, still) {
   s.pickups.push(pk);
 }
 
-// Nur Verbesserungen, die noch jemandem fehlen. Hat das Team alle, gibt es stattdessen Münzen.
-function dropUpgrade(s, x, y, still) {
-  const open = openUpgrades(s);
-  if (open.length) drop(s, 'upgrade', x, y, { ref: pick(s, open) }, still);
-  else for (let i = 0; i < 12; i++) drop(s, 'coin', x, y);
-}
+// Nur Verbesserungen, die noch jemand brauchen kann
+const dropUpgrade = (s, x, y, still) => drop(s, 'upgrade', x, y, { ref: pick(s, openUpgrades(s)) }, still);
 
 function randomArtifact(s) {
   const held = new Set(s.players[0].artifacts);

@@ -331,9 +331,10 @@ noch ein Herz. Alle sechs Waffen und alle sechs Verbesserungen sind verschieden.
 | Knallkissen | Wirst du verletzt, knallt es im Umkreis von 36 Einheiten (6 Schaden mal Schadens-Faktor) | 35 |
 | Turnschuhe | Sprint lädt 40 % schneller | 25 |
 
-Verbesserungen gelten bis zum Ende des Laufs und wirken je Spieler nur einmal: Wer eine schon hat,
-kann sie nicht noch einmal kaufen oder aufheben (Meldung „Hast du schon"). Händler, Truhen und Gegner bieten nur an, was noch jemandem im Team
-fehlt; hat das Team alles, bleiben im Laden Plätze leer und statt einer Verbesserung fallen 12 Münzen. Der Kissenpanzer lädt beim
+Verbesserungen gelten bis zum Ende des Laufs. Zwölf davon verbessern einen Wert: Man kann sie beliebig oft haben, und die Wirkung summiert
+sich (Prozente werden malgenommen, der Magnet zählt zusammen, zwei Herzdiebe heilen alle 7,5 Siege). Rempler und Knallkissen schalten einen Effekt
+frei und gibt es nur einmal je Spieler: Wer sie hat, kann sie nicht noch einmal kaufen oder aufheben (Meldung „Hast du schon"), und Händler,
+Truhen und Gegner bieten sie nur an, solange sie noch jemandem im Team fehlen. Der Kissenpanzer lädt beim
 Betreten eines Raums neu; ein heller Ring zeigt, dass er bereit ist. Der Herzdieb zählt Siege auch weiter,
 solange alle Herzen voll sind, und heilt dann beim nächsten Sieg nach einem Treffer. Der Rempler macht 5 Schaden
 (mal Schadens-Faktor) und trifft jeden Gegner einmal je Sprint. Der Federkern gilt für Berührung, Schüsse und

@@ -332,7 +332,7 @@ Object.assign(THEME_TEXT, {
 });
 const ROOM_TEXT = {
   combat: ['Kampfraum', `Besiege alle Gegner, dann öffnet sich die Tür. Weiter geht es, wenn alle Spieler darin stehen. Kleine Sachen wie Kartons, Mehlsäcke oder Klopapier kannst du zerschießen, Truhen brauchen einen Schlüssel. Heb Beute schnell auf: Münzen verschwinden nach ${sec(LOOT_LIFE.coin.time)} Sekunden, Artefakte nach ${sec(LOOT_LIFE.artifact.time)}.`],
-  shop: ['Trödelladen', `Einmal je Ebene. Der Händler verkauft Waffen, Verbesserungen (nur solche, die im Team noch jemandem fehlen), Schlüssel (${SHOP_PRICES.key}) und Herzen (${SHOP_PRICES.heart}) und kauft dem Team alle Artefakte ab: Jeder bekommt den vollen Betrag.`],
+  shop: ['Trödelladen', `Einmal je Ebene. Der Händler verkauft Waffen, Verbesserungen, Schlüssel (${SHOP_PRICES.key}) und Herzen (${SHOP_PRICES.heart}) und kauft dem Team alle Artefakte ab: Jeder bekommt den vollen Betrag.`],
   maze: ['Labyrinth', `Im Dunkeln siehst du nur dein Umfeld. Finde den Ausgang auf der rechten Seite. Jeder Gegner bewacht sein Revier und lässt dich in Ruhe, wenn du Abstand hältst. Höchstens ${MAZE.maxHearts} Herzen tauchen unterwegs auf.`],
   lava: ['Der Boden ist Lava', 'Bleib auf den Inseln und Stegen. Mit dem Sprint kommst du über die Lava, wer darin steht, verliert ein Herz. Der Ausgang rechts ist offen.'],
   ice: ['Rutschpartie', 'Frisch gewischt: Du rutschst nach, die Gegner nicht. Dafür steht hier immer eine Truhe.'],
@@ -368,7 +368,7 @@ export const PAGES = [
   { id: 'waffen', name: 'Waffen', sub: 'Womit du schießt', cover: 'rocket', sections: [
     { intro: 'Du trägst immer eine Waffe. Neue gibt es beim Händler und in Truhen.', entries: of(WEAPONS, w => w.part).map(weaponEntry) }] },
   { id: 'skills', name: 'Skills', sub: 'Verbesserungen und Artefakte', cover: 'extra', sections: [
-    { title: 'Verbesserungen', intro: 'Helfen dir bis zum Ende des Laufs. Jede gibt es nur einmal je Spieler. Es gibt sie beim Händler, in Truhen und vom Endgegner.',
+    { title: 'Verbesserungen', intro: `Helfen dir bis zum Ende des Laufs. Die meisten kannst du mehrmals haben, dann summiert sich die Wirkung. Nur ${Object.values(UPGRADES).filter(u => u.once).map(u => '„' + u.name + '“').join(' und ')} gibt es einmal je Spieler. Es gibt sie beim Händler, in Truhen und vom Endgegner.`,
       entries: of(UPGRADES).map(id => skillEntry(id, UPGRADES[id], { text: UPGRADES[id].price + ' Münzen', tone: 'green' })) },
     { title: 'Artefakte', intro: `Schwächen das ganze Team, solange ihr sie tragt. Beim Händler werden sie zu Geld, und zwar für jeden Spieler. Liegt eines am Boden, verschwindet es nach ${sec(LOOT_LIFE.artifact.time)} Sekunden.`,
       entries: of(ARTIFACTS).map(id => skillEntry(id, ARTIFACTS[id], { text: 'bringt ' + ARTIFACTS[id].value + ' Münzen', tone: 'purple' })) }] },

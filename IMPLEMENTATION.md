@@ -162,7 +162,7 @@ Verbesserungen an. Es gibt drei Sorten von Schlüsseln:
 | Schalter | `noCoins`, `noHearts`, `slippery`, `revenge`, `noDash` | an, sobald einmal gesetzt |
 
 Dazu `vision` und `coinDrain` (kleinster Wert gewinnt) sowie `magnet`: Dort zählen nur die Zuwächse zusammen (2-fach und 2,5-fach ergeben 3,5-fach).
-Jede Verbesserung hat ein Spieler höchstens einmal: `interact()` lehnt doppelte ab, Laden und `dropUpgrade()` bieten nur an, was `openUpgrades(s)` nennt. Nichts davon wird gespeichert; die Werte werden bei
+Verbesserungen mit `once: true` hat ein Spieler höchstens einmal: `interact()` lehnt doppelte ab (`ownsUpgrade`), Laden und `dropUpgrade()` bieten sie nur an, solange sie jemandem fehlen. Alle anderen summieren sich. Nichts davon wird gespeichert; die Werte werden bei
 jedem Aufruf aus den Listen berechnet. Wirkungen, die alle betreffen (keine Herzen, Racheschüsse, schnellere
 Gegnerkugeln, mehr Gegner), fasst `teamStats(state)` zusammen.
 

@@ -260,17 +260,17 @@ export function generateRoom(s) {
     furnishWall(s, room.tiles, room.furni, theme, type);
     room.props.push({ kind: 'merchant', x: 6.5 * TILE, y: 8.5 * TILE });
     const weaponIds = Object.keys(WEAPONS).filter(id => WEAPONS[id].price > 0);
-    const six = ids => { const rest = [...ids]; return [0, 1, 2, 3, 4, 5].filter(i => i < ids.length).map(() => takeSpot(s, rest)); };   // sechs verschiedene
+    const six = ids => { const rest = [...ids]; return [0, 1, 2, 3, 4, 5].map(() => takeSpot(s, rest)); };   // sechs verschiedene
     const team = s.players.filter(p => !p.gone), useful = Object.keys(UPGRADES).filter(id => team.some(p => !ownsUpgrade(p, id)));
     const guns = six(weaponIds).map(ref => ({ kind: 'weapon', ref, price: WEAPONS[ref].price }));
     const ups = six(useful).map(ref => ({ kind: 'upgrade', ref, price: UPGRADES[ref].price }));
     const heart = { kind: 'heart', price: SHOP_PRICES.heart };
     const rows = [                                       // Waffen, Verbesserungen, gemischt; rechts Herz, Schlüssel, Herz
       [...guns.slice(0, 4), heart],
-      [0, 1, 2, 3].map(i => ups[i]).concat({ kind: 'key', price: SHOP_PRICES.key }),   // hat das Team fast alles, bleiben Plätze leer
+      [...ups.slice(0, 4), { kind: 'key', price: SHOP_PRICES.key }],
       [guns[4], guns[5], ups[4], ups[5], heart],
     ];
-    rows.forEach((row, r) => row.forEach((it, i) => it && room.pickups.push({ ...it, x: (10.5 + i * 3.3) * TILE, y: (5.1 + r * 3.2) * TILE })));
+    rows.forEach((row, r) => row.forEach((it, i) => room.pickups.push({ ...it, x: (10.5 + i * 3.3) * TILE, y: (5.1 + r * 3.2) * TILE })));
     return room;
   }
 
