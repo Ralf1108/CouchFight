@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createGame, step, enemyBullet } from '../src/sim/game.js';
 import { WEAPONS, UPGRADES, ENEMIES, T } from '../src/sim/data.js';
+import { playerStats, teamStats } from '../src/sim/stats.js';
 import { createHost } from '../src/net/host.js';
 import { createReplica } from '../src/net/replica.js';
 
@@ -18,10 +19,10 @@ function arena(weapon, enemies = [], upgrades = []) {
 const run = (s, n, inp = {}) => { for (let i = 0; i < n; i++) step(s, [{ aim: 0, ...inp }]); };
 const fire = s => step(s, [{ aim: 0, fire: true }]);
 
-test('Auswahl: 38 Waffen, 11 Verbesserungen, alle beschrieben', () => {
+test('Auswahl: 38 Waffen, 14 Verbesserungen, alle beschrieben', () => {
   const found = Object.values(WEAPONS).filter(w => !w.part);
   assert.equal(found.length, 38);
-  assert.equal(Object.keys(UPGRADES).length, 11);
+  assert.equal(Object.keys(UPGRADES).length, 14);
   for (const w of found) assert.ok(w.desc && w.how, w.name);
   for (const w of Object.values(WEAPONS)) if (w.part) assert.equal(w.price, 0, 'Splitter dürfen nie in Laden oder Truhe liegen');
 });
@@ -209,4 +210,32 @@ test('Nahkampf trifft nur aus der Nähe, der Pömpel zieht heran', () => {
   s.enemies[0].speed = 0;
   fire(s); run(s, 40);
   assert.ok(s.enemies[0].x < 180, 'Gegner steht bei ' + s.enemies[0].x);
+});
+
+test('Neue Skills: Bohrspitze, Knallkissen, Turnschuhe, Volle Taschen, Türzoll, Aufgedrehte Brut, Schwere Tasche', () => {
+  const two = ups => {
+    const { s } = arena('pistol', [{ x: 150, y: 136 }, { x: 180, y: 136 }], ups);
+    fire(s); run(s, 40);
+    return s.enemies.filter(e => e.hp < 500).length;
+  };
+  assert.equal(two([]), 1);
+  assert.equal(two(['drill']), 2);
+  const { s, p } = arena('pistol', [{ x: 104, y: 136 }], ['bang']);
+  run(s, 30);
+  assert.ok(p.hp < 4, 'nicht verletzt');
+  assert.ok(s.enemies[0].hp < 500, 'Knallkissen trifft nicht');
+  const st = (o) => playerStats({ char: 'polster', artifacts: [], upgrades: [], coins: 0, ...o });
+  assert.ok(Math.abs(st({ upgrades: ['shoes'] }).dashCd - 0.6) < 1e-9);
+  assert.equal(st({ artifacts: ['satchel'] }).dashCd, 2);
+  assert.equal(st({ artifacts: ['pockets'] }).speed, 1);
+  assert.ok(Math.abs(st({ artifacts: ['pockets'], coins: 100 }).speed - 0.6) < 1e-9);
+  assert.ok(Math.abs(st({ artifacts: ['pockets'], coins: 900 }).speed - 0.55) < 1e-9);
+  const t = createGame({ seed: 5, chars: ['polster', 'polster'] });
+  t.players[0].artifacts = ['toll', 'hyper']; t.players[0].coins = 12; t.players[1].coins = 3;
+  assert.equal(teamStats(t).enemySpeed, 1.25);
+  t.enemies = []; t.room.left = 0;
+  for (let i = 0; i < 400 && t.roomIndex === 0; i++) { for (const q of t.players) { q.x = 240; q.y = 0; } step(t, [{}, {}]); }
+  assert.equal(t.roomIndex, 1);
+  assert.equal(t.players[0].coins, 7);
+  assert.equal(t.players[1].coins, 3);
 });

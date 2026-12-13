@@ -1,8 +1,8 @@
 // Abgeleitete Werte eines Spielers aus Figur, Artefakten (Nachteile) und Verbesserungen (Vorteile).
 import { ARTIFACTS, UPGRADES, CHARACTERS, WEAPONS } from './data.js';
 
-const MUL = ['speed', 'damage', 'fireRate', 'dashCd', 'sell', 'enemyBullet', 'priceMul', 'invuln', 'range', 'magnet', 'hitChance'];
-const ADD = ['spread', 'maxHp', 'extraEnemies', 'extraShots', 'leech', 'shield', 'ram'];
+const MUL = ['speed', 'damage', 'fireRate', 'dashCd', 'sell', 'enemyBullet', 'priceMul', 'invuln', 'range', 'magnet', 'hitChance', 'enemySpeed'];
+const ADD = ['spread', 'maxHp', 'extraEnemies', 'extraShots', 'leech', 'shield', 'ram', 'pierce', 'bang', 'doorToll', 'coinWeight'];
 const FLAG = ['noCoins', 'noHearts', 'slippery', 'revenge', 'noDash'];
 
 export function playerStats(p) {
@@ -22,6 +22,7 @@ export function playerStats(p) {
   for (const a of p.artifacts) apply(ARTIFACTS[a].mods);
   for (const u of p.upgrades) apply(UPGRADES[u].mods);
   st.maxHp = Math.max(1, st.maxHp);
+  if (st.coinWeight) st.speed *= Math.max(0.55, 1 - (p.coins || 0) * st.coinWeight);   // Volle Taschen: 100 Münzen bremsen um 40 %
   return st;
 }
 
@@ -52,12 +53,13 @@ export function priceFor(p, pk) {
 
 // Artefakt-Wirkungen, die den ganzen Raum betreffen
 export function teamStats(s) {
-  const t = { noHearts: false, revenge: false, enemyBullet: 1, extraEnemies: 0 };
+  const t = { noHearts: false, revenge: false, enemyBullet: 1, extraEnemies: 0, enemySpeed: 1 };
   for (const p of s.players) {
     const st = playerStats(p);
     if (st.noHearts) t.noHearts = true;
     if (st.revenge) t.revenge = true;
     t.enemyBullet = Math.max(t.enemyBullet, st.enemyBullet);
+    t.enemySpeed = Math.max(t.enemySpeed, st.enemySpeed);
     t.extraEnemies = Math.max(t.extraEnemies, st.extraEnemies);   // alle tragen dieselben Artefakte
   }
   return t;

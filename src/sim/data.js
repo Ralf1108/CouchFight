@@ -200,6 +200,10 @@ export const ARTIFACTS = {
   breath:  { name: 'Kurzer Atem',      desc: 'Deine Schüsse fliegen nur halb so weit', value: 30, mods: { range: 0.5 } },
   moth:    { name: 'Münzmotte',        desc: 'Frisst alle 4 Sekunden eine deiner Münzen', value: 45, mods: { coinDrain: 240 } },
   lure:    { name: 'Lockvogel',        desc: 'In jedem Raum warten zwei Gegner mehr', value: 40, mods: { extraEnemies: 2 } },
+  satchel: { name: 'Schwere Tasche',   desc: 'Dein Sprint lädt doppelt so lange', value: 30, mods: { dashCd: 2 } },
+  pockets: { name: 'Volle Taschen',    desc: 'Je mehr Münzen du trägst, desto langsamer läufst du', value: 40, mods: { coinWeight: 0.004 } },
+  toll:    { name: 'Türzoll',          desc: 'Jeder neue Raum kostet dich 5 Münzen', value: 35, mods: { doorToll: 5 } },
+  hyper:   { name: 'Aufgedrehte Brut', desc: 'Gegner laufen 25 % schneller', value: 40, mods: { enemySpeed: 1.25 } },
 };
 
 // Positive Verbesserungen (Shop, Truhen, Boss)
@@ -215,6 +219,9 @@ export const UPGRADES = {
   pillow: { name: 'Kissenpanzer', desc: 'Fängt in jedem Raum einen Treffer ab', price: 40, mods: { shield: 1 } },
   ram:    { name: 'Rempler',      desc: 'Dein Sprint verletzt Gegner und stößt sie weg', price: 30, mods: { ram: 5 } },
   spring: { name: 'Federkern',    desc: 'Jeder Treffer prallt mit 20 % Chance wirkungslos ab', price: 40, mods: { hitChance: 0.8 } },
+  drill:  { name: 'Bohrspitze',   desc: 'Deine Geschosse durchschlagen einen Gegner mehr', price: 40, mods: { pierce: 1 } },
+  bang:   { name: 'Knallkissen',  desc: 'Wirst du verletzt, knallt es rings um dich und trifft alle Gegner dort', price: 35, mods: { bang: 6 } },
+  shoes:  { name: 'Turnschuhe',   desc: 'Dein Sprint lädt 40 % schneller', price: 25, mods: { dashCd: 0.6 } },
 };
 
 export const ENEMIES = {

@@ -45,7 +45,7 @@ const round = (p, t, rx, ry, pace = 55) => {
 const AROUND = ['ring', 'keys', 'dual', 'mop', 'cuckoo'];                  // Gegner von beiden Seiten
 const IN_LINE = ['needle', 'boom', 'mega', 'plate', 'flame', 'wave', 'laser'];   // hintereinander, zeigt den Durchschlag
 // Auch für die Vorschau im Waffenschild (render.js): setup richtet die Figur ein, etwa mit Verbesserungen.
-export function weaponScene(id, setup) {
+export function weaponScene(id, setup, line) {
   const w = WEAPONS[id], far = w.range >= 200 || w.bounce || w.orbit, sc = hall(far ? 'big' : 'small'), { s, half } = sc, p = s.players[0];
   const around = AROUND.includes(id);
   p.weapon = id; if (!around) p.x = CX - half + 14;
@@ -56,7 +56,7 @@ export function weaponScene(id, setup) {
     if (!s.enemies.length && --wait <= 0) {
       const right = CX + half - 12;
       if (around) [[-1, -0.5], [1, 0.5], [1, -0.6], [-1, 0.6]].forEach(([a, b]) => add(s, 'crawler', CX + a * (half - 12), CY + b * 30));
-      else if (IN_LINE.includes(id)) for (const k of [0, 1, 2]) add(s, 'crawler', right - k * 17, CY);
+      else if (line || IN_LINE.includes(id)) for (const k of [0, 1, 2]) add(s, 'crawler', right - k * 17, CY);
       else if (id === 'plunger') for (const k of [-1, 1]) add(s, 'spitter', right, CY + k * 16);   // hält Abstand: so sieht man das Heranziehen
       else for (const k of [-1, 0, 1]) add(s, 'crawler', right - Math.abs(k) * 10, CY + k * 20);
       wait = 40;
@@ -106,11 +106,12 @@ function bossScene(kind, theme) {
 
 // Vergleich: oben eine Figur ohne, unten dieselbe mit dem Artefakt oder der Verbesserung
 const give = (p, id) => { (ARTIFACTS[id] ? p.artifacts : p.upgrades).push(id); };
-function compareScene(id, what) {
+function compareScene(id, what, setup) {
   const reachTest = { breath: 144, scope: 126 }[id];         // Abstand der Zielscheibe, den nur eine der beiden Figuren schafft
   const sc = hall(reachTest ? 'big' : 'small', { chars: ['polster', 'polster'] }), { s, half } = sc, dir = [1, 1];
   if (id === 'scope') for (const p of s.players) p.weapon = 'shotgun';
   give(s.players[1], id);
+  if (setup) setup(s.players[1]);
   const left = CX - half + 12, right = CX + half - 12, lane = [CY - 20, CY + 20];
   s.players.forEach((p, i) => { p.x = left; p.y = lane[i]; });
   sc.labels = [{ x: CX, y: CY - 35, text: 'ohne' }, { x: CX, y: CY + 5, text: 'mit' }];
@@ -248,6 +249,9 @@ const SKILL_SCENE = {
   socks: compare('run'), brood: id => weaponScene('pistol', p => give(p, id)), cramp: compare('dash'),
   breeze: id => monsterScene('spitter', 'cellar', p => give(p, id)), usury: badge({ icon: 'coin', text: '× 2' }), skin: badge({ icon: 'shield', cross: true }),
   breath: compare('shoot'), moth: badge({ icon: 'coin', text: '−1' }), lure: badge({ icon: 'enemy', text: '+2' }),
+  satchel: compare('dash'), pockets: id => compareScene(id, 'run', p => { p.coins = 90; }), toll: badge({ icon: 'coin', text: '−5' }),
+  hyper: id => monsterScene('crawler', 'living', p => give(p, id)),
+  drill: id => weaponScene('pistol', p => give(p, id), true), bang: id => monsterScene('crawler', 'living', p => { give(p, id); p.weapon = 'swat'; }), shoes: compare('dash'),
   swift: compare('run'), sharp: compare('shoot'), heart: badge({ icon: 'heart', text: '+1' }), rapid: compare('shoot'), scope: compare('shoot'),
   extra: compare('shoot'), leech: badge({ icon: 'enemy', text: '× 15', then: 'heart' }), magnet: coinsScene, pillow: pillowScene, ram: ramScene,
   spring: springScene,

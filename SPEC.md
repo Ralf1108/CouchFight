@@ -238,6 +238,10 @@ verlassen hat, bekommt nichts, seine Artefakte bleiben beim Team.
 | Dünne Haut | nach einem Treffer nur 15 statt 60 Ticks geschützt | 40 |
 | Zornige Brut | besiegte Gegner schießen im Sterben vier Kugeln | 40 |
 | Lockvogel | zwei Gegner mehr in jedem Raum, unabhängig von der Spielerzahl | 40 |
+| Schwere Tasche | Sprint lädt doppelt so lange | 30 |
+| Volle Taschen | je Münze 0,4 % langsamer, höchstens 45 % (100 Münzen: 40 %) | 40 |
+| Türzoll | jeder neue Raum kostet den Träger 5 Münzen | 35 |
+| Aufgedrehte Brut | Gegner laufen 25 % schneller (gilt für den ganzen Raum) | 40 |
 | Glasherz | ein Herz weniger | 45 |
 | Münzmotte | frisst jedem alle 4 Sekunden eine Münze | 45 |
 
@@ -281,6 +285,9 @@ noch ein Herz. Alle sechs Waffen und alle sechs Verbesserungen sind verschieden.
 | Kissenpanzer | Fängt in jedem Raum einen Treffer ab | 40 |
 | Rempler | Dein Sprint verletzt Gegner und stößt sie weg | 30 |
 | Federkern | Jeder Treffer prallt mit 20 % Chance wirkungslos ab | 40 |
+| Bohrspitze | Geschosse durchschlagen einen Gegner mehr | 40 |
+| Knallkissen | Wirst du verletzt, knallt es im Umkreis von 36 Einheiten (6 Schaden mal Schadens-Faktor) | 35 |
+| Turnschuhe | Sprint lädt 40 % schneller | 25 |
 
 Verbesserungen gelten bis zum Ende des Laufs und lassen sich mehrfach sammeln. Der Kissenpanzer lädt beim
 Betreten eines Raums neu; ein heller Ring zeigt, dass er bereit ist. Der Herzdieb zählt Siege auch weiter,
@@ -428,7 +435,7 @@ Der Knopf „Lexikon" im Hauptmenü (Taste L, am Gamepad (X)) öffnet ein Nachsc
 | Seite | Inhalt |
 |---|---|
 | Waffen | alle 38 mit Wirkung, Schaden, Schüssen je Sekunde, Reichweite und Preis |
-| Skills | 11 Verbesserungen und 17 Artefakte, mit Preis bzw. Verkaufswert |
+| Skills | 14 Verbesserungen und 21 Artefakte, mit Preis bzw. Verkaufswert |
 | Monster | 8 Gegner mit Leben, Tempo, Fundort und Münzen |
 | Endgegner | die 4 Endgegner mit Angriffen und dem Leben auf ihrer Ebene |
 | Level | 4 Ebenen, 12 Möbel zum Benutzen, Kampfraum, Trödelladen und 9 Spezialräume |

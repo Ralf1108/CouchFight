@@ -84,6 +84,7 @@ export function findInteractable(s, p) {
 
 function enterRoom(s) {
   for (const p of s.players) if (p.kept) { p.weapon = p.kept; p.kept = null; }   // nach der Kissenschlacht: eigene Waffe zurück
+  for (const p of s.players) p.coins = Math.max(0, p.coins - playerStats(p).doorToll);   // Türzoll
   const g = generateRoom(s);
   const run = isRun(g.type), at = g.spawn || SPAWN;
   s.room = { type: g.type, theme: g.theme, tiles: g.tiles, furni: g.furni, gear: {}, cleared: g.type === 'shop' || g.type === 'treasure' || run, guaranteed: g.guaranteed,
@@ -270,7 +271,7 @@ export function spawnShot(s, p, weaponId, x, y, aim, seed, first) {
       x: x + Math.cos(dir) * off - Math.sin(dir) * side, y: y + Math.sin(dir) * off + Math.cos(dir) * side,
       vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
       r: w.size, dmg: w.dmg * st.damage, life: w.boom ? life * 2 : life, age: 0, half: w.boom ? life : 0,
-      bounce: w.bounce || 0, explode: (w.explode || 0) * (w.drag ? st.range : 1), pierce: w.pierce || 0, hit: [],   // liegen bleibende Minen: Reichweite vergrößert den Knall
+      bounce: w.bounce || 0, explode: (w.explode || 0) * (w.drag ? st.range : 1), pierce: (w.pierce || 0) + st.pierce, hit: [],   // liegen bleibende Minen: Reichweite vergrößert den Knall
       wave: w.wave || 0, homing: w.homing || 0, boom: !!w.boom, back: false, dead: false,
       accel: w.accel || 0, drag: w.drag || 0, grow: w.grow || 0, orbit: w.orbit ? w.orbit * st.range : 0, ang: a,
       slow: w.slow || 0, burn: w.burn || 0, chain: w.chain || 0, knock: w.knock || 0, split: w.split || '',
@@ -421,6 +422,7 @@ function hurtPlayer(s, p, dmg, from) {
     return true;
   }
   p.hp -= dmg; s.stats.players[p.id].hits++;
+  if (st.bang) explode(s, p.x, p.y, 36, st.bang * st.damage, 'p', p.id);   // Knallkissen
   s.events.push({ t: 'hurt', pid: p.id, x: p.x, y: p.y });
   if (p.hp <= 0) {
     p.hp = 0; p.alive = false; s.stats.players[p.id].downs++;
@@ -691,6 +693,7 @@ function homeWalk(s, e, tg, way) {
 }
 
 function updateEnemies(s) {
+  const haste = teamStats(s).enemySpeed;                 // Aufgedrehte Brut
   const field = isRun(s.room.type) ? playerField(s) : null;
   for (let i = 0; i < s.enemies.length; i++) {
     const e = s.enemies[i];
@@ -725,7 +728,7 @@ function updateEnemies(s) {
       if (blind) d = 999;                                  // sieht niemanden: nicht schießen
     }
     const slow = e.slowT > 0 ? (def.boss ? 0.8 : 0.45) : 1;      // festgeklebt
-    const sp = def.speed * slow * (stay && !e.back ? 0.5 : 1), fly = !!def.flying;
+    const sp = def.speed * haste * slow * (stay && !e.back ? 0.5 : 1), fly = !!def.flying;
     e.phase += 0.12;
     if (s.room.type === 'belt' && !fly) { const b = beltDir(s.room, e.x, e.y); moveCircle(s, e, b.x * BELT.push, b.y * BELT.push, fly); }
 
