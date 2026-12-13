@@ -222,14 +222,18 @@ export function generateRoom(s) {
 
   if (type === 'shop') {
     room.tiles = baseTiles();
-    room.props.push({ kind: 'merchant', x: 6.5 * TILE, y: 8.25 * TILE });
+    room.props.push({ kind: 'merchant', x: 6.5 * TILE, y: 8.5 * TILE });
     const weaponIds = Object.keys(WEAPONS).filter(id => WEAPONS[id].price > 0);
-    const four = ids => { const rest = [...ids]; return [0, 1, 2, 3].map(() => takeSpot(s, rest)); };   // vier verschiedene
-    const rows = [                                       // oben Waffen und Herz, unten Verbesserungen und Schlüssel
-      [...four(weaponIds).map(ref => ({ kind: 'weapon', ref, price: WEAPONS[ref].price })), { kind: 'heart', price: SHOP_PRICES.heart }],
-      [...four(Object.keys(UPGRADES)).map(ref => ({ kind: 'upgrade', ref, price: UPGRADES[ref].price })), { kind: 'key', price: SHOP_PRICES.key }],
+    const six = ids => { const rest = [...ids]; return [0, 1, 2, 3, 4, 5].map(() => takeSpot(s, rest)); };   // sechs verschiedene
+    const guns = six(weaponIds).map(ref => ({ kind: 'weapon', ref, price: WEAPONS[ref].price }));
+    const ups = six(Object.keys(UPGRADES)).map(ref => ({ kind: 'upgrade', ref, price: UPGRADES[ref].price }));
+    const heart = { kind: 'heart', price: SHOP_PRICES.heart };
+    const rows = [                                       // Waffen, Verbesserungen, gemischt; rechts Herz, Schlüssel, Herz
+      [...guns.slice(0, 4), heart],
+      [...ups.slice(0, 4), { kind: 'key', price: SHOP_PRICES.key }],
+      [...guns.slice(4), ...ups.slice(4), heart],
     ];
-    rows.forEach((row, r) => row.forEach((it, i) => room.pickups.push({ ...it, x: (10.5 + i * 3.3) * TILE, y: (6.25 + r * 3.5) * TILE })));
+    rows.forEach((row, r) => row.forEach((it, i) => room.pickups.push({ ...it, x: (10.5 + i * 3.3) * TILE, y: (5.1 + r * 3.2) * TILE })));
     return room;
   }
 
