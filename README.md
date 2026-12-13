@@ -15,7 +15,7 @@ Wer gierig sammelt, kämpft geschwächt bis zum nächsten Laden. Wer nichts nimm
 Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim Verkauf bekommt jeder das volle Geld.
 
 - **4 Figuren** mit eigenen Startwerten: Polster, Flitzi, Brummer, Krämer
-- **28 Waffen** mit eigener Reichweite und Schussart – Bumerang, Flammenstrahl, Blitzketten, Minen, kreisende
+- **38 Waffen** mit eigener Reichweite und Schussart – Bumerang, Flammenstrahl, Blitzketten, Minen, kreisende
   Schlüssel, Kleber, Bratpfanne …
 - **17 Artefakte**, 11 Verbesserungen, Truhen mit Glück oder Pech
 - **4 Ebenen** mit eigenem Aussehen und Endgegner: Wohnzimmer (Wollmaus-König), Küche (Toaster-Tyrann), Badezimmer

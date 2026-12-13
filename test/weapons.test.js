@@ -18,9 +18,9 @@ function arena(weapon, enemies = [], upgrades = []) {
 const run = (s, n, inp = {}) => { for (let i = 0; i < n; i++) step(s, [{ aim: 0, ...inp }]); };
 const fire = s => step(s, [{ aim: 0, fire: true }]);
 
-test('Auswahl: 28 Waffen, 11 Verbesserungen, alle beschrieben', () => {
+test('Auswahl: 38 Waffen, 11 Verbesserungen, alle beschrieben', () => {
   const found = Object.values(WEAPONS).filter(w => !w.part);
-  assert.equal(found.length, 28);
+  assert.equal(found.length, 38);
   assert.equal(Object.keys(UPGRADES).length, 11);
   for (const w of found) assert.ok(w.desc && w.how, w.name);
   for (const w of Object.values(WEAPONS)) if (w.part) assert.equal(w.price, 0, 'Splitter dürfen nie in Laden oder Truhe liegen');
@@ -192,4 +192,21 @@ test('Zweitlauf gibt dem Ei mehr Splitter, Fernrohr der Mine einen größeren Kn
   };
   assert.equal(blast([]), WEAPONS.mine.explode);
   assert.ok(Math.abs(blast(['scope']) - WEAPONS.mine.explode * 1.3) < 0.01);
+});
+
+test('Nahkampf trifft nur aus der Nähe, der Pömpel zieht heran', () => {
+  for (const id of ['broom', 'swat', 'pin', 'mop', 'iron']) {
+    const hit = dist => {
+      const { s } = arena(id, [{ x: 100 + dist, y: 150 }]);
+      const hp = s.enemies[0].hp;
+      fire(s); run(s, 20);
+      return !s.enemies.length || s.enemies[0].hp < hp;
+    };
+    assert.ok(hit(24), id + ' trifft aus der Nähe nicht');
+    assert.ok(!hit(110), id + ' trifft aus der Ferne');
+  }
+  const { s } = arena('plunger', [{ x: 190, y: 150 }]);
+  s.enemies[0].speed = 0;
+  fire(s); run(s, 40);
+  assert.ok(s.enemies[0].x < 180, 'Gegner steht bei ' + s.enemies[0].x);
 });

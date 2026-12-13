@@ -584,6 +584,53 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
         ctx.strokeStyle = '#6b4a34'; ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-b.r - 6, 0); ctx.lineTo(-b.r, 0); ctx.stroke();
         ctx.fillStyle = '#3a3f4b'; circle(0, 0, b.r); ctx.fill(); ctx.strokeStyle = col; ctx.lineWidth = 1.4; ctx.stroke();
         ctx.restore();
+      } else if (b.weapon === 'broom' || b.weapon === 'mop') {   // Borsten oder Fransen quer zur Schlagrichtung
+        ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(Math.atan2(b.vy, b.vx));
+        ctx.strokeStyle = b.weapon === 'broom' ? '#8a5a2b' : '#7ea6e0'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(-1, -b.r); ctx.lineTo(-1, b.r); ctx.stroke();
+        ctx.strokeStyle = col; ctx.lineWidth = 1;
+        for (let k = -2; k <= 2; k++) { ctx.beginPath(); ctx.moveTo(0, k * b.r / 2.4); ctx.lineTo(4 + (b.age + k) % 2, k * b.r / 2); ctx.stroke(); }
+        ctx.restore();
+      } else if (b.weapon === 'swat') {                     // Gitter der Klatsche
+        ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(Math.atan2(b.vy, b.vx));
+        ctx.fillStyle = 'rgba(155,229,100,.45)'; rr(-2, -b.r, 5, b.r * 2, 1.5); ctx.fill();
+        ctx.strokeStyle = col; ctx.lineWidth = 0.8; ctx.stroke();
+        for (const k of [-0.4, 0.4]) { ctx.beginPath(); ctx.moveTo(-2, k * b.r); ctx.lineTo(3, k * b.r); ctx.stroke(); }
+        ctx.restore();
+      } else if (b.weapon === 'pin') {                      // Rolle mit zwei Griffen
+        ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(Math.atan2(b.vy, b.vx));
+        ctx.fillStyle = '#8a5a2b'; rr(-1.2, -b.r - 3, 2.4, b.r * 2 + 6, 1); ctx.fill();
+        ctx.fillStyle = col; rr(-3, -b.r, 6, b.r * 2, 2.5); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,.35)'; rr(-2, -b.r + 1.5, 1.6, b.r * 2 - 3, 0.8); ctx.fill();
+        ctx.restore();
+      } else if (b.weapon === 'plunger') {                  // Saugglocke am Stiel, Seil zur Figur
+        const o = state.players[b.pid];
+        if (o) { ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(o.x, o.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+        ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(Math.atan2(b.vy, b.vx));
+        ctx.fillStyle = '#c9a36b'; ctx.fillRect(-8, -0.9, 8, 1.8);
+        ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(-1, -b.r); ctx.quadraticCurveTo(5, 0, -1, b.r); ctx.lineTo(3.5, b.r); ctx.lineTo(3.5, -b.r); ctx.fill();
+        ctx.restore();
+      } else if (b.weapon === 'iron') {                     // Bügeleisen von oben, glüht
+        ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(Math.atan2(b.vy, b.vx));
+        ctx.fillStyle = b.age % 6 < 3 ? '#ffd27a' : col; ctx.beginPath(); ctx.moveTo(b.r, 0); ctx.quadraticCurveTo(0, -b.r, -b.r * 0.7, -b.r * 0.7); ctx.lineTo(-b.r * 0.7, b.r * 0.7); ctx.quadraticCurveTo(0, b.r, b.r, 0); ctx.fill();
+        ctx.fillStyle = '#e8ecf4'; ctx.beginPath(); ctx.moveTo(b.r * 0.55, 0); ctx.quadraticCurveTo(0, -b.r * 0.6, -b.r * 0.4, -b.r * 0.4); ctx.lineTo(-b.r * 0.4, b.r * 0.4); ctx.quadraticCurveTo(0, b.r * 0.6, b.r * 0.55, 0); ctx.fill();
+        ctx.restore();
+      } else if (b.weapon === 'hose') {                     // Wassertropfen
+        ctx.fillStyle = 'rgba(111,200,255,.55)'; circle(b.x - b.vx * 0.8, b.y - b.vy * 0.8, b.r * 0.8); ctx.fill();
+        ctx.fillStyle = col; circle(b.x, b.y, b.r); ctx.fill();
+        ctx.fillStyle = '#fff'; circle(b.x - 0.6, b.y - 0.6, b.r * 0.3); ctx.fill();
+      } else if (b.weapon === 'marble') {                   // bunte Glasmurmel
+        ctx.fillStyle = ['#c9b8ff', '#8dffb0', '#ff9de1'][b.id % 3]; circle(b.x, b.y, b.r); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,.8)'; circle(b.x - b.r * 0.35, b.y - b.r * 0.35, b.r * 0.3); ctx.fill();
+      } else if (b.weapon === 'cuckoo') {                   // kleiner Vogel mit Schnabel
+        ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(Math.atan2(b.vy, b.vx));
+        ctx.fillStyle = col; circle(0, 0, b.r); ctx.fill();
+        ctx.fillStyle = '#ff8a5b'; ctx.beginPath(); ctx.moveTo(b.r - 0.5, -1.2); ctx.lineTo(b.r + 2.5, 0); ctx.lineTo(b.r - 0.5, 1.2); ctx.fill();
+        ctx.fillStyle = '#c9a03a'; ctx.beginPath(); ctx.moveTo(-1, 0); ctx.lineTo(-b.r - 1.5, (b.age % 8 < 4 ? -1 : 1) * 2.4); ctx.lineTo(-b.r, 0); ctx.fill();
+        ctx.restore();
+      } else if (b.weapon === 'sparkler') {                 // flackernder Funke
+        ctx.strokeStyle = b.age % 4 < 2 ? '#fff' : col; ctx.lineWidth = 0.8; ctx.lineCap = 'round';
+        for (let k = 0; k < 4; k++) { const a = k * 0.785 + b.age * 0.4; ctx.beginPath(); ctx.moveTo(b.x - Math.cos(a) * 3, b.y - Math.sin(a) * 3); ctx.lineTo(b.x + Math.cos(a) * 3, b.y + Math.sin(a) * 3); ctx.stroke(); }
       } else if (b.weapon === 'keys') {
         key(b.x, b.y, 4.5);
       } else if (b.weapon === 'egg') {

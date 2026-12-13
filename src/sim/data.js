@@ -158,6 +158,27 @@ export const WEAPONS = {
   plate:   { name: 'Tellerwurf',        dmg: 3,   rate: 32, speed: 3.8, range: 420, count: 1, spread: 0.03, size: 3.6, color: '#eaf2ff', bounce: 3, pierce: 99, desc: 'Fliegt durch Gegner und prallt dreimal ab',
     how: 'Ein Teller fliegt durch alle Gegner und prallt dreimal ab. Nach jedem Abprall trifft er erneut.', price: 45 },
   shell:   { name: 'Eierschale',        dmg: 1.2, rate: 1,  speed: 3.6, range: 48,  count: 6, spread: 0,    size: 1.5, color: '#fff6e0', ring: true, part: true, desc: '', price: 0 },
+  // Nahkampf: kurze, breite Schläge, die durch alle Gegner im Schwung gehen. knock < 0 zieht heran.
+  broom:   { name: 'Besen',             dmg: 2.4, rate: 30, speed: 3.4, range: 38,  count: 5, spread: 1.5,  size: 5,   color: '#e0b46a', knock: 2.2, pierce: 99, desc: 'Breiter Schwung, fegt Gegner weg',
+    how: 'Ein weiter Schwung im Halbkreis vor dir. Trifft alles davor und fegt es ein Stück weg.', price: 35 },
+  swat:    { name: 'Fliegenklatsche',   dmg: 1.7, rate: 8,  speed: 3.6, range: 30,  count: 1, spread: 0.15, size: 6,   color: '#9be564', pierce: 99, desc: 'Sehr schnelle Schläge aus nächster Nähe',
+    how: 'Viele flinke Schläge direkt vor dir. Jeder einzelne ist schwach, zusammen wird es viel.', price: 35 },
+  pin:     { name: 'Nudelholz',         dmg: 9,   rate: 46, speed: 3,   range: 30,  count: 1, spread: 0,    size: 9,   color: '#d9a066', knock: 6, slow: 100, pierce: 99, desc: 'Wuchtiger Hieb, Gegner fliegen weit und taumeln',
+    how: 'Ein langsamer, schwerer Hieb. Getroffene fliegen weit weg und taumeln danach gut anderthalb Sekunden.', price: 45 },
+  mop:     { name: 'Wischmopp',         dmg: 2.6, rate: 34, speed: 3.2, range: 36,  count: 8, spread: 0,    size: 5,   color: '#b9f6ff', ring: true, knock: 1.5, slow: 60, pierce: 99, desc: 'Wirbel rundum, macht Gegner nass und langsam',
+    how: 'Du wirbelst einmal im Kreis. Alles um dich herum wird getroffen, weggeschoben und kurz gebremst.', price: 40 },
+  plunger: { name: 'Pömpel',            dmg: 3,   rate: 24, speed: 3,   range: 120, count: 1, spread: 0.03, size: 4,   color: '#ff6b5e', knock: -5, desc: 'Saugt sich fest und zieht den Gegner zu dir',
+    how: 'Fliegt ein Stück, saugt sich am ersten Gegner fest und reißt ihn zu dir heran. Gut zusammen mit Mitspielern im Nahkampf.', price: 40 },
+  iron:    { name: 'Bügeleisen',        dmg: 3.5, rate: 24, speed: 3.2, range: 30,  count: 1, spread: 0,    size: 7,   color: '#ff9b42', burn: 180, pierce: 99, desc: 'Heißer Schlag, Getroffene brennen drei Sekunden',
+    how: 'Ein Schlag direkt vor dir. Wer getroffen wird, brennt drei Sekunden und verliert dabei weiter Leben.', price: 40 },
+  hose:    { name: 'Gartenschlauch',    dmg: 0.6, rate: 4,  speed: 3.6, range: 135, count: 1, spread: 0.12, size: 2.2, color: '#6fc8ff', knock: 0.7, desc: 'Wasserstrahl, der Gegner zurückdrängt',
+    how: 'Ein Dauerstrahl aus vielen Tropfen. Jeder Tropfen ist schwach, drückt den Gegner aber ein Stück zurück.', price: 40 },
+  marble:  { name: 'Murmelbeutel',      dmg: 1.8, rate: 30, speed: 3.6, range: 380, count: 3, spread: 0.5,  size: 2.4, color: '#c9b8ff', bounce: 3, desc: 'Drei Murmeln, jede prallt dreimal ab',
+    how: 'Drei Murmeln im Fächer. Jede prallt bis zu dreimal von Wänden und Möbeln ab.', price: 40 },
+  cuckoo:  { name: 'Kuckucksuhr',       dmg: 2.4, rate: 24, speed: 4,   range: 200, count: 4, spread: 0,    size: 2.6, color: '#f7d154', angles: [0, Math.PI / 2, Math.PI, -Math.PI / 2], pierce: 1, desc: 'Schießt in vier Richtungen zugleich',
+    how: 'Vier Kuckucke gleichzeitig: nach vorn, hinten, links und rechts. Jeder durchschlägt einen Gegner.', price: 45 },
+  sparkler: { name: 'Wunderkerze',      dmg: 0.9, rate: 12, speed: 3.2, range: 210, count: 2, spread: 0.7,  size: 1.8, color: '#ffe066', homing: 0.07, burn: 120, desc: 'Zwei Funken suchen sich Gegner und zünden sie an',
+    how: 'Zwei Funken sprühen seitlich weg und lenken dann auf Gegner. Getroffene brennen zwei Sekunden.', price: 50 },
 };
 
 // Artefakte: bringen NUR Nachteile, solange man sie trägt – dafür zahlt der Händler gut.

@@ -187,6 +187,19 @@ eigene Reichweite (der Raum ist 480 Einheiten breit); am Ende der Reichweite ver
 | Megafon | 2,5 | 32 | 160 | Schallwelle wächst und schiebt Gegner zurück | 45 |
 | Laserpointer | 1,1 | 7 | 450 | Schnell, genau und fast durch den ganzen Raum | 50 |
 | Tellerwurf | 3 | 32 | 420 | Fliegt durch Gegner und prallt dreimal ab | 45 |
+| Besen | 5 × 2,4 | 30 | 38 | Breiter Schwung, fegt Gegner weg | 35 |
+| Fliegenklatsche | 1,7 | 8 | 30 | Sehr schnelle Schläge aus nächster Nähe | 35 |
+| Nudelholz | 9 | 46 | 30 | Wuchtiger Hieb, Gegner fliegen weit und taumeln | 45 |
+| Wischmopp | 8 × 2,6 | 34 | 36 | Wirbel rundum, macht Gegner nass und langsam | 40 |
+| Pömpel | 3 | 24 | 120 | Saugt sich fest und zieht den Gegner zu dir | 40 |
+| Bügeleisen | 3,5 | 24 | 30 | Heißer Schlag, Getroffene brennen drei Sekunden | 40 |
+| Gartenschlauch | 0,6 | 4 | 135 | Wasserstrahl, der Gegner zurückdrängt | 40 |
+| Murmelbeutel | 3 × 1,8 | 30 | 380 | Drei Murmeln, jede prallt dreimal ab | 40 |
+| Kuckucksuhr | 4 × 2,4 | 24 | 200 | Schießt in vier Richtungen zugleich | 45 |
+| Wunderkerze | 2 × 0,9 | 12 | 210 | Zwei Funken suchen sich Gegner und zünden sie an | 50 |
+
+Nahkampf sind Bratpfanne, Besen, Fliegenklatsche, Nudelholz, Wischmopp und Bügeleisen: kurze, breite Schläge, die
+durch alle Gegner im Schwung gehen. Der Pömpel fliegt ein Stück und zieht den ersten Getroffenen heran.
 
 Wirkungen im Einzelnen:
 
@@ -414,7 +427,7 @@ Der Knopf „Lexikon" im Hauptmenü (Taste L, am Gamepad (X)) öffnet ein Nachsc
 
 | Seite | Inhalt |
 |---|---|
-| Waffen | alle 28 mit Wirkung, Schaden, Schüssen je Sekunde, Reichweite und Preis |
+| Waffen | alle 38 mit Wirkung, Schaden, Schüssen je Sekunde, Reichweite und Preis |
 | Skills | 11 Verbesserungen und 17 Artefakte, mit Preis bzw. Verkaufswert |
 | Monster | 8 Gegner mit Leben, Tempo, Fundort und Münzen |
 | Endgegner | die 4 Endgegner mit Angriffen und dem Leben auf ihrer Ebene |
