@@ -1,6 +1,6 @@
 // Prozedurale Raum-Erzeugung. Liefert nur Beschreibungen (Kacheln + Spawn-Listen),
 // die game.js dann in den Spielzustand einbaut.
-import { TILE, COLS, ROWS, W, H, T, WEAPONS, UPGRADES, SHOP_PRICES, ENEMIES, MAZE, SWARM, TREASURE, ROOMS_PER_FLOOR, SPECIALS, SECOND_SPECIAL, THEMES, FURNITURE, themeFor } from './data.js';
+import { TILE, COLS, ROWS, W, H, T, WEAPONS, UPGRADES, SHOP_PRICES, ENEMIES, MAZE, SWARM, TREASURE, ROOMS_PER_FLOOR, SPECIALS, SECOND_SPECIAL, FLOORS, FURNITURE, themeFor } from './data.js';
 import { teamStats } from './stats.js';
 import { rand, randInt, pick } from './rng.js';
 
@@ -10,6 +10,9 @@ const SPAWN_C = 15, SPAWN_R = ROWS - 3;
 
 const idx = (c, r) => r * COLS + c;
 
+// Welche Themen ein Lauf zeigt: je Ebene ein Bit, nur vom Seed abhängig.
+export const altFor = seed => randInt({ rng: (seed ^ 0x2545F491) | 0 }, 0, (1 << FLOORS) - 1);
+
 // Raumfolge einer Ebene. Hängt nur von Seed und Ebene ab, damit die Boss-Tür schon die nächste Ebene kennt.
 export function planFloor(seed, floor) {
   const order = { rng: seed | 0 }, rest = [...SPECIALS], perm = [];
@@ -18,7 +21,7 @@ export function planFloor(seed, floor) {
   const plan = new Array(ROOMS_PER_FLOOR).fill('combat');
   const at = randInt(r, floor === 1 ? 1 : 0, ROOMS_PER_FLOOR - 1);   // der allererste Raum ist immer normal
   plan[at] = perm[(floor - 1) % perm.length];
-  if (floor > 1 && rand(r) < SECOND_SPECIAL) plan[(at + randInt(r, 1, ROOMS_PER_FLOOR - 1)) % ROOMS_PER_FLOOR] = perm[(THEMES.length + floor - 2) % perm.length];
+  if (floor > 1 && rand(r) < SECOND_SPECIAL) plan[(at + randInt(r, 1, ROOMS_PER_FLOOR - 1)) % ROOMS_PER_FLOOR] = perm[(FLOORS + floor - 2) % perm.length];
   plan.splice(randInt(r, 1, ROOMS_PER_FLOOR), 0, 'shop');
   plan.push('boss');
   return plan;
@@ -173,7 +176,7 @@ function carveMaze(s) {
 }
 
 // Gegner für Labyrinth und Lava: leichte und mittlere des Themas, die durch die Gänge passen
-export const runPool = s => [...themeFor(s.floor).pool[0], ...themeFor(s.floor).pool[1], ...(s.plan[s.roomIndex] === 'lava' ? ['buzzer', 'buzzer'] : [])]
+export const runPool = s => [...themeFor(s.floor, s.alt).pool[0], ...themeFor(s.floor, s.alt).pool[1], ...(s.plan[s.roomIndex] === 'lava' ? ['buzzer', 'buzzer'] : [])]
   .filter(k => ENEMIES[k].r <= 7);
 
 // Der Boden ist Lava: 6 x 4 Inseln (3 x 3 Kacheln). Schmale Stege verbinden alle miteinander, wer sprintet,
@@ -249,7 +252,7 @@ export function beltDir(room, x, y) {
 
 export function generateRoom(s) {
   const type = s.plan[s.roomIndex];
-  const theme = themeFor(s.floor);
+  const theme = themeFor(s.floor, s.alt);
   const room = { type, theme: theme.id, tiles: null, furni: [], enemies: [], props: [], pickups: [], guaranteed: [] };
 
   if (type === 'shop') {

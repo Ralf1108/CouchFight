@@ -150,6 +150,47 @@ export const TRACKS = {
       { i: 'buzz', v: 0.1, rage: true, n: bars('F5 . . F5 . . F5 . . F5 . . E5 . F5 .', 'Ab5 . . Ab5 . . G5 . . G5 . . F5 . E5 .') },
     ],
     drums: 'k . h . s . h . h . k . s . h h | k . h . s . h k h . k . s . s h' },
+
+  // Brummbär Balduin: Spieluhr-Marsch, der immer wütender wird
+  teddy: { bpm: 120, bar: 16, vol: 0.95,
+    voices: [
+      { i: 'tuba', v: 0.5, n: bars('C2 - . . G2 - . . C2 - . . G2 - . .', 'A1 - . . E2 - . . A1 - . . E2 - . .', 'F1 - . . C2 - . . F1 - . . C2 - . .', 'G1 - . . D2 - . . G1 - . B1 D2 - . .') },
+      { i: 'bell', v: 0.16, n: bars('E5 . G5 . C6 . G5 . E5 . G5 . C6 - . .', 'E5 . A5 . C6 . A5 . E5 . A5 . C6 - . .', 'F5 . A5 . C6 . A5 . F5 . A5 . D6 - . .', 'D5 . G5 . B5 . G5 . D5 . G5 . B5 - . .') },
+      { i: 'reed', v: 0.2, n: bars('C4 - - - E4 - - - G4 - - - E4 - - -', 'A3 - - - C4 - - - E4 - - - C4 - - -', 'F3 - - - A3 - - - C4 - - - A3 - - -', 'G3 - - - B3 - - - D4 - - - F4 - - -') },
+      { i: 'buzz', v: 0.1, rage: true, n: bars('C5 . C5 . E5 . C5 . G5 . E5 . C5 . . .', 'D5 . D5 . F5 . D5 . B5 . G5 . D5 . . .') },
+    ],
+    drums: 'b . . . s . . . b . b . s . . . | b . . . s . . . b . b . s . s s' },
+
+  // Zwergenkönig Zipfel: flotte Gartenpolka
+  gnome: { bpm: 150, bar: 16, vol: 0.9,
+    voices: [
+      { i: 'tuba', v: 0.5, n: bars('G2 . D3 . G2 . D3 . G2 . D3 . G2 . D3 .', 'C2 . G2 . C2 . G2 . C2 . G2 . C2 . G2 .', 'D2 . A2 . D2 . A2 . D2 . A2 . D2 . A2 .', 'G2 . D3 . G2 . D3 . D2 . A2 . D2 F#2 A2 .') },
+      { i: 'whistle', v: 0.2, n: bars('B5 - D6 B5 G5 - B5 - A5 - G5 - D5 - . .', 'E5 - G5 E5 C5 - E5 - G5 - E5 - C5 - . .', 'F#5 - A5 F#5 D5 - F#5 - A5 - C6 - A5 - . .', 'B5 - A5 G5 F#5 - A5 - G5 - - - . . . .') },
+      { i: 'pluck', v: 0.3, n: bars(rep('. G3+B3 . G3+B3 . G3+B3 . G3+B3 . G3+B3 . G3+B3 . G3+B3 . G3+B3', 1), '. E3+G3 . E3+G3 . E3+G3 . E3+G3 . E3+G3 . E3+G3 . E3+G3 . E3+G3',
+        '. F#3+A3 . F#3+A3 . F#3+A3 . F#3+A3 . F#3+A3 . F#3+A3 . F#3+A3 . F#3+A3', '. G3+B3 . G3+B3 . G3+B3 . G3+B3 . F#3+A3 . F#3+A3 . F#3+A3 . F#3+A3') },
+      { i: 'buzz', v: 0.1, rage: true, n: bars('G5 G5 . G5 . G5 A5 . B5 B5 . B5 . A5 G5 .', 'F#5 F#5 . F#5 . F#5 G5 . A5 A5 . A5 . G5 F#5 .') },
+    ],
+    drums: 'k . h . s . h . k . h . s . h h | k . h . s . h . k . k . s . s h' },
+
+  // Laken-Lord: Spukwalzer auf dem Dachboden
+  ghost: { bpm: 132, bar: 12, vol: 1.05,
+    voices: [
+      { i: 'pluck', v: 0.45, n: bars('A2 - . . E3 . . . E3 . . .', 'F2 - . . C3 . . . C3 . . .', 'D2 - . . A2 . . . A2 . . .', 'E2 - . . B2 . . . G#2 . . .') },
+      { i: 'choir', v: 0.13, n: ['C4+E4', 'C4+F4', 'D4+F4', 'B3+E4'].map(c => c + ' - - - - - - - - - - -').join(' | ') },
+      { i: 'whistle', v: 0.2, n: bars('E5 - - - C5 - - - A4 - - -', 'F5 - - - - - E5 - D5 - C5 -', 'D5 - - - F5 - - - A5 - - -', 'G#5 - - - - - E5 - - - . .') },
+      { i: 'bell', v: 0.1, rage: true, n: bars('A5 . . E6 . . A5 . . E6 . .', 'F5 . . C6 . . F5 . . C6 . .', 'D5 . . A5 . . D5 . . A5 . .', 'E5 . . B5 . . G#5 . . B5 . .') },
+    ],
+    drums: 'b . . . h . . . h . . . | b . . . h . . . s . h .' },
+
+  // Magnet-Magnus: stampfende Werkstatt
+  magnet: { bpm: 128, bar: 16, vol: 0.85,
+    voices: [
+      { i: 'acid', v: 0.36, n: bars('A1 - . A1 . . A2 . A1 - . A1 . C2 . .', 'A1 - . A1 . . A2 . G1 - . G1 . B1 . .', 'F1 - . F1 . . F2 . F1 - . F1 . A1 . .', 'E1 - . E1 . . E2 . E1 - . G#1 . B1 . .') },
+      { i: 'square', v: 0.1, n: bars('A4 . E5 . A4 . E5 . A4 . E5 . C5 . E5 .', 'A4 . E5 . A4 . E5 . G4 . D5 . B4 . D5 .', 'F4 . C5 . F4 . C5 . F4 . C5 . A4 . C5 .', 'E4 . B4 . E4 . B4 . E4 . B4 . G#4 . B4 .') },
+      { i: 'brass', v: 0.18, n: bars('A3+E4 - - - . . . . C4+E4 - - - . . . .', 'A3+E4 - - - . . . . B3+D4 - - - . . . .', 'A3+F4 - - - . . . . C4+F4 - - - . . . .', 'G#3+E4 - - - . . . . B3+E4 - - - - - . .') },
+      { i: 'buzz', v: 0.11, rage: true, n: bars('A5 . . A5 . . C6 . . A5 . . E5 . G5 .', 'F5 . . F5 . . A5 . . G#5 . . E5 . B5 .') },
+    ],
+    drums: 'k . h . k+a . h . k . h . k+a . h h | k . h . k+a . h k k . h . k+a . a a' },
 };
 
 // ---------------------------------------------------------------- Notentext lesen (ohne Browser prüfbar)

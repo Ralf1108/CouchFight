@@ -1,7 +1,7 @@
 // Lexikon: Inhalte und kleine Spielszenen zu jedem Eintrag. Kein DOM (die Ansicht steht in lexikon-view.js).
 // Die Szenen rechnet die echte Spiellogik: Was im Lexikon zu sehen ist, verhält sich wie im Spiel.
 // Werte kommen aus data.js; nur Beschreibungen, die es dort nicht gibt, stehen hier.
-import { TILE, COLS, W, H, T, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, GEAR, FURNITURE, THEMES, CHARACTERS, MAZE, SWARM, TREASURE, BELT, FLICKER, SHOP_PRICES } from '../sim/data.js';
+import { TILE, COLS, W, H, T, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, GEAR, FURNITURE, THEMES, altOf, CHARACTERS, MAZE, SWARM, TREASURE, BELT, FLICKER, SHOP_PRICES } from '../sim/data.js';
 import { createGame, step, spawnEnemy } from '../sim/game.js';
 import { weaponStats, playerStats } from '../sim/stats.js';
 import { botInput } from '../sim/bot.js';
@@ -169,12 +169,12 @@ function springScene(id) {                                   // vierfach, damit 
 
 // Ein echter Raum, in dem der Test-Bot spielt. Die Kamera folgt ihm, bei view 'all' ist der ganze Raum zu sehen,
 // bei 'pan' fährt sie langsam an der Rückwand entlang und zeigt die Einrichtung.
-function roomScene(type, floor = 1, view = 'follow', seed = 11) {
+function roomScene(type, floor = 1, view = 'follow', seed = 11, alt = 0) {
   const sc = { cam: view === 'pan' ? { x: 0, y: 0, w: 220, h: 132 } : { x: 0, y: 0, w: 300, h: 180 }, pan: view === 'pan' };
   let at = 0;
   let start = 0;
   const fresh = () => {
-    const s = createGame({ seed: seed + start++, floor });
+    const s = createGame({ seed: seed + start++, floor, alt });
     if (s.room.type !== type) {
       s.plan = ['combat', type, 'combat', 'shop', 'boss'];
       s.roomIndex = 0; s.room.type = 'combat'; s.room.cleared = true; s.room.left = 0; s.enemies = []; s.players[0].y = 0;
@@ -203,7 +203,7 @@ function roomScene(type, floor = 1, view = 'follow', seed = 11) {
 // Ein Möbel an der Rückwand einer kleinen Halle. Die Figur läuft davor herum und benutzt es, sobald es bereit ist.
 function gearScene(kind, theme) {
   const sc = hall('big', { theme, seed: 3 }), { s, half } = sc, p = s.players[0], [w] = FURNITURE[kind], def = GEAR[kind];
-  const col = 15 - Math.ceil(w / 2), row = kind === 'barrel' || def.once ? 7 : 5, gx = (col + w / 2) * TILE, front = (row + FURNITURE[kind][1]) * TILE + 7;
+  const col = 15 - Math.ceil(w / 2), fx = def.like || kind, row = fx === 'barrel' || def.once ? 7 : 5, gx = (col + w / 2) * TILE, front = (row + FURNITURE[kind][1]) * TILE + 7;
   for (let y = 0; y < FURNITURE[kind][1]; y++) for (let x = 0; x < w; x++) s.room.tiles[(row + y) * COLS + col + x] = T.ROCK;
   s.room.furni = [[kind, col, row]]; s.room.gear = {};
   p.x = gx; p.y = front; p.weapon = 'pistol';
@@ -214,14 +214,14 @@ function gearScene(kind, theme) {
     if (def.heal) p.hp = g ? p.hp : 2; else heal(s);
     p.invuln = 2;
     if (!def.once && !s.enemies.length && --wait <= 0) {
-      for (const k of [-1, -0.45, 0.45, 1]) add(s, kind === 'shower' ? 'spitter' : 'crawler', Math.max(CX - half + 12, Math.min(CX + half - 12, gx + k * 80)), CY + 38, kind === 'shower' ? { hp: 60, maxHp: 60 } : {});
+      for (const k of [-1, -0.45, 0.45, 1]) add(s, fx === 'shower' ? 'spitter' : 'crawler', Math.max(CX - half + 12, Math.min(CX + half - 12, gx + k * 80)), CY + 38, fx === 'shower' ? { hp: 60, maxHp: 60 } : {});
       wait = 60;
     }
     idle = g && g.t <= 0 ? idle + 1 : 0;
     if (idle > (def.boost ? 420 : 150)) { s.room.gear = {}; s.pickups = []; idle = 0; }   // im Spiel dauert das Nachladen länger
     const close = s.enemies.some(e => e.spawnT <= 0 && Math.hypot(e.x - gx, e.y - s.room.furni[0][2] * TILE) < 75);
     step(s, [{ mx: Math.max(-1, Math.min(1, (gx - p.x) / 8)), my: Math.max(-1, Math.min(1, (front - p.y) / 8)), aim: s.enemies.length ? aimAt(s, p) : Math.PI / 2,
-      fire: !!def.boost || (kind === 'tv' && !!g), interact: s.tick % 60 === 30 && !g && (close || kind === 'shower' || !!def.once || !!def.boost) }]);
+      fire: !!def.boost || (fx === 'tv' && !!g), interact: s.tick % 60 === 30 && !g && (close || fx === 'shower' || !!def.once || !!def.boost) }]);
   };
   return sc;
 }
@@ -283,14 +283,22 @@ const BOSS_TEXT = {
   duck: 'Springt dorthin, wo du gerade stehst, und spritzt beim Landen Kugeln rundum. Danach schwenkt er einen Wasserstrahl. Bleib in Bewegung.',
   washer: 'Rast an der roten Linie entlang durch den Raum und prallt von den Wänden ab. Danach schleudert er Kugelarme, erst in die eine, dann in die andere Richtung.',
 };
+Object.assign(BOSS_TEXT, {
+  teddy: 'Nimmt an der roten Linie Anlauf und wirft sich quer durch den Raum, beim Aufprall fliegen Fetzen rundum. Danach regnet es Bauklötze auf die roten Kreise.',
+  gnome: 'Pflanzt einen Kreis aus Knallpilzen um einen Spieler, die der Reihe nach platzen: raus aus dem Kreis. Danach läuft er seitlich um dich herum und wirft Fächer.',
+  ghost: 'Verblasst, taucht dicht neben einem Spieler wieder auf und schießt einen Kranz. Solange er blass ist, trifft ihn nichts. Danach dreht er eine Spuk-Spirale, die zur Halbzeit die Richtung wechselt.',
+  magnet: 'Zieht alle Spieler zu sich heran und stampft dann auf: Lauf dagegen an oder sprinte, im Sprint zieht nichts. Danach schießt er schnelle Schraubensalven auf dich.',
+});
 const BOSS_RAGE = {
+  teddy: 'nimmt er zweimal Anlauf und wirft beim Bauklotz-Regen auch Dreierschüsse.', gnome: 'pflanzt er sieben Pilze, wirft Fünferfächer und ruft Knallmotten.',
+  ghost: 'taucht er dreimal auf und dreht fünf Arme.', magnet: 'zieht er stärker und länger, und nach dem Stampfer fliegt ein dichter Kranz.',
   boss: 'wird er schneller und schießt dichtere Kränze.', toaster: 'dreht er drei Arme und der Hagel fällt dichter.',
   duck: 'springt er dreimal und spritzt auch nach hinten.', washer: 'prallt er öfter ab, hat vier Arme und ruft Staubmäuse.',
 };
 const bossEntry = (t, i) => {
   const def = ENEMIES[t.boss];
   return { id: t.boss, name: def.name, text: `${BOSS_TEXT[t.boss]} Unter halbem Leben ${BOSS_RAGE[t.boss]}`, scene: () => bossScene(t.boss, t),
-    facts: [['Leben', Math.round(def.hp * (1 + 0.35 * i))]], tags: [{ text: `Ebene ${i + 1}: ${t.name}`, tone: TONE.home }, { text: coins(def), tone: TONE.loot }] };
+    facts: [['Leben', Math.round(def.hp * (1 + 0.35 * (t.floor - 1)))]], tags: [{ text: `Ebene ${t.floor}: ${t.name}`, tone: TONE.home }, { text: coins(def), tone: TONE.loot }] };
 };
 
 const THEME_TEXT = {
@@ -299,6 +307,12 @@ const THEME_TEXT = {
   bath: 'Toilette, Badewanne, Dusche und Wäscheständer. Von allem etwas: schnelle Krümel und Knallmotten zwischen schießenden Gegnern.',
   cellar: 'Heizkessel, Werkbank, Weinregal und Einmachgläser. Die letzte Ebene mit den zähesten Gegnern. Danach wartet der Sieg.',
 };
+Object.assign(THEME_TEXT, {
+  kids: 'Hochbett, Spielzeugkiste, Bauklötze und Schaukelpferd. Die zweite mögliche erste Ebene: flinke Krümel und hüpfender Mais zwischen dem Spielzeug.',
+  garden: 'Grill, Rasensprenger, Planschbecken und Liegestühle. Draußen fliegt viel: Knallmotten und schießende Kakteen.',
+  attic: 'Überseekoffer, Grammofon, Kleiderschrank und Umzugskartons. Staubig, eng gestellt und mit Gegnern aller Art.',
+  garage: 'Werkbank, Kompressor, eine alte Rostlaube und Benzinkanister. Die zweite mögliche letzte Ebene mit den zähesten Gegnern.',
+});
 const ROOM_TEXT = {
   combat: ['Kampfraum', 'Besiege alle Gegner, dann öffnet sich die Tür. Kleine Sachen wie Kartons, Mehlsäcke oder Klopapier kannst du zerschießen, Truhen brauchen einen Schlüssel.'],
   shop: ['Trödelladen', `Einmal je Ebene. Der Händler verkauft Waffen, Verbesserungen, Schlüssel (${SHOP_PRICES.key}) und Herzen (${SHOP_PRICES.heart}) und kauft dem Team alle Artefakte ab: Jeder bekommt den vollen Betrag.`],
@@ -313,7 +327,9 @@ const ROOM_TEXT = {
   double: ['Doppelgänger', 'Je Spieler eine dunkle Kopie mit seiner Figur und seiner Waffe. Die letzte lässt sicher eine Verbesserung fallen.'],
 };
 const roomEntry = (type, floor) => ({ id: type, name: ROOM_TEXT[type][0], text: ROOM_TEXT[type][1], scene: () => roomScene(type, floor, type === 'shop' || type === 'lava' ? 'all' : 'follow'), facts: [], tags: [] });
-const themeEntry = (t, i) => ({ id: t.id, name: `${i + 1}. ${t.name}`, text: THEME_TEXT[t.id], scene: () => roomScene('combat', i + 1, 'pan', 20 + i), facts: [], tags: [{ text: 'Endgegner: ' + ENEMIES[t.boss].name, tone: 'red' }] });
+const BY_FLOOR = [...THEMES].sort((a, b) => a.floor - b.floor || a.alt - b.alt);
+const themeEntry = (t, i) => ({ id: t.id, name: t.name, text: THEME_TEXT[t.id], scene: () => roomScene('combat', t.floor, 'pan', 20 + i, altOf(t)), facts: [],
+  tags: [{ text: 'Ebene ' + t.floor, tone: 'blue' }, { text: 'Endgegner: ' + ENEMIES[t.boss].name, tone: 'red' }] });
 
 const gearHome = kind => THEMES.find(t => [...t.wall, ...t.free, ...t.bossSet.map(b => b[0])].includes(kind));
 const gearEntry = kind => {
@@ -334,9 +350,9 @@ export const PAGES = [
   { id: 'monster', name: 'Monster', sub: 'Wer dir im Weg steht', cover: 'crawler', sections: [
     { intro: 'Mit jeder Ebene halten alle mehr aus. Die Werte gelten für Ebene 1.', entries: of(ENEMIES, e => e.boss).map(monsterEntry) }] },
   { id: 'bosse', name: 'Endgegner', sub: 'Am Ende jeder Ebene', cover: 'duck', sections: [
-    { intro: 'Jede Ebene endet mit einem von ihnen. Besiegst du alle vier, hast du gewonnen.', entries: THEMES.map(bossEntry) }] },
+    { intro: 'Jede Ebene endet mit einem Endgegner. Welcher es ist, hängt davon ab, welches der beiden Themen der Lauf für diese Ebene zeigt. Nach vier Ebenen hast du gewonnen.', entries: BY_FLOOR.map(bossEntry) }] },
   { id: 'level', name: 'Level', sub: 'Ebenen und Räume', cover: 'lava', sections: [
-    { title: 'Ebenen', intro: 'Jede Ebene hat drei Räume, einen Laden und einen Endgegner. Das Schild über der Tür zeigt, was dahinter wartet.', entries: THEMES.map(themeEntry) },
+    { title: 'Ebenen', intro: 'Ein Lauf hat vier Ebenen mit je drei Räumen, einem Laden und einem Endgegner. Für jede Ebene gibt es zwei Themen, der Zufall wählt eines davon. Das Schild über der Tür zeigt, was dahinter wartet.', entries: BY_FLOOR.map(themeEntry) },
     { title: 'Möbel zum Benutzen', intro: 'Was leuchtet, kannst du benutzen: hingehen und „Benutzen“ drücken (E, am Gamepad X). Mitspieler werden dabei nie verletzt.', entries: of(GEAR, g => g === GEAR.loveseat).map(gearEntry) },
     { title: 'Räume', entries: ['combat', 'shop'].map(t => roomEntry(t, 1)) },
     { title: 'Spezialräume', intro: 'Mindestens einer in jeder Ebene, in einem Lauf nie derselbe zweimal.',

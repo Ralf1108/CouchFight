@@ -1,6 +1,6 @@
 // Darstellung: liest den Spielzustand nur, verändert ihn nie.
 import { FS_PAD } from './input.js';
-import { TILE, COLS, ROWS, W, H, T, GEAR, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, ROOMS_PER_FLOOR, CHARACTERS, THEMES, MAZE, FLICKER, roomClass } from '../sim/data.js';
+import { TILE, COLS, ROWS, W, H, T, GEAR, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, ROOMS_PER_FLOOR, CHARACTERS, THEMES, FLOORS, MAZE, FLICKER, roomClass } from '../sim/data.js';
 import { playerStats, findInteractable, sellValue, priceFor, atDoor } from '../sim/game.js';
 import { weaponStats } from '../sim/stats.js';
 import { weaponScene } from './lexikon.js';
@@ -32,7 +32,7 @@ const MSG = { nokey: 'Dir fehlt ein Schlüssel', noart: 'Du hast keine Artefakte
   youhost: 'Der Host ist gegangen. Du bist jetzt der Host!', newhost: 'Der Host ist gegangen. Ein Mitspieler übernimmt.' };
 const CHEST_MSG = { weapon: 'Truhe: eine Waffe!', coins: 'Truhe: Münzregen!', upgrade: 'Truhe: eine Verbesserung!', swarm: 'Truhe: Knallmotten – aber mit Münzen!' };
 const NO_RUG = ['maze', 'lava', 'ice', 'belt', 'shop'];    // hier liegt kein Teppich
-const DIE_COLOR = { buzzer: '#f7d154', splitter: '#e8d9b5', crumb: '#e8d9b5', popper: '#fff3b0', toaster: '#b9c4cf', duck: '#ffd93b', washer: '#e6ebf0', double: '#7d6a96' };
+const DIE_COLOR = { buzzer: '#f7d154', splitter: '#e8d9b5', crumb: '#e8d9b5', popper: '#fff3b0', toaster: '#b9c4cf', duck: '#ffd93b', washer: '#e6ebf0', double: '#7d6a96', teddy: '#b98558', gnome: '#e0483e', ghost: '#f1f1fa', magnet: '#d9453a' };
 const themeName = id => (THEMES.find(t => t.id === id) || THEMES[0]).name;
 const FONT = 'system-ui, "Segoe UI", Roboto, sans-serif';
 const HUD_TOP = 52; // Platz für die Anzeige über dem Raum im Hochformat (CSS-Pixel)
@@ -297,6 +297,19 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     ctx.fillStyle = `rgba(255,70,70,${0.10 + k * 0.22})`; circle(h.x, h.y, h.r); ctx.fill();
     ctx.strokeStyle = `rgba(255,93,115,${0.5 + k * 0.5})`; ctx.lineWidth = 1.2; ctx.stroke();
     ctx.fillStyle = `rgba(255,93,115,${0.25 + k * 0.3})`; circle(h.x, h.y, h.r * k); ctx.fill();
+    if (theme === 'kids') {                                 // Bauklotz fällt von oben
+      const by = h.y - (1 - k) * 110;
+      ctx.fillStyle = ['#e0483e', '#4f9ad0', '#f7d154', '#6fbf5a'][Math.round(h.x + h.y) % 4]; rr(h.x - 5, by - 5, 10, 10, 1.5); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.6)'; circle(h.x, by, 1.6); ctx.fill();
+      return;
+    }
+    if (theme === 'garden') {                               // Knallpilz wächst, bis er platzt
+      const g = 0.4 + k * 0.6;
+      ctx.fillStyle = '#f4f1ea'; rr(h.x - 2 * g, h.y - 1, 4 * g, 7 * g, 1.5); ctx.fill();
+      ctx.fillStyle = k > 0.75 && Math.floor(h.t / 3) % 2 ? '#fff' : '#e0483e'; ctx.beginPath(); ctx.arc(h.x, h.y - 1, 7 * g, Math.PI, 0); ctx.fill();
+      ctx.fillStyle = '#fff'; circle(h.x - 3 * g, h.y - 4 * g, 1.2 * g); ctx.fill(); circle(h.x + 2.5 * g, h.y - 3 * g, g); ctx.fill();
+      return;
+    }
     if (theme !== 'kitchen') return;                        // Sprung der Ente: nur das Zielfeld
     const fy = h.y - (1 - k) * 110;                         // die Scheibe fällt von oben herab
     ctx.fillStyle = '#9c6a2e'; rr(h.x - 5.5, fy - 5.5, 11, 11, 2.5); ctx.fill();
@@ -487,6 +500,62 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       eyes(X, y + r * 0.12, r * 0.22, r * 0.17);
       ctx.strokeStyle = '#1a1420'; ctx.lineWidth = 1.6; ctx.lineCap = 'round'; ctx.beginPath();
       ctx.moveTo(X - 9, y - r * 0.32); ctx.lineTo(X - 2.5, y - r * 0.16); ctx.moveTo(X + 9, y - r * 0.32); ctx.lineTo(X + 2.5, y - r * 0.16); ctx.stroke();
+    } else if (e.kind === 'teddy') {                        // Brummbär Balduin: geflickter Teddy
+      const rage = e.hp < e.maxHp / 2, fur = white ? '#fff' : rage ? '#b5653a' : '#b98558', dark = white ? '#fff' : rage ? '#8a4526' : '#8f6238';
+      if (e.mode === 'wind') {
+        ctx.strokeStyle = 'rgba(255,93,115,.6)'; ctx.lineWidth = 1.6; ctx.setLineDash([5, 4]);
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + e.dx * 130, y + e.dy * 130); ctx.stroke(); ctx.setLineDash([]);
+      }
+      const sh = e.mode === 'wind' ? Math.sin(tick * 1.5) * 0.8 : 0, X = x + sh;
+      for (const k of [-1, 1]) { ctx.fillStyle = dark; circle(X + k * r * 0.72, y - r * 0.78, r * 0.36); ctx.fill(); ctx.fillStyle = '#e8b98a'; circle(X + k * r * 0.72, y - r * 0.78, r * 0.18); ctx.fill(); }
+      ctx.fillStyle = fur; ctx.beginPath(); ctx.ellipse(X, y, r, r * (e.mode === 'charge' ? 0.86 : 1), 0, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = '#e8c9a0'; ctx.beginPath(); ctx.ellipse(X, y + r * 0.32, r * 0.48, r * 0.36, 0, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = '#2a1c12'; circle(X, y + r * 0.18, r * 0.13); ctx.fill();
+      ctx.fillStyle = '#5b8fd0'; rr(X + r * 0.34, y + r * 0.42, r * 0.4, r * 0.34, 1.5); ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(X + r * 0.4, y + r * 0.5); ctx.lineTo(X + r * 0.68, y + r * 0.68); ctx.moveTo(X + r * 0.68, y + r * 0.5); ctx.lineTo(X + r * 0.4, y + r * 0.68); ctx.stroke();
+      eyes(X, y - r * 0.2, r * 0.36, r * 0.17);
+      ctx.strokeStyle = '#2a1c12'; ctx.lineWidth = 1.5; ctx.lineCap = 'round'; ctx.beginPath();
+      ctx.moveTo(X - 9, y - r * 0.56); ctx.lineTo(X - 2.5, y - r * 0.4); ctx.moveTo(X + 9, y - r * 0.56); ctx.lineTo(X + 2.5, y - r * 0.4); ctx.stroke();
+    } else if (e.kind === 'gnome') {                        // Zwergenkönig Zipfel: Gartenzwerg mit Krone am Hut
+      const rage = e.hp < e.maxHp / 2, bob = e.mode === 'spray' ? Math.abs(Math.sin(tick / 4)) * 2 : 0, Y = y - bob;
+      ctx.fillStyle = white ? '#fff' : rage ? '#7a3fb5' : '#3f6fb5'; rr(x - r * 0.8, Y - r * 0.1, r * 1.6, r * 1.1, r * 0.4); ctx.fill();
+      ctx.fillStyle = '#2a1c12'; ctx.fillRect(x - r * 0.8, Y + r * 0.45, r * 1.6, 2.2); ctx.fillStyle = '#f7d154'; ctx.fillRect(x - 2, Y + r * 0.42, 4, 3);
+      ctx.fillStyle = white ? '#fff' : '#f2c9a0'; circle(x, Y - r * 0.3, r * 0.56); ctx.fill();
+      ctx.fillStyle = white ? '#fff' : '#f4f1ea'; ctx.beginPath(); ctx.moveTo(x - r * 0.62, Y - r * 0.24); ctx.lineTo(x + r * 0.62, Y - r * 0.24); ctx.lineTo(x, Y + r * 0.75); ctx.fill();
+      ctx.fillStyle = white ? '#fff' : rage ? '#ff3b4f' : '#e0483e'; ctx.beginPath(); ctx.moveTo(x - r * 0.66, Y - r * 0.6); ctx.lineTo(x + r * 0.66, Y - r * 0.6); ctx.lineTo(x + r * 0.12 + wob, Y - r * 1.9); ctx.fill();
+      ctx.fillStyle = '#f7d154'; ctx.fillRect(x - r * 0.66, Y - r * 0.72, r * 1.32, 2.4);
+      for (const k of [-1, 0, 1]) { ctx.beginPath(); ctx.moveTo(x + k * r * 0.44 - 2, Y - r * 0.72); ctx.lineTo(x + k * r * 0.44, Y - r * 0.72 - 3.4); ctx.lineTo(x + k * r * 0.44 + 2, Y - r * 0.72); ctx.fill(); }
+      eyes(x, Y - r * 0.38, r * 0.26, r * 0.14);
+      ctx.strokeStyle = '#8a5a34'; ctx.lineWidth = 1.6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x + r * 0.9, Y + r * 0.7); ctx.lineTo(x + r * 1.1, Y - r * 0.5); ctx.stroke();   // Schaufel
+      ctx.fillStyle = '#9aa5ae'; rr(x + r * 0.92, Y - r * 0.95, r * 0.4, r * 0.5, 1.5); ctx.fill();
+    } else if (e.kind === 'ghost') {                        // Laken-Lord: Gespenst im Bettlaken, verblasst beim Verschwinden
+      const rage = e.hp < e.maxHp / 2, gone = e.mode === 'leap' ? Math.sin((Math.max(0, Math.min(40, e.t)) / 40) * Math.PI) : 0, Y = y - 3 + wob * 1.2;
+      ctx.globalAlpha = 0.95 - gone * 0.8;
+      ctx.fillStyle = white ? '#fff' : rage ? '#e3c9f5' : '#f1f1fa';
+      ctx.beginPath(); ctx.arc(x, Y - r * 0.2, r, Math.PI, 0);
+      for (let k = 0; k <= 6; k++) ctx.lineTo(x + r - (k / 6) * r * 2, Y + r * (k % 2 ? 0.62 : 0.95) + Math.sin(tick / 7 + k) * 1.2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(120,120,160,.25)'; ctx.beginPath(); ctx.ellipse(x - r * 0.45, Y, r * 0.2, r * 0.7, 0.12, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = rage ? '#7a1f4a' : '#1a1420';
+      ctx.beginPath(); ctx.ellipse(x - r * 0.36, Y - r * 0.3, r * 0.17, r * 0.26, 0, 0, 6.2832); ctx.fill(); ctx.beginPath(); ctx.ellipse(x + r * 0.36, Y - r * 0.3, r * 0.17, r * 0.26, 0, 0, 6.2832); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(x, Y + r * 0.2, r * 0.2, e.mode === 'spiral' ? r * 0.32 : r * 0.16, 0, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = '#5b8fd0'; rr(x + r * 0.3, Y + r * 0.35, r * 0.34, r * 0.3, 1.2); ctx.fill();   // Flicken
+      ctx.globalAlpha = 1;
+    } else if (e.kind === 'magnet') {                       // Magnet-Magnus: Hufeisenmagnet, zieht mit blauen Ringen an
+      const rage = e.hp < e.maxHp / 2, sh = e.mode === 'wind' ? Math.sin(tick * 1.6) : 0, X = x + sh, R = r * 0.62;
+      if (e.mode === 'wind') {
+        for (let k = 0; k < 3; k++) { const q = 1 - ((tick / 40 + k / 3) % 1); ctx.strokeStyle = `rgba(120,190,255,${0.55 * (1 - q)})`; ctx.lineWidth = 2; circle(x, y, 20 + q * 130); ctx.stroke(); }
+        ctx.fillStyle = 'rgba(255,70,70,.16)'; circle(x, y, 44); ctx.fill(); ctx.strokeStyle = 'rgba(255,93,115,.7)'; ctx.lineWidth = 1.2; ctx.stroke();
+      }
+      ctx.lineCap = 'butt'; ctx.lineWidth = r * 0.62;
+      ctx.strokeStyle = white ? '#fff' : rage ? '#ff3b4f' : '#d9453a';
+      ctx.beginPath(); ctx.moveTo(X - R, y + r * 0.45); ctx.lineTo(X - R, y - r * 0.15); ctx.arc(X, y - r * 0.15, R, Math.PI, 0); ctx.lineTo(X + R, y + r * 0.45); ctx.stroke();
+      ctx.strokeStyle = white ? '#fff' : '#dfe6ec';
+      for (const k of [-1, 1]) { ctx.beginPath(); ctx.moveTo(X + k * R, y + r * 0.45); ctx.lineTo(X + k * R, y + r * 0.95); ctx.stroke(); }
+      eyes(X, y - r * 0.62, r * 0.24, r * 0.16);
+      ctx.strokeStyle = '#1a1420'; ctx.lineWidth = 1.5; ctx.lineCap = 'round'; ctx.beginPath();
+      ctx.moveTo(X - 8, y - r * 0.98); ctx.lineTo(X - 2.5, y - r * 0.84); ctx.moveTo(X + 8, y - r * 0.98); ctx.lineTo(X + 2.5, y - r * 0.84); ctx.stroke();
+      if (e.mode === 'spray') { ctx.fillStyle = '#ffe27a'; for (const k of [-1, 1]) { circle(X + k * R, y + r * 1.02, 2 + Math.sin(tick + k) * 0.8); ctx.fill(); } }
     }
     if (e.hp < e.maxHp && !ENEMIES[e.kind].boss) {
       ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(x - 7, y - r - 6, 14, 2);
@@ -853,7 +922,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     if (arts.length && team.length > 1) tag('Für alle:', 'rgba(22,18,28,.75)');
     for (let i = 0; i < arts.length; i++)
       if (!tag(ARTIFACTS[arts[i]].name, 'rgba(123,63,196,.9)', i < arts.length - 1 ? u * 2.6 : 0)) { tag(`+${arts.length - i}`, 'rgba(123,63,196,.9)'); break; }
-    text(`Ebene ${state.floor}/${THEMES.length} · ${roomLabel(state.room)}`, view.w - 10 - FS_PAD, 8 + u, u * 0.9, '#ffe9a8', 'right');
+    text(`Ebene ${state.floor}/${FLOORS} · ${roomLabel(state.room)}`, view.w - 10 - FS_PAD, 8 + u, u * 0.9, '#ffe9a8', 'right');
     if (ui.netInfo) text(ui.netInfo, view.w - 10 - FS_PAD, 8 + u * 2.2, u * 0.65, 'rgba(255,255,255,.6)', 'right', 500);
 
     const roomBottom = view.portrait ? HUD_TOP + H * view.scale : view.h;
@@ -993,7 +1062,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     text(sub, vw / 2, y, u * 0.95, '#ffffff', 'center');
     y += u * 1.6;
     const sec = Math.floor(st.ticks / 60), time = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
-    text(`Zeit ${time} · Räume ${st.rooms} · Endgegner ${st.bosses}/${THEMES.length} · Gegner ${st.kills}`, vw / 2, y, u * 0.95, '#ffe9a8', 'center');
+    text(`Zeit ${time} · Räume ${st.rooms} · Endgegner ${st.bosses}/${FLOORS} · Gegner ${st.kills}`, vw / 2, y, u * 0.95, '#ffe9a8', 'center');
     y += u * 1.1;
     const labelW = u * 9.6, colW = Math.min(u * 6.5, (vw - 24 - labelW) / n), bw = labelW + colW * n, bx = (vw - bw) / 2;
     const headH = u * 3.4;

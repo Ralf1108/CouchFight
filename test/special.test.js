@@ -3,8 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createGame, step } from '../src/sim/game.js';
 import { botInput } from '../src/sim/bot.js';
-import { distField, doorPos, tileIndex, planFloor, roomNumber } from '../src/sim/level.js';
-import { MAZE, SWARM, SPECIALS, T, W, TILE, COLS, THEMES, FURNITURE } from '../src/sim/data.js';
+import { distField, doorPos, tileIndex, planFloor, roomNumber, altFor } from '../src/sim/level.js';
+import { MAZE, SWARM, SPECIALS, T, W, TILE, COLS, THEMES, FURNITURE, FLOORS, altOf, themeFor } from '../src/sim/data.js';
 import { createHost } from '../src/net/host.js';
 import { createReplica } from '../src/net/replica.js';
 import { createFurniture } from '../src/client/furniture.js';
@@ -126,7 +126,7 @@ test('Raumfolge: drei Räume, ein Laden dazwischen, am Ende der Boss', () => {
 
 test('Raumfolge: kein Spezialraum kommt in einem Lauf doppelt vor', () => {
   for (let seed = 1; seed <= 500; seed++) {
-    const all = THEMES.flatMap((t, i) => planFloor(seed, i + 1)).filter(t => SPECIALS.includes(t));
+    const all = [1, 2, 3, 4].flatMap(f => planFloor(seed, f)).filter(t => SPECIALS.includes(t));
     assert.equal(new Set(all).size, all.length, `Seed ${seed}: ${all}`);
   }
 });
@@ -254,8 +254,10 @@ test('Doppelgänger: einer je Spieler, mit Figur und Waffe, für jede Waffe lauf
 });
 
 test('Endgegner aller Ebenen bleiben im Raum und wechseln ihre Angriffe', () => {
+  assert.equal(FLOORS, 4);
   THEMES.forEach((th, i) => {
-    const s = special('boss', 7, { floor: i + 1 }), modes = new Set();
+    const s = special('boss', 7, { floor: th.floor, alt: altOf(th) }), modes = new Set();
+    assert.equal(s.room.theme, th.id);
     assert.equal(s.enemies[0].kind, th.boss);
     for (let k = 0; k < 4000; k++) {
       const p = s.players[0]; p.invuln = 99; p.x = 60 + (k % 360); p.y = 200;
@@ -270,7 +272,7 @@ test('Endgegner aller Ebenen bleiben im Raum und wechseln ihre Angriffe', () => 
 });
 
 test('Nach dem letzten Endgegner ist der Lauf gewonnen, Statistik kommt beim Mitspieler an', () => {
-  const chars = ['polster', 'flitzi'], s = createGame({ seed: 3, chars, floor: THEMES.length }), host = createHost(s), rep = createReplica({ chars, localPid: 1 });
+  const chars = ['polster', 'flitzi'], s = createGame({ seed: 3, chars, floor: FLOORS }), host = createHost(s), rep = createReplica({ chars, localPid: 1 });
   s.roomIndex = s.plan.length - 2; s.enemies = []; s.room.cleared = true; s.players.forEach(q => { q.y = 0; }); step(s, []);
   host.collect(); rep.apply(host.snapshot());
   assert.equal(s.room.type, 'boss');
@@ -295,7 +297,7 @@ test('Möbel: jedes feste Hindernis gehört zu einem Möbelstück, die typischen
   assert.deepEqual([...kinds].sort(), Object.keys(FURNITURE).sort());   // jedes Möbel hat ein Aussehen
   for (const th of THEMES) for (const k of [...th.wall, ...th.free, ...th.bossSet.map(b => b[0])]) assert.ok(FURNITURE[k], k);
   for (const type of ['combat', 'shop', 'boss', ...SPECIALS]) for (let seed = 1; seed <= 24; seed++) {
-    const floor = 1 + seed % THEMES.length, th = THEMES[floor - 1], s = special(type, seed, { floor, chars: ['polster', 'flitzi', 'brummer', 'kraemer'] });
+    const th = THEMES[seed % THEMES.length], floor = th.floor, s = special(type, seed, { floor, alt: altOf(th), chars: ['polster', 'flitzi', 'brummer', 'kraemer'] });
     const covered = new Set();
     for (const [kind, c, r] of s.room.furni) for (let y = 0; y < FURNITURE[kind][1]; y++) for (let x = 0; x < FURNITURE[kind][0]; x++) {
       const i = (r + y) * COLS + c + x;
@@ -310,4 +312,31 @@ test('Möbel: jedes feste Hindernis gehört zu einem Möbelstück, die typischen
     for (let k = 0; k < 20; k++) { step(s, []); host.collect(); rep.apply(host.snapshot()); rep.tick({}); }
     assert.deepEqual(rep.state.room.furni, s.room.furni);
   }
+});
+
+test('Themen: je Ebene zwei, der Seed wählt, Magnet-Magnus zieht heran', () => {
+  assert.equal(THEMES.length, 2 * FLOORS);
+  for (let f = 1; f <= FLOORS; f++) {
+    assert.equal(themeFor(f, 0).floor, f);
+    assert.equal(themeFor(f, 15).floor, f);
+    assert.notEqual(themeFor(f, 0).id, themeFor(f, 15).id);
+  }
+  const seen = new Set();
+  for (let seed = 1; seed <= 60; seed++) {
+    const alt = altFor(seed);
+    assert.equal(alt, altFor(seed));
+    assert.ok(alt >= 0 && alt < 16);
+    for (let f = 1; f <= FLOORS; f++) seen.add(themeFor(f, alt).id);
+    assert.equal(createGame({ seed, alt }).room.theme, themeFor(1, alt).id);
+  }
+  assert.equal(seen.size, THEMES.length);
+  const garage = THEMES.find(t => t.id === 'garage'), s = special('boss', 7, { floor: garage.floor, alt: altOf(garage) });
+  const e = s.enemies[0], p = s.players[0];
+  assert.equal(e.kind, 'magnet');
+  e.spawnT = 0; e.mode = 'wind'; e.t = 60; p.x = e.x; p.y = e.y + 110; p.invuln = 999;
+  const d0 = Math.hypot(p.x - e.x, p.y - e.y);
+  for (let i = 0; i < 40; i++) step(s, [{}]);
+  assert.ok(Math.hypot(p.x - e.x, p.y - e.y) < d0 - 25, 'zieht nicht');
+  for (let i = 0; i < 30; i++) step(s, [{}]);
+  assert.ok(s.events.length >= 0 && e.mode === 'rest', 'stampft nicht: ' + e.mode);
 });

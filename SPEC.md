@@ -46,6 +46,8 @@ Grafik und Räume sind eigene: Sofakissen-Helden räumen eine Wohnung auf.
 ## Themen
 
 Jede Ebene hat ein Thema mit eigener Optik, eigenen Gegnern und eigenem Boss. Vier Ebenen ergeben einen ganzen Lauf.
+Für jede Ebene gibt es zwei Themen. Welches ein Lauf zeigt, entscheidet der Seed je Ebene einzeln (16 Kombinationen);
+im Mehrspieler sehen alle dasselbe.
 
 | Ebene | Thema | Boden und Möbel | Gegner | Boss |
 |---|---|---|---|---|
@@ -53,9 +55,14 @@ Jede Ebene hat ein Thema mit eigener Optik, eigenen Gegnern und eigenem Boss. Vi
 | 2 | Küche | Schachbrettfliesen; Herd mit Backofen, Spüle, Kühlschrank, Küchenzeile, gedeckte Esstische, Arbeitstische, Kochtopf, Mülleimer | Teigkrümel, Teigklops, Knallmotte, Popcornmais, Saugrobo | Toaster-Tyrann |
 | 3 | Badezimmer | kleine Fliesen, Badvorleger; Toilette, Badewanne, Dusche, Waschbecken, Wäscheständer, Wäschekorb, Waschzuber | Knallmotte, Teigkrümel, Staubmaus, Popcornmais, Stachelkaktus, Saugrobo, Teigklops | Quietsche-Admiral |
 | 4 | Keller | Beton, Ziegelwand; Heizkessel, Regal mit Einmachgläsern, Werkbank, Weinregal, Fässer, Reifen, Kohlehaufen, Fahrrad | Staubmaus, Knallmotte, Teigkrümel, Stachelkaktus, Popcornmais, Teigklops, Saugrobo | Schleudergang |
+| 1 | Kinderzimmer | Teppichboden, Tupfentapete; Hochbett, Spielzeugkiste, Bücherregale, Bauklotztürme, Schaukelpferde, Trommel, Sessel | Staubmaus, Teigkrümel, Knallmotte, Popcornmais, Stachelkaktus, Saugrobo | Brummbär Balduin |
+| 2 | Garten | Rasen, Lattenzaun; Grill, Rasensprenger, Schubkarre, Planschbecken, Gartenliegen, Gartenzwerge, Sonnenschirme, Kübelpflanzen | Staubmaus, Knallmotte, Stachelkaktus, Popcornmais, Teigklops, Saugrobo | Zwergenkönig Zipfel |
+| 3 | Dachboden | breite Dielen, Holzverschlag; Überseekoffer, Grammofon, Kleiderschrank, Standuhr, Umzugskartons, Schneiderpuppen, Ventilator | Knallmotte, Teigkrümel, Staubmaus, Stachelkaktus, Popcornmais, Saugrobo, Teigklops | Laken-Lord |
+| 4 | Garage | Beton mit Parklinien, Betonsteine; Werkbank, Kompressor, Werkzeugwagen, alte Rostlaube, Benzinkanister, Reifen, Fahrrad, Fass | Staubmaus, Knallmotte, Teigkrümel, Stachelkaktus, Popcornmais, Teigklops, Saugrobo | Magnet-Magnus |
 
 An der Rückwand stehen links und rechts der Tür die typischen Möbel des Themas; die zwei wichtigsten (Fernseher und
-Bücherregal, Herd und Spüle, Toilette und Badewanne, Heizkessel und Einmachregal) sind in jedem Raum mit Rückwand dabei.
+Bücherregal, Herd und Spüle, Toilette und Badewanne, Heizkessel und Einmachregal, Hochbett und Spielzeugkiste, Grill und
+Rasensprenger, Überseekoffer und Grammofon, Werkbank und Kompressor) sind in jedem Raum mit Rückwand dabei.
 Ausnahmen: Labyrinth und Lava haben keine Möbel, Endgegner nur die festen Plätze in der Raummitte. Freie Wandstücke
 tragen Fenster, Bilder, Hängeschränke, Spiegel oder Rohre. Wandschmuck und Teppiche sind nur Zierde.
 
@@ -81,6 +88,21 @@ erklärt sie eine Meldung. Die Wirkung trifft nur Gegner, nie Mitspieler. Liegt 
 | Keller | Heizkessel | Überdruck: Eine Druckwelle trifft alle Gegner ringsum und schleudert sie weg | 20 s |
 | Keller | Fass | Zünden: Platzt nach gut einer Sekunde und trifft Gegner ringsum | 20 s |
 | Keller | Werkbank | Waffe ölen: Du schießt 10 Sekunden lang doppelt so schnell | 30 s |
+| Kinderzimmer | Hochbett | Nickerchen: Heilt ein Herz | einmal je Raum |
+| Kinderzimmer | Spielzeugkiste | kramen: Ein paar Münzen, mit Glück auch ein Herz | einmal je Raum |
+| Kinderzimmer | Trommel | Trommelwirbel: Alle Gegner im Raum kommen 5 Sekunden kaum voran | 25 s |
+| Garten | Grill | Stichflamme: Flammen schlagen rundherum heraus und setzen Gegner in Brand | 20 s |
+| Garten | Rasensprenger | Aufdrehen: Wasser spritzt ringsum, spült Gegner weg und bremst sie | 20 s |
+| Garten | Planschbecken | Abkühlen: Heilt ein Herz | einmal je Raum |
+| Dachboden | Überseekoffer | kramen: Ein paar Münzen, mit Glück auch ein Herz | einmal je Raum |
+| Dachboden | Grammofon | Schlaflied: Alle Gegner im Raum kommen 5 Sekunden kaum voran | 25 s |
+| Dachboden | Ventilator | Windstoß: Trifft alle Gegner ringsum und schleudert sie weg | 20 s |
+| Garage | Werkbank | Waffe ölen: Du schießt 10 Sekunden lang doppelt so schnell | 30 s |
+| Garage | Kompressor | Druckluft: Eine Druckwelle trifft alle Gegner ringsum und schleudert sie weg | 20 s |
+| Garage | Benzinkanister und Fass | Zünden: Platzt nach gut einer Sekunde und trifft Gegner ringsum | 20 s |
+
+Die Möbel der vier neueren Themen wirken wie ein Stück aus den ersten vier (Grill wie Herd, Rasensprenger wie Toilette,
+Trommel und Grammofon wie Fernseher, Ventilator und Kompressor wie Heizkessel, Kanister wie Fass, Kiste und Koffer wie Sofa).
 
 Der Schaden wächst je Ebene um 35 %, wie das Leben der Gegner. Endgegner lassen sich nicht wegschieben und nur leicht bremsen.
 Esstische bzw. Badewannen heilen zusammen nur einmal je Raum; bei vollen Herzen wird nichts verbraucht.
@@ -402,6 +424,24 @@ nach hinten.
 Mal mit sieben Kugeln rundum. Danach schleudert er drei Kugelarme, erst in die eine, dann in die andere Richtung. Unter
 halbem Leben schneller, vier Abpraller, vier Arme und zwei Staubmäuse dazu.
 
+**Brummbär Balduin** (Boss Kinderzimmer, 150 Leben): kündigt mit roter Linie an und wirft sich quer durch den Raum, bis
+er anstößt; dort fliegen zehn Fetzen rundum. Danach regnet es knapp zwei Sekunden Bauklötze auf markierte Kreise bei den
+Spielern. Unter halbem Leben zwei Anläufe hintereinander, 14 Fetzen, dichterer Regen und dazu Dreierschüsse.
+
+**Zwergenkönig Zipfel** (Boss Garten, 185 Leben): pflanzt fünf Knallpilze im Kreis (44 Einheiten) um einen Spieler, die
+nach gut einer Sekunde der Reihe nach platzen. Danach läuft er zweieinhalb Sekunden seitlich um sein Ziel und wirft alle
+halbe Sekunde einen Dreierfächer. Unter halbem Leben sieben Pilze, Fünferfächer in kürzerem Abstand und zwei Knallmotten.
+
+**Laken-Lord** (Boss Dachboden, 165 Leben, schwebt): verblasst, taucht 62 Einheiten neben einem Spieler wieder auf und
+schießt einen Kranz aus zehn Kugeln und zwei gezielte. Während er blass ist, berührt er niemanden. Das macht er zweimal,
+danach dreht er eine Spirale mit vier Armen, die zur Halbzeit die Richtung wechselt. Unter halbem Leben drei Sprünge,
+14 Kugeln und fünf Arme.
+
+**Magnet-Magnus** (Boss Garage, 180 Leben): zieht anderthalb Sekunden lang alle Spieler zu sich (0,85 Einheiten je Tick,
+halb so schnell wie Laufen; im Sprint zieht nichts) und stampft dann auf: Schaden im Umkreis von 44 Einheiten und acht
+Schrauben rundum. Danach schießt er Salven aus je drei schnellen Schrauben auf sein Ziel. Unter halbem Leben zieht er
+stärker (1,1) und länger, und nach dem Stampfer fliegen 14 Schrauben.
+
 Die Leben gelten für Ebene 1; mit 35 % mehr je Ebene hat der Schleudergang in Ebene 4 rund 370.
 
 Ein Kampfraum hat 5 Gegner im ersten, 6 im zweiten und 8 im dritten Raum, dazu zwei je weiterer Ebene.
@@ -437,8 +477,8 @@ Der Knopf „Lexikon" im Hauptmenü (Taste L, am Gamepad (X)) öffnet ein Nachsc
 | Waffen | alle 38 mit Wirkung, Schaden, Schüssen je Sekunde, Reichweite und Preis |
 | Skills | 14 Verbesserungen und 21 Artefakte, mit Preis bzw. Verkaufswert |
 | Monster | 8 Gegner mit Leben, Tempo, Fundort und Münzen |
-| Endgegner | die 4 Endgegner mit Angriffen und dem Leben auf ihrer Ebene |
-| Level | 4 Ebenen, 12 Möbel zum Benutzen, Kampfraum, Trödelladen und 9 Spezialräume |
+| Endgegner | die 8 Endgegner mit Angriffen und dem Leben auf ihrer Ebene |
+| Level | 8 Themen für die 4 Ebenen, 23 Möbel zum Benutzen, Kampfraum, Trödelladen und 9 Spezialräume |
 
 Links neben jedem Eintrag läuft eine kleine Spielszene: Die Waffe schießt auf Staubmäuse, der Gegner jagt eine Figur,
 im Raum spielt ein Bot. Die meisten Skills zeigen zwei Figuren, oben ohne, unten mit der Wirkung; wo es nichts
@@ -467,6 +507,10 @@ letzten Gegner, in Labyrinth und Lava läuft sie bis zum Ausgang.
 | Toaster-Tyrann | harte Maschinenmusik |
 | Quietsche-Admiral | Seemannslied bei Sturm, mit Quietschen |
 | Schleudergang | schnelle Actionmusik |
+| Brummbär Balduin | Spieluhr-Marsch mit Glöckchen |
+| Zwergenkönig Zipfel | flotte Polka mit Pfeifen |
+| Laken-Lord | Spukwalzer mit Chor |
+| Magnet-Magnus | stampfende Werkstattmusik |
 
 Unter halbem Leben des Endgegners wird seine Musik 12 % schneller, und (wie er selbst) wütender: Eine Stimme kommt dazu.
 

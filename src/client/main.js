@@ -4,7 +4,8 @@
 // oder als Mitspieler (zeigt eine Kopie des Zustands, die der Host füttert).
 import { createGame, step, removePlayer, playerStats } from '../sim/game.js';
 import { botInput } from '../sim/bot.js';
-import { TICK_RATE, SPECIALS, CHARACTERS, WEAPONS, UPGRADES } from '../sim/data.js';
+import { TICK_RATE, SPECIALS, CHARACTERS, WEAPONS, UPGRADES, THEMES, altOf } from '../sim/data.js';
+import { altFor } from '../sim/level.js';
 import { connect, roomId } from '../net/relay.js';
 import { createHost, packState, unpackState } from '../net/host.js';
 import { createReplica } from '../net/replica.js';
@@ -70,7 +71,11 @@ function openBook(page, at, ff) { notice = ''; mode = 'book'; lexikon.open(page,
 const keyOf = d => d.type + (d.index ?? '');
 const isHost = () => !!net.me && net.hostPeer === net.me;
 const seedNow = () => (params.has('seed') ? Number(params.get('seed')) : (Date.now() & 0x7fffffff));
-const startFloor = () => Number(params.get('floor')) || 1;
+// ?theme=garage legt Thema und Ebene fest; sonst wählt der Seed je Ebene eines der beiden Themen
+const forcedTheme = THEMES.find(t => t.id === params.get('theme'));
+const startFloor = () => (forcedTheme ? forcedTheme.floor : Number(params.get('floor')) || 1);
+const themesFor = seed => (forcedTheme ? (altFor(seed) & ~(1 << (forcedTheme.floor - 1))) | altOf(forcedTheme) : altFor(seed));
+const newGame = chars => { const seed = seedNow(); return createGame({ seed, chars, floor: startFloor(), alt: themesFor(seed) }); };
 
 function cycleChar(dev, dir) {
   const i = CHAR_IDS.indexOf(dev.char);
@@ -80,7 +85,7 @@ function cycleChar(dev, dir) {
 // ---------------------------------------------------------------- lokales Spiel
 
 function startLocal() {
-  state = createGame({ seed: seedNow(), chars: devices.map(d => d.char), floor: startFloor() });
+  state = newGame(devices.map(d => d.char));
   // ?weapon=rocket und ?up=extra,ram: Startausrüstung zum Ausprobieren (nur im lokalen Spiel)
   for (const p of state.players) {
     if (WEAPONS[params.get('weapon')]) p.weapon = params.get('weapon');
@@ -263,7 +268,7 @@ function hostStart() {
   if (!pids.includes(net.me)) return;
   const chars = pids.map(p => (p === net.me ? net.dev.char : (net.roster.get(p)?.char || 'polster')));
   net.c.send({ t: 'start', players: pids, chars });
-  state = createGame({ seed: seedNow(), chars, floor: startFloor() });
+  state = newGame(chars);
   net.host = createHost(state);
   net.host.collect();
   net.role = 'host'; net.pids = pids; net.localPid = pids.indexOf(net.me); net.gameHost = net.me; net.frame = 0; net.note = '';

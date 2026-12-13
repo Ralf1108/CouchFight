@@ -8,6 +8,10 @@ export const THEME_GFX = {
   kitchen: { floorA: '#6f675d', floorB: '#544d46', wall: '#8a5c33', wallMid: '#cf9d58', wallHi: '#f3d79f' },
   bath:    { floorA: '#5b93a6', floorB: '#548a9d', wall: '#4f8fa3', wallMid: '#a5d3de', wallHi: '#e6f6fa' },
   cellar:  { floorA: '#4a4a4f', floorB: '#46464b', wall: '#3f2823', wallMid: '#7a4a3c', wallHi: '#94604f' },
+  kids:    { floorA: '#5f7fb0', floorB: '#5a79a9', wall: '#b98a3c', wallMid: '#f0d58a', wallHi: '#fff3c9' },
+  garden:  { floorA: '#4f8a45', floorB: '#4a8341', wall: '#5d3b24', wallMid: '#a8734a', wallHi: '#d0a070' },
+  attic:   { floorA: '#7a5a3c', floorB: '#735438', wall: '#2e2018', wallMid: '#5f422b', wallHi: '#8f6a48' },
+  garage:  { floorA: '#5d6066', floorB: '#585b61', wall: '#3a3f4b', wallMid: '#8b929b', wallHi: '#c3c9d0' },
 };
 const BOOKS = ['#c8553d', '#e9b44c', '#4f8a8b', '#8a5a9e', '#5a7fb5', '#d8cfb8', '#6f9a4b'];
 
@@ -317,6 +321,157 @@ export function createFurniture(ctx) {
       line('#e0483e', 1.7, 7, 8.5, 12, 0, 22, 0, 15, 8.5, 7, 8.5); line('#e0483e', 1.7, 15, 8.5, 11, -3); line('#e0483e', 1.7, 25, 8.5, 21.4, -4);
       line('#23242c', 2.2, 8.5, -3.6, 13.5, -3.6); line('#cfd8df', 1.3, 21.4, -4, 24, -5.5, 25.5, -4); dot(15, 8.5, 1.8, '#cfd8df'); line('#23242c', 1.4, 15, 8.5, 17, 11.5);
     },
+    // ---------------------------------------------------------- Kinderzimmer
+    bunk() {                                              // Hochbett mit Leiter
+      shade(3);
+      box(0, -16, 48, 31.5, 1.5, '#b98558');
+      bar(2, -14, 44, 9, '#f1ead8'); box(2, -14, 30, 9, 1, '#5b8fd0'); box(34, -13, 10, 6, 2, '#fff');
+      bar(0, -4.5, 48, 2.5, '#8d5f3c');
+      bar(2, 0, 44, 9, '#f1ead8'); box(2, 0, 30, 9, 1, '#e58fa8'); box(34, 1, 10, 6, 2, '#fff');
+      bar(0, 9.5, 48, 2.5, '#8d5f3c'); bar(0, 12, 3, 3.5, '#6d452a'); bar(45, 12, 3, 3.5, '#6d452a');
+      line('#6d452a', 1.4, 20, -16, 20, 14); line('#6d452a', 1.4, 26, -16, 26, 14); for (const y of [-11, -5, 1, 7]) line('#6d452a', 1.2, 20, y, 26, y);
+      dot(8, -10, 1.2, '#ffe27a'); dot(13, -8, 1.2, '#ffe27a');
+    },
+    toybox() {                                            // Spielzeugkiste, oben schaut etwas heraus
+      shade(2);
+      dot(7, -1, 4, '#5b8fd0'); dot(6, -2, 1.2, '#b9d9f6'); box(13, -6, 6, 7, 1, '#9be564'); poly('#f7d154', 22, 1, 25.5, -6, 29, 1);
+      box(1, 2, 30, 13.5, 2, '#c8553d'); box(1, 0, 30, 6, 2, '#e9795f'); bar(14.5, 4, 3, 4, '#f7d154');
+      dot(6, 11, 1.6, '#f7d154'); dot(26, 11, 1.6, '#f7d154');
+    },
+    blocks() {                                            // Bauklotzturm
+      shade(1);
+      box(1, 7, 7, 8, 1, '#e0483e'); box(8.5, 7, 7, 8, 1, '#4f9ad0'); box(4.5, -1, 7, 8, 1, '#f7d154'); box(5.5, -8, 6, 7, 1, '#6fbf5a');
+      for (const [x, y] of [[4.5, 11], [12, 11], [8, 3], [8.5, -4.5]]) dot(x, y, 1.3, 'rgba(255,255,255,.7)');
+    },
+    rocker(tick) {                                        // Schaukelpferd
+      shade(2);
+      ctx.save(); ctx.translate(16, 12); ctx.rotate(Math.sin(tick / 22) * 0.07);
+      ctx.strokeStyle = '#8a5a34'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, -16, 19, 0.9, 2.24); ctx.stroke();
+      line('#d9a066', 2.4, -6, -6, -8, 2); line('#d9a066', 2.4, 5, -6, 7, 2); box(-9, -12, 17, 7, 3, '#d9a066');
+      poly('#d9a066', 5, -11, 9, -20, 13, -18, 10, -9); dot(11.5, -18, 0.8, '#2a1c12'); line('#6b4429', 1.6, 6, -18, 4, -12); line('#6b4429', 1.6, -9, -11, -12, -6);
+      box(-3, -13.5, 7, 3, 1, '#c8553d');
+      ctx.restore();
+    },
+    drum() {                                              // Trommel mit Schlägeln
+      shade(1);
+      box(1.5, 3, 13, 12, 2, '#c8553d'); for (let k = 0; k < 4; k++) line('#f7d154', 0.8, 2.5 + k * 3.6, 5, 4.5 + k * 3.6, 14);
+      oval(8, 3.5, 6.5, 2.8, '#f1ead8'); ctx.strokeStyle = '#f7d154'; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(8, 3.5, 6.5, 2.8, 0, 0, 6.2832); ctx.stroke();
+      line('#8a5a34', 1.2, 4, -3, 9, 3); line('#8a5a34', 1.2, 13, -4, 8, 3); dot(4, -3, 1.3, '#f1ead8'); dot(13, -4, 1.3, '#f1ead8');
+    },
+
+    // ---------------------------------------------------------- Garten
+    grill(tick) {                                         // Kugelgrill mit Würstchen
+      shade(2);
+      line('#3a3f4b', 1.6, 9, 6, 6, 15); line('#3a3f4b', 1.6, 23, 6, 26, 15); line('#3a3f4b', 1.2, 16, 6, 16, 14);
+      poly('#23242c', 4, -2, 28, -2, 24, 8, 8, 8); oval(16, -2, 12, 3.6, '#3a3f4b'); oval(16, -2, 10.5, 2.8, `rgb(${200 + Math.round(Math.sin(tick / 9) * 40)},70,30)`);
+      for (let k = 0; k < 5; k++) line('#9aa5ae', 0.6, 8 + k * 4, -3.6, 8 + k * 4, -0.4);
+      box(11, -4.2, 5, 2, 1, '#b5613a'); box(18, -3.6, 5, 2, 1, '#b5613a'); steam(16, -5, tick);
+    },
+    sprinkler(tick) {                                     // Rasensprenger am Schlauch
+      shade(1);
+      line('#3f8a4c', 2.2, 0, 13, 5, 12, 8, 10); box(4, 8, 8, 5, 2, '#f2c14e'); bar(7.2, 1, 1.6, 8, '#9aa5ae');
+      const a = tick / 14, cx = Math.cos(a), sy = Math.sin(a);
+      line('#cfd8df', 1.4, 8 - cx * 6, 1 - sy * 1.5, 8 + cx * 6, 1 + sy * 1.5); dot(8, 1, 1.5, '#e0483e');
+      dot(8 + cx * 8, sy * 2 - 0.5, 0.9, '#bfeaff'); dot(8 - cx * 8, -sy * 2 - 0.5, 0.9, '#bfeaff');
+    },
+    barrow() {                                            // Schubkarre mit Blumenerde
+      shade(2);
+      ring(7, 10.5, 4, '#16171c', 1.8); dot(7, 10.5, 1.2, '#cfd8df'); line('#3a3f4b', 1.4, 22, 8, 23, 15); line('#8a5a34', 1.6, 21, 6, 31, 2);
+      oval(13, -3.5, 8, 3, '#6b4a2f'); dot(10, -5.5, 1.6, '#e0483e'); dot(15, -6, 1.6, '#f7d154'); dot(18, -4.6, 1.4, '#e58fa8');
+      poly('#4f8a5b', 3, -3, 25, -3, 21, 8, 8, 8); poly('#6fae7a', 3, -3, 25, -3, 24, -1, 4, -1);
+    },
+    pond(tick) {                                          // Planschbecken mit Ente
+      shade(2, 2);
+      oval(16, 15, 16, 14.5, '#e0483e'); oval(16, 13.5, 16, 13.5, '#f4f1ea'); oval(16, 13.5, 13, 10.6, '#4fb3e0');
+      for (let k = 0; k < 8; k++) dot(16 + Math.cos(k * 0.785) * 14.6, 13.5 + Math.sin(k * 0.785) * 12, 1.5, k % 2 ? '#e0483e' : '#f7d154');
+      const q = (tick / 80) % 1;
+      ctx.globalAlpha = 1 - q; ctx.strokeStyle = '#eafaff'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.ellipse(12, 12, 2 + q * 6, 1.4 + q * 4, 0, 0, 6.2832); ctx.stroke(); ctx.globalAlpha = 1;
+      oval(21, 15, 3.2, 2.4, '#ffd93b'); dot(22.6, 13.2, 1.6, '#ffd93b'); bar(23.6, 13, 1.8, 0.9, '#ff7a2f');
+    },
+    lounger() {                                           // Gartenliege
+      shade(3);
+      bar(5, 9, 2, 6.5, '#b9c4cf'); bar(41, 9, 2, 6.5, '#b9c4cf');
+      box(1, 2, 34, 9, 2, '#f4f1ea'); for (let k = 0; k < 6; k++) bar(2 + k * 5.6, 2, 2.8, 9, '#4fb3e0');
+      poly('#f4f1ea', 34, 11, 34, 2, 46, -8, 48, -6, 39, 11); poly('#4fb3e0', 36, 9, 36, 3, 45, -5, 46, -4, 39, 9);
+      box(8, 0, 9, 5, 2, '#f7d154');
+    },
+    gnomefig() {                                          // Gartenzwerg aus Ton
+      shade(1);
+      box(4, 5, 8, 10, 3, '#3f6fb5'); bar(4, 11, 8, 1.4, '#2a1c12'); dot(8, 3, 3.4, '#f2c9a0'); poly('#f4f1ea', 4.8, 3.5, 11.2, 3.5, 8, 10);
+      poly('#e0483e', 4.2, 1, 11.8, 1, 8.6, -9); dot(6.8, 2.6, 0.6, '#2a1c12'); dot(9.2, 2.6, 0.6, '#2a1c12');
+    },
+    parasol() {                                           // Sonnenschirm
+      shade(1);
+      dot(8, 13, 3.4, '#8d98a1'); bar(7.2, -8, 1.6, 21, '#cfd8df');
+      poly('#e0483e', -4, -6, 8, -15, 20, -6); poly('#f4f1ea', 0, -6, 8, -15, 4, -6); poly('#f4f1ea', 12, -6, 8, -15, 16, -6); dot(8, -15.4, 1, '#f7d154');
+    },
+
+    // ---------------------------------------------------------- Dachboden
+    trunk() {                                             // Überseekoffer mit Beschlägen
+      shade(2);
+      box(1, 1, 30, 14.5, 2, '#6b4a2f'); box(1, -3, 30, 9, 3, '#8a623f'); bar(1, 5, 30, 1.2, '#3d2a1a');
+      bar(6, -3, 2.4, 18.5, '#3d2a1a'); bar(24, -3, 2.4, 18.5, '#3d2a1a'); box(14, 3.6, 4, 4.4, 1, '#d9a441'); dot(16, 6, 0.8, '#2a1c12');
+      for (const [x, y] of [[2.5, -1.5], [29.5, -1.5], [2.5, 13.5], [29.5, 13.5]]) dot(x, y, 1.3, '#d9a441');
+      box(10, 9, 6, 4, 0.6, '#e8dcc2');
+    },
+    gramophone(tick) {                                    // Grammofon mit Trichter
+      shade(1);
+      box(2, 7, 12, 8.5, 1.5, '#6b4023'); bar(2, 7, 12, 1.6, '#8f5c36'); oval(8, 6.5, 5, 2, '#16171c'); dot(8, 6.5, 1, '#c8553d');
+      line('#d9a441', 1.6, 10, 5, 12, -2, 9, -6); const a = Math.sin(tick / 12) * 0.4;
+      poly('#d9a441', 9.5, -5, 1, -13 + a, -1, -6 + a, 2.5, -2.5); poly('#f3c75f', 8.5, -5.4, 2, -11.5 + a, 0.6, -7 + a);
+    },
+    wardrobe() {                                          // alter Kleiderschrank
+      shade(2);
+      box(0, -16, 32, 31.5, 2, '#5d3b24'); box(1.5, -14, 14, 27, 1, '#7a5034'); box(16.5, -14, 14, 27, 1, '#7a5034');
+      for (const x of [3.5, 18.5]) for (const y of [-12, 0]) box(x, y, 10, 10, 1, '#8a5f3f');
+      dot(14, -1, 1, '#d9a441'); dot(18, -1, 1, '#d9a441'); bar(0, -16, 32, 1.4, '#95653f'); bar(2, 13.5, 3, 2, '#3d2414'); bar(27, 13.5, 3, 2, '#3d2414');
+    },
+    box() {                                               // Umzugskarton, halb offen
+      shade(1);
+      bar(1.5, 3, 13, 12.5, '#a07c48'); bar(1.5, 2, 13, 10.5, '#c9a26b'); bar(7, 2, 2, 10.5, '#e8d3a3');
+      poly('#b8925a', 1.5, 2, 5, -2, 9, 2); poly('#b8925a', 14.5, 2, 12, -2.5, 8, 2); bar(3, 8, 4, 2.6, '#f1ead8');
+    },
+    mannequin() {                                         // Schneiderpuppe
+      shade(1);
+      line('#3d2a1a', 1.4, 8, 4, 8, 13); line('#3d2a1a', 1.4, 4, 15, 8, 12.5, 12, 15);
+      poly('#e8dcc2', 3.5, -10, 12.5, -10, 11, -2, 12, 5, 4, 5, 5, -2); oval(8, -10, 4.5, 1.6, '#f6efe0'); dot(8, -12.4, 1.4, '#3d2a1a');
+      line('#c8553d', 0.8, 5, -3, 11, 1);
+    },
+    fan(tick) {                                           // Standventilator
+      shade(1);
+      box(4, 12, 8, 3.5, 1.5, '#5f6a74'); bar(7.2, 4, 1.6, 9, '#8d98a1'); dot(8, -1, 7.5, 'rgba(200,215,225,.35)'); ring(8, -1, 7.5, '#8d98a1', 1.1);
+      for (let k = 0; k < 3; k++) { const a = tick / 3 + k * 2.094; oval(8 + Math.cos(a) * 3.4, -1 + Math.sin(a) * 3.4, 3.6, 1.6, '#cfd8df', a); }
+      dot(8, -1, 1.5, '#3a3f4b');
+    },
+
+    // ---------------------------------------------------------- Garage
+    compressor(tick) {                                    // Kompressor mit Druckanzeige
+      shade(2);
+      dot(6, 13, 2.4, '#16171c'); dot(26, 13, 2.4, '#16171c');
+      box(2, 0, 28, 12, 6, '#d9453a'); box(2, 0, 28, 5, 4, '#ee6a5c'); bar(9, 2, 1, 9, '#a8322a'); bar(22, 2, 1, 9, '#a8322a');
+      box(10, -8, 12, 8.5, 1.5, '#3a3f4b'); for (let k = 0; k < 4; k++) bar(11.5 + k * 2.6, -6.5, 1.2, 5.5, '#5f6a74');
+      dot(26, -3, 3, '#f4f1ea'); ring(26, -3, 3, '#3a3f4b', 0.8); const a = -2.2 + Math.sin(tick / 30) * 0.5; line('#e0483e', 0.8, 26, -3, 26 + Math.cos(a) * 2.2, -3 + Math.sin(a) * 2.2);
+      line('#f7d154', 1.2, 4, 2, 0, 6, 1, 13);
+    },
+    toolcart() {                                          // Werkzeugwagen
+      shade(1);
+      dot(4, 14, 1.6, '#16171c'); dot(12, 14, 1.6, '#16171c'); box(1.5, -4, 13, 17, 1.5, '#c8453a'); bar(1.5, -4, 13, 2, '#e56a5e');
+      for (let k = 0; k < 3; k++) { box(2.8, -0.5 + k * 4.6, 10.4, 3.6, 0.8, '#a8322a'); bar(6, 0.8 + k * 4.6, 4, 0.9, '#e8ecf4'); }
+      line('#9aa5ae', 1.4, 4, -6, 10, -8); dot(11, -8.2, 1.6, '#9aa5ae'); bar(11.5, -6.5, 2.4, 2.4, '#f7d154');
+    },
+    car() {                                               // alte Rostlaube
+      shade(3, 2);
+      for (const x of [9, 39]) { dot(x, 26, 5.5, '#16171c'); dot(x, 26, 2.4, '#9aa5ae'); }
+      poly('#3f8fd0', 9, 9, 14, -5, 34, -5, 41, 9); poly('#bfe3f5', 12, 8, 15.5, -3, 23, -3, 23, 8); poly('#bfe3f5', 25, 8, 25, -3, 32.5, -3, 38, 8);
+      box(0, 8, 48, 18, 5, '#3f8fd0'); box(0, 8, 48, 6, 4, '#62a9e2'); bar(0, 21, 48, 2, '#2c6ea6');
+      box(44, 13, 4, 4, 1.5, '#fff3b0'); box(0, 13, 3, 4, 1.5, '#e0483e'); bar(22, 15, 4, 1, '#2c6ea6');
+      for (const [x, y, r] of [[18, 18, 3], [33, 12, 2], [8, 16, 2]]) dot(x, y, r, 'rgba(140,90,50,.45)');
+    },
+    canister() {                                          // Benzinkanister
+      shade(1);
+      box(4.5, -3, 4, 5, 1, '#c8453a'); box(10.5, -2.6, 3, 3.6, 1, '#f7d154');
+      box(2.5, 1, 11, 14.5, 2, '#c8453a'); box(2.5, 1, 11, 4, 2, '#e56a5e'); line('#a8322a', 1, 4.5, 6, 11.5, 13); line('#a8322a', 1, 11.5, 6, 4.5, 13);
+    },
   };
 
   // Zerstörbare Sachen, je Thema zwei (wechseln nach Kachel)
@@ -344,6 +499,7 @@ export function createFurniture(ctx) {
       () => { box(2.5, 4, 11, 11.5, 1.5, '#c3ccd3'); bar(2.5, 7, 11, 5, '#5b8fd0'); oval(8, 4, 5.5, 2.3, '#8d98a1'); oval(8, 4, 4.4, 1.6, '#5b8fd0'); box(4, 4.5, 2.2, 6, 1.1, '#5b8fd0'); },   // Farbeimer
     ],
   };
+  Object.assign(CRATES, { kids: CRATES.living, garden: CRATES.kitchen, attic: CRATES.living, garage: CRATES.cellar });
   function crate(theme, c, r) {
     ctx.save(); ctx.translate(c * TILE, r * TILE); shade(1); (CRATES[theme] || CRATES.living)[(c * 3 + r) % 2](); ctx.restore();
   }
@@ -361,6 +517,19 @@ export function createFurniture(ctx) {
       ctx.fillRect(x, y, TILE, 0.7); ctx.fillRect(x, y + 8, TILE, 0.7); ctx.fillRect(x, y, 0.7, TILE); ctx.fillRect(x + 8, y, 0.7, TILE);
     } else if (theme === 'kitchen') {
       ctx.fillRect(x, y + TILE - 1, TILE, 1); ctx.fillRect(x + TILE - 1, y, 1, TILE);
+    } else if (theme === 'kids') {                          // Teppichboden mit bunten Tupfen
+      const m = mix(c, r);
+      if (m % 3 === 0) dot(x + 3 + m % 10, y + 3 + (m >> 4) % 10, 1.1, ['rgba(255,214,90,.5)', 'rgba(255,150,170,.5)', 'rgba(150,215,255,.5)'][(m >> 8) % 3]);
+    } else if (theme === 'garden') {                        // Rasen mit Halmen und Gänseblümchen
+      const m = mix(c, r);
+      for (let k = 0; k < 3; k++) { const gx = x + 2 + ((m >> (k * 4)) % 12), gy = y + 5 + ((m >> (k * 5 + 2)) % 10); line('rgba(190,235,130,.38)', 0.7, gx, gy, gx + 0.8, gy - 2.6); }
+      if (m % 17 === 0) { dot(x + 8, y + 8, 1.3, '#fff'); dot(x + 8, y + 8, 0.5, '#f7d154'); }
+    } else if (theme === 'attic') {                         // breite, staubige Dielen
+      ctx.fillRect(x, y + TILE - 0.8, TILE + 0.5, 0.8); if ((c + r * 3) % 5 === 0) ctx.fillRect(x + 6, y, 0.8, TILE);
+      if (mix(c, r) % 13 === 0) dot(x + 5, y + 7, 0.9, 'rgba(0,0,0,.35)');
+    } else if (theme === 'garage') {                        // Beton mit Ölflecken und Parklinien
+      if (mix(c, r) % 21 === 0) oval(x + 8, y + 8, 6, 3.6, 'rgba(10,10,14,.28)');
+      if (c === 9 || c === 20) bar(x + 7, y + (r % 2 ? 0 : 8), 2, 8, 'rgba(247,209,84,.35)');
     } else if (mix(c, r) % 23 === 0) line('rgba(0,0,0,.25)', 0.8, x + 2, y + 3, x + 7, y + 6, x + 8, y + 11, x + 14, y + 13);   // Risse im Beton
     else if (mix(c, r) % 19 === 0) oval(x + 8, y + 8, 7, 4.5, 'rgba(0,0,0,.13)');
   }
@@ -369,7 +538,11 @@ export function createFurniture(ctx) {
     if (theme === 'living') { bar(x + 3, y, 2, TILE - 4, 'rgba(255,255,255,.07)'); bar(x + 11, y, 2, TILE - 4, 'rgba(255,255,255,.07)'); }   // Streifentapete
     else if (theme === 'cellar') {                          // Ziegel
       for (const [oy, ox] of [[4, 12], [8, 4], [12, 12]]) { bar(x, y + oy - 0.5, TILE + 0.5, 0.9, g.wall); bar(x + ox, y + oy - 4, 0.9, 4, g.wall); }
-    } else { bar(x + 7.6, y, 0.8, TILE - 4, 'rgba(60,40,30,.2)'); bar(x, y, 0.8, TILE - 4, 'rgba(60,40,30,.2)'); bar(x, y + 6, TILE, 0.8, 'rgba(60,40,30,.2)'); }   // Wandfliesen
+    } else if (theme === 'kids') { dot(x + 4, y + 4, 1.1, 'rgba(255,255,255,.55)'); dot(x + 12, y + 9, 1.1, 'rgba(120,170,220,.45)'); }   // Tupfentapete
+    else if (theme === 'garden') { bar(x + 7.4, y + 1.6, 1.2, TILE - 5.6, g.wall); bar(x, y + 1.6, 0.6, TILE - 5.6, g.wall); bar(x, y + 4.5, TILE + 0.5, 1, 'rgba(0,0,0,.16)'); }   // Lattenzaun
+    else if (theme === 'attic') { bar(x + 5, y, 0.8, TILE - 4, 'rgba(0,0,0,.22)'); bar(x + 11, y, 0.8, TILE - 4, 'rgba(0,0,0,.22)'); }   // Holzverschlag
+    else if (theme === 'garage') { bar(x, y + 6, TILE + 0.5, 0.9, 'rgba(0,0,0,.2)'); bar(x + 4, y, 0.9, 6, 'rgba(0,0,0,.2)'); bar(x + 12, y + 6, 0.9, 6, 'rgba(0,0,0,.2)'); }   // Betonsteine
+    else { bar(x + 7.6, y, 0.8, TILE - 4, 'rgba(60,40,30,.2)'); bar(x, y, 0.8, TILE - 4, 'rgba(60,40,30,.2)'); bar(x, y + 6, TILE, 0.8, 'rgba(60,40,30,.2)'); }   // Wandfliesen
     bar(x, y, TILE + 0.5, 1.6, g.wallHi);
   }
 
@@ -430,6 +603,27 @@ export function createFurniture(ctx) {
       },
     ],
   };
+  Object.assign(DECOR, {
+    kids: [
+      () => { line('#8a5a34', 0.6, 0, 2, 32, 4); for (let k = 0; k < 6; k++) poly(['#e0483e', '#f7d154', '#4f9ad0', '#6fbf5a'][k % 4], 2 + k * 5, 2.2 + k * 0.3, 6 + k * 5, 2.5 + k * 0.3, 4 + k * 5, 8 + k * 0.3); },   // Wimpelkette
+      () => { bar(4, 2, 11, 9, '#fff'); dot(9.5, 6.5, 3, '#f7d154'); bar(18, 1.5, 10, 10, '#fff'); poly('#5b8fd0', 19, 10.5, 23, 4, 27, 10.5); },   // gemalte Bilder
+    ],
+    garden: [
+      () => { box(2, 6, 28, 5.5, 1, '#8a5a34'); for (let k = 0; k < 6; k++) { dot(5 + k * 4.4, 5, 1.8, ['#e0483e', '#f7d154', '#e58fa8'][k % 3]); dot(5 + k * 4.4, 5, 0.6, '#fff'); } },   // Blumenkasten
+      () => { box(11, 4, 10, 8, 1, '#d9a066'); poly('#c8553d', 9, 4.5, 16, -0.5, 23, 4.5); dot(16, 8, 1.8, '#3d2a1a'); bar(14, 10.5, 4, 0.8, '#8a5a34'); },   // Vogelhaus
+    ],
+    attic: [
+      () => { dot(16, 6, 5.8, '#3d2a1a'); dot(16, 6, 4.6, '#27386b'); dot(17.5, 5, 2, '#fff3b0'); dot(18.4, 4.4, 1.6, '#27386b'); line('#3d2a1a', 1, 16, 1.4, 16, 10.6); },   // Dachluke mit Mond
+      () => {                                             // Spinnwebe
+        for (const p of [[0, 4, 14, 15], [0, 4, 20, 8], [0, 4, 5, 15]]) line('rgba(216,216,222,.6)', 0.6, ...p);
+        line('rgba(216,216,222,.6)', 0.6, 3, 10, 7, 9.5, 11, 6.2); line('rgba(216,216,222,.6)', 0.6, 4.2, 13.5, 11.5, 13, 17, 7.4);
+      },
+    ],
+    garage: [
+      () => { box(2, 1.5, 28, 10, 1, '#6b4a2f'); line('#cfd8df', 1.2, 6, 3, 6, 9); bar(4.6, 8.4, 2.8, 2, '#cfd8df'); line('#e0483e', 1.4, 12, 3, 12, 10); ring(19, 6.5, 2.6, '#cfd8df', 1); line('#f7d154', 1.4, 25, 3, 25, 7); bar(23.4, 7, 3.2, 3, '#9aa5ae'); },   // Werkzeugwand
+      () => { box(6, 3.5, 20, 7, 1, '#f4f1ea'); bar(7, 4.5, 3, 5, '#2c6ea6'); for (let k = 0; k < 4; k++) bar(11.5 + k * 3.4, 5.5, 2.2, 3, '#23242c'); },   // altes Nummernschild
+    ],
+  });
   function decor(theme, tiles, furni) {
     const list = DECOR[theme] || DECOR.living, tall = new Set();
     for (const [kind, c, r] of furni) if (r === 1) for (let k = 0; k < FURNITURE[kind][0]; k++) tall.add(c + k);

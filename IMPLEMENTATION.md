@@ -264,6 +264,20 @@ mit eigener Eingabe und den Eingaben aus dem Netz, dazu Schnappschüsse senden) 
 Knöpfe und Texte (`lobbyUi()`), der Renderer kennt den Unterschied zwischen lokal und online nicht.
 Im Netzspiel nennt `ui.localPid` die eigene Figur für Kamera, Dunkelheit und Hinweise.
 
+### Themen
+
+- `THEMES` (`data.js`) hat acht Einträge, je Ebene zwei (`floor`, `alt`). `themeFor(floor, alt)` wählt daraus;
+  `state.alt` ist eine Bitmaske mit einem Bit je Ebene. `createGame({ alt })` nimmt ohne Angabe 0, also die ersten vier
+  Themen; so bleiben Tests und Lexikon-Szenen fest. Das Spiel selbst übergibt `altFor(seed)` (`level.js`), `main.js` → `newGame()`.
+- Die Themenwahl verbraucht keinen Zufall aus `state.rng`: Gleicher Seed mit gleichem Thema ergibt dieselben Räume wie vorher.
+- Neues Thema: Eintrag in `THEMES`, Möbel in `FURNITURE` und `DRAW` (`furniture.js`), Farben in `THEME_GFX`, Boden und Wand
+  in `floor()` / `wall()`, Wandschmuck in `DECOR`, Kisten in `CRATES`, Text in `THEME_TEXT` (`lexikon.js`).
+- Benutzbare Möbel mit `like` in `GEAR` übernehmen Wirkung (`game.js`) und Effekt (`effects.js`) eines anderen Möbels.
+- Neuer Endgegner: Eintrag in `ENEMIES` (ans Ende), Verhalten in `updateEnemies`, Zeichnung in `drawEnemy`, Stück in `TRACKS`,
+  Texte in `BOSS_TEXT` und `BOSS_RAGE`. Die Zustände (`e.mode`) müssen aus `MODES` in `codec.js` stammen: Dort sind alle acht
+  Plätze (drei Bits) belegt, ein neuer Name bräuchte ein breiteres Feld und eine neue `NET_VERSION`.
+- Was auch die Figur des Mitspielers bewegt (Fließband, Sog von Magnet-Magnus), gehört in `updatePlayer`: Nur das rechnet die Kopie mit.
+
 ### Musik (`music.js`)
 
 - Die Stücke stehen als Notentext in `TRACKS`, der Aufbau ist am Dateianfang erklärt. Neues Stück: Eintrag mit der

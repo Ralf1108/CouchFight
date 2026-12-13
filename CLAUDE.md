@@ -47,7 +47,8 @@ URL-Parameter zum Prüfen:
 | `?maze=1`, `lava`, `ice`, `swarm`, `treasure`, `belt`, `pillow`, `flicker`, `double` | startet das lokale Spiel in diesem Spezialraum (auch mit `demo`, `floor`) |
 | `?boss=1` | startet beim Endgegner der Ebene (mit `floor`) |
 | `?win=1` | geht (nach `ff`) durch die letzte Tür und zeigt den Siegbildschirm |
-| `?floor=2` | startet in dieser Ebene (1 Wohnzimmer, 2 Küche, 3 Badezimmer, 4 Keller) |
+| `?floor=2` | startet in dieser Ebene (1 bis 4); welches der beiden Themen kommt, entscheidet der Seed |
+| `?theme=garage` | legt Thema und Ebene fest: `living`, `kids` (1), `kitchen`, `garden` (2), `bath`, `attic` (3), `cellar`, `garage` (4) |
 | `?char=brummer` | Figur im Demo-Modus (`polster`, `flitzi`, `brummer`, `kraemer`) |
 | `?lexikon=waffen` | öffnet das Lexikon auf dieser Seite (`waffen`, `skills`, `monster`, `bosse`, `level`; leer: Übersicht); `&at=rocket` springt zum Eintrag, `&ff=300` spult die Szenen vor |
 | `?start=2` | startet sofort ein lokales Spiel mit so vielen Plätzen, ohne Bot – zeigt die Bereit-Runde |
@@ -69,9 +70,10 @@ msedge --headless=new --window-size=1280,720 --virtual-time-budget=3000 \
 - Headless-Edge hat eine Mindestfensterbreite von etwa 500 px. Für Handygrößen `shots/frame.html` benutzen
   (lädt das Spiel in einem iframe fester Größe: `?w=390&h=844&u=<url-kodierte Parameter>`).
 - `shots/` ist Arbeitsordner und nicht im Repo. Die Bilder fürs README liegen in `docs/screenshots/`:
-  `auswahl` (`?lobby=4`, 1280×560), `lexikon` (`?lexikon=waffen&ff=100`), `wohnzimmer` (`?demo=1&seed=4&ff=150`), `kueche` (Testseite `shots/gearlive.html?f=2&k=stove&n=40&seed=9`: benutzt das Möbel `k`),
-  `laden` (`?demo=1&seed=1&char=kraemer&shop=1`), `bad-boss` (`?demo=1&seed=1&floor=3&char=brummer&boss=1&ff=168`),
-  `labyrinth` (`?demo=1&seed=10&maze=1&ff=330`), `lava` (`?demo=1&seed=8&lava=1&ff=200`),
+  Seit es je Ebene zwei Themen gibt, gehört zu jedem Bild `&theme=…` (hier schon eingetragen), sonst wählt der Seed.
+  `auswahl` (`?lobby=4`, 1280×560), `lexikon` (`?lexikon=waffen&ff=100`), `wohnzimmer` (`?demo=1&seed=4&theme=living&ff=150`), `kueche` (Testseite `shots/gearlive.html?f=2&k=stove&n=40&seed=9`: benutzt das Möbel `k`),
+  `laden` (`?demo=1&seed=1&theme=living&char=kraemer&shop=1`), `bad-boss` (`?demo=1&seed=1&theme=bath&char=brummer&boss=1&ff=168`),
+  `labyrinth` (`?demo=1&seed=10&theme=living&maze=1&ff=330`), `lava` (`?demo=1&seed=8&theme=living&lava=1&ff=200`),
   `sieg` (Testseite `shots/end.html`: vier Bots spielen einen Lauf bis zum Sieg, zuletzt `?seed=51&t=60000`, der Seed dafür ändert sich mit der Spiellogik; einfacher geht es mit `?demo=1&ff=2000&win=1`).
   Ändert sich die Spiellogik, verschieben sich diese Zeitpunkte.
 
@@ -109,6 +111,8 @@ msedge --headless=new --window-size=1280,720 --virtual-time-budget=3000 \
 - Möbel zum Benutzen: Wirkung und Abgleich sind getestet, Stärke und Nachladezeiten noch nicht von Menschen beurteilt.
 - Mehrspieler online: geprüft mit Bots über den lokalen Relay, noch nicht von Hand über das Internet.
   Weitere Grenzen in MULTIPLAYER.md.
+- Die vier neueren Themen (Kinderzimmer, Garten, Dachboden, Garage) haben eigene Möbel und Endgegner, aber keine
+  eigenen Gegnerarten und keinen Teppich. Stärke der neuen Endgegner, Waffen und Skills ist von Menschen noch nicht beurteilt.
 - Die Figuren unterscheiden sich nur in Startwerten, eine eigene Sonderfähigkeit haben sie noch nicht.
 - Musik: Lautheit, Takt und Umschalten sind gemessen, der Klang ist noch nicht von einem Menschen beurteilt.
 - Im Browser geprüft wurde nur per Screenshot im Demo-Modus (Edge). Tastatur, Maus, Gamepad und echte

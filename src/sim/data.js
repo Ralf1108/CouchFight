@@ -40,11 +40,16 @@ export const FURNITURE = {
   stove: [2, 1], fridge: [1, 1], sink: [2, 1], counter: [2, 1], dining: [3, 2], island: [2, 1], pot: [1, 1], bin: [1, 1],
   toilet: [1, 1], tub: [3, 1], shower: [2, 1], basin: [1, 1], hamper: [1, 1], washtub: [1, 1], rack: [2, 1],
   boiler: [2, 1], jars: [2, 1], wine: [2, 1], bench: [3, 1], barrel: [1, 1], tires: [1, 1], coal: [2, 1], bike: [2, 1],
+  bunk: [3, 1], toybox: [2, 1], blocks: [1, 1], rocker: [2, 1], drum: [1, 1],
+  grill: [2, 1], sprinkler: [1, 1], barrow: [2, 1], pond: [2, 2], lounger: [3, 1], gnomefig: [1, 1], parasol: [1, 1],
+  trunk: [2, 1], gramophone: [1, 1], wardrobe: [2, 1], box: [1, 1], mannequin: [1, 1], fan: [1, 1],
+  compressor: [2, 1], toolcart: [1, 1], car: [3, 2], canister: [1, 1],
 };
 
 // Möbel zum Benutzen (Taste „Benutzen"). time: wie lange es wirkt, cd: bis es wieder bereit ist (Ticks).
 // once: 'piece' = jedes Stück einmal je Raum, 'kind' = alle dieser Art zusammen einmal je Raum.
 // dmg gilt für Ebene 1 und wächst mit dem Leben der Gegner mit.
+// like: wirkt und sieht aus wie dieses andere Möbel (die Wirkung hängt in game.js und effects.js an dessen Namen).
 export const GEAR = {
   tv:       { name: 'Fernseher', does: 'Flimmerbild', desc: 'Alle Gegner im Raum glotzen und kommen 5 Sekunden kaum voran', time: 300, cd: 1500 },
   hearth:   { name: 'Kamin', does: 'Feuerstoß', desc: 'Eine Stichflamme schießt nach vorn in den Raum und setzt Gegner in Brand', time: 80, cd: 1200, range: 130, dmg: 1.1 },
@@ -58,30 +63,66 @@ export const GEAR = {
   shower:   { name: 'Dusche', does: 'Dampfwolke', desc: 'In der Wolke lösen sich 7 Sekunden lang alle gegnerischen Kugeln auf', time: 420, cd: 1500, range: 62 },
   boiler:   { name: 'Heizkessel', does: 'Überdruck', desc: 'Eine Druckwelle trifft alle Gegner ringsum und schleudert sie weg', time: 30, cd: 1200, range: 100, dmg: 6 },
   barrel:   { name: 'Fass', does: 'Zünden', desc: 'Platzt nach gut einer Sekunde und trifft Gegner ringsum', time: 75, cd: 1200, range: 58, dmg: 9 },
+  bunk:     { name: 'Hochbett', does: 'Nickerchen', desc: 'Heilt ein Herz, einmal je Raum', time: 60, once: 'kind', heal: 1 },
+  toybox:   { name: 'Spielzeugkiste', does: 'kramen', desc: 'Ein paar Münzen, mit Glück auch ein Herz', time: 0, once: 'piece', like: 'sofa' },
+  drum:     { name: 'Trommel', does: 'Trommelwirbel', desc: 'Alle Gegner im Raum halten sich die Ohren zu und kommen 5 Sekunden kaum voran', time: 300, cd: 1500, like: 'tv' },
+  grill:    { name: 'Grill', does: 'Stichflamme', desc: 'Flammen schlagen rundherum heraus und setzen Gegner in Brand', time: 100, cd: 1200, range: 66, dmg: 0.8, like: 'stove' },
+  sprinkler: { name: 'Rasensprenger', does: 'Aufdrehen', desc: 'Wasser spritzt ringsum, spült Gegner weg und bremst sie', time: 260, cd: 1200, range: 92, dmg: 0.5, like: 'toilet' },
+  pond:     { name: 'Planschbecken', does: 'Abkühlen', desc: 'Heilt ein Herz, einmal je Raum', time: 60, once: 'kind', heal: 1 },
+  trunk:    { name: 'Überseekoffer', does: 'kramen', desc: 'Ein paar Münzen, mit Glück auch ein Herz', time: 0, once: 'piece', like: 'sofa' },
+  gramophone: { name: 'Grammofon', does: 'Schlaflied', desc: 'Alle Gegner im Raum werden schläfrig und kommen 5 Sekunden kaum voran', time: 300, cd: 1500, like: 'tv' },
+  fan:      { name: 'Ventilator', does: 'Windstoß', desc: 'Ein Windstoß trifft alle Gegner ringsum und schleudert sie weg', time: 30, cd: 1200, range: 100, dmg: 6, like: 'boiler' },
+  compressor: { name: 'Kompressor', does: 'Druckluft', desc: 'Eine Druckwelle trifft alle Gegner ringsum und schleudert sie weg', time: 30, cd: 1200, range: 100, dmg: 6, like: 'boiler' },
+  canister: { name: 'Benzinkanister', does: 'Zünden', desc: 'Platzt nach gut einer Sekunde und trifft Gegner ringsum', time: 75, cd: 1200, range: 58, dmg: 9, like: 'barrel' },
   bench:    { name: 'Werkbank', does: 'Waffe ölen', desc: 'Du schießt 10 Sekunden lang doppelt so schnell', time: 30, cd: 1800, boost: 600 },
 };
 
-// Jede Ebene hat ein Thema mit eigenen Gegnern und eigenem Boss. Nach dem letzten Boss ist das Spiel gewonnen.
+// Ein Lauf hat FLOORS Ebenen. Für jede Ebene gibt es zwei Themen (floor: Ebene, alt: 0 oder 1), je Lauf kommt eines davon dran.
+// Jedes Thema hat eigene Möbel, eigene Gegner und einen eigenen Boss. Nach dem letzten Boss ist das Spiel gewonnen.
+export const FLOORS = 4;
 // wall: Möbel an der Rückwand (die ersten beiden stehen immer da), free: mitten im Raum, bossSet: feste Plätze beim Endgegner [Möbel, Spalte, Zeile]
 export const THEMES = [
-  { id: 'living', name: 'Wohnzimmer', boss: 'boss',
+  { id: 'living', name: 'Wohnzimmer', floor: 1, alt: 0, boss: 'boss',
     pool: [['crawler', 'crawler', 'buzzer'], ['spitter', 'spitter'], ['charger', 'charger']],
     wall: ['tv', 'shelf', 'hearth', 'clock', 'plant', 'shelf'], free: ['sofa', 'sofa', 'table', 'loveseat', 'armchair', 'plant', 'armchair'],
     bossSet: [['loveseat', 7, 5], ['loveseat', 21, 5], ['table', 7, 11], ['table', 21, 11]] },
-  { id: 'kitchen', name: 'Küche', boss: 'toaster',
+  { id: 'kitchen', name: 'Küche', floor: 2, alt: 0, boss: 'toaster',
     pool: [['crumb', 'crumb', 'splitter', 'buzzer'], ['popper', 'popper', 'splitter'], ['charger', 'popper']],
     wall: ['stove', 'sink', 'fridge', 'counter', 'counter'], free: ['dining', 'island', 'pot', 'dining', 'bin', 'island'],
     bossSet: [['fridge', 5, 4], ['fridge', 24, 4], ['pot', 5, 12], ['bin', 24, 12], ['stove', 14, 8]] },
-  { id: 'bath', name: 'Badezimmer', boss: 'duck',
+  { id: 'bath', name: 'Badezimmer', floor: 3, alt: 0, boss: 'duck',
     pool: [['buzzer', 'crumb', 'crawler'], ['popper', 'spitter'], ['charger', 'splitter']],
     wall: ['toilet', 'tub', 'shower', 'basin', 'basin'], free: ['tub', 'toilet', 'rack', 'hamper', 'washtub', 'basin', 'rack'],
     bossSet: [['basin', 6, 8], ['basin', 23, 8], ['toilet', 10, 4], ['toilet', 19, 4], ['washtub', 10, 12], ['hamper', 19, 12]] },
-  { id: 'cellar', name: 'Keller', boss: 'washer',
+  { id: 'cellar', name: 'Keller', floor: 4, alt: 0, boss: 'washer',
     pool: [['crawler', 'buzzer', 'crumb'], ['spitter', 'popper', 'splitter'], ['charger', 'charger']],
     wall: ['boiler', 'jars', 'bench', 'wine', 'wine'], free: ['barrel', 'bike', 'coal', 'tires', 'barrel', 'bench', 'tires'],
     bossSet: [['barrel', 6, 4], ['tires', 23, 4], ['tires', 6, 12], ['barrel', 23, 12]] },
+  { id: 'kids', name: 'Kinderzimmer', floor: 1, alt: 1, boss: 'teddy',
+    pool: [['crawler', 'crumb', 'buzzer'], ['popper', 'spitter'], ['charger', 'popper']],
+    wall: ['bunk', 'toybox', 'shelf', 'plant', 'shelf'], free: ['blocks', 'rocker', 'drum', 'table', 'armchair', 'blocks', 'rocker'],
+    bossSet: [['blocks', 7, 5], ['blocks', 22, 5], ['drum', 7, 11], ['toybox', 21, 11]] },
+  { id: 'garden', name: 'Garten', floor: 2, alt: 1, boss: 'gnome',
+    pool: [['crawler', 'buzzer', 'buzzer'], ['spitter', 'popper', 'splitter'], ['charger', 'spitter']],
+    wall: ['grill', 'sprinkler', 'plant', 'barrow', 'plant'], free: ['pond', 'lounger', 'gnomefig', 'parasol', 'plant', 'lounger', 'gnomefig'],
+    bossSet: [['sprinkler', 6, 4], ['sprinkler', 23, 4], ['parasol', 6, 12], ['parasol', 23, 12], ['grill', 14, 8]] },
+  { id: 'attic', name: 'Dachboden', floor: 3, alt: 1, boss: 'ghost',
+    pool: [['buzzer', 'crumb', 'crawler'], ['spitter', 'popper'], ['charger', 'splitter']],
+    wall: ['trunk', 'gramophone', 'wardrobe', 'clock', 'shelf'], free: ['box', 'mannequin', 'fan', 'armchair', 'box', 'table', 'mannequin'],
+    bossSet: [['fan', 6, 8], ['fan', 23, 8], ['box', 10, 4], ['box', 19, 4], ['mannequin', 10, 12], ['mannequin', 19, 12]] },
+  { id: 'garage', name: 'Garage', floor: 4, alt: 1, boss: 'magnet',
+    pool: [['crawler', 'buzzer', 'crumb'], ['spitter', 'popper', 'splitter'], ['charger', 'charger']],
+    wall: ['bench', 'compressor', 'toolcart', 'jars', 'tires'], free: ['car', 'canister', 'tires', 'bike', 'canister', 'barrel', 'toolcart'],
+    bossSet: [['canister', 6, 4], ['tires', 23, 4], ['tires', 6, 12], ['canister', 23, 12]] },
 ];
-export const themeFor = floor => THEMES[(floor - 1) % THEMES.length];
+// alt: je Ebene ein Bit (Bit 0 = Ebene 1), 1 = das zweite Thema dieser Ebene
+export const themeFor = (floor, alt = 0) => {
+  const f = (floor - 1) % FLOORS + 1, a = (alt >> (f - 1)) & 1;
+  return THEMES.find(t => t.floor === f && t.alt === a);
+};
+export const altOf = theme => theme.alt << (theme.floor - 1);
+// Magnet-Magnus zieht beim Aufladen alle Spieler heran (Einheiten je Tick, zum Vergleich: Lauftempo 1,7)
+export const MAGNET = { pull: 0.85, rage: 1.1 };
 
 // Spielfiguren
 export const CHARACTERS = {
@@ -237,6 +278,10 @@ export const ENEMIES = {
   double:   { name: 'Doppelgänger',   hp: 26,  speed: 1,    r: 6,  coins: [8, 10] },
   duck:     { name: 'Quietsche-Admiral', hp: 170, speed: 0.4, r: 16, coins: [20, 24], boss: true, flying: true },
   washer:   { name: 'Schleudergang',  hp: 180, speed: 0.3,  r: 17, coins: [22, 26], boss: true },
+  teddy:    { name: 'Brummbär Balduin', hp: 150, speed: 0.35, r: 16, coins: [15, 18], boss: true },
+  gnome:    { name: 'Zwergenkönig Zipfel', hp: 185, speed: 0.5, r: 14, coins: [18, 22], boss: true },
+  ghost:    { name: 'Laken-Lord',     hp: 165, speed: 0.45, r: 15, coins: [20, 24], boss: true, flying: true },
+  magnet:   { name: 'Magnet-Magnus',  hp: 180, speed: 0.3,  r: 17, coins: [22, 26], boss: true },
 };
 
 export const SHOP_PRICES = { heart: 8, key: 10 };

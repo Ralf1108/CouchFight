@@ -2,7 +2,7 @@
 //   createGame({seed, players})  -> state (reines JSON, serialisierbar)
 //   step(state, inputs)          -> ein fester Tick (1/60 s); inputs[i] gehört zu players[i]
 // state.events enthält die Ereignisse des letzten Ticks (für Partikel, Ton, Meldungen).
-import { TILE, COLS, ROWS, W, H, T, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, CHARACTERS, MAZE, SWARM, TREASURE, BELT, isRun, themeFor, THEMES, GEAR } from './data.js';
+import { TILE, COLS, ROWS, W, H, T, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, CHARACTERS, MAZE, SWARM, TREASURE, BELT, isRun, themeFor, FLOORS, GEAR, MAGNET } from './data.js';
 import { findGear, gearSpot, startGear, tickGear } from './gear.js';
 import { playerStats, sellValue, priceFor, teamStats } from './stats.js';
 import { rand, randInt, pick } from './rng.js';
@@ -16,11 +16,12 @@ const WEAPON_DROP = 20;       // so weit hinter dem Spieler landet die alte Waff
 export { playerStats, sellValue, priceFor };
 
 // chars: Figur je Spieler (Schlüssel aus CHARACTERS). floor: Start-Ebene (zum Testen der Themen).
-export function createGame({ seed = 1, players = 1, chars = null, floor = 1 } = {}) {
+// alt: welche Themen der Lauf zeigt (je Ebene ein Bit, siehe themeFor). Ohne Angabe die ersten vier.
+export function createGame({ seed = 1, players = 1, chars = null, floor = 1, alt = 0 } = {}) {
   chars = chars || new Array(players).fill('polster');
   const s = {
     tick: 0, seed, rng: seed | 0, nextId: 1,
-    floor: Math.max(1, floor | 0), roomIndex: 0, status: 'playing', overTick: 0,
+    floor: Math.max(1, floor | 0), alt: alt & ((1 << FLOORS) - 1), roomIndex: 0, status: 'playing', overTick: 0,
     room: null, players: [], enemies: [], bullets: [], pickups: [], props: [], hazards: [], events: [],
     stats: {
       kills: 0, rooms: 0, bosses: 0, ticks: 0,
@@ -88,7 +89,7 @@ function enterRoom(s) {
   const g = generateRoom(s);
   const run = isRun(g.type), at = g.spawn || SPAWN;
   s.room = { type: g.type, theme: g.theme, tiles: g.tiles, furni: g.furni, gear: {}, cleared: g.type === 'shop' || g.type === 'treasure' || run, guaranteed: g.guaranteed,
-    nr: roomNumber(s.plan, s.roomIndex), next: s.plan[s.roomIndex + 1] || (s.floor >= THEMES.length ? 'win' : planFloor(s.seed, s.floor + 1)[0]), left: g.left || 0 };
+    nr: roomNumber(s.plan, s.roomIndex), next: s.plan[s.roomIndex + 1] || (s.floor >= FLOORS ? 'win' : planFloor(s.seed, s.floor + 1)[0]), left: g.left || 0 };
   if (g.type === 'swarm') s.room.spawnT = 60;
   if (g.type === 'belt') Object.assign(s.room, { belt: randInt(s, 0, 3), beltT: BELT.every });
   if (g.weapon) { s.room.weapon = g.weapon; for (const p of s.players) { p.kept = p.weapon; p.weapon = g.weapon; } }
@@ -195,6 +196,11 @@ export function movePlayer(s, p, raw) {
     p.vy += (inp.my * PLAYER_SPEED * st.speed - p.vy) * k;
     moveCircle(s, p, p.vx, p.vy, false);
     if (s.room.type === 'belt') { const b = beltDir(s.room, p.x, p.y); moveCircle(s, p, b.x * BELT.push, b.y * BELT.push, false); }
+    const mg = s.enemies.find(e => e.kind === 'magnet' && e.mode === 'wind' && !e.dead && e.spawnT <= 0);
+    if (mg) {                                              // Magnet-Magnus zieht heran; im Sprint zieht nichts
+      const d = Math.hypot(mg.x - p.x, mg.y - p.y) || 1, f = mg.hp < mg.maxHp / 2 ? MAGNET.rage : MAGNET.pull;
+      if (d > mg.r + p.r + 2) moveCircle(s, p, (mg.x - p.x) / d * f, (mg.y - p.y) / d * f, false);
+    }
   }
   p.moving = Math.hypot(inp.mx, inp.my) > 0.1;
   p.prevDash = inp.dash;
@@ -353,16 +359,16 @@ const away = (g, e) => { const d = Math.hypot(e.x - g.x, e.y - g.y) || 1; return
 
 // Startet ein Möbel: sofortige Wirkung hier, alles Andauernde in runGear
 function useGear(s, p, g) {
-  const def = GEAR[g.kind];
+  const def = GEAR[g.kind], fx = def.like || g.kind;
   startGear(s.room, g.i);
   s.room.gear[g.i].pid = p.id;
   s.events.push({ t: 'use', pid: p.id, i: g.i, kind: g.kind, x: g.x, y: g.y });
   if (def.heal) { p.hp = Math.min(playerStats(p).maxHp, p.hp + def.heal); return; }
   if (def.boost) { p.boost = def.boost; return; }
-  if (g.kind === 'tv') for (const e of s.enemies) e.slowT = Math.max(e.slowT || 0, def.time);
-  else if (g.kind === 'fridge') for (const e of inReach(s, g, def.range)) { e.slowT = Math.max(e.slowT || 0, 360); damageEnemy(s, e, gearDmg(s, def), p.id); }
-  else if (g.kind === 'boiler') for (const e of inReach(s, g, def.range)) { const d = away(g, e); pushEnemy(e, d.x, d.y, 9); damageEnemy(s, e, gearDmg(s, def), p.id); }
-  else if (g.kind === 'sofa' || g.kind === 'loveseat') {
+  if (fx === 'tv') for (const e of s.enemies) e.slowT = Math.max(e.slowT || 0, def.time);
+  else if (fx === 'fridge') for (const e of inReach(s, g, def.range)) { e.slowT = Math.max(e.slowT || 0, 360); damageEnemy(s, e, gearDmg(s, def), p.id); }
+  else if (fx === 'boiler') for (const e of inReach(s, g, def.range)) { const d = away(g, e); pushEnemy(e, d.x, d.y, 9); damageEnemy(s, e, gearDmg(s, def), p.id); }
+  else if (fx === 'sofa' || fx === 'loveseat') {
     for (let k = randInt(s, 3, 6); k > 0; k--) drop(s, 'coin', g.x, g.y + g.h / 2 + 5);
     if (rand(s) < 0.2 && !teamStats(s).noHearts) drop(s, 'heart', g.x, g.y + g.h / 2 + 5);
   }
@@ -370,21 +376,21 @@ function useGear(s, p, g) {
 
 // Ein Tick eines Möbels, das gerade wirkt. Trifft nur Gegner, nie Mitspieler.
 function runGear(s, i, st) {
-  const g = gearSpot(s.room, i), def = GEAR[g.kind], age = def.time - st.t;
+  const g = gearSpot(s.room, i), def = GEAR[g.kind], fx = def.like || g.kind, age = def.time - st.t;
   const burn = e => { e.burnT = Math.max(e.burnT || 0, 80); e.burnPid = st.pid; damageEnemy(s, e, gearDmg(s, def), st.pid); };
-  if (g.kind === 'stove') { if (age % 12 === 0) for (const e of inReach(s, g, def.range)) burn(e); }
-  else if (g.kind === 'hearth') {                        // nach unten in den Raum
+  if (fx === 'stove') { if (age % 12 === 0) for (const e of inReach(s, g, def.range)) burn(e); }
+  else if (fx === 'hearth') {                        // nach unten in den Raum
     if (age % 10 === 0) for (const e of s.enemies)
       if (!e.dead && e.spawnT <= 0 && Math.abs(e.x - g.x) < 24 + e.r && e.y > g.y && e.y < g.y + def.range) burn(e);
-  } else if (g.kind === 'toilet') {
+  } else if (fx === 'toilet') {
     for (const e of inReach(s, g, def.range * Math.min(1, age / 50))) {
       const d = away(g, e);
       pushEnemy(e, d.x, d.y, 0.16); e.slowT = Math.max(e.slowT || 0, 30);
       if (age % 40 === 0) damageEnemy(s, e, gearDmg(s, def), st.pid);
     }
-  } else if (g.kind === 'shower') {
+  } else if (fx === 'shower') {
     for (const b of s.bullets) if (b.owner === 'e' && !b.dead && Math.hypot(b.x - g.x, b.y - g.y) < def.range) { b.dead = true; s.events.push({ t: 'bx', id: b.id }, { t: 'spark', x: b.x, y: b.y }); }
-  } else if (g.kind === 'barrel' && st.t === 0) explode(s, g.x, g.y, def.range, gearDmg(s, def), 'p', st.pid);
+  } else if (fx === 'barrel' && st.t === 0) explode(s, g.x, g.y, def.range, gearDmg(s, def), 'p', st.pid);
 }
 
 // Truhe: Glück oder Pech
@@ -578,7 +584,7 @@ function updateSwarm(s) {
   if (--r.spawnT > 0) return;
   r.spawnT = Math.max(SWARM.everyMin, SWARM.every - (s.floor - 1) * 4 - (n - 1) * 6);
   if (r.left < 90 || s.enemies.length >= SWARM.maxAlive + (n - 1) * 3) return;
-  const pool = ['buzzer', ...themeFor(s.floor).pool[0].filter(k => k !== 'splitter')];
+  const pool = ['buzzer', ...themeFor(s.floor, s.alt).pool[0].filter(k => k !== 'splitter')];
   for (let k = 0; k < 8; k++) {                          // vom Rand, aber nicht direkt neben einem Spieler
     const side = randInt(s, 0, 3), a = rand(s);
     const x = side === 0 ? TILE * 2 : side === 1 ? W - TILE * 2 : TILE * 2 + a * (W - TILE * 4);
@@ -601,7 +607,7 @@ function updateTreasure(s) {
   r.tiles = r.tiles.map(t => (t === T.DOOR_OPEN ? T.DOOR : t));
   for (const p of s.players) if (p.y < TILE + p.r) p.y = TILE + p.r + 0.5;   // niemand bleibt in der Tür stecken
   s.events.push({ t: 'lock' });
-  const pool = themeFor(s.floor).pool.flat(), alive = s.players.filter(p => p.alive);
+  const pool = themeFor(s.floor, s.alt).pool.flat(), alive = s.players.filter(p => p.alive);
   let n = 6 + s.floor * 2 + (alive.length - 1) * 2;
   for (let k = 0; k < 200 && n > 0; k++) {
     const x = TILE * (2 + rand(s) * (COLS - 4)), y = TILE * (3 + rand(s) * (ROWS - 5.5));
@@ -892,6 +898,128 @@ function updateEnemies(s) {
           if (e.t % 24 === 0) s.events.push({ t: 'eshot', x: e.x, y: e.y });
         }
         if (e.t <= 0) { e.mode = 'rest'; e.t = rage ? 50 : 80; }
+      }
+    } else if (e.kind === 'teddy') {                     // Boss des Kinderzimmers: Anlauf mit Bauchklatscher, dann Bauklotz-Regen
+      const rage = e.hp < e.maxHp / 2;
+      e.t--;
+      if (e.mode === 'idle') { e.mode = 'rest'; e.t = 50; e.next = 'charge'; }
+      if (e.mode === 'rest') {
+        moveCircle(s, e, dx * sp, dy * sp, fly);
+        if (e.t <= 0) {
+          if (e.next === 'charge') { e.next = 'mortar'; e.mode = 'wind'; e.t = rage ? 32 : 45; e.n = rage ? 2 : 1; }
+          else { e.next = 'charge'; e.mode = 'mortar'; e.t = 110; }
+        }
+      } else if (e.mode === 'wind') {
+        e.dx = dx; e.dy = dy;
+        if (e.t <= 0) { e.mode = 'charge'; e.t = 75; }
+      } else if (e.mode === 'charge') {
+        const v = rage ? 3.6 : 3, hx = moveCircle(s, e, e.dx * v, 0, fly), hy = moveCircle(s, e, 0, e.dy * v, fly);
+        if (hx || hy || e.t <= 0) {                        // prallt auf: Kranz aus Stofffetzen
+          const n = rage ? 14 : 10, off = rand(s) * 6.28;
+          for (let k = 0; k < n; k++) enemyShot(s, e, off + (k / n) * 6.2832, 1.5);
+          s.events.push({ t: 'eshot', x: e.x, y: e.y });
+          if (--e.n > 0) { e.mode = 'wind'; e.t = 30; } else { e.mode = 'rest'; e.t = rage ? 55 : 85; }
+        }
+      } else {
+        if (e.t % (rage ? 12 : 20) === 0) {
+          const q = pick(s, s.players.filter(p => p.alive));
+          const hx = Math.max(TILE * 1.5, Math.min(W - TILE * 1.5, q.x + (rand(s) - 0.5) * 50));
+          const hy = Math.max(TILE * 1.5, Math.min(H - TILE * 1.5, q.y + (rand(s) - 0.5) * 50));
+          s.hazards.push({ id: s.nextId++, x: hx, y: hy, r: 18, t: 55, max: 55 });
+          s.events.push({ t: 'mortar', x: e.x, y: e.y });
+        }
+        if (rage && e.t % 40 === 20) { const a = Math.atan2(dy, dx); for (const o of [-0.3, 0, 0.3]) enemyShot(s, e, a + o, 1.9); }
+        if (e.t <= 0) { e.mode = 'rest'; e.t = rage ? 45 : 80; }
+      }
+    } else if (e.kind === 'gnome') {                     // Boss des Gartens: pflanzt Knallpilze, dann wirft er im Laufen Fächer
+      const rage = e.hp < e.maxHp / 2;
+      e.t--;
+      if (e.mode === 'idle') { e.mode = 'rest'; e.t = 50; e.next = 'mortar'; }
+      if (e.mode === 'rest') {
+        moveCircle(s, e, dx * sp, dy * sp, fly);
+        if (e.t <= 0) {
+          if (e.next === 'mortar') {                       // Pilze im Kreis um einen Spieler, sie platzen der Reihe nach
+            e.next = 'spray'; e.mode = 'mortar'; e.t = 60;
+            const q = pick(s, s.players.filter(p => p.alive)), n = rage ? 7 : 5, off = rand(s) * 6.28;
+            for (let k = 0; k < n; k++) {
+              const a = off + (k / n) * 6.2832, t = 80 + k * 9;
+              s.hazards.push({ id: s.nextId++, t, max: t, r: 22,
+                x: Math.max(TILE * 1.5, Math.min(W - TILE * 1.5, q.x + Math.cos(a) * 44)), y: Math.max(TILE * 1.5, Math.min(H - TILE * 1.5, q.y + Math.sin(a) * 44)) });
+            }
+            s.events.push({ t: 'mortar', x: e.x, y: e.y });
+          } else { e.next = 'mortar'; e.mode = 'spray'; e.t = 150; e.strafe = -e.strafe; }
+        }
+      } else if (e.mode === 'mortar') {
+        if (e.t <= 0) { e.mode = 'rest'; e.t = rage ? 40 : 70; }
+      } else {
+        moveCircle(s, e, -dy * sp * 1.8 * e.strafe, dx * sp * 1.8 * e.strafe, fly);   // läuft seitlich um den Spieler
+        e.dx = dx; e.dy = dy;
+        if (e.t % (rage ? 22 : 30) === 0) {
+          const a = Math.atan2(dy, dx), n = rage ? 5 : 3;
+          for (let k = 0; k < n; k++) enemyShot(s, e, a + (k - (n - 1) / 2) * 0.24, 2);
+          s.events.push({ t: 'eshot', x: e.x, y: e.y });
+        }
+        if (rage && e.t === 75 && s.enemies.filter(q => !q.dead).length < 6)
+          for (const o of [-22, 22]) spawnEnemy(s, 'buzzer', Math.max(24, Math.min(W - 24, e.x + o)), e.y, { summoned: true, spawnT: 30 });
+        if (e.t <= 0) { e.mode = 'rest'; e.t = rage ? 45 : 75; }
+      }
+    } else if (e.kind === 'ghost') {                     // Boss des Dachbodens: verschwindet, taucht neben einem Spieler auf, dann Spuk-Spirale
+      const rage = e.hp < e.maxHp / 2;
+      const hop = () => {
+        const q = pick(s, s.players.filter(p => p.alive)), a = rand(s) * 6.28;
+        const tx = Math.max(TILE * 2.5, Math.min(W - TILE * 2.5, q.x + Math.cos(a) * 62)), ty = Math.max(TILE * 2.5, Math.min(H - TILE * 2.5, q.y + Math.sin(a) * 62));
+        e.mode = 'leap'; e.t = 40; e.lx = (tx - e.x) / 40; e.ly = (ty - e.y) / 40;
+      };
+      e.t--;
+      if (e.mode === 'idle') { e.mode = 'rest'; e.t = 50; e.next = 'leap'; }
+      if (e.mode === 'rest') {
+        moveCircle(s, e, dx * sp, dy * sp, fly);
+        if (e.t <= 0) {
+          if (e.next === 'leap') { e.next = 'spiral'; e.n = rage ? 3 : 2; hop(); }
+          else { e.next = 'leap'; e.mode = 'spiral'; e.t = 160; e.ang = rand(s) * 6.28; }
+        }
+      } else if (e.mode === 'leap') {
+        e.x += e.lx; e.y += e.ly;
+        if (e.t <= 0) {
+          const n = rage ? 14 : 10, off = rand(s) * 6.28, a = Math.atan2(tg.y - e.y, tg.x - e.x);
+          for (let k = 0; k < n; k++) enemyShot(s, e, off + (k / n) * 6.2832, 1.4);
+          for (const o of [-0.2, 0.2]) enemyShot(s, e, a + o, 2);
+          s.events.push({ t: 'eshot', x: e.x, y: e.y });
+          if (--e.n > 0) hop(); else { e.mode = 'rest'; e.t = rage ? 50 : 80; }
+        }
+      } else {
+        moveCircle(s, e, dx * sp * 0.6, dy * sp * 0.6, fly);
+        if (e.t === 80) e.strafe = -e.strafe;              // dreht zur Halbzeit um
+        if (e.t % 7 === 0) {
+          const arms = rage ? 5 : 4;
+          for (let k = 0; k < arms; k++) enemyShot(s, e, e.ang + (k / arms) * 6.2832, 1.3);
+          e.ang += 0.19 * e.strafe;
+          if (e.t % 28 === 0) s.events.push({ t: 'eshot', x: e.x, y: e.y });
+        }
+        if (e.t <= 0) { e.mode = 'rest'; e.t = rage ? 50 : 80; }
+      }
+    } else if (e.kind === 'magnet') {                    // Boss der Garage: zieht alle heran und stampft, dann Schraubensalven
+      const rage = e.hp < e.maxHp / 2;
+      e.t--;
+      if (e.mode === 'idle') { e.mode = 'rest'; e.t = 50; e.next = 'wind'; }
+      if (e.mode === 'rest') {
+        moveCircle(s, e, dx * sp, dy * sp, fly);
+        if (e.t <= 0) {
+          if (e.next === 'wind') { e.next = 'spray'; e.mode = 'wind'; e.t = rage ? 110 : 90; }
+          else { e.next = 'wind'; e.mode = 'spray'; e.t = 130; }
+        }
+      } else if (e.mode === 'wind') {                      // das Heranziehen rechnet updatePlayer (auch beim Mitspieler)
+        if (e.t <= 0) {
+          explode(s, e.x, e.y, 44, 1, 'e');
+          const n = rage ? 14 : 8, off = rand(s) * 6.28;
+          for (let k = 0; k < n; k++) enemyShot(s, e, off + (k / n) * 6.2832, 1.6);
+          e.mode = 'rest'; e.t = rage ? 45 : 75;
+        }
+      } else {
+        e.dx = dx; e.dy = dy;
+        if (e.t % (rage ? 20 : 28) < 9 && e.t % 3 === 0) enemyShot(s, e, Math.atan2(dy, dx) + (rand(s) - 0.5) * 0.16, 2.4);
+        if (e.t % 28 === 0) s.events.push({ t: 'eshot', x: e.x, y: e.y });
+        if (e.t <= 0) { e.mode = 'rest'; e.t = rage ? 45 : 75; }
       }
     } else if (e.kind === 'boss') {
       const rage = e.hp < e.maxHp / 2;

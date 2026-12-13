@@ -18,8 +18,9 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 - **38 Waffen** mit eigener Reichweite und Schussart – Bumerang, Flammenstrahl, Blitzketten, Minen, kreisende
   Schlüssel, Kleber, Bratpfanne …
 - **21 Artefakte**, 14 Verbesserungen, Truhen mit Glück oder Pech
-- **4 Ebenen** mit eigenem Aussehen und Endgegner: Wohnzimmer (Wollmaus-König), Küche (Toaster-Tyrann), Badezimmer
-  (Quietsche-Admiral) und Keller (Schleudergang) – am Ende wartet der Siegbildschirm mit Statistik
+- **4 Ebenen, 8 Themen, 8 Endgegner:** Jede Ebene zeigt eines von zwei Themen, also Wohnzimmer oder Kinderzimmer,
+  Küche oder Garten, Badezimmer oder Dachboden, Keller oder Garage. Jedes hat eigene Möbel und einen eigenen Endgegner,
+  vom Wollmaus-König bis zu Magnet-Magnus – am Ende wartet der Siegbildschirm mit Statistik
 - **9 Spezialräume**: dunkles Labyrinth, Der Boden ist Lava, Rutschpartie, Mottenalarm, Schatzkammer, Fließband,
   Kissenschlacht, Wackelkontakt und Doppelgänger
 - **Eigene Musik** für jeden Spezialraum und jeden Endgegner, live im Browser erzeugt

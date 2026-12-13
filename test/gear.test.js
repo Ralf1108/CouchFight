@@ -123,3 +123,21 @@ test('Möbel: der Bot benutzt sie im Kampf, jedes Thema', () => {
   }
   assert.ok(seen.size >= 6, [...seen].join());
 });
+
+test('Möbel der neuen Themen wirken wie ihr Vorbild', () => {
+  const grill = scene('grill'); use(grill.s);
+  for (let i = 0; i < 30; i++) step(grill.s, []);
+  assert.ok(grill.e.hp < 500 && grill.e.burnT > 0, 'Grill brennt nicht');
+  const drum = scene('drum'); use(drum.s);
+  assert.ok(drum.e.slowT > 200, 'Trommel bremst nicht');
+  const fan = scene('fan'), x0 = fan.e.x; use(fan.s);
+  for (let i = 0; i < 20; i++) step(fan.s, []);
+  assert.ok(fan.e.x < x0 - 10, 'Ventilator schiebt nicht');
+  const can = scene('canister'); use(can.s); let at = 0;
+  for (let i = 1; i < 120 && !at; i++) { step(can.s, []); if (can.s.events.some(e => e.t === 'explode')) at = i; }
+  assert.ok(at > 60 && at < 80, 'Kanister platzt nach ' + at);
+  const bunk = scene('bunk'); bunk.p.hp = 2; use(bunk.s);
+  assert.equal(bunk.p.hp, 3);
+  const trunk = scene('trunk'); use(trunk.s);
+  assert.ok(trunk.p.coins + trunk.s.players[1].coins + trunk.s.pickups.filter(k => k.kind === 'coin').length > 0, 'Koffer gibt keine Münzen');
+});
