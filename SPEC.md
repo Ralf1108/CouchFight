@@ -113,6 +113,10 @@ Die Farbe gehört zum Spielerplatz, die Form zur Figur.
 - **Keine Pause:** Eine Online-Runde läuft immer weiter, auch wenn jemand das Fenster wechselt oder
   verkleinert – beim Host wie bei den Mitspielern. (Ein lokales Spiel pausiert im Hintergrund.)
 - **Nachzügler:** Wer während einer Runde dazukommt, wartet in der Auswahl auf die nächste.
+- **Keine Verbindung:** Ist der Server nicht erreichbar oder antwortet er 45 Sekunden lang nicht, bleibt die
+  Online-Auswahl stehen und zeigt die Knöpfe „Erneut versuchen" (auch Enter) und „Zum Hauptmenü" (auch Esc). Schon
+  während des Verbindens gibt es „Zum Hauptmenü"; nach 12 Sekunden sagt die Statuszeile, dass der Server auf sich
+  warten lässt.
 - **Verlassen:** Der Knopf mit der Tür oben rechts (oder Esc, am Gamepad Select) führt zurück ins Hauptmenü; der Knopf
   fragt einmal nach. Geht ein Mitspieler, verschwindet seine Figur und steht nicht wieder auf.
 - **Host geht:** Der Nächste in der Reihe (der Spieler mit dem niedrigsten Platz) wird Host, und die Runde läuft weiter.

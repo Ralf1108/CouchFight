@@ -38,6 +38,8 @@ const isLocal = ['localhost', '127.0.0.1', ''].includes(location.hostname);
 const RELAY_URL = params.get('relay') || (isLocal ? 'ws://localhost:8090' : RELAY_PROD);
 const ROOM = roomId((params.get('room') || 'CouchFight') + ' v' + NET_VERSION, 'bestGameEver!');
 const SNAP_EVERY = 3;        // Schnappschuss alle 3 Ticks (20 je Sekunde)
+const CONNECT_SLOW = 12000;  // ab hier sagt die Auswahl, dass der Server auf sich warten lässt (ms)
+const CONNECT_GIVE_UP = 45000;   // ab hier gilt der Server als nicht erreichbar
 const HOLD_TICKS = 45;       // so lange gedrückt halten heißt „Bereit“
 const CLOSED_TEXT = {
   connect: 'Der Mehrspieler-Server ist nicht erreichbar.',
@@ -54,7 +56,7 @@ let devices = [];            // lokales Spiel: devices[i] steuert players[i]; je
 let state = null;
 let overAt = 0, notice = '';
 const net = {
-  c: null, status: '', note: '', busy: false,
+  c: null, status: '', note: '', busy: false, since: 0,  // since: Beginn des Verbindungsversuchs (ms)
   me: 0, hostPeer: 0, members: [], roster: new Map(),     // roster: Peer -> { char }
   dev: null,                                              // das Gerät, mit dem ich online spiele
   role: null, pids: [], localPid: 0, gameHost: 0,         // laufendes Spiel: 'host' | 'client', Peer je Spielerplatz
@@ -116,6 +118,7 @@ function goOnline(dev) {
 }
 
 function enterRoom() {
+  net.since = performance.now();
   net.status = 'connect'; net.me = 0; net.hostPeer = 0; net.members = []; net.roster.clear(); net.busy = false; net.role = null;
   net.c = connect({
     url: RELAY_URL, room: ROOM, name: 'Player',
@@ -234,9 +237,16 @@ function onBin(from, bytes) {
   }
 }
 
+// Keine Verbindung: in der Online-Auswahl bleiben, mit Knöpfen „Noch einmal versuchen“ und „Zurück zum Hauptmenü“
+function connectFailed() {
+  if (net.c) net.c.close();
+  net.c = null; net.me = 0; net.members = []; net.status = 'failed';
+}
+
 function onClosed(why) {
   net.c = null;
   if (mode === 'lobby') return;
+  if (why.code === 'connect' && mode === 'online') return connectFailed();
   if (why.code === 'idle' || why.code === 'expired') {     // Raum wegen Stille geschlossen: einfach wieder hinein
     net.role = null; state = null; mode = 'online';
     enterRoom();
@@ -380,11 +390,12 @@ function onlineAct(a) {
   // das zuletzt benutzte Gerät steuert meine Figur
   if (keyOf(a.dev) !== keyOf(net.dev) && (a.act !== 'tap' || a.dev.type === 'touch')) net.dev = { ...a.dev, char: net.dev.char };
   if (a.act === 'left' || a.act === 'right') { cycleChar(net.dev, a.act === 'left' ? -1 : 1); hello(); }
-  else if (a.act === 'join') hostStart();
+  else if (a.act === 'join') { if (net.status === 'failed') enterRoom(); else hostStart(); }
   else if (a.act === 'tap') {
     const hit = renderer.lobbyHit(a.x, a.y);
     if (!hit) return;
     if (hit.type === 'start') hostStart();
+    else if (hit.type === 'retry') enterRoom();
     else if (hit.type === 'leave') leaveOnline();
     else if (hit.type === 'char') { cycleChar(net.dev, hit.dir); hello(); }
   }
@@ -433,7 +444,10 @@ function lobbyUi() {
   });
   const joined = !!net.me && players.length > 0;
   const inRoom = players.some(m => m.peer === net.me);
-  const status = net.status === 'connect' ? 'Verbinde mit dem Server … (nach einer Pause dauert das bis zu 30 Sekunden)'
+  const waited = performance.now() - net.since;
+  const status = net.status === 'failed' ? 'Der Mehrspieler-Server ist nicht erreichbar.'
+    : !net.me && waited > CONNECT_SLOW ? 'Der Server antwortet noch nicht … Du kannst weiter warten oder zurück ins Hauptmenü.'
+    : net.status === 'connect' ? 'Verbinde mit dem Server … (nach einer Pause dauert das bis zu 30 Sekunden)'
     : net.status === 'enter' ? 'Betrete den Raum …'
     : net.status === 'proof' ? 'Eröffne einen neuen Raum …'
     : !joined ? 'Betrete den Raum …'
@@ -445,8 +459,12 @@ function lobbyUi() {
   return {
     touch, cards, subtitle: 'Mehrspieler online: Wer zuerst im Raum ist, ist der Host und startet das Spiel.', status,
     freeHint: joined ? 'wartet auf Mitspieler' : '',
-    buttons: [...(joined && isHost() && !net.busy ? [{ id: 'start', label: `Start (${players.length} Spieler)`, primary: true }] : []), { id: 'leave', label: 'Verlassen' }],
-    hint: touch.enabled ? 'Auf deine Karte tippen: Figur wechseln' : 'A/D oder ◄ ► wechselt die Figur · Esc verlässt den Raum',
+    buttons: [...(joined && isHost() && !net.busy ? [{ id: 'start', label: `Start (${players.length} Spieler)`, primary: true }] : []),
+      ...(net.status === 'failed' ? [{ id: 'retry', label: 'Erneut versuchen', primary: true }] : []),
+      { id: 'leave', label: 'Zum Hauptmenü' }],
+    hint: net.status === 'failed' ? (touch.enabled ? '' : 'Enter versucht es noch einmal · Esc führt zurück ins Hauptmenü')
+      : !joined ? (touch.enabled ? '' : 'Esc führt zurück ins Hauptmenü')
+      : touch.enabled ? 'Auf deine Karte tippen: Figur wechseln' : 'A/D oder ◄ ► wechselt die Figur · Esc führt zurück ins Hauptmenü',
   };
 }
 
@@ -515,6 +533,7 @@ function advance(now) {
   acc += Math.min(now - last, net.role ? 1000 : 100);
   last = now;
   handleActs();
+  if (mode === 'online' && net.c && !net.me && now - net.since > CONNECT_GIVE_UP) connectFailed();   // hängt: aufgeben
   if (autostart && mode === 'online' && isHost() && net.members.length >= autostart && net.roster.size >= autostart - 1) hostStart();
   while (acc >= STEP) {
     acc -= STEP;

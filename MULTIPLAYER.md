@@ -70,6 +70,13 @@ Nachrichten als JSON über den Relay:
 
 Die ersten vier Mitglieder in Beitrittsreihenfolge spielen mit. Jeder Browser stellt genau einen Spieler.
 
+### Keine Verbindung
+
+Meldet der Relay beim Aufbau `closed` mit dem Grund `connect`, oder ist nach `CONNECT_GIVE_UP` (45 s) noch niemand
+beigetreten, ruft `main.js` `connectFailed()` auf: `net.status = 'failed'`, die Online-Auswahl bleibt stehen und zeigt
+„Erneut versuchen" (`enterRoom()`) und „Zum Hauptmenü" (`leaveOnline()`). Andere Gründe (`lost`, `full` …) führen wie
+bisher mit einer Meldung ins Hauptmenü.
+
 ### Bereit-Runde
 
 Auch das lokale Spiel beginnt damit (`startLocal()` setzt `net.ready`, `tickLocalReady()` fragt je Platz
