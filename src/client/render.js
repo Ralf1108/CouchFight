@@ -3,6 +3,7 @@ import { FS_PAD } from './input.js';
 import { TILE, COLS, ROWS, W, H, T, GEAR, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, ROOMS_PER_FLOOR, CHARACTERS, THEMES, MAZE, FLICKER, roomClass } from '../sim/data.js';
 import { playerStats, findInteractable, sellValue, priceFor, atDoor } from '../sim/game.js';
 import { weaponStats } from '../sim/stats.js';
+import { weaponScene } from './lexikon.js';
 import { doorPos, beltDir } from '../sim/level.js';
 import { THEME_GFX, createFurniture } from './furniture.js';
 import { createEffects } from './effects.js';
@@ -688,7 +689,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     }
     // die Tabelle rechnet beide Waffen mit allem, was der Spieler trägt – das steht dabei, sobald er etwas trägt
     const geared = p.upgrades.length || p.artifacts.length ? ' Werte mit deinen Verbesserungen und Artefakten gerechnet.' : '';
-    if (o.kind === 'weapon') return { title: WEAPONS[o.ref].name, desc: WEAPONS[o.ref].how + geared, table: weaponTable(p, o.ref), act: buy('Tauschen'), col: '#ffe9a8' };
+    if (o.kind === 'weapon') return { title: WEAPONS[o.ref].name, desc: WEAPONS[o.ref].how + geared, preview: o.ref, table: weaponTable(p, o.ref), act: buy('Tauschen'), col: '#ffe9a8' };
     if (o.kind === 'upgrade') return { title: UPGRADES[o.ref].name, desc: UPGRADES[o.ref].desc, act: buy('Nehmen'), col: '#9be564' };
     if (o.kind === 'heart') return { title: 'Herz', desc: 'Heilt ein Herz', act: buy('Nehmen'), col: '#ff9aa8' };
     return { title: 'Schlüssel', desc: 'Öffnet eine Truhe', act: buy('Nehmen'), col: '#ffe9a8' };
@@ -707,6 +708,27 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     ctx.font = `600 ${u * 0.85}px ${FONT}`; ctx.fillStyle = '#fff'; ctx.fillText(b, x + w / 2, y + u * 1.95);
   }
 
+  // Vorschau im Waffenschild: die Szene aus dem Lexikon, aber mit den Verbesserungen des Spielers.
+  // Ein eigener kleiner Zeichner malt sie; je Waffe und Ausstattung läuft eine Szene weiter, solange man davor steht.
+  const previews = new Map();
+  let previewPainter = null;
+  function previewImage(p, id, pw, ph) {
+    previewPainter ||= createRenderer(document.createElement('canvas'), { offscreen: true });
+    const key = id + '|' + p.upgrades.join(','), run = pv => { pv.v.scene.tick(); previewPainter.sceneEvents(pv.v, pv.v.scene.s.events); };
+    let pv = previews.get(key);
+    if (!pv) {
+      if (previews.size > 5) previews.clear();
+      const ups = [...p.upgrades];
+      pv = { v: { scene: weaponScene(id, q => { q.upgrades = ups; }), fx: [] }, at: now(), acc: 0 };
+      for (let k = 0; k < 75; k++) run(pv);                 // vorspulen, damit gleich etwas los ist
+      previews.set(key, pv);
+    }
+    const t = now();
+    pv.acc += Math.min(100, t - pv.at) * 0.06; pv.at = t;
+    for (; pv.acc >= 1; pv.acc--) run(pv);
+    return previewPainter.drawScene(pv.v, pw, ph, t);
+  }
+
   function drawTooltips(state, ui) {
     const seen = new Set(), u = Math.max(11, Math.min(15, view.w / 34));
     state.players.forEach((p, i) => {
@@ -715,10 +737,11 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       if (!it || seen.has(it.ref.id)) return;
       seen.add(it.ref.id);
       if (it.type === 'gear') return drawGearSign(it.ref, ui.devices[i], u);
-      const { title, desc, act, col, table = [] } = tooltipContent(state, p, it, ui.devices[i]);
+      const { title, desc, act, col, table = [], preview } = tooltipContent(state, p, it, ui.devices[i]);
       const maxW = Math.min(view.w - 24, table.length ? 340 : 300), pad = 8, th = table.length ? table.length * u * 1.15 + u * 0.4 : 0;
       const lines = wrap(desc, maxW - pad * 2, u * 0.9);
-      const bh = pad * 2 + u * 1.3 + lines.length * u * 1.15 + th + u * 1.3;
+      const pvW = preview ? Math.min(maxW - pad * 2, view.h < 430 ? 150 : 200) : 0, pvH = pvW * 0.6, more = preview ? pvH + 6 : 0;
+      const bh = pad * 2 + u * 1.3 + lines.length * u * 1.15 + more + th + u * 1.3;
       const sp = worldToScreen(it.ref.x, it.ref.y);
       const bx = Math.max(8, Math.min(view.w - maxW - 8, sp.x - maxW / 2));
       let by = sp.y - 20 * view.scale - bh;
@@ -731,9 +754,16 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       ctx.font = `500 ${u * 0.9}px ${FONT}`; ctx.fillStyle = '#e6e0ee';
       lines.forEach((l, k) => ctx.fillText(l, bx + pad, by + pad + u * 1.3 + k * u * 1.15));
       ctx.font = `700 ${u * 0.9}px ${FONT}`; ctx.fillStyle = '#fff';
-      ctx.fillText(act, bx + pad, by + pad + u * 1.3 + lines.length * u * 1.15 + th + u * 0.2);
+      ctx.fillText(act, bx + pad, by + pad + u * 1.3 + lines.length * u * 1.15 + more + th + u * 0.2);
+      if (preview) {
+        const px = bx + (maxW - pvW) / 2, py = by + pad + u * 1.3 + lines.length * u * 1.15 + 3;
+        const img = previewImage(p, preview, Math.round(pvW * view.dpr), Math.round(pvH * view.dpr));
+        ctx.save(); rr(px, py, pvW, pvH, 6); ctx.clip(); ctx.drawImage(img, px, py, pvW, pvH); ctx.restore();
+        ctx.strokeStyle = 'rgba(255,233,168,.35)'; ctx.lineWidth = 1; rr(px, py, pvW, pvH, 6); ctx.stroke();
+        ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      }
       table.forEach(([label, a, b, better], k) => {
-        const ty = by + pad + u * 1.5 + (lines.length + k) * u * 1.15;
+        const ty = by + pad + u * 1.5 + (lines.length + k) * u * 1.15 + more;
         ctx.font = `500 ${u * 0.82}px ${FONT}`; ctx.fillStyle = 'rgba(230,224,238,.65)';
         ctx.fillText(label, bx + pad, ty); ctx.fillText(b, bx + pad + u * 13, ty, maxW - pad * 2 - u * 13);
         ctx.font = `700 ${u * 0.82}px ${FONT}`; ctx.fillStyle = better > 0 ? '#9be564' : better < 0 ? '#ff9aa8' : '#fff';

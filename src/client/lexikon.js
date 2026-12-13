@@ -44,7 +44,8 @@ const round = (p, t, rx, ry, pace = 55) => {
 
 const AROUND = ['ring', 'keys', 'dual'];                  // Gegner von beiden Seiten
 const IN_LINE = ['needle', 'boom', 'mega', 'plate', 'flame', 'wave', 'laser'];   // hintereinander, zeigt den Durchschlag
-function weaponScene(id, setup) {
+// Auch für die Vorschau im Waffenschild (render.js): setup richtet die Figur ein, etwa mit Verbesserungen.
+export function weaponScene(id, setup) {
   const w = WEAPONS[id], far = w.range >= 200 || w.bounce || w.orbit, sc = hall(far ? 'big' : 'small'), { s, half } = sc, p = s.players[0];
   const around = AROUND.includes(id);
   p.weapon = id; if (!around) p.x = CX - half + 14;
