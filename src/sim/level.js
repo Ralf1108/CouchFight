@@ -1,6 +1,6 @@
 // Prozedurale Raum-Erzeugung. Liefert nur Beschreibungen (Kacheln + Spawn-Listen),
 // die game.js dann in den Spielzustand einbaut.
-import { TILE, COLS, ROWS, W, H, T, WEAPONS, UPGRADES, SHOP_PRICES, ENEMIES, MAZE, SWARM, TREASURE, ROOMS_PER_FLOOR, SPECIALS, SECOND_SPECIAL, themeFor } from './data.js';
+import { TILE, COLS, ROWS, W, H, T, WEAPONS, UPGRADES, SHOP_PRICES, ENEMIES, MAZE, SWARM, TREASURE, ROOMS_PER_FLOOR, SPECIALS, SECOND_SPECIAL, THEMES, themeFor } from './data.js';
 import { teamStats } from './stats.js';
 import { rand, randInt, pick } from './rng.js';
 
@@ -18,7 +18,7 @@ export function planFloor(seed, floor) {
   const plan = new Array(ROOMS_PER_FLOOR).fill('combat');
   const at = randInt(r, floor === 1 ? 1 : 0, ROOMS_PER_FLOOR - 1);   // der allererste Raum ist immer normal
   plan[at] = perm[(floor - 1) % perm.length];
-  if (floor > 1 && rand(r) < SECOND_SPECIAL) plan[(at + randInt(r, 1, ROOMS_PER_FLOOR - 1)) % ROOMS_PER_FLOOR] = perm[(floor + 1) % perm.length];
+  if (floor > 1 && rand(r) < SECOND_SPECIAL) plan[(at + randInt(r, 1, ROOMS_PER_FLOOR - 1)) % ROOMS_PER_FLOOR] = perm[(THEMES.length + floor - 2) % perm.length];
   plan.splice(randInt(r, 1, ROOMS_PER_FLOOR), 0, 'shop');
   plan.push('boss');
   return plan;

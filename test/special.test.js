@@ -123,6 +123,13 @@ test('Raumfolge: drei Räume, ein Laden dazwischen, am Ende der Boss', () => {
   assert.equal(kinds.size, SPECIALS.length);
 });
 
+test('Raumfolge: kein Spezialraum kommt in einem Lauf doppelt vor', () => {
+  for (let seed = 1; seed <= 500; seed++) {
+    const all = THEMES.flatMap((t, i) => planFloor(seed, i + 1)).filter(t => SPECIALS.includes(t));
+    assert.equal(new Set(all).size, all.length, `Seed ${seed}: ${all}`);
+  }
+});
+
 test('Türschild: room.next stimmt mit dem Raum dahinter überein, auch nach dem Boss', () => {
   const s = createGame({ seed: 12 });
   for (let k = 0; k < 14; k++) {
