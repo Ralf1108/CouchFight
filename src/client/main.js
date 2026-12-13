@@ -24,7 +24,8 @@ const audio = createAudio(), music = createMusic(audio.context);
 music.bindButton(document.getElementById('snd'));
 // Ton darf erst nach einer Bedienung starten, auf manchen Handys nur direkt aus dem Ereignis heraus.
 for (const ev of ['pointerdown', 'pointerup', 'touchend', 'keydown']) addEventListener(ev, audio.unlock, { capture: true, passive: true });
-initFullscreen(document.getElementById('fs'));
+const fsReady = document.getElementById('fsready');
+const canFullscreen = initFullscreen(document.getElementById('fs'), fsReady);
 const demo = params.has('demo');
 const MAX_PLAYERS = 4;
 const CHAR_IDS = Object.keys(CHARACTERS);
@@ -476,7 +477,7 @@ function lobbyUi() {
 function gameUi() {
   if (!net.role) {
     const kinds = new Set(devices.map(d => d.type));
-    return { devices, touch: input.touch, ready: net.ready && { pids: net.ready.pids, hold: net.ready.hold / HOLD_TICKS, sent: false, device: kinds.size > 1 ? 'mix' : devices[0].type } };
+    return { devices, touch: input.touch, ready: net.ready && { pids: net.ready.pids, hold: net.ready.hold / HOLD_TICKS, sent: false, fs: canFullscreen(), device: kinds.size > 1 ? 'mix' : devices[0].type } };
   }
   const map = [];
   map[net.localPid] = net.dev;
@@ -488,7 +489,7 @@ function gameUi() {
   }
   return {
     devices: map, touch: input.touch, localPid: net.localPid, netInfo: net.info,
-    ready: net.ready && { pids: net.ready.pids, hold: net.ready.hold / HOLD_TICKS, sent: net.ready.sent, device: net.dev.type },
+    ready: net.ready && { pids: net.ready.pids, hold: net.ready.hold / HOLD_TICKS, sent: net.ready.sent, fs: canFullscreen(), device: net.dev.type },
     overText: net.role === 'host' ? (input.touch.enabled ? 'Tippen: zurück zur Auswahl' : 'Enter / Klick / (A): zurück zur Auswahl') : 'Warte auf den Host …',
   };
 }
@@ -546,12 +547,23 @@ function advance(now) {
   }
 }
 
+// Vollbild-Knopf im Bereit-Kasten: Den vergisst man beim Start am leichtesten. Den Platz gibt der Renderer vor.
+function placeFsReady(on) {
+  const b = on && renderer.view.fsReady;
+  if (fsReady.hidden !== !b) fsReady.hidden = !b;
+  if (!b) return;
+  fsReady.style.left = b.x + 'px'; fsReady.style.top = b.y + 'px'; fsReady.style.height = b.h + 'px';
+  const label = input.touch.enabled ? 'Vollbild einschalten' : 'Vollbild einschalten (V)';
+  if (fsReady.textContent !== label) fsReady.textContent = label;
+}
+
 function frame(now) {
   advance(now);
   if (mode === 'game') renderer.draw(state, gameUi());
   else if (mode === 'book') lexikon.update(now);
   else renderer.drawLobby(lobbyUi());
   music.update(mode === 'game' ? state : null);
+  placeFsReady(mode === 'game' && net.ready && canFullscreen());
   if (quit.hidden !== (mode !== 'game')) { quit.hidden = mode !== 'game'; askQuit(false); }
   requestAnimationFrame(frame);
 }

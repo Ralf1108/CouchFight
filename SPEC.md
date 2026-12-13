@@ -498,7 +498,8 @@ Oben links je Spieler: Herzen, Münzen, Schlüssel, Waffe. Unter allen Spielern 
 Teams als lila Marken (höchstens drei Zeilen, dann „+3“).
 Oben rechts: Ebene und Raum (1 bis 3, Laden oder Endgegner), im Netzspiel darunter die Datenmenge je Sekunde. Ganz in der Ecke oben rechts
 sitzt in Auswahl und Spiel der Vollbild-Knopf; ein zweiter Klick (oder Esc) verlässt das Vollbild. Auf Geräten
-ohne Vollbild-Unterstützung (iPhone) fehlt der Knopf. Direkt darunter schaltet ein Knopf mit Note die Musik aus und an
+ohne Vollbild-Unterstützung (iPhone) fehlt der Knopf. Die Taste V schaltet ebenfalls um. In der Bereit-Runde steht zusätzlich ein
+großer Knopf „Vollbild einschalten" im Kasten, solange das Vollbild aus ist; er zählt nicht als „Bereit". Direkt darunter schaltet ein Knopf mit Note die Musik aus und an
 (der Browser merkt sich die Wahl, Geräusche bleiben), und während des Spiels einer zum Verlassen. Steht man neben etwas, zeigt ein Kasten Name, Wirkung, Preis und die Taste.
 Bei Waffen beschreibt er genau, wie sie schießen, und stellt Schaden, Schüsse je Sekunde und Reichweite den
 Werten der eigenen Waffe gegenüber (grün besser, rot schlechter). Artefakte und Verbesserungen sind eingerechnet.

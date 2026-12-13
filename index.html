@@ -17,7 +17,10 @@
         -webkit-tap-highlight-color: transparent; }
   #fs:hover, #snd:hover, #quit:hover { background: rgba(255,255,255,.18); }
   #fs svg, #snd svg, #quit svg { display: block; width: 100%; height: 100%; }
-  #fs[hidden], #quit[hidden] { display: none; }
+  #fs[hidden], #quit[hidden], #fsready[hidden] { display: none; }
+  #fsready { position: fixed; transform: translateX(-50%); border: 0; border-radius: 99px; padding: 0 18px; cursor: pointer; white-space: nowrap;
+    background: #5bc0ff; color: #16121c; font: 800 15px system-ui, sans-serif; }
+  #fsready:hover { background: #8ad3ff; }
   #fs:not([hidden]) + #snd { top: calc(46px + env(safe-area-inset-top)); }
   /* neben der Musik: darunter liegen am Handy der Sprint-Knopf und bei Lava und Labyrinth der Ausgang */
   #quit { top: calc(46px + env(safe-area-inset-top)); right: calc(46px + env(safe-area-inset-right)); }
@@ -77,6 +80,7 @@
 <div id="book" hidden></div>
 <button id="fs" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d=""/></svg></button>
 <button id="snd" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path class="cut" d="M3 3l18 18" stroke="#ff5d73"/></svg></button>
+<button id="fsready" type="button" hidden>Vollbild</button>
 <button id="quit" type="button" title="Spiel verlassen" aria-label="Spiel verlassen" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4H5v16h9M10 12h11M17 8l4 4-4 4"/></svg><span>Wirklich verlassen?</span></button>
 <script>
 // Das Spiel ließ sich nicht laden: meist eine veraltete Startseite aus dem Browser-Cache, deren Code es auf dem

@@ -306,7 +306,8 @@ so lassen sich Audiodateien rechnen. Das Spiel lädt sie noch nicht; bisher gibt
 Vollbild, Musik und Verlassen sind die einzigen HTML-Bedienelemente (`<button>` `fs`, `snd` und `quit` in `index.html`). Browser erlauben
 Vollbild nur direkt aus einem Klick oder Tipp heraus; Eingaben auf dem Canvas werden aber erst im nächsten
 Bild ausgewertet, ein gezeichneter Knopf käme zu spät. Ins Vollbild geht die ganze Seite, damit der Knopf
-sichtbar bleibt. `FS_PAD` ist der Platz, den `render.js` oben rechts dafür frei lässt. Kann der Browser
+sichtbar bleibt. Ein zweiter Knopf (`fsready`) liegt in der Bereit-Runde über dem gezeichneten Kasten;
+seinen Platz gibt `drawReady` in `view.fsReady` vor, `main.js` setzt ihn je Bild. `FS_PAD` ist der Platz, den `render.js` oben rechts dafür frei lässt. Kann der Browser
 kein Vollbild, bleibt der Knopf versteckt und der Musik-Knopf rückt an seine Stelle.
 
 ### Eingabe (`input.js`)

@@ -1156,11 +1156,12 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
   // Bereit-Runde vor dem ersten Raum (lokal und im Netz): Wer ist schon bereit, und was muss ich tun? Hochformat: unter dem Raum.
   function drawReady(state, ui) {
     const r = ui.ready, team = state.players.filter(p => !p.gone), u = Math.max(12, Math.min(17, view.w / 26, view.h / 22));
-    const w = Math.min(view.w - 20, 440), h = u * 12.4, x = (view.w - w) / 2, cx = view.w / 2;
+    const w = Math.min(view.w - 20, 440), h = u * (r.fs ? 15.6 : 12.4), x = (view.w - w) / 2, cx = view.w / 2;
     const y = view.portrait ? Math.min(HUD_TOP + H * view.scale + 14, view.h - h - 10) : (view.h - h) / 2;
     ctx.fillStyle = 'rgba(22,18,28,.86)'; rr(x, y, w, h, 14); ctx.fill();
     ctx.strokeStyle = 'rgba(255,233,168,.5)'; ctx.lineWidth = 1.5; ctx.stroke();
     text(r.sent ? 'Du bist bereit!' : 'Bereit?', cx, y + u * 1.4, u * 1.5, r.sent ? '#9be564' : '#ffe9a8', 'center', 800);
+    view.fsReady = r.fs ? { x: cx, y: y + u * 12.2, h: u * 2.3 } : null;   // hier sitzt der HTML-Knopf „Vollbild“
     const cw = w / Math.max(2, team.length), k = u / 8;
     team.forEach((p, i) => {
       const px = cx + (i - (team.length - 1) / 2) * cw, ok = r.pids.includes(p.id);
