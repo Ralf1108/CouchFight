@@ -291,7 +291,8 @@ Ein Boss hinterlässt viele Münzen, eine Verbesserung, ein Artefakt und zwei He
 ## Laden
 
 Kommt einmal je Ebene an zufälliger Stelle zwischen den Räumen. Keine Gegner, die Tür ist offen. Der Trödler kauft Artefakte. Im Angebot
-sind drei Reihen: vier Waffen und ein Herz, vier Verbesserungen und ein Schlüssel, zwei Waffen, zwei Verbesserungen und
+Die Ware zeigt, was sie tut: Jede Waffe trägt ihr Schussbild (kleine Bahnen, auf denen die Geschosse laufen, bei
+Nahkampfwaffen ein Schwung), jede Verbesserung ein Sinnbild mit grünem Plus. Im Laden sind drei Reihen: vier Waffen und ein Herz, vier Verbesserungen und ein Schlüssel, zwei Waffen, zwei Verbesserungen und
 noch ein Herz. Alle sechs Waffen und alle sechs Verbesserungen sind verschieden. Ein Herz kostet 8, ein Schlüssel 10 Münzen.
 
 | Verbesserung | Wirkung | Preis |

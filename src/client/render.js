@@ -337,6 +337,81 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     }
   }
 
+  // Schussbild einer Waffe als kleines Zeichen: Bahnen der Geschosse, auf denen Punkte laufen.
+  // Alles aus den Werten in WEAPONS abgeleitet, eine neue Waffe bekommt ihr Bild von selbst.
+  function weaponGlyph(id, x, y, tick) {
+    const w = WEAPONS[id], col = w.color || '#fff3b0', around = !!(w.ring || w.orbit), melee = w.range < 45 && w.pierce >= 99 && !w.orbit;
+    const ox = around || w.angles ? x : x - 7, oy = y + (around || w.angles ? 0 : 1);
+    const L = around || w.angles ? 8 : Math.max(8, Math.min(14, 6 + w.range / 40));
+    ctx.fillStyle = '#20202c';
+    if (around || w.angles) { circle(ox, oy, 2.2); ctx.fill(); } else { rr(ox - 4, oy - 1.6, 5.5, 3.2, 1); ctx.fill(); ctx.fillRect(ox - 3.6, oy, 2.2, 3.6); }
+    if (melee) {                                            // Schwung: Bogen vor der Figur oder rundum
+      const half = w.ring ? Math.PI : Math.max(0.55, w.spread / 2 + 0.35), q = (tick / 26) % 1, R = w.ring ? 7 : 8;
+      ctx.lineCap = 'round'; ctx.strokeStyle = col; ctx.lineWidth = Math.max(1.6, w.size * 0.34);
+      ctx.globalAlpha = 0.35; ctx.beginPath(); ctx.arc(ox, oy, R, -half, half); ctx.stroke();
+      ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(ox, oy, R, -half + q * half * 2 - 0.35, Math.min(half, -half + q * half * 2)); ctx.stroke();
+      if (w.burn) { ctx.fillStyle = '#ff7a3d'; circle(ox + R, oy - 2 - q * 3, 1.3); ctx.fill(); }
+      return;
+    }
+    const n = around ? Math.min(8, w.count) : w.angles ? w.angles.length : Math.min(5, w.count);
+    const spread = n > 1 ? Math.max(0.5, Math.min(1.5, w.spread)) : 0;
+    const path = (k, t) => {                                // Ort des k-ten Geschosses zum Zeitpunkt t (0 bis 1)
+      const a = around ? (k / n) * 6.2832 : w.angles ? w.angles[k] : w.parallel ? 0 : (n > 1 ? (k / (n - 1) - 0.5) * spread : 0);
+      if (w.orbit) { const b = a + t * 6.2832; return [ox + Math.cos(b) * 7, oy + Math.sin(b) * 7]; }
+      let d = L * t, side = w.parallel ? (k - (n - 1) / 2) * 3.2 : 0;
+      if (w.drag) d = L * 0.55 * (1 - (1 - t) * (1 - t));
+      if (w.boom) { d = L * Math.sin(Math.PI * t); side = -3 * Math.sin(6.2832 * t); }
+      if (w.wave) side += Math.sin(t * 9.42) * 2.4;
+      if (w.homing) side -= t * t * 4 * (k % 2 ? -1 : 1);
+      if (w.bounce) side += 4 - Math.abs(8 * ((t * 1.5) % 1) - 4) - 2;
+      return [ox + Math.cos(a) * d - Math.sin(a) * side, oy + Math.sin(a) * d + Math.cos(a) * side];
+    };
+    const q = (tick / (w.orbit ? 70 : 34)) % 1, r = Math.max(0.9, Math.min(2.4, w.size * 0.5)), tip = w.burn ? '#ff7a3d' : w.slow ? '#f4f7d0' : col;
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    for (let k = 0; k < n; k++) {
+      ctx.strokeStyle = col; ctx.globalAlpha = 0.38; ctx.lineWidth = w.grow ? 1.4 : 0.8;
+      ctx.beginPath(); for (let j = 0; j <= 10; j++) { const [px, py] = path(k, j / 10); ctx.lineTo(px, py); } ctx.stroke();
+      ctx.globalAlpha = 1; ctx.fillStyle = tip;
+      for (let b = 0; b < Math.min(3, w.burst || 1); b++) {
+        const t = (q + 1 - b * 0.16) % 1, [px, py] = path(k, t);
+        if (w.grow) { ctx.strokeStyle = col; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(px - 2, py, 2 + t * 4, -0.9, 0.9); ctx.stroke(); }
+        else { circle(px, py, r); ctx.fill(); }
+      }
+      const [ex, ey] = path(k, 1);
+      if (w.explode && (q > 0.8 || w.drag)) { ctx.strokeStyle = '#ff9b42'; ctx.lineWidth = 1; circle(ex, ey, w.drag ? 3 + Math.sin(tick / 6) : (q - 0.8) * 24); ctx.stroke(); }
+      if (w.split && q > 0.8) { ctx.strokeStyle = col; ctx.lineWidth = 0.8; ctx.beginPath(); for (let j = 0; j < 6; j++) { const a = j * 1.047, d = (q - 0.8) * 22; ctx.moveTo(ex, ey); ctx.lineTo(ex + Math.cos(a) * d, ey + Math.sin(a) * d); } ctx.stroke(); }
+      if (w.chain) { ctx.strokeStyle = col; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(ex + 2, ey - 3); ctx.lineTo(ex + 0.5, ey - 3.5); ctx.lineTo(ex + 3, ey - 6.5); ctx.stroke(); }
+      if (w.knock < 0) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(ex - 1, ey - 4.5); ctx.lineTo(ex - 4, ey - 3); ctx.lineTo(ex - 1, ey - 1.5); ctx.stroke(); }
+    }
+  }
+
+  // Sinnbild einer Verbesserung auf dunkler Scheibe, dazu das grüne Plus als Marke
+  function upgradeIcon(id, x, y) {
+    ctx.fillStyle = '#1d3a2a'; circle(x, y, 7); ctx.fill(); ctx.strokeStyle = '#9be564'; ctx.lineWidth = 0.9; ctx.stroke();
+    const ink = '#f4fbe8', L = (...p) => { ctx.beginPath(); for (let i = 0; i < p.length; i += 2) ctx.lineTo(p[i] + x, p[i + 1] + y); };
+    ctx.strokeStyle = ink; ctx.fillStyle = ink; ctx.lineWidth = 1.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    const shoe = () => { L(-4, -2.5, -4, 2, 4.2, 2, 4.2, 0.4, 1, -0.4, -0.6, -2.5); ctx.closePath(); ctx.fill(); };
+    if (id === 'swift') { shoe(); ctx.strokeStyle = '#9be564'; ctx.lineWidth = 0.9; for (const o of [-1.4, 1]) { L(-6.5, o, -5, o); ctx.stroke(); } }
+    else if (id === 'shoes') { shoe(); ctx.fillStyle = '#f7d154'; L(1.2, -5.5, -1, -1.6, 0.6, -1.6, -0.6, 1.4, 2.6, -2.8, 1, -2.8); ctx.fill(); }
+    else if (id === 'sharp') { L(-3.4, 3.4, 3, -3); ctx.lineWidth = 1.8; ctx.stroke(); ctx.lineWidth = 1.1; L(-4.2, 1, -1, 4.2); ctx.stroke(); L(3, -3, 4.6, -4.6, 3.8, -1.8); ctx.closePath(); ctx.fill(); }
+    else if (id === 'heart') heart(x, y + 0.3, 4.4, '#ff5d73', '#7d1f33');
+    else if (id === 'rapid') { for (const o of [-3.6, 0, 3.6]) { circle(x + o, y, 1.3); ctx.fill(); } ctx.lineWidth = 0.8; L(-5.4, -3, 5.4, -3); ctx.stroke(); L(-5.4, 3, 5.4, 3); ctx.stroke(); }
+    else if (id === 'scope') { ctx.lineWidth = 1; circle(x, y, 3.6); ctx.stroke(); for (const [a, b] of [[0, 1], [1, 0], [0, -1], [-1, 0]]) { L(a * 2.2, b * 2.2, a * 5.2, b * 5.2); ctx.stroke(); } circle(x, y, 0.8); ctx.fill(); }
+    else if (id === 'extra') { for (const o of [-2.2, 2.2]) { L(-3.6, o, 1.6, o); ctx.stroke(); circle(x + 3.4, y + o, 1.4); ctx.fill(); } }
+    else if (id === 'leech') { heart(x - 1, y + 0.6, 3.6, '#ff5d73', '#7d1f33'); ctx.fillStyle = ink; L(2.2, -4.6, 4.8, -4.6, 3.5, -1.4); ctx.closePath(); ctx.fill(); }
+    else if (id === 'magnet') {
+      ctx.lineCap = 'butt'; ctx.lineWidth = 2.4; ctx.strokeStyle = '#e0483e'; ctx.beginPath(); ctx.moveTo(x - 2.8, y + 1.4); ctx.lineTo(x - 2.8, y - 0.6); ctx.arc(x, y - 0.6, 2.8, Math.PI, 0); ctx.lineTo(x + 2.8, y + 1.4); ctx.stroke();
+      ctx.strokeStyle = ink; for (const o of [-2.8, 2.8]) { ctx.beginPath(); ctx.moveTo(x + o, y + 1.4); ctx.lineTo(x + o, y + 3.8); ctx.stroke(); }
+    } else if (id === 'pillow') { L(0, -4.4, 3.8, -2.8, 3.8, 0.6, 0, 4.6, -3.8, 0.6, -3.8, -2.8); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#1d3a2a'; ctx.lineWidth = 0.9; L(0, -2.6, 0, 2.6); ctx.stroke(); }
+    else if (id === 'ram') { circle(x - 1.8, y, 2.2); ctx.fill(); ctx.lineWidth = 1; for (const a of [-0.7, 0, 0.7]) { L(1.6 * Math.cos(a) + 1, 1.6 * Math.sin(a), 4.6 * Math.cos(a) + 1, 4.6 * Math.sin(a)); ctx.stroke(); } }
+    else if (id === 'spring') { ctx.lineWidth = 1.1; L(-3, 4, 3, 2.4, -3, 0.8, 3, -0.8, -3, -2.4, 3, -4); ctx.stroke(); }
+    else if (id === 'drill') { L(-5, 0, 2, 0); ctx.stroke(); L(1.6, -2.4, 5, 0, 1.6, 2.4); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#ff9aa8'; ctx.lineWidth = 1; for (const o of [-2.6, 0]) { L(o, -3.4, o, 3.4); ctx.stroke(); } }
+    else if (id === 'bang') { ctx.fillStyle = '#ff9b42'; ctx.beginPath(); for (let j = 0; j < 16; j++) { const a = j * 0.3927, d = j % 2 ? 2.2 : 5; ctx.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d); } ctx.fill(); ctx.fillStyle = '#fff3b0'; circle(x, y, 1.5); ctx.fill(); }
+    else { ctx.fillRect(x - 1.2, y - 4, 2.4, 8); ctx.fillRect(x - 4, y - 1.2, 8, 2.4); }
+    ctx.fillStyle = '#2fae4a'; circle(x + 5.6, y - 5.6, 3.1); ctx.fill(); ctx.strokeStyle = '#16121c'; ctx.lineWidth = 0.6; ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.fillRect(x + 5.1, y - 7.5, 1, 3.8); ctx.fillRect(x + 3.7, y - 6.1, 3.8, 1);
+  }
+
   function drawPickup(pk, tick, shopper) {
     const bob = Math.sin(tick / 14 + pk.id) * 1.5, x = pk.x, y = pk.y + bob;
     if (pk.price) { ctx.fillStyle = 'rgba(0,0,0,.3)'; rr(pk.x - 9, pk.y + 6, 18, 5, 2); ctx.fill(); }
@@ -345,13 +420,8 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     else if (pk.kind === 'heart') heart(x, y, 4.5, '#ff5d73', '#7d1f33');
     else if (pk.kind === 'key') key(x, y, 4.5);
     else if (pk.kind === 'artifact') artifactIcon(x, y, 6, tick);
-    else if (pk.kind === 'upgrade') {
-      ctx.fillStyle = '#2f7d3a'; circle(x, y, 6); ctx.fill();
-      ctx.fillStyle = '#9be564'; ctx.fillRect(x - 1.2, y - 4, 2.4, 8); ctx.fillRect(x - 4, y - 1.2, 8, 2.4);
-    } else if (pk.kind === 'weapon') {
-      ctx.fillStyle = '#20202c'; rr(x - 7, y - 2.5, 13, 4, 1); ctx.fill(); ctx.fillRect(x - 6, y, 3.5, 5);
-      ctx.fillStyle = WEAPONS[pk.ref].color; ctx.fillRect(x + 3, y - 2.5, 3.5, 4);
-    }
+    else if (pk.kind === 'upgrade') upgradeIcon(pk.ref, x, y);
+    else if (pk.kind === 'weapon') { weaponGlyph(pk.ref, x, y, tick + pk.id * 7); ctx.globalAlpha = 1; }
     if (pk.price) {
       ctx.font = `600 6px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#f7d154';
       ctx.fillText(shopper ? priceFor(shopper, pk) : pk.price, pk.x + 3, pk.y + 17.5); coin(pk.x - 6, pk.y + 17, 2);
