@@ -192,7 +192,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     ctx.moveTo(x + s, y); ctx.lineTo(x + s, y + s * 0.5);
     ctx.stroke();
   }
-  const { upgradeIcon, faultIcon } = createIcons(ctx, { circle, heart, coin });
+  const { upgradeIcon, faultIcon, signMark } = createIcons(ctx, { circle, heart, coin });
 
   // ------------------------------------------------------------ Welt
   function drawLava(x, y, c, r, tick) {
@@ -958,7 +958,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     const buy = verb => actionLabel(dev, o.price ? `Kaufen (${priceFor(p, o)} Münzen)` : verb);
     if (o.kind === 'artifact') {
       const a = ARTIFACTS[o.ref], team = state.players.filter(q => !q.gone).length > 1;
-      return { title: `Verschlechterung: ${a.name}`, desc: `Nachteil${team ? ' für alle' : ''}: ${a.desc}. Beim Trödler ${sellValue(state, [o.ref])} Münzen${team ? ' für jeden' : ' wert'}.`, act: actionLabel(dev, 'Nehmen'), col: '#d9a8ff' };
+      return { title: `Verschlechterung: ${a.name}`, desc: `Nachteil${team ? ' für alle' : ''}: ${a.desc}. Beim Trödler ${sellValue(state, [o.ref])} Münzen${team ? ' für jeden' : ' wert'}.`, act: actionLabel(dev, 'Nehmen'), col: '#ff9aa8' };
     }
     // die Tabelle rechnet beide Waffen mit allem, was der Spieler trägt – das steht dabei, sobald er etwas trägt
     const geared = p.upgrades.length || p.artifacts.length ? ' Werte mit deinen Verbesserungen und Verschlechterungen gerechnet.' : '';
@@ -1025,7 +1025,10 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       ctx.fillStyle = 'rgba(22,18,28,.92)'; rr(bx, by, maxW, bh, 8); ctx.fill();
       ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.stroke();
       ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-      ctx.font = `700 ${u}px ${FONT}`; ctx.fillStyle = col; ctx.fillText(title, bx + pad, by + pad);
+      ctx.font = `700 ${u}px ${FONT}`; ctx.fillStyle = col;
+      const kind = it.ref.kind, marked = kind === 'upgrade' || kind === 'artifact', mr = u * 0.62;   // Plus oder Minus oben rechts
+      ctx.fillText(title, bx + pad, by + pad, maxW - pad * 2 - (marked ? mr * 2 + 6 : 0));
+      if (marked) signMark(bx + maxW - pad - mr, by + pad + u * 0.5, mr, kind === 'upgrade');
       ctx.font = `500 ${u * 0.9}px ${FONT}`; ctx.fillStyle = '#e6e0ee';
       lines.forEach((l, k) => ctx.fillText(l, bx + pad, by + pad + u * 1.3 + k * u * 1.15));
       ctx.font = `700 ${u * 0.9}px ${FONT}`; ctx.fillStyle = '#fff';
@@ -1521,7 +1524,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
   function drawIcon(kind, id, size) {
     if (canvas.width !== size || canvas.height !== size) canvas.width = canvas.height = size;
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, size, size);
-    ctx.setTransform(size / 19, 0, 0, size / 19, size * 0.44, size * 0.54);
+    ctx.setTransform(size / 16, 0, 0, size / 16, size / 2, size / 2);
     (kind === 'upgrade' ? upgradeIcon : faultIcon)(id, 0, 0);
     return canvas;
   }

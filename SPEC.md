@@ -281,7 +281,8 @@ Wirkungen im Einzelnen:
 
 ## Verschlechterungen
 
-Sie liegen als rotes Sinnbild mit Minus am Boden, jede mit einem eigenen Bild (Verbesserungen: grün mit Plus).
+Sie liegen als Sinnbild im roten Kreis am Boden, jede mit einem eigenen Bild (Verbesserungen: grüner Kreis). Steht man davor,
+zeigt das Schild oben rechts zusätzlich ein rotes Minus bzw. ein grünes Plus.
 Jede Verschlechterung wirkt, solange sie getragen wird. Zu mehreren gehört sie dem Team: Egal wer sie aufhebt, der Nachteil
 trifft **alle**. Verkaufen kann jeder; der Trödler kauft alle auf einmal, und **jeder** Spieler bekommt den vollen
 Betrag. Ist ein Krämer dabei, steigt der Preis für alle um 25 % (auch zwei Krämer bringen nicht mehr). Wer das Spiel
@@ -342,7 +343,7 @@ Liegen bleiben Herzen, Schlüssel, Waffen und Verbesserungen sowie Münzen, die 
 
 Kommt einmal je Ebene an zufälliger Stelle zwischen den Räumen. Keine Gegner, die Tür ist offen. Der Trödler kauft Verschlechterungen.
 Die Ware zeigt, was sie tut: Jede Waffe trägt ihr Schussbild (kleine Bahnen, auf denen die Geschosse laufen, bei
-Nahkampfwaffen ein Schwung), jede Verbesserung ein Sinnbild mit grünem Plus. Das Angebot ist ganz zufällig: 15 Plätze, bunt gemischt, jeder einzeln ausgewürfelt (Waffe 40 %, Verbesserung 40 %, Herz 12 %, Schlüssel 8 %).
+Nahkampfwaffen ein Schwung), jede Verbesserung ein Sinnbild im grünen Kreis. Das Angebot ist ganz zufällig: 15 Plätze, bunt gemischt, jeder einzeln ausgewürfelt (Waffe 40 %, Verbesserung 40 %, Herz 12 %, Schlüssel 8 %).
 Wie viel es wovon gibt, ist also jedes Mal anders, es kann auch einmal kein Herz dabei sein. Waffen und Verbesserungen kommen nie doppelt vor. Leer
 wird ein Platz erst, wenn jemand etwas kauft. Ein Herz kostet 8, ein Schlüssel 10 Münzen.
 

@@ -1,13 +1,14 @@
-// Sinnbilder der Verbesserungen (grün, mit Plus) und Verschlechterungen (rot, mit Minus), wie sie am Boden liegen.
+// Sinnbilder der Verbesserungen (grüner Kreis) und Verschlechterungen (roter Kreis), wie sie am Boden liegen.
 // Jedes passt in einen Kreis mit Radius 7 um (x, y). c: gemeinsame Formen des Renderers.
 export function createIcons(ctx, { circle, heart, coin }) {
-  // Marke rechts oben: farbiger Punkt mit waagerechtem Strich, das Plus ergänzt den senkrechten selbst
-  function mark(x, y, color) {
-    ctx.fillStyle = color; circle(x + 5.6, y - 5.6, 3.1); ctx.fill(); ctx.strokeStyle = '#16121c'; ctx.lineWidth = 0.6; ctx.stroke();
-    ctx.fillStyle = '#fff'; ctx.fillRect(x + 3.7, y - 6.1, 3.8, 1);
+  // Plus (grün) oder Minus (rot) für die Ecke des Schilds, r: Radius
+  function signMark(x, y, r, plus) {
+    ctx.fillStyle = plus ? '#2fae4a' : '#e0303f'; circle(x, y, r); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.fillRect(x - r * 0.6, y - r * 0.17, r * 1.2, r * 0.34);
+    if (plus) ctx.fillRect(x - r * 0.17, y - r * 0.6, r * 0.34, r * 1.2);
   }
 
-  // Sinnbild einer Verbesserung auf dunkler Scheibe, dazu das grüne Plus als Marke
+  // Sinnbild einer Verbesserung auf dunkler Scheibe
   function upgradeIcon(id, x, y) {
     ctx.fillStyle = '#1d3a2a'; circle(x, y, 7); ctx.fill(); ctx.strokeStyle = '#9be564'; ctx.lineWidth = 0.9; ctx.stroke();
     const ink = '#f4fbe8', L = (...p) => { ctx.beginPath(); for (let i = 0; i < p.length; i += 2) ctx.lineTo(p[i] + x, p[i + 1] + y); };
@@ -20,7 +21,7 @@ export function createIcons(ctx, { circle, heart, coin }) {
     else if (id === 'rapid') { for (const o of [-3.6, 0, 3.6]) { circle(x + o, y, 1.3); ctx.fill(); } ctx.lineWidth = 0.8; L(-5.4, -3, 5.4, -3); ctx.stroke(); L(-5.4, 3, 5.4, 3); ctx.stroke(); }
     else if (id === 'scope') { ctx.lineWidth = 1; circle(x, y, 3.6); ctx.stroke(); for (const [a, b] of [[0, 1], [1, 0], [0, -1], [-1, 0]]) { L(a * 2.2, b * 2.2, a * 5.2, b * 5.2); ctx.stroke(); } circle(x, y, 0.8); ctx.fill(); }
     else if (id === 'extra') { for (const o of [-2.2, 2.2]) { L(-3.6, o, 1.6, o); ctx.stroke(); circle(x + 3.4, y + o, 1.4); ctx.fill(); } }
-    else if (id === 'leech') { heart(x - 1, y + 0.6, 3.6, '#ff5d73', '#7d1f33'); ctx.fillStyle = ink; L(2.2, -4.6, 4.8, -4.6, 3.5, -1.4); ctx.closePath(); ctx.fill(); }
+    else if (id === 'leech') { heart(x - 1, y + 0.6, 3.6, '#ff5d73', '#7d1f33'); ctx.fillStyle = ink; ctx.beginPath(); ctx.moveTo(x + 3.6, y - 4.6); ctx.lineTo(x + 4.8, y - 2.4); ctx.arc(x + 3.6, y - 2, 1.25, -0.3, 3.44); ctx.closePath(); ctx.fill(); }
     else if (id === 'magnet') {
       ctx.lineCap = 'butt'; ctx.lineWidth = 2.4; ctx.strokeStyle = '#e0483e'; ctx.beginPath(); ctx.moveTo(x - 2.8, y + 1.4); ctx.lineTo(x - 2.8, y - 0.6); ctx.arc(x, y - 0.6, 2.8, Math.PI, 0); ctx.lineTo(x + 2.8, y + 1.4); ctx.stroke();
       ctx.strokeStyle = ink; for (const o of [-2.8, 2.8]) { ctx.beginPath(); ctx.moveTo(x + o, y + 1.4); ctx.lineTo(x + o, y + 3.8); ctx.stroke(); }
@@ -30,7 +31,6 @@ export function createIcons(ctx, { circle, heart, coin }) {
     else if (id === 'drill') { L(-5, 0, 2, 0); ctx.stroke(); L(1.6, -2.4, 5, 0, 1.6, 2.4); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#ff9aa8'; ctx.lineWidth = 1; for (const o of [-2.6, 0]) { L(o, -3.4, o, 3.4); ctx.stroke(); } }
     else if (id === 'bang') { ctx.fillStyle = '#ff9b42'; ctx.beginPath(); for (let j = 0; j < 16; j++) { const a = j * 0.3927, d = j % 2 ? 2.2 : 5; ctx.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d); } ctx.fill(); ctx.fillStyle = '#fff3b0'; circle(x, y, 1.5); ctx.fill(); }
     else { ctx.fillRect(x - 1.2, y - 4, 2.4, 8); ctx.fillRect(x - 4, y - 1.2, 8, 2.4); }
-    mark(x, y, '#2fae4a'); ctx.fillRect(x + 5.1, y - 7.5, 1, 3.8);
   }
 
   // Verschlechterungen: gezeichnet um den Nullpunkt, deshalb ohne x und y in den Formen
@@ -70,8 +70,7 @@ export function createIcons(ctx, { circle, heart, coin }) {
     dot(0, 0, 7, DARK); ctx.strokeStyle = RED; ctx.lineWidth = 0.9; ctx.stroke();
     if (FAULT[id]) FAULT[id]();
     ctx.restore();
-    mark(x, y, '#e0303f');
   }
 
-  return { upgradeIcon, faultIcon, faults: Object.keys(FAULT) };
+  return { upgradeIcon, faultIcon, signMark, faults: Object.keys(FAULT) };
 }
