@@ -606,11 +606,15 @@ oben links oder (X) geht zurück. Im Online-Raum gibt es den Knopf nicht.
 
 ## Musik
 
-Nur Spezialräume und Endgegner haben Musik, normale Räume und der Laden bleiben ruhig. In Kampfräumen endet sie mit dem
-letzten Gegner, in Labyrinth und Lava läuft sie bis zum Ausgang.
+Hauptmenü (auch Lexikon, Warteraum und Bereit-Runde) und normale Räume haben je ein eigenes Stück über 16 Takte, beide mit derselben Melodie: im Menü
+gemütlich in Dur, im Spiel flott in Moll. Das Raumstück läuft ohne Neuanfang von Raum zu Raum weiter. Ist ein Raum geschafft, und im Laden, bleiben davon
+nur Bass, Akkorde und ein leiser Takt. Spezialräume und Endgegner haben eigene Musik bis zum letzten Gegner, in Labyrinth und Lava bis zum Ausgang.
+Auf dem Endbildschirm ist Ruhe. Der Browser erlaubt Ton erst nach dem ersten Klick oder Tastendruck.
 
 | Wo | Stück |
 |---|---|
+| Hauptmenü | das CouchFight-Thema, gepfiffen, mit Schwung |
+| Normale Räume, Laden | dasselbe Thema in Moll, mit Marimba und Bläsern |
 | Labyrinth | Schleichmusik auf Zehenspitzen |
 | Lava | treibend, mit Marimba |
 | Rutschpartie | Eislauf-Walzer mit Ausrutschern |
@@ -655,4 +659,4 @@ die anderen lesen dort „Warte auf den Host …".
 - eigene Gegnerarten für Badezimmer und Keller, Nebenräume hinter verschlossenen Türen, andere Raumformen
 - eigene Sonderfähigkeit je Charakter (bisher nur unterschiedliche Startwerte)
 - Versus-Modus, Bestenliste, Tages-Seed
-- Musik für normale Räume, Laden und Auswahl; Lautstärkeregler, Pause
+- Lautstärkeregler, Pause

@@ -27,7 +27,7 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
   Kissenschlacht, Wackelkontakt, Doppelgänger, Mottennester, Geisterstunde, Schaumparty, Pfefferregen, Waschtag, Schweinejagd und
   Ungebetene Gäste, die in Wellen von allen Seiten kommen
 - **Vier Schwierigkeiten** von Leicht bis Unmöglich: bis zu dreimal so viele Gegner und härtere Treffer, die Beute bleibt gleich
-- **Eigene Musik** für jeden Spezialraum und jeden Endgegner, live im Browser erzeugt
+- **Eigene Musik** für Hauptmenü, normale Räume, jeden Spezialraum und jeden Endgegner, live im Browser erzeugt
 - Die Tür sitzt mal links, mal in der Mitte, mal rechts. Ihr Schild verrät, was dahinter wartet: normaler Raum, Spezialraum, Händler oder Endgegner
 - Räume werden zufällig erzeugt, jede Runde ist anders
 - **Jeder Laden ist anders:** Links sechs zufällige Waffen, in der Mitte sechs zufällige Verbesserungen, rechts Herzen und ein Schlüssel. Jede Waffe trägt ihr Schussbild, jede Verbesserung ein Sinnbild; im Schild läuft eine kleine Vorschau

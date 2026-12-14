@@ -42,7 +42,7 @@ src/client/           Browser-Seite
   lexikon.js          Lexikon: Inhalte und Spielszenen (ohne DOM)
   lexikon-view.js     Lexikon: Ansicht als HTML über dem Spielfeld
   audio.js            Töne per WebAudio
-  music.js            Musik für Spezialräume und Endgegner: Notentexte, Klänge, Abspielen
+  music.js            Musik für Menü, Räume und Endgegner: Notentexte, Klänge, Abspielen
   sid.js              Probe, noch nicht im Spiel: Nachbau des C64-Soundchips mit zwei Stücken
   ticker.js           Worker-Takt, damit ein Netzspiel im Hintergrund weiterläuft
 test/sim.test.js      Tests der Spiellogik
@@ -319,6 +319,8 @@ Im Netzspiel nennt `ui.localPid` die eigene Figur für Kamera, Dunkelheit und Hi
   Kennung des Raumtyps oder Endgegners anlegen. Der Test prüft, dass jeder Takt voll ist.
 - `musicFor(state)` leitet das Stück allein aus dem Zustand ab. Darum braucht es keine Ereignisse, und Mitspieler
   im Netz hören dasselbe.
+- Ohne Spielzustand übergibt `main.js` `'menu'`. `level` läuft in allen Räumen ohne eigenes Stück; `calm` (Raum geschafft, Laden) lässt die Stimmen
+  mit `hot: true` weg und spielt das Schlagzeug aus `calm`, ohne das Stück neu zu starten.
 - `update(state)` läuft einmal je Bild und plant die Noten der nächsten 0,25 s auf der Uhr des AudioContext voraus,
   so bleibt der Takt auch bei ruckelndem Bild gleichmäßig.
 - `playStep` nimmt auch einen `OfflineAudioContext`, damit lassen sich Lautheit und Übersteuerung messen.

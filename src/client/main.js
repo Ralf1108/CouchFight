@@ -666,13 +666,15 @@ function countFrame(now) {
   fpsFrom = now; fpsFrames = 0;
 }
 
+const musicState = () => (mode === 'game' && !net.ready ? state : 'menu');
+
 function frame(now) {
   countFrame(now);
   advance(now);
   if (mode === 'game') renderer.draw(state, { ...gameUi(), aimImage: aims().image });
   else if (mode === 'book') lexikon.update(now);
   else renderer.drawLobby(lobbyUi());
-  music.update(mode === 'game' ? state : null);
+  music.update(musicState());
   placeAimColors(mode === 'lobby' || mode === 'online');
   placeFsReady(mode === 'game' && net.ready && canFullscreen());
   if (quit.hidden !== (mode !== 'game')) quit.hidden = mode !== 'game';
@@ -689,6 +691,6 @@ try {
   ticker.onmessage = () => {
     if (!document.hidden || !net.role) return;
     advance(performance.now());
-    music.update(mode === 'game' ? state : null);           // auch der Ton läuft weiter
+    music.update(musicState());                             // auch der Ton läuft weiter
   };
 } catch { /* ohne Worker bleibt es beim Takt des Fensters */ }

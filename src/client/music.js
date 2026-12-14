@@ -1,10 +1,11 @@
-// Musik für Spezialräume und Endgegner. Eigene kleine Stücke als Notentext, gespielt per WebAudio – keine Tondateien.
+// Musik für Hauptmenü, Räume und Endgegner. Eigene kleine Stücke als Notentext, gespielt per WebAudio – keine Tondateien.
 //
 // Aufbau eines Stücks:
 //   bpm, bar (Schritte je Takt: 16 = Vierviertel, 12 = Dreiviertel oder Sechsachtel), swing (0 bis 0.3), vol
 //   voices: [{ i: Klang, v: Lautstärke, n: Noten }]   Noten: 'C4' Ton, 'C4+E4' Akkord, '-' halten, '.' Pause, '|' Taktstrich
 //   drums:  'k' Trommel, 's' Snare, 'h' Becken, 'o' offenes Becken, 't' Ticken, 'a' Amboss, 'c' Klatschen, 'b' tiefer Schlag
 // Jede Stimme wiederholt sich für sich, darf also kürzer sein als die anderen. rage: spielt nur, wenn es eng wird.
+// hot: schweigt, solange es ruhig ist (Raum geschafft, Laden); das Schlagzeug wechselt dann zu `calm`.
 import { isRun, ENEMIES, FLICKER } from '../sim/data.js';
 
 const bars = (...a) => a.join(' | ');
@@ -12,6 +13,40 @@ const rep = (s, n) => new Array(n).fill(s).join(' | ');
 const R16 = '. . . . . . . . . . . . . . . .', R12 = '. . . . . . . . . . . .';
 
 export const TRACKS = {
+  // Hauptmenü: Das CouchFight-Thema, gemütlich auf dem Sofa gepfiffen
+  menu: { bpm: 100, bar: 16, swing: 0.22, vol: 1,
+    voices: [
+      { i: 'bass', v: 0.42, n: bars('F2 - - . . . C3 . F2 - . . A2 . C3 .', 'D2 - - . . . A2 . D2 - . . F2 . A2 .', 'G2 - - . . . D3 . G2 - . . Bb2 . D3 .', 'C3 - - . . . G2 . C3 - . . Bb2 . G2 .',
+        'F2 - - . . . C3 . F2 - . . A2 . C3 .', 'D2 - - . . . A2 . D2 - . . F2 . A2 .', 'Bb2 - - . . . F2 . C3 - . . G2 . E2 .', 'F2 - - . . . C3 . F2 - . . C3 . A2 .',
+        'Bb2 - - . . . F2 . Bb2 - . . D3 . Bb2 .', 'A2 - - . . . E2 . A2 - . . C3 . A2 .', 'G2 - - . . . D3 . G2 - . . Bb2 . G2 .', 'C3 - - . . . G2 . C3 - . . G2 . C3 .',
+        'Bb2 - - . . . F2 . Bb2 - . . D3 . Bb2 .', 'A2 - - . . . E2 . A2 - . . E3 . C3 .', 'G2 - - . . . D3 . G2 - . . A2 . Bb2 .', 'C3 - - . C3 . . . G2 - . . C2 . E2 .') },
+      { i: 'pluck', v: 0.2, n: ['A3+C4+E4', 'F3+A3+C4', 'G3+Bb3+D4', 'G3+Bb3+E4', 'A3+C4+E4', 'F3+A3+C4', 'F3+Bb3+D4', 'A3+C4+F4', 'F3+Bb3+D4', 'G3+A3+C4', 'G3+Bb3+D4', 'G3+Bb3+E4', 'F3+Bb3+D4', 'G3+A3+C4', 'G3+Bb3+D4', 'G3+Bb3+E4']
+        .map(c => `. . . . ${c} . . ${c} . . . . ${c} . . .`).join(' | ') },
+      { i: 'whistle', v: 0.17, n: bars('C5 . F5 . A5 - - . G5 . F5 . D5 - - .', '. . F5 . D5 . C5 . A4 - - - - . . .', 'Bb4 . D5 . G5 - - . F5 . D5 . Bb4 - - .', '. . C5 . D5 . E5 . G5 - - - - . . .',
+        'C5 . F5 . A5 - - . G5 . F5 . D5 - - .', '. . A5 . G5 . F5 . D5 - - - - . . .', 'Bb4 . D5 . F5 - D5 . E5 . G5 . Bb5 - G5 .', 'F5 - - - - - . . . . . . . . . .', rep(R16, 4), rep(R16, 4)) },
+      { i: 'reed', v: 0.11, n: bars(rep(R16, 4), rep(R16, 4), 'D5 - - - F5 - D5 . Bb4 - - - - . . .', 'C5 - - - E5 - C5 . A4 - - - - . . .', 'Bb4 . A4 . Bb4 . D5 . G5 - - - F5 - . .', 'E5 - - - - . D5 . C5 - - - . . . .',
+        'D5 - - - F5 - D5 . Bb4 - - - - . . .', 'C5 - - - E5 - G5 . A5 - - - - . . .', 'G5 . F5 . D5 . Bb4 . A4 . Bb4 . D5 . F5 .', 'E5 - - - - - . . . . . . . . . .') },
+      { i: 'bell', v: 0.1, n: bars(R16, '. . . . . . . . . . . . E5 . C5 .', R16, '. . . . . . . . . . . . Bb5 . G5 .', R16, '. . . . . . . . . . . . A5 . F5 .', R16, '. . . . A5 . C6 . F5 . A5 . C5 . . .',
+        rep(R16, 3), '. . . . . . . . . . G5 . E5 . C5 .', rep(R16, 3), '. . . . . . C5 . E5 . G5 . Bb5 . C6 .') },
+    ],
+    drums: 'k . h . t . h . k . h k t . h . | k . h . t . h k . . h . t . h h' },
+
+  // Normale Räume: dasselbe Thema in Moll, mit Schwung. Ist der Raum geschafft (und im Laden), bleiben nur Bass und Akkorde.
+  level: { bpm: 122, bar: 16, swing: 0.1, vol: 0.8,
+    voices: [
+      { i: 'bass', v: 0.48, n: bars('D2 . . D2 . . F2 . A2 . . D3 . C3 A2 .', 'D2 . . D2 . . F2 . A2 . . C3 . A2 F2 .', 'Bb1 . . Bb1 . . D2 . F2 . . Bb2 . A2 F2 .', 'C2 . . C2 . . E2 . G2 . . C3 . Bb2 G2 .',
+        'D2 . . D2 . . F2 . A2 . . D3 . C3 A2 .', 'F2 . . F2 . . A2 . C3 . . F2 . A2 C3 .', 'G2 . . G2 . . Bb2 . D3 . . G2 . A2 Bb2 .', 'A2 . . A2 . . E2 . A2 . . G2 . E2 C#2 .',
+        'G2 . . G2 . . Bb2 . D3 . . G2 . F2 D2 .', 'C2 . . C2 . . E2 . G2 . . C3 . Bb2 G2 .', 'F2 . . F2 . . A2 . C3 . . F2 . E2 C2 .', 'Bb1 . . Bb1 . . D2 . F2 . . Bb2 . A2 F2 .',
+        'G2 . . G2 . . Bb2 . D3 . . G2 . F2 D2 .', 'C2 . . C2 . . E2 . G2 . . C3 . Bb2 G2 .', 'A2 . . A2 . . C#3 . E3 . . A2 . G2 E2 .', 'A2 . . A2 . . E2 . A2 . B2 . C#3 . E3 .') },
+      { i: 'pluck', v: 0.19, n: ['F3+A3+D4', 'F3+A3+D4', 'F3+Bb3+D4', 'G3+C4+E4', 'F3+A3+D4', 'F3+A3+C4', 'G3+Bb3+D4', 'G3+A3+C#4', 'G3+Bb3+D4', 'G3+C4+E4', 'F3+A3+C4', 'F3+Bb3+D4', 'G3+Bb3+D4', 'G3+C4+E4', 'G3+A3+C#4', 'G3+A3+C#4']
+        .map(c => `. . ${c} . . . ${c} . . . ${c} . . ${c} . .`).join(' | ') },
+      { i: 'marimba', v: 0.27, hot: true, n: bars('A4 . D5 . F5 . . . E5 . D5 . A4 . . .', '. . D5 . C5 . A4 . F4 . . . . . . .', 'D5 . F5 . Bb5 . . . A5 . F5 . D5 . . .', '. . G5 . E5 . C5 . G4 . . . . . . .',
+        'A4 . D5 . F5 . . . E5 . D5 . A4 . . .', '. . A5 . G5 . F5 . C5 . . . . . . .', 'Bb4 . D5 . G5 . F5 . D5 . Bb4 . G4 . . .', 'A4 . C#5 . E5 . . . . . . . . . . .', rep(R16, 4), rep(R16, 4)) },
+      { i: 'brass', v: 0.12, hot: true, n: bars(rep(R16, 4), rep(R16, 4), 'D5 - - . . . Bb4 . G4 - - - . . . .', 'E5 - - . . . C5 . G4 - - - . . . .', 'C5 - - . . . A4 . F4 - - - . . . .', 'D5 - - . . . Bb4 . F4 - - - . . . .',
+        'Bb4 . . D5 . . G5 - . . F5 . D5 . . .', 'C5 . . E5 . . G5 - . . E5 . C5 . . .', 'C#5 - - - E5 - - - A4 - - - . . . .', R16) },
+    ],
+    drums: 'k . h . s . h k . k h . s . h . | k . h . s . h . k k h . s . h h', calm: 't . . . h . . . t . . . h . . .' },
+
   // Labyrinth: auf Zehenspitzen durchs Dunkel
   maze: { bpm: 104, bar: 16, swing: 0.24, vol: 1.5,
     voices: [
@@ -270,23 +305,26 @@ export function parseTrack(track) {
       return { f: t.split('+').map(freqOf), len };
     }) };
   });
-  return { ...track, voices, drumSteps: tokens(track.drums).map(t => (t === '.' ? null : t.split('+'))) };
+  const beat = str => tokens(str).map(t => (t === '.' ? null : t.split('+')));
+  return { ...track, voices, drumSteps: beat(track.drums), calmSteps: beat(track.calm || track.drums) };
 }
 
-// Welches Stück passt zum Spielzustand? fast: es wird eng (wütender Boss, Zeit läuft ab). dull: Licht ist aus.
+// Welches Stück passt zum Spielzustand? fast: es wird eng (wütender Boss, Zeit läuft ab). dull: Licht ist aus. calm: gerade ist es ruhig.
+// 'menu' statt eines Zustands: Hauptmenü, Lexikon, Warteraum und Bereit-Runde.
 export function musicFor(state) {
   const none = { id: null, fast: false, dull: false };
+  if (state === 'menu') return { ...none, id: 'menu' };
   if (!state || state.status !== 'playing') return none;
-  const r = state.room;
+  const r = state.room, level = { ...none, id: 'level', calm: r.cleared };   // läuft über mehrere Räume ohne Neuanfang weiter
   if (r.type === 'boss') {
     const e = state.enemies.find(q => ENEMIES[q.kind].boss);
-    return e && !r.cleared ? { id: e.kind, fast: e.hp < e.maxHp / 2, dull: false } : none;
+    return e && !r.cleared ? { id: e.kind, fast: e.hp < e.maxHp / 2, dull: false } : level;
   }
   if (r.type === 'treasure') {
     if (r.left > 0) return { id: 'treasure', fast: r.left < 300, dull: false };
-    return r.cleared ? none : { id: 'locked', fast: false, dull: false };
+    return r.cleared ? level : { id: 'locked', fast: false, dull: false };
   }
-  if (!TRACKS[r.type] || (r.cleared && !isRun(r.type))) return none;
+  if (!TRACKS[r.type] || (r.cleared && !isRun(r.type))) return level;
   const k = state.tick % FLICKER.period;
   return { id: r.type, fast: (r.type === 'swarm' && r.left < 300) || (r.type === 'waves' && r.wave === r.waves), dull: r.type === 'flicker' && k >= FLICKER.dark && k < FLICKER.back };
 }
@@ -380,14 +418,15 @@ function drum(ctx, out, c, t) {
 }
 
 // Einen Schritt (Sechzehntel) eines gelesenen Stücks zum Zeitpunkt t einplanen. dur: Länge eines Schritts in Sekunden
-export function playStep(ctx, out, track, step, t, dur, fast) {
+export function playStep(ctx, out, track, step, t, dur, fast, calm) {
   if (track.swing && step % 2) t += dur * track.swing;
   for (const v of track.voices) {
-    if (v.rage && !fast) continue;
+    if ((v.rage && !fast) || (v.hot && calm)) continue;
     const n = v.steps[step % v.size];
     if (n) for (const f of n.f) tone(ctx, out, v.i, f, t, n.len * dur * 0.9, v.v * track.vol * 0.5);
   }
-  for (const c of track.drumSteps[step % track.drumSteps.length] || []) drum(ctx, out, c, t);
+  const beat = calm ? track.calmSteps : track.drumSteps;
+  for (const c of beat[step % beat.length] || []) drum(ctx, out, c, t);
 }
 export const stepLength = (track, fast) => 60 / (track.bpm * (fast ? 1.12 : 1)) / 4;
 
@@ -414,7 +453,7 @@ export function createMusic(getCtx) {
   function update(state) {
     const ctx = getCtx();
     if (!ctx || ctx.state !== 'running') return;
-    const want = on ? musicFor(state) : musicFor(null);
+    const want = musicFor(on ? state : null);
     if (cur && cur.id !== want.id) stop(ctx);
     if (!want.id) return;
     if (!master) {
@@ -435,7 +474,7 @@ export function createMusic(getCtx) {
     const track = parsed[cur.id] ||= parseTrack(TRACKS[cur.id]), dur = stepLength(track, want.fast);
     if (cur.at < ctx.currentTime) cur.at = ctx.currentTime + 0.03;
     while (cur.at < ctx.currentTime + AHEAD) {
-      playStep(ctx, cur.lp, track, cur.step, cur.at, dur, want.fast);
+      playStep(ctx, cur.lp, track, cur.step, cur.at, dur, want.fast, want.calm);
       cur.step++; cur.at += dur;
     }
   }
