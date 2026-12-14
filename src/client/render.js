@@ -1,7 +1,7 @@
 // Darstellung: liest den Spielzustand nur, verändert ihn nie.
 import { FS_PAD } from './input.js';
 import { createIcons } from './icons.js';
-import { TILE, COLS, ROWS, W, H, T, GEAR, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, ROOMS_PER_FLOOR, CHARACTERS, THEMES, FLOORS, MAZE, FLICKER, DIFFS, roomClass } from '../sim/data.js';
+import { TILE, COLS, ROWS, W, H, T, GEAR, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, ROOMS_PER_FLOOR, CHARACTERS, THEMES, FLOORS, MAZE, FLICKER, DIFFS, HEARTS, roomClass } from '../sim/data.js';
 import { playerStats, findInteractable, sellValue, priceFor, atDoor } from '../sim/game.js';
 import { weaponStats, maxedUpgrade } from '../sim/stats.js';
 import { weaponScene } from './lexikon.js';
@@ -153,6 +153,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
           if (e.kind === 'artifact') say(e, `${ARTIFACTS[e.ref].name}${e.team > 1 ? ' (für alle)' : ''}`, '#d9a8ff', ARTIFACTS[e.ref].desc);
           else if (e.kind === 'upgrade') say(e, UPGRADES[e.ref].name, '#9be564', UPGRADES[e.ref].desc);
           else if (e.kind === 'weapon') say(e, WEAPONS[e.ref].name, '#ffe9a8', WEAPONS[e.ref].desc);
+          else if (e.kind === 'goldheart') { say(e, 'Goldenes Herz', '#f7d154', `Heilt bis zu ${HEARTS.goldheart} Herzen`); burst(e.x, e.y, 18, '#ffd65a', 1.6, 2.2, 34); }
           else if (e.kind === 'key') say(e, 'Schlüssel', '#ffe9a8', 'Öffnet eine Truhe');
           burst(e.x, e.y, 5, e.kind === 'coin' ? '#f7d154' : '#ffffff', 1, 1.5, 14);
           break;
@@ -177,6 +178,17 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     ctx.bezierCurveTo(x + s * 0.7, y - s * 1.1, x + s * 1.4, y - s * 0.1, x, y + s * 0.9);
     if (fill) { ctx.fillStyle = fill; ctx.fill(); }
     if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = Math.max(0.6, s * 0.22); ctx.stroke(); }
+  }
+  // goldenes Herz: größer, mit Schein und wanderndem Funkeln
+  function goldHeart(x, y, tick) {
+    const g = ctx.createRadialGradient(x, y, 1, x, y, 13);
+    g.addColorStop(0, `rgba(255,214,90,${0.5 + Math.sin(tick / 12) * 0.15})`); g.addColorStop(1, 'rgba(255,214,90,0)');
+    ctx.fillStyle = g; circle(x, y, 13); ctx.fill();
+    heart(x, y, 6.2, '#ffc928', '#8a5a00');
+    ctx.fillStyle = '#fff3b0'; ctx.beginPath(); ctx.ellipse(x - 2.6, y - 2, 1.5, 0.9, -0.6, 0, 6.2832); ctx.fill();
+    const k = (tick % 70) / 70, q = Math.floor(tick / 70) % 3, r = Math.sin(k * Math.PI) * 2.6, sx = x + [5, -5.5, 1][q], sy = y + [-4.5, 1, 5][q];
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 0.8; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(sx - r, sy); ctx.lineTo(sx + r, sy); ctx.moveTo(sx, sy - r); ctx.lineTo(sx, sy + r); ctx.stroke();
   }
   function coin(x, y, r) {
     ctx.fillStyle = '#b8860b'; circle(x, y + r * 0.2, r); ctx.fill();
@@ -401,6 +413,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     else shadow(pk.x, pk.y + 6, 4);
     if (pk.kind === 'coin') coin(x, y, 3);
     else if (pk.kind === 'heart') heart(x, y, 4.5, '#ff5d73', '#7d1f33');
+    else if (pk.kind === 'goldheart') goldHeart(x, y, tick);
     else if (pk.kind === 'key') key(x, y, 4.5);
     else if (pk.kind === 'artifact') faultIcon(pk.ref, x, y);
     else if (pk.kind === 'upgrade') upgradeIcon(pk.ref, x, y);
@@ -1269,7 +1282,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     const lights = list.map(p => ({ x: p.x, y: p.y, v: sight(p) || 150, a: 1 }));
     if (maze) {
       lights.push({ ...doorPos(state.room.tiles), v: 34, a: 0.7 });
-      for (const pk of state.pickups) if (pk.kind === 'heart') lights.push({ x: pk.x, y: pk.y, v: 18, a: 0.8 });
+      for (const pk of state.pickups) if (HEARTS[pk.kind]) lights.push({ x: pk.x, y: pk.y, v: 18, a: 0.8 });
     }
     for (const l of [...lights, ...fx.lights(state)]) {
       const sp = worldToScreen(l.x, l.y), rad = l.v * view.scale * d;

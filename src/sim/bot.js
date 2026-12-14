@@ -1,5 +1,5 @@
 // Einfacher Bot: erzeugt Eingaben aus dem Spielzustand. Für Tests und den Demo-Modus (?demo=1).
-import { TILE, COLS, ROWS, T, isRun } from './data.js';
+import { TILE, COLS, ROWS, T, isRun, HEARTS } from './data.js';
 import { findInteractable, playerStats } from './game.js';
 import { doorPos } from './level.js';
 import { maxedUpgrade } from './stats.js';
@@ -34,7 +34,7 @@ export function botInput(s, p) {
   }
   const wob = Math.sin(s.tick / 40);
   if (isRun(s.room.type)) {                              // zum Ausgang durchschlagen, bei Bedarf über ein Herz
-    const door = doorPos(s.room.tiles), low = p.hp < playerStats(p).maxHp && s.pickups.find(k => k.kind === 'heart');
+    const door = doorPos(s.room.tiles), low = p.hp < playerStats(p).maxHp && s.pickups.find(k => HEARTS[k.kind]);
     const d = low ? pathDir(s, p, low.x, low.y) : pathDir(s, p, door.x, door.y);
     inp.mx = d.x; inp.my = d.y;
     if (e && ed < 110) {
@@ -60,7 +60,7 @@ export function botInput(s, p) {
   const st = playerStats(p);
   for (const pk of s.pickups) {
     if (pk.price || pk.kind === 'weapon') continue;
-    if (pk.kind === 'heart' && p.hp >= st.maxHp) continue;   // kann er nicht aufheben
+    if (HEARTS[pk.kind] && p.hp >= st.maxHp) continue;   // kann er nicht aufheben
     if (pk.kind === 'coin' && st.noCoins) continue;
     if (pk.kind === 'upgrade' && maxedUpgrade(p, pk.ref)) continue;
     consider(pk.x, pk.y);

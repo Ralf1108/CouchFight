@@ -7,12 +7,12 @@ import { ENEMIES, WEAPONS, ARTIFACTS, UPGRADES } from '../sim/data.js';
 
 // Teil der Raumkennung: Stände mit unterschiedlichem Format treffen sich nicht im selben Raum.
 // Bei jeder Änderung an diesem Format oder an den Listen unten hochzählen.
-export const NET_VERSION = 15;
+export const NET_VERSION = 16;
 export const MSG_INPUT = 1, MSG_SNAP = 2;
 
 const KINDS = Object.keys(ENEMIES), WEAPON_IDS = Object.keys(WEAPONS);
 const ART_IDS = Object.keys(ARTIFACTS), UP_IDS = Object.keys(UPGRADES);
-const PICKUPS = ['coin', 'heart', 'key', 'artifact', 'weapon', 'upgrade'];
+const PICKUPS = ['coin', 'heart', 'key', 'artifact', 'weapon', 'upgrade', 'goldheart'];   // höchstens 8 (drei Bits)
 const MODES = ['idle', 'wind', 'charge', 'rest', 'spiral', 'mortar', 'leap', 'spray'];   // höchstens 8 (drei Bits)
 const REFS = { artifact: ART_IDS, weapon: WEAPON_IDS, upgrade: UP_IDS };
 const TAU = Math.PI * 2;

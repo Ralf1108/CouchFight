@@ -1,7 +1,7 @@
 // Lexikon: Inhalte und kleine Spielszenen zu jedem Eintrag. Kein DOM (die Ansicht steht in lexikon-view.js).
 // Die Szenen rechnet die echte Spiellogik: Was im Lexikon zu sehen ist, verhält sich wie im Spiel.
 // Werte kommen aus data.js; nur Beschreibungen, die es dort nicht gibt, stehen hier.
-import { TILE, COLS, W, H, T, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, GEAR, FURNITURE, THEMES, altOf, CHARACTERS, MAZE, SWARM, TREASURE, BELT, FLICKER, SHOP_PRICES, SPECIALS, PIGGY, LOOT_LIFE, toughness } from '../sim/data.js';
+import { TILE, COLS, W, H, T, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, GEAR, FURNITURE, THEMES, altOf, CHARACTERS, MAZE, SWARM, TREASURE, BELT, FLICKER, SHOP_PRICES, SPECIALS, PIGGY, LOOT_LIFE, HEARTS, toughness } from '../sim/data.js';
 import { createGame, step, spawnEnemy, newPlayer } from '../sim/game.js';
 import { weaponStats, playerStats } from '../sim/stats.js';
 import { botInput } from '../sim/bot.js';
@@ -333,7 +333,7 @@ Object.assign(THEME_TEXT, {
   garage: 'Werkbank, Kompressor, eine alte Rostlaube und Benzinkanister. Gehört zu den beiden letzten Ebenen mit den zähesten Gegnern.',
 });
 const ROOM_TEXT = {
-  combat: ['Kampfraum', `Besiege alle Gegner, dann öffnet sich die Tür. Weiter geht es, wenn alle Spieler darin stehen. Kleine Sachen wie Kartons, Mehlsäcke oder Klopapier kannst du zerschießen, Truhen brauchen einen Schlüssel. Heb Beute schnell auf: Münzen verschwinden nach ${sec(LOOT_LIFE.coin.time)} Sekunden, Verschlechterungen nach ${sec(LOOT_LIFE.artifact.time)}.`],
+  combat: ['Kampfraum', `Besiege alle Gegner, dann öffnet sich die Tür. Weiter geht es, wenn alle Spieler darin stehen. Kleine Sachen wie Kartons, Mehlsäcke oder Klopapier kannst du zerschießen, Truhen brauchen einen Schlüssel. Heb Beute schnell auf: Münzen verschwinden nach ${sec(LOOT_LIFE.coin.time)} Sekunden, Verschlechterungen nach ${sec(LOOT_LIFE.artifact.time)}. Ein Herz heilt eins, das seltene goldene Herz gleich ${HEARTS.goldheart}.`],
   shop: ['Trödelladen', `Einmal je Ebene, mit jedes Mal völlig zufälligem Angebot. Der Händler verkauft Waffen, Verbesserungen, Schlüssel (${SHOP_PRICES.key}) und Herzen (${SHOP_PRICES.heart}) und kauft dem Team alle Verschlechterungen ab: Jeder bekommt den vollen Betrag.`],
   maze: ['Labyrinth', `Im Dunkeln siehst du nur dein Umfeld. Finde den Ausgang auf der rechten Seite. Jeder Gegner bewacht sein Revier und lässt dich in Ruhe, wenn du Abstand hältst. Höchstens ${MAZE.maxHearts} Herzen tauchen unterwegs auf.`],
   lava: ['Der Boden ist Lava', 'Bleib auf den Inseln und Stegen. Mit dem Sprint kommst du über die Lava, wer darin steht, verliert ein Herz. Der Ausgang rechts ist offen.'],

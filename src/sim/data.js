@@ -29,6 +29,9 @@ export const DIFFS = [
 export const diffOf = s => DIFFS[s.diff] || DIFFS[0];
 // Fallen gelassene Beute verschwindet nach so vielen Ticks; die letzten `fade` Ticks blinkt sie. Anderes bleibt liegen.
 export const LOOT_LIFE = { coin: { time: 300, fade: 120 }, artifact: { time: 600, fade: 180 } };
+// Herzen: so viel heilt ein Stück. Ab und zu ist ein Herz, das irgendwo herausfällt, ein goldenes (nie im Laden).
+export const HEARTS = { heart: 1, goldheart: 3 };
+export const GOLD_HEART = 0.125;
 export const TREASURE = { time: 900, every: 28 };
 // Schweinejagd: so lange bleibt das Sparschwein (Ticks), so viele Münzen verliert es unterwegs
 export const PIGGY = { time: 1500, hurry: 300, coins: 10 };

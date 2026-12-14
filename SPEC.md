@@ -320,6 +320,8 @@ oder die im Raum liegt, fällt nicht noch einmal, solange andere frei sind.
 Die Werte gelten auf jeder Schwierigkeit gleich; die zusätzlichen Gegner der höheren Stufen lassen nichts fallen.
 
 Normale Gegner lassen Münzen fallen und mit einem Wurf zusätzlich: Herz 7 %, Schlüssel 3 %, Verschlechterung 4 %.
+**Goldenes Herz:** Jedes Herz, das irgendwo herausfällt oder auftaucht (Gegner, Endgegner, Möbel, Truhe, Labyrinth, Lava), ist mit 12,5 % Chance
+ein goldenes. Es heilt drei Herzen auf einmal, aber nie über voll. Im Laden gibt es nur normale Herzen.
 Dazu lässt in der Hälfte der Kampfräume (zufällig) der letzte Gegner sicher eine Verschlechterung fallen. Der allererste Raum liefert
 immer eine Verschlechterung und einen Schlüssel, der zweite immer eine Truhe – so sieht man die Mechanik sofort.
 Die kleinen Sachen zerbrechen bei einem Treffer (Kartons und Bücherstapel, Mehlsäcke und Apfelkisten, Handtücher und

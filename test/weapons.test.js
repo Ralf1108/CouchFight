@@ -318,6 +318,17 @@ test('Seelenschussbogen: prallt einmal ab, explodiert bei der zweiten Berührung
   assert.ok(n >= 1); assert.equal(w.p.hp, 2);
 });
 
+test('Goldenes Herz: heilt drei, nie über voll, bleibt bei vollen Herzen liegen und kommt beim Mitspieler an', () => {
+  const { s, p } = arena('pistol', [{ x: 400, y: 60 }]), gold = () => s.pickups.filter(k => k.kind === 'goldheart').length;
+  const put = () => { s.pickups = [{ id: 9001, kind: 'goldheart', x: p.x, y: p.y, vx: 0, vy: 0, price: 0 }]; run(s, 6); };
+  p.hp = 1; put(); assert.equal(p.hp, 4); assert.equal(gold(), 0);
+  p.hp = 2.5; put(); assert.equal(p.hp, 4); assert.equal(gold(), 0);
+  put(); assert.equal(gold(), 1);
+  const chars = ['polster', 'flitzi'], g = createGame({ seed: 3, chars }), host = createHost(g), rep = createReplica({ chars, localPid: 1 });
+  g.pickups.push({ id: 9002, kind: 'goldheart', x: 200, y: 100, vx: 0, vy: 0, price: 0 }); host.collect(); rep.apply(host.snapshot());
+  assert.ok(rep.state.pickups.some(k => k.kind === 'goldheart'));
+});
+
 test('Halbe Herzen: ein Treffer lässt ein halbes übrig, ein Herz füllt nie über voll, der Mitspieler sieht sie', () => {
   const { s, p } = arena('pistol', [{ x: 400, y: 60 }]);
   p.hp = 1.5; s.bullets.push(enemyBullet(9000, p.x + 8, p.y, Math.PI, 1)); run(s, 6);

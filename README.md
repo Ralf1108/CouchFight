@@ -125,6 +125,7 @@ Für mehrere Spieler an einem Gerät: Jedes weitere Gamepad tritt in der Auswahl
 - Im **Lexikon** (Knopf im Hauptmenü oder Taste **L**) siehst du vorab, was jede Waffe, jede Verschlechterung und jeder Gegner tut.
 - Der Sprint macht kurz unverwundbar – damit kommst du durch Kugelkränze.
 - Steht ein Kasten über einem Gegenstand, lies ihn: Dort steht, was eine Verschlechterung kostet und was sie bringt.
+- Halte Ausschau nach dem seltenen goldenen Herz: Es heilt drei Herzen auf einmal.
 - Beeil dich mit der Beute: Münzen verschwinden nach 5 Sekunden, Verschlechterungen nach 10. Vorher blinken sie.
 - Schlüssel öffnen Truhen. Es lohnt sich fast immer: Münzen sind stets dabei, meist auch eine Waffe oder Verbesserung. Fliegen Knallmotten heraus, hast du eine gute Sekunde zum Weglaufen.
 - Eine Waffe am Boden nimmst du erst, wenn du darauf stehst und „Benutzen" drückst.

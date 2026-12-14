@@ -28,7 +28,7 @@ export function createAudio() {
     die: () => beep(160, 0.15, 'sawtooth', 0.05, -110),
     explode: () => beep(90, 0.3, 'sawtooth', 0.08, -50),
     hurt: () => beep(300, 0.25, 'square', 0.07, -220),
-    pickup: () => beep(880, 0.07, 'sine', 0.05, 400),
+    pickup: e => (e.kind === 'goldheart' ? beep(740, 0.4, 'sine', 0.07, 900) : beep(880, 0.07, 'sine', 0.05, 400)),
     zap: () => beep(1400, 0.07, 'sawtooth', 0.025, -900),
     dodge: () => beep(720, 0.12, 'triangle', 0.07, 260),
     shield: () => beep(380, 0.18, 'sine', 0.07, 160),

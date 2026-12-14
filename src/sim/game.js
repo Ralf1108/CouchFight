@@ -2,7 +2,7 @@
 //   createGame({seed, players})  -> state (reines JSON, serialisierbar)
 //   step(state, inputs)          -> ein fester Tick (1/60 s); inputs[i] gehört zu players[i]
 // state.events enthält die Ereignisse des letzten Ticks (für Partikel, Ton, Meldungen).
-import { TILE, COLS, ROWS, W, H, T, WEAPONS, SOUL, ARTIFACTS, UPGRADES, ENEMIES, CHARACTERS, MAZE, SWARM, TREASURE, BELT, isRun, themeFor, FLOORS, stageOf, rise, toughness, GEAR, MAGNET, PIGGY, LOOT_LIFE, diffOf, NEST } from './data.js';
+import { TILE, COLS, ROWS, W, H, T, WEAPONS, SOUL, ARTIFACTS, UPGRADES, ENEMIES, CHARACTERS, MAZE, SWARM, TREASURE, BELT, isRun, themeFor, FLOORS, stageOf, rise, toughness, GEAR, MAGNET, PIGGY, LOOT_LIFE, HEARTS, GOLD_HEART, diffOf, NEST } from './data.js';
 import { findGear, gearSpot, startGear, tickGear } from './gear.js';
 import { playerStats, sellValue, priceFor, teamStats, maxedUpgrade, openUpgrades } from './stats.js';
 import { rand, randInt, pick } from './rng.js';
@@ -95,7 +95,7 @@ function endRun(s, status) {
 export function findInteractable(s, p) {
   let best = null, bd = INTERACT_RANGE;
   for (const pk of s.pickups) {
-    const auto = !pk.price && (pk.kind === 'coin' || pk.kind === 'heart' || pk.kind === 'key');
+    const auto = !pk.price && (pk.kind === 'coin' || HEARTS[pk.kind] || pk.kind === 'key');
     if (auto) continue;
     const d = Math.hypot(pk.x - p.x, pk.y - p.y);
     if (pk.kind === 'weapon' && !pk.price && d >= WEAPON_RANGE) continue;
@@ -356,7 +356,7 @@ function interact(s, p, it) {
   }
   const pk = it.ref;
   const st = playerStats(p);
-  if (pk.kind === 'heart' && p.hp >= st.maxHp) return msg('hpfull');
+  if (HEARTS[pk.kind] && p.hp >= st.maxHp) return msg('hpfull');
   if (pk.kind === 'upgrade' && maxedUpgrade(p, pk.ref)) return msg('maxed');
   const price = priceFor(p, pk);
   if (price) {
@@ -378,7 +378,7 @@ function interact(s, p, it) {
     p.upgrades.push(pk.ref);
     if (UPGRADES[pk.ref].mods.maxHp) p.hp += UPGRADES[pk.ref].mods.maxHp;
     if (UPGRADES[pk.ref].mods.shield) p.shield += UPGRADES[pk.ref].mods.shield;
-  } else if (pk.kind === 'heart') p.hp = Math.min(st.maxHp, p.hp + 1);
+  } else if (HEARTS[pk.kind]) p.hp = Math.min(st.maxHp, p.hp + HEARTS[pk.kind]);
   else if (pk.kind === 'key') p.keys++;
   pk.dead = true;
   s.events.push({ t: 'pickup', pid: p.id, kind: pk.kind, ref: pk.ref, bought: !!pk.price, team: s.players.filter(q => !q.gone).length, x: pk.x, y: pk.y });
@@ -485,6 +485,7 @@ function nearestPlayer(s, x, y) {
 // ---------------------------------------------------------------- Beute
 
 function drop(s, kind, x, y, extra, still) {
+  if (kind === 'heart' && rand(s) < GOLD_HEART) kind = 'goldheart';
   const a = rand(s) * 6.28, v = still ? 0 : 0.6 + rand(s) * 1.4;
   const pk = { id: s.nextId++, kind, x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, ...extra };
   if (LOOT_LIFE[kind]) pk.life = LOOT_LIFE[kind].time;
@@ -1365,16 +1366,16 @@ function updatePickups(s) {
 
 // Magnet und automatisches Aufheben. Liefert true, solange jemand das Stück heranzieht: Dann verschwindet es nicht.
 function pickupPulled(s, pk) {
-  if (pk.price || (pk.kind !== 'coin' && pk.kind !== 'heart' && pk.kind !== 'key')) return false;
+  if (pk.price || (pk.kind !== 'coin' && !HEARTS[pk.kind] && pk.kind !== 'key')) return false;
   for (const p of s.players) {
     if (!p.alive) continue;
     const st = playerStats(p);
     if (pk.kind === 'coin' && st.noCoins) continue;
-    if (pk.kind === 'heart' && p.hp >= st.maxHp) continue;
+    if (HEARTS[pk.kind] && p.hp >= st.maxHp) continue;
     const dx = p.x - pk.x, dy = p.y - pk.y, d = Math.hypot(dx, dy) || 1;
     if (d < p.r + 5) {
       if (pk.kind === 'coin') { p.coins++; s.stats.players[p.id].coins++; }
-      else if (pk.kind === 'heart') p.hp = Math.min(st.maxHp, p.hp + 1);
+      else if (HEARTS[pk.kind]) p.hp = Math.min(st.maxHp, p.hp + HEARTS[pk.kind]);
       else p.keys++;
       pk.dead = true;
       s.events.push({ t: 'pickup', pid: p.id, kind: pk.kind, x: pk.x, y: pk.y });
