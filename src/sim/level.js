@@ -1,6 +1,6 @@
 // Prozedurale Raum-Erzeugung. Liefert nur Beschreibungen (Kacheln + Spawn-Listen),
 // die game.js dann in den Spielzustand einbaut.
-import { TILE, COLS, ROWS, W, H, T, WEAPONS, UPGRADES, SHOP_PRICES, ENEMIES, MAZE, SWARM, WAVES, TREASURE, ROOMS_PER_FLOOR, SPECIALS, SECOND_SPECIAL, FLOORS, stageOf, FURNITURE, themeFor, diffOf } from './data.js';
+import { TILE, COLS, ROWS, W, H, T, WEAPONS, UPGRADES, SHOP_PRICES, ENEMIES, PRACTICE, MAZE, SWARM, WAVES, TREASURE, ROOMS_PER_FLOOR, SPECIALS, SECOND_SPECIAL, FLOORS, stageOf, FURNITURE, themeFor, diffOf } from './data.js';
 import { teamStats, openUpgrades } from './stats.js';
 import { rand, randInt, pick } from './rng.js';
 
@@ -380,13 +380,22 @@ export function generateRoom(s) {
   if (stage >= 1) pool.push(...theme.pool[1]);
   if (stage >= 3) pool.push(...theme.pool[2]);
   const count = 5 + depth + s.floor - 1 + teamStats(s).extraEnemies;
+  if (s.floor === 1 && s.roomIndex === 0 && type === 'combat') {   // Übungsraum, auf jeder Stufe mit stehenden Gegnern
+    for (let i = 0, n = count + more(s, count); i < n; i++) {
+      const far = spots.filter(q => Math.hypot(q.x - SPAWN.x, q.y - SPAWN.y) >= PRACTICE.apart && room.enemies.every(e => e.x !== q.x || e.y !== q.y));
+      const loose = far.filter(q => room.enemies.every(e => Math.hypot(e.x - q.x, e.y - q.y) >= PRACTICE.gap));
+      const p = loose.length ? pick(s, loose) : far.length ? pick(s, far) : null;
+      if (p) room.enemies.push({ kind: PRACTICE.kind, x: p.x, y: p.y, extra: { still: true, cd: randInt(s, 60, PRACTICE.every[1]), summoned: i >= count } });
+    }
+    room.guaranteed = ['artifact', 'key'];                 // so sieht man die Mechanik sofort
+    return room;
+  }
   for (let i = 0; i < count && spots.length; i++) {
     const p = takeSpot(s, spots);
     room.enemies.push({ kind: pick(s, pool), x: p.x, y: p.y });
   }
-  // Der allererste Raum zeigt garantiert Verschlechterung + Schlüssel, der zweite Kampfraum eine Truhe
-  if (first === 0 && type === 'combat') room.guaranteed = ['artifact', 'key'];
-  else if (type === 'pillow' || rand(s) < 0.5) room.guaranteed = ['artifact'];
+  // Der zweite Kampfraum zeigt garantiert eine Truhe
+  if (type === 'pillow' || rand(s) < 0.5) room.guaranteed = ['artifact'];
   if (type !== 'pillow' && ((first === 1 && type === 'combat') || type === 'ice' || rand(s) < 0.4) && spots.length) {
     const p = takeSpot(s, spots);
     room.props.push({ kind: 'chest', x: p.x, y: p.y, open: false });

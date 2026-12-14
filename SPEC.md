@@ -24,7 +24,7 @@ Grafik und Räume sind eigene: Sofakissen-Helden räumen eine Wohnung auf.
 2. **Ebene.** Eine Ebene besteht aus drei Räumen und dem Endgegner. Einer der drei ist ein **Spezialraum**
    (siehe unten), ab Ebene 2 mit 50 % Chance auch zwei; die übrigen sind normale Kampfräume. Der Laden liegt
    zufällig nach dem ersten, zweiten oder dritten Raum, genau einmal je Ebene, und zählt nicht als Raum.
-   Der allererste Raum eines Laufs ist immer ein Kampfraum.
+   Der allererste Raum eines Laufs ist immer der Übungsraum (siehe Gegner).
 3. **Raum.** Gegner erscheinen mit knapp einer Sekunde Vorwarnung (roter Kreis). Die Tür sitzt in der oberen Wand,
    zufällig links, in der Mitte oder rechts, und
    öffnet sich, wenn kein Gegner mehr lebt (Ausnahmen: siehe Spezialräume). Das Schild auf der
@@ -545,6 +545,10 @@ Schrauben rundum. Danach schießt er Salven aus je drei schnellen Schrauben auf 
 stärker (1,1) und länger, und nach dem Stampfer fliegen 14 Schrauben.
 
 Die Leben gelten für Ebene 1; mit 17,5 % mehr je Ebene hat der Schleudergang in Ebene 7 rund 370, in Ebene 8 rund 400.
+
+**Übungsraum:** Im allerersten Raum eines Laufs stehen nur Stachelkakteen (5, auf höheren Stufen entsprechend mehr). Sie bleiben stehen, lassen sich nicht
+wegschieben und stehen mindestens 170 Einheiten vom Start entfernt. Jeder schießt nur alle 3–4,5 s, und die Stacheln fliegen mit 0,8 statt 1,8 Einheiten je Tick.
+Die Beute ist wie sonst im ersten Raum: sicher eine Verschlechterung und ein Schlüssel. Ab dem zweiten Raum geht es normal los.
 
 Ein Kampfraum hat 5 Gegner im ersten, 6 im zweiten und 8 im dritten Raum, dazu einer je weiterer Ebene.
 

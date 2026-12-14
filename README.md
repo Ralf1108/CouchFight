@@ -26,6 +26,7 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 - **16 Spezialräume**: dunkles Labyrinth, Der Boden ist Lava, Rutschpartie, Mottenalarm, Schatzkammer, Fließband,
   Kissenschlacht, Wackelkontakt, Doppelgänger, Mottennester, Geisterstunde, Schaumparty, Pfefferregen, Waschtag, Schweinejagd und
   Ungebetene Gäste, die in Wellen von allen Seiten kommen
+- **Sanfter Einstieg:** Im ersten Raum bleiben alle Gegner stehen und schießen nur langsam, zum Reinkommen
 - **Vier Schwierigkeiten** von Leicht bis Unmöglich: bis zu dreimal so viele Gegner und härtere Treffer, die Beute bleibt gleich
 - **Eigene Musik** für Hauptmenü, normale Räume, jeden Spezialraum und jeden Endgegner, live im Browser erzeugt
 - **C64-Modus** auf Knopfdruck: grobe Bildpunkte in den 16 Farben des C64, dazu jedes Musikstück in einer eigenen C64-Fassung

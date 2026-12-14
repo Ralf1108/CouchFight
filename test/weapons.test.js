@@ -12,7 +12,7 @@ function arena(weapon, enemies = [], upgrades = []) {
   const s = createGame({ seed: 3 }), p = s.players[0], proto = s.enemies[0];
   s.room.tiles = s.room.tiles.map(t => (t === T.ROCK || t === T.CRATE ? T.FLOOR : t));
   s.room.guaranteed = [];
-  s.enemies = enemies.map((e, i) => ({ ...proto, id: 5000 + i, kind: 'splitter', r: ENEMIES.splitter.r, hp: 500, maxHp: 500, spawnT: 0, kx: 0, ky: 0, ...e }));
+  s.enemies = enemies.map((e, i) => ({ ...proto, still: false, id: 5000 + i, kind: 'splitter', r: ENEMIES.splitter.r, hp: 500, maxHp: 500, spawnT: 0, kx: 0, ky: 0, ...e }));
   p.x = 100; p.y = 136; p.weapon = weapon; p.upgrades = upgrades; p.invuln = 0;
   return { s, p };
 }

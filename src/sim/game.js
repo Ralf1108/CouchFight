@@ -2,7 +2,7 @@
 //   createGame({seed, players})  -> state (reines JSON, serialisierbar)
 //   step(state, inputs)          -> ein fester Tick (1/60 s); inputs[i] gehört zu players[i]
 // state.events enthält die Ereignisse des letzten Ticks (für Partikel, Ton, Meldungen).
-import { TILE, COLS, ROWS, W, H, T, WEAPONS, SOUL, ARTIFACTS, UPGRADES, ENEMIES, CHARACTERS, MAZE, SWARM, WAVES, TREASURE, BELT, isRun, themeFor, FLOORS, stageOf, rise, toughness, GEAR, MAGNET, PIGGY, LOOT_LIFE, HEARTS, GOLD_HEART, BLUE_HEART, BURN, AUTO_TAKE, REVIVE_SAFE, diffOf, NEST } from './data.js';
+import { TILE, COLS, ROWS, W, H, T, WEAPONS, SOUL, ARTIFACTS, UPGRADES, ENEMIES, PRACTICE, CHARACTERS, MAZE, SWARM, WAVES, TREASURE, BELT, isRun, themeFor, FLOORS, stageOf, rise, toughness, GEAR, MAGNET, PIGGY, LOOT_LIFE, HEARTS, GOLD_HEART, BLUE_HEART, BURN, AUTO_TAKE, REVIVE_SAFE, diffOf, NEST } from './data.js';
 import { findGear, gearSpot, startGear, tickGear } from './gear.js';
 import { playerStats, sellValue, priceFor, teamStats, maxedUpgrade, openUpgrades, canTake } from './stats.js';
 import { rand, randInt, pick } from './rng.js';
@@ -530,9 +530,12 @@ function randomArtifact(s) {
   return pick(s, free.length ? free : all);
 }
 
+// Steht fest: von Natur aus (Nest, Pfefferstreuer) oder als Übungsgegner im ersten Raum
+const stands = e => ENEMIES[e.kind].fixed || e.still;
+
 // Rückstoß: klingt in updateEnemies() über ein paar Ticks aus. Bosse stehen fest.
 function pushEnemy(e, dx, dy, k) {
-  if (ENEMIES[e.kind].boss || ENEMIES[e.kind].fixed) return;
+  if (ENEMIES[e.kind].boss || stands(e)) return;
   e.kx = (e.kx || 0) + dx * k; e.ky = (e.ky || 0) + dy * k;
 }
 
@@ -943,6 +946,12 @@ function updateEnemies(s) {
       const fl = Math.hypot(fx, fy) || 1, run = d < 130 ? sp : sp * 0.35;
       e.dx = fx / fl; e.dy = fy / fl;
       if (moveCircle(s, e, e.dx * run, e.dy * run, fly) && --e.cd <= 0) { e.strafe = -e.strafe; e.cd = 25; }
+    } else if (e.still) {                                // Übungsraum: bleibt stehen und schießt ab und zu einen langsamen Stachel
+      if (--e.cd <= 0) {
+        enemyShot(s, e, Math.atan2(dy, dx), PRACTICE.shot);
+        e.cd = randInt(s, ...PRACTICE.every);
+        s.events.push({ t: 'eshot', x: e.x, y: e.y });
+      }
     } else if (e.kind === 'spitter') {
       let fx = 0, fy = 0;
       if (d > 120) { chase(s, e, dx, dy, sp); }
@@ -1255,7 +1264,7 @@ function updateEnemies(s) {
       if (b.dead || b.spawnT > 0) continue;
       const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy), min = a.r + b.r;
       if (d >= min || d < 0.001) continue;
-      const fa = ENEMIES[a.kind].fixed, fb = ENEMIES[b.kind].fixed;   // wer fest steht, weicht nicht: der andere geht den ganzen Weg
+      const fa = stands(a), fb = stands(b);   // wer fest steht, weicht nicht: der andere geht den ganzen Weg
       if (fa && fb) continue;
       const push = (min - d) / (fa || fb ? 1 : 2), ux = dx / d, uy = dy / d;
       if (!fa) moveCircle(s, a, -ux * push, -uy * push, !!ENEMIES[a.kind].flying);

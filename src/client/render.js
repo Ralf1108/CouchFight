@@ -147,6 +147,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
         case 'clear': banner(e.type === 'boss' ? 'Boss besiegt!' : e.type === 'swarm' ? 'Durchgehalten!' : e.type === 'waves' ? 'Alle Wellen besiegt!' : 'Raum geschafft!', `Tür offen, dahinter: ${DOOR_SIGN[roomClass(e.next)].name}`); break;
         case 'room': bubbles = []; banners = [];             // was im alten Raum war, interessiert nicht mehr
           if (ROOM_HINT[e.type] || e.weapon) banner(ROOM_NAME[e.type], ROOM_HINT[e.type] || `Alle kämpfen mit: ${WEAPONS[e.weapon].name}`);
+          else if (e.type === 'combat' && e.floor === 1 && e.nr === 1) banner('Übungsraum', 'Die Kakteen bleiben stehen – weich den Stacheln aus!');
           else banner(`${themeName(e.theme)} · Ebene ${e.floor}`, e.type === 'combat' ? '' : ROOM_NAME[e.type]);
           break;
         case 'lock': banner('Zu gierig!', 'Tür zu – besiege alle Gegner!'); shake = 10; break;

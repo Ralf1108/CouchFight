@@ -88,6 +88,30 @@ test('erster Raum liefert garantiert Verschlechterung und Schlüssel', () => {
   assert.ok(seen.has('artifact') && seen.has('key'), [...seen].join(','));
 });
 
+test('Übungsraum: Gegner stehen weit weg, rühren sich nicht und schießen langsam; danach geht es normal los', () => {
+  for (const diff of [0, 3]) for (let seed = 1; seed <= 25; seed++) {
+    const s = createGame({ seed, diff }), p = s.players[0], at = s.enemies.map(e => [e.x, e.y]);
+    assert.equal(s.enemies.length, diff ? 15 : 5);
+    assert.ok(s.enemies.every(e => e.still && Math.hypot(e.x - p.x, e.y - p.y) >= 165));
+    let shots = 0, hits = 0;
+    for (let i = 0; i < 600; i++) {
+      p.invuln = 9;
+      s.enemies[0].hp = 99; s.bullets.push({ ...s.bullets[0], id: 5e4 + i, owner: 'p', pid: 0, x: at[0][0] - 2, y: at[0][1], vx: 1, vy: 0, r: 3, dmg: 0.01, life: 2, age: 0, bounce: 0, explode: 0, chain: 0, knock: 5, hit: [], dead: false });
+      step(s, [{}]);
+      if (s.enemies[0].hp < 99) hits++;
+      for (const e of s.events) if (e.t === 'eb') { shots++; assert.ok(e.v <= 0.8); }
+    }
+    assert.ok(hits > 300, 'Rückstoß geprüft');
+    assert.deepEqual(s.enemies.map(e => [e.x, e.y]), at);
+    assert.ok(shots >= s.enemies.length && shots <= s.enemies.length * 4, 'Schüsse: ' + shots);
+  }
+  const s = createGame({ seed: 4 });
+  s.enemies = []; step(s, [{}]);
+  for (let i = 0; i < 900 && s.roomIndex === 0; i++) step(s, [botInput(s, s.players[0])]);
+  assert.ok(s.roomIndex === 1 && s.enemies.every(e => !e.still));
+  assert.ok(createGame({ seed: 4, floor: 2 }).enemies.every(e => !e.still));
+});
+
 // ---------------------------------------------------------------- Figuren, Waffen, Themen
 import { CHARACTERS, WEAPONS, THEMES, ENEMIES } from '../src/sim/data.js';
 import { priceFor, sellValue } from '../src/sim/game.js';

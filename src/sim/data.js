@@ -335,4 +335,8 @@ export const ENEMIES = {
   piggy:    { name: 'Sparschwein',    hp: 40,  speed: 1.5,  r: 8,  coins: [8, 10] },
 };
 
+// Der allererste Raum eines Laufs ist zum Üben: Stachelkakteen, die weit weg stehen bleiben und langsam schießen.
+// apart: Mindestabstand vom Start, gap: voneinander; shot: Tempo der Stacheln (sonst 1,8), every: Ticks zwischen zwei Schüssen
+export const PRACTICE = { kind: 'spitter', apart: 170, gap: 60, shot: 0.8, every: [180, 270] };
+
 export const SHOP_PRICES = { heart: 8, key: 10 };
