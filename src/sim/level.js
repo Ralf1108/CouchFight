@@ -4,7 +4,8 @@ import { TILE, COLS, ROWS, W, H, T, WEAPONS, UPGRADES, SHOP_PRICES, ENEMIES, MAZ
 import { teamStats, openUpgrades } from './stats.js';
 import { rand, randInt, pick } from './rng.js';
 
-export const DOOR_COLS = [14, 15];
+// Linke Spalte der zwei Kacheln breiten Tür in der oberen Wand: links, Mitte, rechts. Weiter außen läge sie unter der Anzeige.
+const DOOR_MID = 14, DOOR_AT = [7, DOOR_MID, 21];
 export const SPAWN = { x: W / 2, y: (ROWS - 2.5) * TILE };
 const SPAWN_C = 15, SPAWN_R = ROWS - 3;
 
@@ -31,18 +32,25 @@ const more = (s, n) => Math.round(n * (diffOf(s).enemies - 1));
 // Wievielter der drei Räume ist das? (Laden und Boss zählen nicht mit)
 export const roomNumber = (plan, index) => plan.slice(0, index + 1).filter(t => t !== 'shop' && t !== 'boss').length;
 
-function baseTiles() {
+// Wo die Tür in diesem Raum sitzt. Eigener Zufall aus Seed und Raum, damit die übrigen Würfe des Laufs gleich bleiben.
+// Doppelgänger erscheinen oben in der Mitte neben der Tür, dort bleibt sie in der Mitte.
+function doorCol(s, type) {
+  if (type === 'double') return DOOR_MID;
+  return pick({ rng: (s.seed ^ Math.imul(s.floor * 16 + s.roomIndex + 1, 0x85EBCA6B)) | 0 }, DOOR_AT);
+}
+
+function baseTiles(door = DOOR_MID) {
   const t = new Array(COLS * ROWS).fill(T.FLOOR);
   for (let c = 0; c < COLS; c++) { t[idx(c, 0)] = T.WALL; t[idx(c, ROWS - 1)] = T.WALL; }
   for (let r = 0; r < ROWS; r++) { t[idx(0, r)] = T.WALL; t[idx(COLS - 1, r)] = T.WALL; }
-  for (const c of DOOR_COLS) t[idx(c, 0)] = T.DOOR;
+  t[idx(door, 0)] = t[idx(door + 1, 0)] = T.DOOR;
   return t;
 }
 
 // Bereiche, die frei bleiben müssen: Startplatz und Zugang zur Tür
-function keepClear(c, r) {
+function keepClear(c, r, door) {
   if (Math.abs(c - SPAWN_C) <= 3 && Math.abs(r - SPAWN_R) <= 2) return true;
-  if (c >= 12 && c <= 17 && r <= 3) return true;
+  if (c >= door - 2 && c <= door + 3 && r <= 3) return true;
   return false;
 }
 
@@ -54,10 +62,24 @@ function put(t, furni, kind, c0, r0) {
 }
 
 // Zeile an der Rückwand, links und rechts der Tür. Die beiden wichtigsten Möbel des Themas stehen immer da.
-function furnishWall(s, t, furni, theme, type) {
+function furnishWall(s, t, furni, theme, type, door) {
   const rest = theme.wall.slice(2), inner = type === 'double' ? 8 : 11;   // Doppelgänger erscheinen neben der Tür
   const first = theme.wall.slice(0, 2);
   if (rand(s) < 0.5) first.reverse();
+  if (door !== DOOR_MID) {                               // Tür seitlich: eine lange Reihe zur anderen Ecke hin, das letzte Stück in die nahe Ecke
+    const row = [...first], toRight = door < DOOR_MID;
+    while (rest.length) row.push(takeSpot(s, rest));
+    const corner = row.pop(), cw = FURNITURE[corner][0];
+    let at = 3 + randInt(s, 0, 1);                       // Abstand zur Tür
+    for (const kind of row) {
+      const w = FURNITURE[kind][0], c = toRight ? door + 1 + at : door + 1 - at - w;
+      if (c < 1 || c + w > COLS - 1) continue;
+      put(t, furni, kind, c, 1);
+      at += w + (theme.id === 'kitchen' ? 0 : randInt(s, 1, 3));
+    }
+    put(t, furni, corner, toRight ? 1 : COLS - 1 - cw, 1);
+    return;
+  }
   const left = [first[0]], right = [first[1]];
   while (rest.length) (left.length > right.length ? right : left).push(takeSpot(s, rest));
   const gap = () => (theme.id === 'kitchen' ? 0 : randInt(s, 1, 2));   // Küchenzeile ohne Lücken
@@ -72,7 +94,7 @@ function furnishWall(s, t, furni, theme, type) {
   }
 }
 
-function scatter(s, t, furni, theme, rocks, crates) {
+function scatter(s, t, furni, theme, rocks, crates, door) {
   let bag = [];
   for (let i = 0; i < rocks; i++) {
     if (!bag.length) bag = [...theme.free];
@@ -81,13 +103,13 @@ function scatter(s, t, furni, theme, rocks, crates) {
       const c0 = randInt(s, 2, COLS - 2 - w), r0 = randInt(s, 3, ROWS - 3 - h);
       let ok = true;
       for (let r = r0 - 1; r <= r0 + h; r++) for (let c = c0 - 1; c <= c0 + w; c++)
-        if (t[idx(c, r)] === T.ROCK || (r >= r0 && r < r0 + h && c >= c0 && c < c0 + w && keepClear(c, r))) ok = false;
+        if (t[idx(c, r)] === T.ROCK || (r >= r0 && r < r0 + h && c >= c0 && c < c0 + w && keepClear(c, r, door))) ok = false;
       if (ok) { put(t, furni, kind, c0, r0); break; }
     }
   }
   for (let i = 0; i < crates; i++) {
     const c = randInt(s, 2, COLS - 3), r = randInt(s, 2, ROWS - 3);
-    if (!keepClear(c, r) && t[idx(c, r)] === T.FLOOR) t[idx(c, r)] = T.CRATE;
+    if (!keepClear(c, r, door) && t[idx(c, r)] === T.FLOOR) t[idx(c, r)] = T.CRATE;
   }
 }
 
@@ -255,13 +277,13 @@ export function beltDir(room, x, y) {
 }
 
 export function generateRoom(s) {
-  const type = s.plan[s.roomIndex];
+  const type = s.plan[s.roomIndex], door = doorCol(s, type);
   const theme = themeFor(s.floor, s.alt);
   const room = { type, theme: theme.id, tiles: null, furni: [], enemies: [], props: [], pickups: [], guaranteed: [] };
 
   if (type === 'shop') {
-    room.tiles = baseTiles();
-    furnishWall(s, room.tiles, room.furni, theme, type);
+    room.tiles = baseTiles(door);
+    furnishWall(s, room.tiles, room.furni, theme, type, door);
     room.props.push({ kind: 'merchant', x: 6.5 * TILE, y: 8.5 * TILE });
     // 15 Plätze, jeder für sich ausgewürfelt. Waffen und Verbesserungen kommen nie doppelt; was dem Team nichts mehr bringt, fehlt.
     const rest = { weapon: Object.keys(WEAPONS).filter(id => WEAPONS[id].price > 0), upgrade: openUpgrades(s) };
@@ -276,16 +298,16 @@ export function generateRoom(s) {
   if (type === 'maze') return generateMaze(s, room);
   if (type === 'lava') return generateLava(s, room);
   if (type === 'swarm') {                                // freie Fläche mit etwas Deckung, Gegner kommen laufend
-    room.tiles = baseTiles();
-    furnishWall(s, room.tiles, room.furni, theme, type);
+    room.tiles = baseTiles(door);
+    furnishWall(s, room.tiles, room.furni, theme, type, door);
     for (const piece of theme.bossSet) put(room.tiles, room.furni, ...piece);
     room.left = SWARM.time;
     return room;
   }
 
   if (type === 'treasure') {
-    room.tiles = baseTiles();
-    furnishWall(s, room.tiles, room.furni, theme, type);
+    room.tiles = baseTiles(door);
+    furnishWall(s, room.tiles, room.furni, theme, type, door);
     room.left = TREASURE.time;
     const free = freeSpots(room.tiles, reachable(room.tiles), 60);
     for (let k = 0; k < 8; k++) room.pickups.push({ kind: 'coin', ...takeSpot(s, free) });
@@ -295,17 +317,17 @@ export function generateRoom(s) {
   // Kampf-/Bossraum: so lange würfeln, bis Tür erreichbar und der Raum nicht zerstückelt ist
   let tiles, seen;
   for (let attempt = 0; attempt < 20; attempt++) {
-    tiles = baseTiles(); room.furni = [];
+    tiles = baseTiles(door); room.furni = [];
     if (type === 'boss') for (const piece of theme.bossSet) put(tiles, room.furni, ...piece);   // Rückwand frei: die Endgegner brauchen Platz
     else if (attempt < 19) {
-      furnishWall(s, tiles, room.furni, theme, type);
-      if (type === 'combat' || type === 'pillow' || type === 'flicker') scatter(s, tiles, room.furni, theme, randInt(s, 4, 6), randInt(s, 4, 9));
-      else scatter(s, tiles, room.furni, theme, randInt(s, 2, 3), randInt(s, 3, 6));
+      furnishWall(s, tiles, room.furni, theme, type, door);
+      if (type === 'combat' || type === 'pillow' || type === 'flicker') scatter(s, tiles, room.furni, theme, randInt(s, 4, 6), randInt(s, 4, 9), door);
+      else scatter(s, tiles, room.furni, theme, randInt(s, 2, 3), randInt(s, 3, 6), door);
     }
     seen = reachable(tiles);
     let floor = 0, ok = 0;
     for (let i = 0; i < tiles.length; i++) if (tiles[i] === T.FLOOR) { floor++; if (seen[i]) ok++; }
-    if (seen[idx(DOOR_COLS[0], 1)] && ok >= floor * 0.9) break;
+    if (seen[idx(door, 1)] && ok >= floor * 0.9) break;
   }
   room.tiles = tiles;
   const spots = freeSpots(tiles, seen, 100);

@@ -25,7 +25,8 @@ Grafik und Räume sind eigene: Sofakissen-Helden räumen eine Wohnung auf.
    (siehe unten), ab Ebene 2 mit 50 % Chance auch zwei; die übrigen sind normale Kampfräume. Der Laden liegt
    zufällig nach dem ersten, zweiten oder dritten Raum, genau einmal je Ebene, und zählt nicht als Raum.
    Der allererste Raum eines Laufs ist immer ein Kampfraum.
-3. **Raum.** Gegner erscheinen mit knapp einer Sekunde Vorwarnung (roter Kreis). Die Tür oben in der Mitte
+3. **Raum.** Gegner erscheinen mit knapp einer Sekunde Vorwarnung (roter Kreis). Die Tür sitzt in der oberen Wand,
+   zufällig links, in der Mitte oder rechts, und
    öffnet sich, wenn kein Gegner mehr lebt (Ausnahmen: siehe Spezialräume). Das Schild auf der
    Tür zeigt schon vorher, was dahinter liegt. Weiter geht es erst, wenn alle lebenden Spieler in der Tür stehen; bis dahin zeigt ein
    Hinweis an der Tür, wie viele schon da sind („1/3 an der Tür"). Gefallene müssen nicht hin und kommen mit.
@@ -523,7 +524,8 @@ Ein Kampfraum hat 5 Gegner im ersten, 6 im zweiten und 8 im dritten Raum, dazu e
 
 ## Räume
 
-30 × 17 Kacheln zu je 16 Einheiten, außen Wand, Tür oben in der Mitte, Start unten in der Mitte.
+30 × 17 Kacheln zu je 16 Einheiten, außen Wand, Start unten in der Mitte. Die Tür sitzt oben, je Raum zufällig links, in der Mitte oder
+rechts (beim Doppelgänger immer in der Mitte). Liegt sie im Hochformat außerhalb des Bildes, zeigt am Rand ein Pfeil mit dem Türschild hin, sobald sie offen ist.
 Im Labyrinth und bei Lava liegt der Start links und die Tür rechts. Kampfräume bekommen eine möblierte Rückwand, dazu 4–6 Möbel mitten im Raum (mit einer Kachel Luft ringsum) und 4–9 zerstörbare Sachen. Startplatz und Weg zur Tür
 bleiben frei. Ein Raum wird neu gewürfelt, wenn die Tür nicht erreichbar ist oder weniger als 90 % des
 Bodens zusammenhängen. Bossräume haben eine feste Anordnung je Thema.

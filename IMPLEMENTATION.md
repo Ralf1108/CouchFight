@@ -208,6 +208,8 @@ Bosse tragen `boss: true` und steuern sich über `mode` und Zeitgeber.
 ### Raum-Erzeugung (`level.js`)
 
 `generateRoom` liefert nur eine Beschreibung; `enterRoom` in `game.js` baut sie in den Zustand ein.
+Wo die Tür sitzt, sagt `doorCol` (`DOOR_AT`: Spalte 7, 14 oder 21) aus Seed, Ebene und Raum, ohne den Zufall des Laufs zu verbrauchen.
+Bei seitlicher Tür stellt `furnishWall` die Möbel in einer Reihe zur anderen Ecke hin auf. `drawHud` lässt weg, was die Tür verdecken würde.
 Hindernisse werden gestreut, danach prüft eine Flutfüllung vom Startplatz, ob die Tür erreichbar ist und
 mindestens 90 % des Bodens zusammenhängen – sonst wird neu gewürfelt (höchstens 20 Versuche, der letzte
 ohne Hindernisse). Gegner und Truhen kommen nur auf erreichbare Felder mit Abstand zum Startplatz.

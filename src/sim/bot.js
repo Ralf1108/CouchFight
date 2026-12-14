@@ -1,5 +1,5 @@
 // Einfacher Bot: erzeugt Eingaben aus dem Spielzustand. Für Tests und den Demo-Modus (?demo=1).
-import { W, TILE, COLS, ROWS, T, isRun } from './data.js';
+import { TILE, COLS, ROWS, T, isRun } from './data.js';
 import { findInteractable, playerStats } from './game.js';
 import { doorPos } from './level.js';
 import { maxedUpgrade } from './stats.js';
@@ -54,7 +54,8 @@ export function botInput(s, p) {
     return inp;
   }
   // Raum leer: Beute holen, Truhe öffnen, Artefakte verkaufen, dann zur Tür
-  let tx = W / 2, ty = 0, td = Infinity;
+  const door = doorPos(s.room.tiles);
+  let tx = door.x, ty = 0, td = Infinity;
   const consider = (x, y) => { const d = Math.hypot(x - p.x, y - p.y); if (d < td) { td = d; tx = x; ty = y; } };
   const st = playerStats(p);
   for (const pk of s.pickups) {
@@ -68,7 +69,7 @@ export function botInput(s, p) {
     if (pr.kind === 'chest' && !pr.open && p.keys > 0) consider(pr.x, pr.y);
     if (pr.kind === 'merchant' && p.artifacts.length) consider(pr.x, pr.y);
   }
-  if (td === Infinity && p.y < TILE * 2) { inp.my = -1; inp.mx = (W / 2 - p.x) / 8; }   // letzter Schritt durch die Tür
+  if (td === Infinity && p.y < TILE * 2) { inp.my = -1; inp.mx = (door.x - p.x) / 8; }   // letzter Schritt durch die Tür
   else { if (td === Infinity) ty = TILE * 1.5; const d = pathDir(s, p, tx, ty); inp.mx = d.x; inp.my = d.y; }
   const it = findInteractable(s, p);
   if (it && it.type !== 'gear' && !(it.type === 'pickup' && (it.ref.kind === 'weapon' || it.ref.price))) inp.interact = s.tick % 2 === 0;

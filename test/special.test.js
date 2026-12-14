@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createGame, step } from '../src/sim/game.js';
 import { botInput } from '../src/sim/bot.js';
-import { distField, doorPos, tileIndex, planFloor, roomNumber, altFor } from '../src/sim/level.js';
+import { generateRoom, distField, doorPos, tileIndex, planFloor, roomNumber, altFor } from '../src/sim/level.js';
 import { MAZE, SWARM, SPECIALS, T, W, TILE, COLS, THEMES, FURNITURE, FLOORS, altOf, themeFor, LOOT_LIFE } from '../src/sim/data.js';
 import { createHost } from '../src/net/host.js';
 import { createReplica } from '../src/net/replica.js';
@@ -204,7 +204,7 @@ test('Schatzkammer: rechtzeitig raus geht, sonst fällt die Tür zu, bis alle Ge
   assert.equal(early.room.type, 'combat');
   const chars = ['polster', 'flitzi'], s = special('treasure', 2, { chars }), host = createHost(s), rep = createReplica({ chars, localPid: 1 });
   host.collect(); rep.apply(host.snapshot());
-  s.players[0].y = 20;                                   // steht halb in der Tür
+  s.players[0].x = doorPos(s.room.tiles).x; s.players[0].y = 20;   // steht halb in der Tür
   for (let i = 0; i < TREASURE.time; i++) { for (const p of s.players) p.invuln = 99; step(s, []); host.collect(); rep.tick({}); if (i % 3 === 2) rep.apply(host.snapshot()); }
   assert.ok(!s.room.cleared && !rep.state.room.cleared);
   assert.ok(s.enemies.length >= 8);
@@ -215,6 +215,26 @@ test('Schatzkammer: rechtzeitig raus geht, sonst fällt die Tür zu, bis alle Ge
   assert.ok(p.y > y + 5, 'steckt nicht in der Tür fest');
   s.enemies = []; step(s, []);
   assert.ok(s.room.cleared);
+});
+
+test('Tür sitzt oben links, in der Mitte oder rechts, ist immer erreichbar, und die Rückwand bleibt möbliert', () => {
+  const seen = {};
+  for (const type of ['combat', 'boss', 'shop', 'treasure', 'swarm', 'double', 'nest', 'ice', 'piggy'])
+    for (const floor of [1, 3, 5, 7]) for (const alt of [0, 15]) for (let seed = 1; seed <= 12; seed++) {
+      const s = createGame({ seed, floor, alt });
+      s.plan = [type, 'combat']; s.roomIndex = 0;
+      const room = generateRoom(s), where = `${type} ${floor}/${alt} Seed ${seed}`, cols = room.tiles.flatMap((t, i) => (t === T.DOOR ? [i] : []));
+      assert.equal(cols.length, 2, where); assert.equal(cols[1], cols[0] + 1, where);
+      assert.ok([7, 14, 21].includes(cols[0]), where);
+      if (type === 'double') assert.equal(cols[0], 14); else (seen[type] ||= new Set()).add(cols[0]);
+      const dist = distField(room.tiles, [tileIndex(W / 2, TILE * 14.5)]);
+      for (const c of cols) for (const r of [1, 2]) assert.ok(dist[c + r * 30] > 0, `Weg zur Tür: ${where}`);
+      const theme = themeFor(floor, alt);
+      if (type !== 'boss') for (const kind of theme.wall.slice(0, 2)) assert.ok(room.furni.some(f => f[0] === kind && f[2] === 1), `${kind} fehlt: ${where}`);
+      const used = new Set();
+      for (const [kind, c, r] of room.furni) for (let k = 0; k < FURNITURE[kind][0]; k++) { assert.ok(c + k > 0 && c + k < 29 && !used.has(c + k + r * 30), `${kind} überlappt: ${where}`); used.add(c + k + r * 30); }
+    }
+  for (const [type, set] of Object.entries(seen)) assert.equal(set.size, 3, type);
 });
 
 test('Fließband schiebt stehende Spieler, Mitspieler kennt die Richtung', () => {

@@ -36,11 +36,12 @@ test('Bot-Läufe über viele Seeds stürzen nicht ab und kommen voran', () => {
 
 test('Raum leer -> Tür offen -> nächster Raum', () => {
   const s = createGame({ seed: 3 });
-  assert.equal(s.room.tiles[14], T.DOOR);
+  const door = s.room.tiles.indexOf(T.DOOR);
+  assert.ok(door > 0);
   s.enemies = [];
   step(s, [{}]);
   assert.ok(s.room.cleared);
-  assert.equal(s.room.tiles[14], T.DOOR_OPEN);
+  assert.equal(s.room.tiles[door], T.DOOR_OPEN);
   for (let i = 0; i < 600 && s.roomIndex === 0; i++) step(s, [botInput(s, s.players[0])]);
   assert.equal(s.roomIndex, 1);
 });
