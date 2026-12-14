@@ -213,7 +213,7 @@ wieder auf. Münzen, Schlüssel, Waffe und Verbesserungen hat jeder Spieler für
 
 Der Mauszeiger ist ein eigenes grünes Fadenkreuz mit dunklem Rand (48 Pixel). Unter den Charakteren blättert man mit ‹ und › durch zehn
 Formen, genau wie durch die Charaktere: Klassiker, Zielfernrohr, Volles Kreuz, Vier Bögen, Kontrast (Vorgabe, grün mit weißem Kreuz), Punkt im Ring, Doppelring, Ecken,
-Raute, Pfeile. Der Browser merkt sich die Wahl.
+Raute, Pfeile. Angezeigt wird nur das Bild, ohne Namen. Der Browser merkt sich die Wahl.
 Bei Touch-Bedienung gibt es keinen Mauszeiger; dort schwebt das gewählte Fadenkreuz beim Zielen vor der eigenen Figur.
 
 ## Waffen

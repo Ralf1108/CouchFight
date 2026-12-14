@@ -16,7 +16,7 @@ import { createAudio } from './audio.js';
 import { createMusic } from './music.js';
 import { retro } from './retro.js';
 import { createLexikon } from './lexikon-view.js';
-import { createCrosshair, CROSSHAIRS } from './crosshair.js';
+import { createCrosshair } from './crosshair.js';
 
 const params = new URLSearchParams(location.search);
 const canvas = document.getElementById('game');
@@ -24,7 +24,7 @@ const input = createInput(canvas, { forceTouch: params.has('touch') });
 const renderer = createRenderer(canvas);
 const crosshair = createCrosshair(canvas);
 // Auswahl unter den Charakteren. Mit dem Finger gibt es keinen Mauszeiger, dort zeigt der Renderer das Fadenkreuz beim Zielen.
-const aims = () => ({ image: crosshair.images[crosshair.index], name: CROSSHAIRS[crosshair.index].name, at: crosshair.index + 1, of: CROSSHAIRS.length });
+const aims = () => ({ image: crosshair.images[crosshair.index] });
 const audio = createAudio(), music = createMusic(audio.context);
 const c64 = document.getElementById('c64'), git = document.getElementById('git');
 music.bindButton(document.getElementById('snd'));

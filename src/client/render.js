@@ -1509,7 +1509,8 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     // Fadenkreuz und Schwierigkeit: untereinander, bei wenig Höhe nebeneinander
     const ah = 50, side = !!ui.diff && h < 560 && w >= 640, aimW = 116 + 3 * Math.min(60, (w - 24 - 116 - 24) / 3) + 24;
     const info = ui.diff ? wrap(`${DIFFS[ui.diff.at].name}${ui.diff.host ? ' (bestimmt der Host)' : ''}: ${DIFFS[ui.diff.at].info}.${ui.diff.couch ? ` Ultra Couch Mode: ${COUCH.info}.` : ''}`, Math.min(w - 24, 640), s * 0.85) : [];
-    const footer = ah + s * 1.7 + 8 + (ui.diff ? (side ? 0 : 36 + s * 1.7 + 4) + info.length * s * 1.1 + 6 : 0) + statusLines.length * s * 1.3 + bh + hintLines.length * s * 1.1 + 38;
+    const aimTop = side ? s * 1.7 : 0;                        // nebeneinander: auf Höhe der Stufen, über denen „Schwierigkeit“ steht
+    const footer = ah + aimTop + 8 + (ui.diff ? (side ? 0 : 36 + s * 1.7 + 4) + info.length * s * 1.1 + 6 : 0) + statusLines.length * s * 1.3 + bh + hintLines.length * s * 1.1 + 38;
     const cw = Math.min((w - 16 - (cols - 1) * gap) / cols, 250);
     const ch = Math.max(90, Math.min((h - top - footer - (rows - 1) * gap) / rows, 220));
     const gx = (w - (cols * cw + (cols - 1) * gap)) / 2;
@@ -1550,8 +1551,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     const g = 8, diffW = side ? w - 24 - aimW - 20 : w - 24, dn = DIFFS.length, dw = Math.min(side ? 110 : 120, (diffW - (dn - 1) * g) / dn), dAll = dn * dw + (dn - 1) * g;
     const left = Math.round(side ? cx - (aimW + 20 + dAll) / 2 : cx - aimW / 2), head = s * 0.9;
     if (ui.aims) {                                          // vor und zurück wie bei den Charakteren; rechts daneben der Ultra Couch Mode (HTML)
-      text(`Fadenkreuz: ${ui.aims.name} (${ui.aims.at}/${ui.aims.of})`, left + aimW / 2, by + s * 0.5, head, '#e6e0ee', 'center', 600);
-      const y = by + s * 1.7, img = ui.aims.image;
+      const y = by + aimTop, img = ui.aims.image;
       ctx.fillStyle = 'rgba(255,255,255,.08)'; rr(left, y, 116, ah, 10); ctx.fill();
       ctx.strokeStyle = 'rgba(255,255,255,.3)'; ctx.lineWidth = 1; ctx.stroke();
       text('‹', left + 14, y + ah / 2 - 2, s * 2.2, 'rgba(255,255,255,.7)', 'center', 700);
@@ -1560,7 +1560,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       lobbyHits.push({ x: left, y, w: 48, h: ah, type: 'aim', dir: -1 }, { x: left + 48, y, w: 68, h: ah, type: 'aim', dir: 1 });
       if (ui.diff) view.couch = { x: left + 116 + g, y: Math.round(y), w: Math.round(aimW - 116 - g), h: ah };
     }
-    if (!side) by += ah + s * 1.7 + 8;
+    if (!side) by += ah + 8;
     if (ui.diff) {
       const dx = side ? left + aimW + 20 : cx - dAll / 2, bhh = side ? ah : 36, y = by + s * 1.7;
       text('Schwierigkeit', dx + dAll / 2, by + s * 0.5, head, '#e6e0ee', 'center', 600);
