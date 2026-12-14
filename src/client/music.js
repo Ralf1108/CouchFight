@@ -145,6 +145,15 @@ export const TRACKS = {
       { i: 'marimba', v: 0.3, n: bars('B4 D5 G5 . D5 . B4 . C5 E5 G5 . E5 . C5 .', 'A4 D5 F#5 . D5 . A4 . B4 D5 G5 - - . . .') },
     ],
     drums: 'k . h . s . h . k k h . s . h h' },
+
+  // Ungebetene Gäste: Es klingelt an der Tür, und draußen marschiert die ganze Verwandtschaft an
+  waves: { bpm: 138, bar: 16, vol: 1.05,
+    voices: [
+      { i: 'bass', v: 0.46, n: bars('C3 . . C3 . . G2 . C3 . . C3 . . G2 .', 'Ab2 . . Ab2 . . Eb3 . Ab2 . . Ab2 . . Eb3 .', 'F2 . . F2 . . C3 . F2 . . F2 . . C3 .', 'G2 . . G2 . . D3 . G2 . B2 . D3 . G2 .') },
+      { i: 'bell', v: 0.26, n: bars('G5 - - - Eb5 - - - . . . . . . . .', R16, 'C6 - - - Ab5 - - - . . . . . . . .', R16) },
+      { i: 'brass', v: 0.17, n: bars(R16, '. . . . C4 . Eb4 . Ab4 - . G4 - . Eb4 .', '. . . . . . . . C5 - . Ab4 - . F4 .', 'G4 - - . F4 . D4 . B3 - . D4 - - . .') },
+    ],
+    drums: 'k . h k s . h . k . h k s . h h | k . h k s . h . k k h . s . s s' },
   // Doppelgänger: Duell zur Mittagsstunde, jede Phrase bekommt eine dunkle Antwort
   double: { bpm: 112, bar: 16, swing: 0.16, vol: 1.15,
     voices: [
@@ -279,7 +288,7 @@ export function musicFor(state) {
   }
   if (!TRACKS[r.type] || (r.cleared && !isRun(r.type))) return none;
   const k = state.tick % FLICKER.period;
-  return { id: r.type, fast: r.type === 'swarm' && r.left < 300, dull: r.type === 'flicker' && k >= FLICKER.dark && k < FLICKER.back };
+  return { id: r.type, fast: (r.type === 'swarm' && r.left < 300) || (r.type === 'waves' && r.wave === r.waves), dull: r.type === 'flicker' && k >= FLICKER.dark && k < FLICKER.back };
 }
 
 // ---------------------------------------------------------------- Klänge

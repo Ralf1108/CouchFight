@@ -44,7 +44,7 @@ URL-Parameter zum Prüfen:
 | `?weapon=rocket` | Startwaffe im lokalen Spiel (Kennungen in `WEAPONS`, `data.js`) |
 | `?up=extra,ram` | Verbesserungen zum Start (Kennungen in `UPGRADES`) |
 | `?shop=1` | startet das lokale Spiel beim Händler, mit 200 Münzen |
-| `?maze=1`, `lava`, `ice`, `swarm`, `treasure`, `belt`, `pillow`, `flicker`, `double`, `nest`, `haunt`, `bubble`, `pepper`, `laundry`, `piggy` | startet das lokale Spiel in diesem Spezialraum (auch mit `demo`, `floor`) |
+| `?maze=1`, `lava`, `ice`, `swarm`, `treasure`, `belt`, `pillow`, `flicker`, `double`, `nest`, `haunt`, `bubble`, `pepper`, `laundry`, `piggy`, `waves` | startet das lokale Spiel in diesem Spezialraum (auch mit `demo`, `floor`) |
 | `?boss=1` | startet beim Endgegner der Ebene (mit `floor`) |
 | `?win=1` | geht (nach `ff`) durch die letzte Tür und zeigt den Siegbildschirm |
 | `?diff=schwer` | Schwierigkeit: `leicht`, `mittel`, `schwer`, `unmoeglich` (sonst gilt die gespeicherte) |
@@ -82,7 +82,7 @@ msedge --headless=new --window-size=1280,720 --virtual-time-budget=3000 \
   `lexikon`, `faehigkeiten` und `monster` auch neu aufnehmen, wenn sich Lexikontexte ändern,
   `kinderzimmer` (`?demo=1&seed=4&theme=kids&ff=120`), `dachboden` (`?demo=1&seed=7&theme=attic&ff=140`),
   `garten-boss` und `garage-boss` (`?demo=1&seed=2&theme=garden&boss=1&char=brummer&ff=260`, ebenso `garage`),
-  `waschtag` (`?demo=1&seed=6&theme=bath&laundry=1&ff=220`), `schweinejagd` (`?demo=1&seed=6&theme=kids&piggy=1&ff=200`),
+  `waschtag` (`?demo=1&seed=6&theme=bath&laundry=1&ff=220`), `schweinejagd` (`?demo=1&seed=6&theme=kids&piggy=1&ff=200`), `gaeste` (`?demo=1&seed=6&theme=garage&char=brummer&waves=1&ff=1300`),
   `figuren` (Testseite `shots/heroes.html`), `monster` (`?lexikon=monster&ff=300`). Alle Spielbilder 1280×720.
   Ändert sich die Spiellogik, verschieben sich diese Zeitpunkte.
 

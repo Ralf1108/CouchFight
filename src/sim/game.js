@@ -2,7 +2,7 @@
 //   createGame({seed, players})  -> state (reines JSON, serialisierbar)
 //   step(state, inputs)          -> ein fester Tick (1/60 s); inputs[i] gehört zu players[i]
 // state.events enthält die Ereignisse des letzten Ticks (für Partikel, Ton, Meldungen).
-import { TILE, COLS, ROWS, W, H, T, WEAPONS, SOUL, ARTIFACTS, UPGRADES, ENEMIES, CHARACTERS, MAZE, SWARM, TREASURE, BELT, isRun, themeFor, FLOORS, stageOf, rise, toughness, GEAR, MAGNET, PIGGY, LOOT_LIFE, HEARTS, GOLD_HEART, BLUE_HEART, BURN, AUTO_TAKE, REVIVE_SAFE, diffOf, NEST } from './data.js';
+import { TILE, COLS, ROWS, W, H, T, WEAPONS, SOUL, ARTIFACTS, UPGRADES, ENEMIES, CHARACTERS, MAZE, SWARM, WAVES, TREASURE, BELT, isRun, themeFor, FLOORS, stageOf, rise, toughness, GEAR, MAGNET, PIGGY, LOOT_LIFE, HEARTS, GOLD_HEART, BLUE_HEART, BURN, AUTO_TAKE, REVIVE_SAFE, diffOf, NEST } from './data.js';
 import { findGear, gearSpot, startGear, tickGear } from './gear.js';
 import { playerStats, sellValue, priceFor, teamStats, maxedUpgrade, openUpgrades, canTake } from './stats.js';
 import { rand, randInt, pick } from './rng.js';
@@ -122,6 +122,7 @@ function enterRoom(s) {
   s.room = { type: g.type, theme: g.theme, tiles: g.tiles, furni: g.furni, gear: {}, cleared: g.type === 'shop' || g.type === 'treasure' || run, guaranteed: g.guaranteed,
     nr: roomNumber(s.plan, s.roomIndex), next: s.plan[s.roomIndex + 1] || (s.floor >= FLOORS ? 'win' : planFloor(s.seed, s.floor + 1)[0]), left: g.left || 0 };
   if (g.type === 'swarm') s.room.spawnT = 60;
+  if (g.type === 'waves') Object.assign(s.room, { waves: g.waves, wave: 0, from: '', spawnT: WAVES.pause });
   if (g.type === 'belt') Object.assign(s.room, { belt: randInt(s, 0, 3), beltT: BELT.every });
   if (g.weapon) { s.room.weapon = g.weapon; for (const p of s.players) { p.kept = p.weapon; p.weapon = g.weapon; } }
   if (run) Object.assign(s.room, { spawnT: MAZE.spawnEvery, heartT: MAZE.heartEvery, hearts: 0, spawned: 0 });
@@ -686,6 +687,36 @@ function updateSwarm(s) {
     spawnEnemy(s, pick(s, pool), x, y, { summoned: true });
     return;
   }
+}
+
+// Ungebetene Gäste: Ist eine Welle besiegt, kommt nach kurzer Pause die nächste, jede von woanders, die letzte von überall.
+const moreWaves = r => r.type === 'waves' && r.wave < r.waves;
+const EDGES = {                                            // am Rand, oben unterhalb der Möbel
+  left: (c, r) => c <= 2 && r >= 3, right: (c, r) => c >= COLS - 3 && r >= 3, top: (c, r) => r === 3 || r === 4, bottom: (c, r) => r >= ROWS - 3,
+};
+EDGES.sides = (c, r) => EDGES.left(c, r) || EDGES.right(c, r);
+EDGES.all = (c, r) => EDGES.sides(c, r) || r === 3 || EDGES.bottom(c, r);
+function updateWaves(s) {
+  const r = s.room;
+  if (r.cleared || !moreWaves(r) || s.enemies.length || --r.spawnT > 0) return;
+  r.spawnT = WAVES.pause; r.wave++;
+  const last = r.wave === r.waves, alive = s.players.filter(p => p.alive), theme = themeFor(s.floor, s.alt);
+  r.from = last ? 'all' : pick(s, Object.keys(EDGES).filter(k => k !== r.from && k !== 'all'));
+  if (last) r.guaranteed = ['upgrade'];
+  const pool = [...theme.pool[0], ...(r.wave > 1 ? theme.pool[1] : []), ...(last || (s.floor > 4 && r.wave > 2) ? theme.pool[2] : [])];
+  const few = WAVES.size + r.wave - 1 + Math.floor(s.floor / 3) + (alive.length - 1) + teamStats(s).extraEnemies;
+  const n = Math.round(few * diffOf(s).enemies), near = playerField(s);
+  const far = (i, d) => { const c = tileCenter(i); return alive.every(p => Math.hypot(p.x - c.x, p.y - c.y) > d); };
+  const spots = ok => r.tiles.flatMap((t, i) => (t === T.FLOOR && near[i] >= 0 && far(i, WAVES.apart) && ok(i % COLS, Math.floor(i / COLS)) ? [i] : []));
+  let free = [];
+  for (let k = 0; k < n; k++) {
+    if (!free.length) free = spots(EDGES[r.from]);         // mehr Gegner als Plätze: von vorn
+    if (!free.length) free = spots(() => true);
+    if (!free.length) break;
+    const c = tileCenter(free.splice(randInt(s, 0, free.length - 1), 1)[0]);
+    spawnEnemy(s, pick(s, pool), c.x, c.y, { spawnT: 55 + randInt(s, 0, 40), summoned: k >= WAVES.loot });
+  }
+  s.events.push({ t: 'wave', n: r.wave, from: r.from });
 }
 
 // Schatzkammer: Münzregen bei offener Tür. Wer zu lange bleibt, wird mit Gegnern eingeschlossen.
@@ -1430,6 +1461,7 @@ export function step(s, inputs = []) {
   const advance = waiting > 0 && waiting >= s.players.filter(p => p.alive).length;   // Gefallene kommen so mit
   updateRun(s);
   updateSwarm(s);
+  updateWaves(s);
   updateTreasure(s);
   updateBelt(s);
   updateEnemies(s);
@@ -1441,7 +1473,7 @@ export function step(s, inputs = []) {
   s.bullets = s.bullets.filter(b => !b.dead);
   s.pickups = s.pickups.filter(p => !p.dead);
 
-  if (!s.room.cleared && s.enemies.length === 0 && s.room.left <= 0) {
+  if (!s.room.cleared && s.enemies.length === 0 && s.room.left <= 0 && !moreWaves(s.room)) {
     s.room.cleared = true; s.stats.rooms++;
     openDoor(s);
     s.events.push({ t: 'clear', type: s.room.type, next: s.room.next });

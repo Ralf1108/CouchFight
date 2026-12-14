@@ -25,6 +25,12 @@ test('Schwierigkeit: mehr Gegner, aber gleich viele mit Beute', () => {
   assert.equal(room('combat', { seed: 4, floor: 8, diff: 3 }).enemies.length, 3 * room('combat', { seed: 4, floor: 8, diff: 0 }).enemies.length);
 });
 
+test('Ungebetene Gäste: auf Unmöglich dreimal so viele je Welle, aber gleich viele mit Beute', () => {
+  const [easy, hard] = [0, 3].map(diff => { const s = room('waves', { seed: 4, floor: 8, diff }); for (let i = 0; i < 90; i++) step(s, []); return s.enemies; });
+  assert.equal(hard.length, easy.length * 3);
+  assert.deepEqual([easy, hard].map(l => l.filter(e => !e.summoned).length), [3, 3]);
+});
+
 test('Schwierigkeit: Treffer kosten mehr Herzen, Lava nicht, Endgegner halten mehr aus', () => {
   DIFFS.forEach((d, diff) => {
     const s = createGame({ seed: 3, diff }), p = s.players[0];

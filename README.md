@@ -23,8 +23,9 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 - **8 Ebenen, 8 Endgegner:** Ein Lauf führt durch Wohnzimmer, Kinderzimmer, Küche, Garten, Badezimmer, Dachboden, Keller und
   Garage; benachbarte Ebenen tauschen von Lauf zu Lauf die Reihenfolge. Jede hat eigene Möbel und einen eigenen Endgegner,
   vom Wollmaus-König bis zu Magnet-Magnus – am Ende wartet der Siegbildschirm mit Statistik
-- **15 Spezialräume**: dunkles Labyrinth, Der Boden ist Lava, Rutschpartie, Mottenalarm, Schatzkammer, Fließband,
-  Kissenschlacht, Wackelkontakt, Doppelgänger, Mottennester, Geisterstunde, Schaumparty, Pfefferregen, Waschtag und Schweinejagd
+- **16 Spezialräume**: dunkles Labyrinth, Der Boden ist Lava, Rutschpartie, Mottenalarm, Schatzkammer, Fließband,
+  Kissenschlacht, Wackelkontakt, Doppelgänger, Mottennester, Geisterstunde, Schaumparty, Pfefferregen, Waschtag, Schweinejagd und
+  Ungebetene Gäste, die in Wellen von allen Seiten kommen
 - **Vier Schwierigkeiten** von Leicht bis Unmöglich: bis zu dreimal so viele Gegner und härtere Treffer, die Beute bleibt gleich
 - **Eigene Musik** für jeden Spezialraum und jeden Endgegner, live im Browser erzeugt
 - Die Tür sitzt mal links, mal in der Mitte, mal rechts. Ihr Schild verrät, was dahinter wartet: normaler Raum, Spezialraum, Händler oder Endgegner
@@ -61,15 +62,15 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 |---|---|---|
 | ![Quietsche-Admiral](docs/screenshots/bad-boss.png) | ![Zwergenkönig Zipfel](docs/screenshots/garten-boss.png) | ![Magnet-Magnus](docs/screenshots/garage-boss.png) |
 
-### Fünfzehn Spezialräume
+### Sechzehn Spezialräume
 
 | Im Labyrinth | Der Boden ist Lava |
 |---|---|
 | ![Labyrinth](docs/screenshots/labyrinth.png) | ![Lava](docs/screenshots/lava.png) |
 
-| Waschtag | Schweinejagd |
-|---|---|
-| ![Waschtag](docs/screenshots/waschtag.png) | ![Schweinejagd](docs/screenshots/schweinejagd.png) |
+| Waschtag | Schweinejagd | Ungebetene Gäste |
+|---|---|---|
+| ![Waschtag](docs/screenshots/waschtag.png) | ![Schweinejagd](docs/screenshots/schweinejagd.png) | ![Ungebetene Gäste](docs/screenshots/gaeste.png) |
 
 ### Zu viert online
 

@@ -58,7 +58,7 @@ Unter den vier Knöpfen steht, was die gewählte Stufe ändert. Sie gilt für de
 | Unmöglich | × 3 | 3 | × 2 |
 
 Die Belohnung bleibt auf jeder Stufe gleich: Nur so viele Gegner wie auf Leicht lassen etwas fallen, die zusätzlichen nie.
-Je Raum bleibt es bei einem Endgegner. In Labyrinth, Mottenalarm und Schatzkammer kommt auch der Nachschub entsprechend schneller und es dürfen mehr
+Je Raum bleibt es bei einem Endgegner. Beim Raum „Ungebetene Gäste" wächst jede Welle, nicht ihre Zahl. In Labyrinth, Mottenalarm und Schatzkammer kommt auch der Nachschub entsprechend schneller und es dürfen mehr
 gleichzeitig leben. Feststehende Gegner (Nester, Streuer) wachsen nur halb so stark an, Doppelgänger gibt es ab Schwer zwei und auf Unmöglich drei je Spieler.
 In Labyrinth und Lava ist bei vollem Raum Schluss. Lava kostet immer ein Herz.
 
@@ -386,7 +386,7 @@ man so lange geschützt wie nach einem echten Treffer, und ein geladener Kissenp
 
 ## Spezialräume
 
-Fünfzehn Arten. Jeder Lauf hat eine eigene zufällige Reihenfolge, in einem Lauf kommt keine doppelt vor.
+Sechzehn Arten. Jeder Lauf hat eine eigene zufällige Reihenfolge, in einem Lauf kommt keine doppelt vor.
 Im Labyrinth und bei Lava ist der Ausgang rechts von Anfang an offen. Auch dort geht es erst weiter, wenn alle lebenden Spieler darin stehen.
 
 ### Der Boden ist Lava
@@ -408,6 +408,15 @@ immer eine Truhe darin.
 Sekunden, mit Ebene und Mitspielern schneller; höchstens 12 zugleich, je Mitspieler drei mehr). Sie lassen nichts
 fallen. Ist die Zeit um, verschwinden alle, die Tür geht auf, und es gibt eine Verschlechterung und acht Münzen (plus zwei
 je Spieler).
+
+### Ungebetene Gäste
+
+Gegner kommen in Wellen: drei oder vier, ab Ebene 5 vier oder fünf. Die erste hat vier Gegner, jede weitere einen mehr; dazu kommt einer je drei Ebenen
+und einer je Mitspieler, das Ganze mal Schwierigkeit. Jede Welle erscheint an einer anderen Stelle am Rand: links, rechts, oben, unten oder links und rechts
+zugleich, nie zweimal hintereinander dieselbe. Nur die letzte kommt von allen Seiten. Kreise am Boden kündigen die Gegner an, nie näher als 90 Einheiten an einem Spieler.
+Anfangs sind es leichte Gegner des Themas, ab der zweiten Welle auch mittlere, in der letzten (ab Ebene 5 ab der dritten) auch schwere.
+Ist eine Welle besiegt, folgt nach 1,3 Sekunden die nächste. Oben steht „Welle 2/4 · von links". Beute tragen höchstens drei Gegner je Welle;
+in der letzten fällt sicher eine Verbesserung.
 
 ### Schatzkammer
 
@@ -581,7 +590,7 @@ Der Knopf „Lexikon" im Hauptmenü (Taste L, am Gamepad (X)) öffnet ein Nachsc
 | Fähigkeiten | 14 Verbesserungen und 21 Verschlechterungen, mit Preis bzw. Verkaufswert, dazu 4 Fundstücke (Herzen und Totem) |
 | Monster | 15 Gegner mit Leben, Tempo, Fundort und Münzen |
 | Endgegner | die 8 Endgegner mit Angriffen und dem Leben auf ihrer Ebene |
-| Level | die 8 Ebenen, 23 Möbel zum Benutzen, Kampfraum, Trödelladen und 15 Spezialräume |
+| Level | die 8 Ebenen, 23 Möbel zum Benutzen, Kampfraum, Trödelladen und 16 Spezialräume |
 
 Links neben jedem Eintrag läuft eine kleine Spielszene: Die Waffe schießt auf Staubmäuse, der Gegner jagt eine Figur,
 im Raum spielt ein Bot. Die meisten Fähigkeiten zeigen zwei Spieler, oben ohne, unten mit der Wirkung (beim Sprint mit Ladebalken und Zähler, der alle 10 Sekunden neu beginnt); wo es nichts
@@ -617,6 +626,7 @@ letzten Gegner, in Labyrinth und Lava läuft sie bis zum Ausgang.
 | Pfefferregen | scharfe, schnelle Bläser |
 | Waschtag | gemütliche Tuba mit Schwung |
 | Schweinejagd | Hetzjagd mit Marimba |
+| Ungebetene Gäste | Marsch mit Türklingel, in der letzten Welle schneller |
 | Wollmaus-König | schwerer, bedrohlicher Marsch |
 | Toaster-Tyrann | harte Maschinenmusik |
 | Quietsche-Admiral | Seemannslied bei Sturm, mit Quietschen |

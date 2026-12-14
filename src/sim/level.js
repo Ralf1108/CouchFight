@@ -1,6 +1,6 @@
 // Prozedurale Raum-Erzeugung. Liefert nur Beschreibungen (Kacheln + Spawn-Listen),
 // die game.js dann in den Spielzustand einbaut.
-import { TILE, COLS, ROWS, W, H, T, WEAPONS, UPGRADES, SHOP_PRICES, ENEMIES, MAZE, SWARM, TREASURE, ROOMS_PER_FLOOR, SPECIALS, SECOND_SPECIAL, FLOORS, stageOf, FURNITURE, themeFor, diffOf } from './data.js';
+import { TILE, COLS, ROWS, W, H, T, WEAPONS, UPGRADES, SHOP_PRICES, ENEMIES, MAZE, SWARM, WAVES, TREASURE, ROOMS_PER_FLOOR, SPECIALS, SECOND_SPECIAL, FLOORS, stageOf, FURNITURE, themeFor, diffOf } from './data.js';
 import { teamStats, openUpgrades } from './stats.js';
 import { rand, randInt, pick } from './rng.js';
 
@@ -299,11 +299,12 @@ export function generateRoom(s) {
 
   if (type === 'maze') return generateMaze(s, room);
   if (type === 'lava') return generateLava(s, room);
-  if (type === 'swarm') {                                // freie Fläche mit etwas Deckung, Gegner kommen laufend
+  if (type === 'swarm' || type === 'waves') {            // freie Fläche mit etwas Deckung, Gegner kommen laufend
     room.tiles = baseTiles(door);
     furnishWall(s, room.tiles, room.furni, theme, type, door);
     for (const piece of theme.bossSet) put(room.tiles, room.furni, ...piece);
-    room.left = SWARM.time;
+    if (type === 'swarm') room.left = SWARM.time;
+    else room.waves = randInt(s, WAVES.min, WAVES.max) + (s.floor > 4 ? 1 : 0);
     return room;
   }
 

@@ -12,7 +12,7 @@ import { createEffects } from './effects.js';
 const PCOL = ['#ff8a5b', '#5bc0ff', '#9be564', '#f7d154'];
 const ROOM_NAME = { combat: 'Kampfraum', shop: 'Trödelladen', boss: 'Endgegner', maze: 'Labyrinth', lava: 'Der Boden ist Lava', ice: 'Rutschpartie', swarm: 'Mottenalarm',
   treasure: 'Schatzkammer', belt: 'Fließband', pillow: 'Kissenschlacht', flicker: 'Wackelkontakt', double: 'Doppelgänger',
-  nest: 'Mottennester', haunt: 'Geisterstunde', bubble: 'Schaumparty', pepper: 'Pfefferregen', laundry: 'Waschtag', piggy: 'Schweinejagd' };
+  nest: 'Mottennester', haunt: 'Geisterstunde', bubble: 'Schaumparty', pepper: 'Pfefferregen', laundry: 'Waschtag', piggy: 'Schweinejagd', waves: 'Ungebetene Gäste' };
 // Eine kurze Zeile je Raum: Titel und Hinweis müssen zusammen auf 390 px Breite passen (etwa 55 Zeichen)
 const ROOM_HINT = {
   maze: 'Such den Ausgang rechts!',
@@ -29,7 +29,9 @@ const ROOM_HINT = {
   pepper: 'Nutze die Pausen der Pfefferstreuer!',
   laundry: 'Weich den Sockenknäueln aus!',
   piggy: 'Fang das Sparschwein, bevor es flieht!',
+  waves: 'Sie kommen in Wellen!',
 };
+const WAVE_FROM = { left: 'von links', right: 'von rechts', top: 'von oben', bottom: 'von unten', sides: 'von links und rechts', all: 'von allen Seiten' };
 // Türschild: was hinter der Tür wartet
 const DOOR_SIGN = {
   normal: { name: 'normaler Raum', color: '#8fd0ff' }, special: { name: 'Spezialraum', color: '#d08bff' },
@@ -136,12 +138,13 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
         case 'hurt': shake = Math.max(shake, 8); burst(e.x, e.y, 10, '#ff5d73', 1.8, 2); break;
         case 'pdie': burst(e.x, e.y, 30, PCOL[e.pid % 4], 2.2, 3, 40); break;
         case 'dash': burst(e.x, e.y, 6, '#ffffff', 0.8, 1.5, 14); break;
-        case 'clear': banner(e.type === 'boss' ? 'Boss besiegt!' : e.type === 'swarm' ? 'Durchgehalten!' : 'Raum geschafft!', `Tür offen, dahinter: ${DOOR_SIGN[roomClass(e.next)].name}`); break;
+        case 'clear': banner(e.type === 'boss' ? 'Boss besiegt!' : e.type === 'swarm' ? 'Durchgehalten!' : e.type === 'waves' ? 'Alle Wellen besiegt!' : 'Raum geschafft!', `Tür offen, dahinter: ${DOOR_SIGN[roomClass(e.next)].name}`); break;
         case 'room': bubbles = []; banners = [];             // was im alten Raum war, interessiert nicht mehr
           if (ROOM_HINT[e.type] || e.weapon) banner(ROOM_NAME[e.type], ROOM_HINT[e.type] || `Alle kämpfen mit: ${WEAPONS[e.weapon].name}`);
           else banner(`${themeName(e.theme)} · Ebene ${e.floor}`, e.type === 'combat' ? '' : ROOM_NAME[e.type]);
           break;
         case 'lock': banner('Zu gierig!', 'Tür zu – besiege alle Gegner!'); shake = 10; break;
+        case 'wave': banner(`Welle ${e.n}`, `Sie kommen ${WAVE_FROM[e.from]}!`); shake = Math.max(shake, 5); break;
         case 'belt': banner('Das Fließband dreht um'); break;
         case 'newheart': banner('Irgendwo ist ein Herz aufgetaucht'); break;
         case 'drain': burst(e.x, e.y - 6, 5, '#d9a8ff', 1, 1.5, 18); break;
@@ -1162,6 +1165,10 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     if (state.room.left > 0) {                               // Restzeit: Mottenalarm und Schatzkammer
       const trap = state.room.type === 'treasure', sec = Math.ceil(state.room.left / 60), ty = worldToScreen(0, TILE * 2.6).y;
       text(trap ? `Tür schließt in ${sec} s` : `Noch ${sec} s`, view.w / 2, ty, u * (trap ? 1.4 : 1.7), sec > 5 ? '#ffffff' : trap ? '#ff5d73' : '#9be564', 'center', 800);
+    }
+    if (state.room.type === 'waves' && !state.room.cleared) {   // Ungebetene Gäste: welche Welle, und woher sie kommt
+      const { wave, waves, from } = state.room, y = worldToScreen(0, TILE * 2.6).y, wait = wave < waves && !state.enemies.length;
+      text(wait ? (wave + 1 === waves ? 'Gleich: die letzte Welle' : `Gleich: Welle ${wave + 1} von ${waves}`) : `Welle ${wave}/${waves} · ${WAVE_FROM[from]}`, view.w / 2, y, u * 1.4, wait ? '#9be564' : '#ffffff', 'center', 800);
     }
     const mine = ui.localPid != null && state.players[ui.localPid];
     if (mine && mine.joining && !mine.alive && state.status === 'playing') {   // mitten im Lauf eingestiegen: noch Zuschauer

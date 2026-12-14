@@ -9,12 +9,15 @@ export const T = { FLOOR: 0, WALL: 1, ROCK: 2, CRATE: 3, DOOR: 4, DOOR_OPEN: 5, 
 // Die Folge würfelt planFloor() in level.js.
 export const ROOMS_PER_FLOOR = 3;
 export const SPECIALS = ['maze', 'lava', 'ice', 'swarm', 'treasure', 'belt', 'pillow', 'flicker', 'double',
-  'nest', 'haunt', 'bubble', 'pepper', 'laundry', 'piggy'];
+  'nest', 'haunt', 'bubble', 'pepper', 'laundry', 'piggy', 'waves'];
 export const SECOND_SPECIAL = 0.5;                       // Chance auf einen zweiten Spezialraum ab Ebene 2
 export const isRun = type => type === 'maze' || type === 'lava';   // Ausgang offen, Gegner kommen laufend nach
 // Was die Tür anzeigt: normal, special, shop, boss oder win (nach dem letzten Endgegner)
 export const roomClass = type => (type === 'combat' ? 'normal' : SPECIALS.includes(type) ? 'special' : type);
 
+// Ungebetene Gäste: Gegner kommen in Wellen. Anzahl der Wellen (min bis max, ab Ebene 5 eine mehr), Pause dazwischen (Ticks),
+// Gegner der ersten Welle (jede weitere hat einen mehr) und wie viele davon je Welle Beute tragen
+export const WAVES = { min: 3, max: 4, pause: 80, size: 4, loot: 3, apart: 90 };
 // Mottenalarm: so lange überleben (Ticks)
 export const SWARM = { time: 1500, every: 48, everyMin: 26, maxAlive: 12, coins: 8 };
 // Schatzkammer: so lange regnet es Münzen und die Tür ist offen. Danach sitzt man mit Gegnern fest.

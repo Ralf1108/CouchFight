@@ -27,7 +27,7 @@ export function createReplica({ chars, localPid }) {
   function applyEvent(e) {
     if (e.t === 'room') {
       s.floor = e.floor; s.diff = e.diff; s.roomIndex = e.index;
-      s.room = { type: e.type, theme: e.theme, tiles: Array.from(e.tiles, Number), furni: e.furni || [], gear: e.gear || {}, cleared: !!e.cleared, guaranteed: [], nr: e.nr, next: e.next, left: e.left, belt: e.belt, weapon: e.weapon, doubles: e.doubles };
+      s.room = { type: e.type, theme: e.theme, tiles: Array.from(e.tiles, Number), furni: e.furni || [], gear: e.gear || {}, cleared: !!e.cleared, guaranteed: [], nr: e.nr, next: e.next, left: e.left, wave: e.wave, waves: e.waves, from: e.from, belt: e.belt, weapon: e.weapon, doubles: e.doubles };
       s.props = e.props.map(p => ({ ...p }));
       s.enemies = []; s.bullets = []; s.pickups = []; s.hazards = [];
       gotRoom = true; jump = true;                          // neue Startplätze: nicht hingleiten, sondern springen
@@ -44,6 +44,8 @@ export function createReplica({ chars, localPid }) {
       if (s.players[e.pid] && GEAR[e.kind]?.boost) s.players[e.pid].boost = GEAR[e.kind].boost;
     } else if (e.t === 'belt') {
       s.room.belt = e.v;
+    } else if (e.t === 'wave') {
+      s.room.wave = e.n; s.room.from = e.from;
     } else if (e.t === 'chest') {
       for (const pr of s.props) if (pr.kind === 'chest' && Math.hypot(pr.x - e.x, pr.y - e.y) < 4) pr.open = true;
     } else if (e.t === 'inv') {

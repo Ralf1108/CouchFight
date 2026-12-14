@@ -194,6 +194,51 @@ test('Mottenalarm: Tür geht erst nach Ablauf der Zeit auf, auch beim Mitspieler
   assert.equal(rep.state.room.next, s.room.next);
 });
 
+test('Ungebetene Gäste: drei bis fünf Wellen, erst nach der letzten geht die Tür auf, auch beim Mitspieler', () => {
+  const counts = new Set(), from = new Set();
+  for (const floor of [1, 8]) for (let seed = 1; seed <= 12; seed++) {
+    const chars = ['polster', 'flitzi'], s = special('waves', seed, { chars, floor }), host = createHost(s), rep = createReplica({ chars, localPid: 1 }), total = s.room.waves;
+    host.collect(); rep.apply(host.snapshot());
+    counts.add(total); assert.equal(rep.state.room.waves, total);
+    const sizes = []; let before = '';
+    for (let i = 0; i < 1500 && !s.room.cleared; i++) {
+      for (const p of s.players) p.invuln = 99;
+      step(s, []);
+      const w = s.events.find(e => e.t === 'wave');
+      if (w) {
+        sizes.push(s.enemies.length); from.add(w.from);
+        assert.notEqual(w.from, before); before = w.from;
+        assert.equal(w.n, sizes.length); assert.equal(w.from === 'all' || w.n < total, true);
+        for (const e of s.enemies) {
+          assert.ok(s.players.every(p => Math.hypot(p.x - e.x, p.y - e.y) > 60), 'nicht neben einem Spieler');
+          assert.equal(s.room.tiles[Math.floor(e.y / TILE) * COLS + Math.floor(e.x / TILE)], T.FLOOR);
+          if (w.from === 'left') assert.ok(e.x < 4 * TILE); if (w.from === 'right') assert.ok(e.x > W - 4 * TILE);
+        }
+      }
+      host.collect(); rep.apply(host.snapshot());
+      assert.equal(rep.state.room.wave, s.room.wave);
+      if (s.enemies.length && s.enemies.every(e => e.spawnT <= 0)) s.enemies = [];   // Welle besiegt
+    }
+    assert.ok(s.room.cleared && rep.state.room.cleared);
+    assert.equal(sizes.length, total);
+    sizes.forEach((n, i) => assert.equal(n, sizes[0] + i));
+  }
+  assert.deepEqual([...counts].sort(), [3, 4, 5]); assert.equal(from.size, 6);
+});
+
+test('Ungebetene Gäste: die Verbesserung fällt erst in der letzten Welle', () => {
+  const s = special('waves', 3), p = s.players[0]; p.weapon = 'laser'; let early = 0;
+  for (let i = 0; i < 9000 && !s.room.cleared; i++) {
+    p.invuln = 99; p.x = W / 2; p.y = 130;
+    for (const e of s.enemies) e.hp = Math.min(e.hp, 1);
+    const e = s.enemies.find(q => q.spawnT <= 0);
+    step(s, [{ aim: e ? Math.atan2(e.y - p.y, e.x - p.x) : 0, fire: !!e }]);
+    if (s.room.wave < s.room.waves && s.pickups.some(q => q.kind === 'upgrade')) early++;
+  }
+  assert.ok(s.room.cleared); assert.equal(early, 0);
+  assert.ok(s.pickups.some(q => q.kind === 'upgrade'));
+});
+
 // ---------------------------------------------------------------- weitere Räume, Endgegner, Sieg
 import { WEAPONS, TREASURE, ENEMIES } from '../src/sim/data.js';
 

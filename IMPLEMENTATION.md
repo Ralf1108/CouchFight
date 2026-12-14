@@ -229,6 +229,8 @@ Welche Gegner und welcher Boss erscheinen, bestimmt das Thema der Ebene (`themeF
   Schaden gibt es in `updatePlayer`, wenn die Mitte der Figur über Lava liegt und sie nicht sprintet.
 - **Rutschpartie** ändert nur die Trägheit in `movePlayer`; die Vorhersage beim Mitspieler stimmt damit von selbst.
 - **Mottenalarm** zählt `room.left` herunter (`updateSwarm`). Die Kopie beim Mitspieler zählt selbst mit.
+- **Ungebetene Gäste** (`waves`): `updateWaves` schickt die nächste Welle, sobald kein Gegner mehr lebt; `moreWaves` hält die Tür bis zur letzten zu.
+  Plätze am Rand stehen in `EDGES`. `room.wave`, `waves` und `from` gehen mit dem Raum ins Netz, ein Wechsel als Ereignis `wave`. `guaranteed` wird erst bei der letzten Welle gesetzt.
 - **Schatzkammer** ist wie der Mottenalarm eine Uhr (`updateTreasure`), beginnt aber mit offener Tür. Das Ereignis `lock`
   schließt sie auch beim Mitspieler.
 - **Fließband:** `beltDir(room, x, y)` liefert die Schubrichtung aus `room.belt`; `movePlayer` und Renderer nutzen dieselbe
@@ -301,7 +303,7 @@ Im Netzspiel nennt `ui.localPid` die eigene Figur für Kamera, Dunkelheit und Hi
   ihrer beiden Ebenen (1, 3, 5, 7), `alt` (0/1) unterscheidet sie. `themeFor(floor, alt)` wählt; `state.alt` ist eine Bitmaske mit einem
   Bit je Stufe und tauscht die Reihenfolge. `createGame({ alt })` nimmt ohne Angabe 0; so bleiben Tests und Lexikon-Szenen fest.
   Das Spiel übergibt `altFor(seed)` (`level.js`), `main.js` → `newGame()`. Die Schwierigkeit hängt an `rise`, `stageOf` und `toughness`.
-- 15 Spezialräume reichen genau für acht Ebenen ohne Wiederholung (8 feste, 7 mögliche zweite): nicht weniger anbieten.
+- 16 Spezialräume; mindestens 15 sind nötig, damit sich in acht Ebenen keiner wiederholt (8 feste, 7 mögliche zweite).
 - Die Themenwahl verbraucht keinen Zufall aus `state.rng`: Gleicher Seed mit gleichem Thema ergibt dieselben Räume wie vorher.
 - Neues Thema: Eintrag in `THEMES`, Möbel in `FURNITURE` und `DRAW` (`furniture.js`), Farben in `THEME_GFX`, Boden und Wand
   in `floor()` / `wall()`, Wandschmuck in `DECOR`, Kisten in `CRATES`, Text in `THEME_TEXT` (`lexikon.js`).
