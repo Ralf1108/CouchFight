@@ -99,7 +99,8 @@ export function createPads(read = list) {
     },
     get setup() { return setup; },
     cancel() { setup = null; },
-    restart() { const gp = setup && [...read()].find(g => g && g.index === setup.index); if (gp) start(gp); },
+    // Von vorn oder neu belegen. Bis zum Ende der Einrichtung gilt die alte Belegung weiter.
+    restart(index = setup?.index) { const gp = [...read()].find(g => g && g.index === index); if (gp) start(gp); },
 
     // Spiel-Eingabe in inp eintragen. enemies: Sind Gegner da? Liefert true / false, wenn das Autofeuer gerade an- / ausging.
     sample(index, inp, enemies) {

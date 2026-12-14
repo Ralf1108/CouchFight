@@ -1539,6 +1539,14 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
   const lobbySpot = type => { const h = lobbyHits.find(h => h.type === type); return h && { x: h.x + h.w / 2, y: h.y + h.h / 2 }; };   // Mitte eines Knopfes
   const lobbyHit = (x, y) => lobbyHits.find(h => x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) || null;
 
+  function padIcon(x, y, k) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(k, k);
+    ctx.fillStyle = '#fff'; rr(-10, -6, 20, 11, 5.5); ctx.fill(); circle(-7, 3.5, 3.6); ctx.fill(); circle(7, 3.5, 3.6); ctx.fill();
+    ctx.fillStyle = '#16121c'; ctx.fillRect(-7.6, -1.9, 5.4, 1.8); ctx.fillRect(-5.8, -3.7, 1.8, 5.4);
+    for (const [a, b] of [[5, -3], [5, 1], [3, -1], [7, -1]]) { circle(a, b, 1); ctx.fill(); }
+    ctx.restore();
+  }
+
   function pill(label, x, y, size, bg, fg, align) {
     ctx.font = `800 ${size}px ${FONT}`;
     const tw = ctx.measureText(label).width + size * 1.1, px = align === 'right' ? x - tw : x;
@@ -1588,9 +1596,18 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       drawHero(0, 0, card.char, PCOL[i], -0.4 + Math.sin(t / 900 + i) * 0.7, t / 16, { moving: true });
       ctx.restore();
       if (retro.on) { const bx = Math.min(16 * k, cw / 2 - 30); heroes.push([(x + cw / 2 - bx) * d, (y + 4) * d, bx * 2 * d, (ch * 0.56 - s - 6) * d]); heroCell = CELL * k * d; }
+      let ay = hy;
+      if (card.pad) {                                       // oben links: Tasten des Gamepads neu belegen
+        const by = y + 6 + (card.host ? s * 1.5 : 0), wide = cw >= 190 && ch >= 140, bw = wide ? s * 5.4 : 32, bh = Math.min(26, ch * 0.26);
+        ctx.fillStyle = 'rgba(91,192,255,.2)'; rr(x + 6, by, bw, bh, 7); ctx.fill(); ctx.strokeStyle = '#5bc0ff'; ctx.lineWidth = 1.2; ctx.stroke();
+        padIcon(x + 22, by + bh / 2, Math.min(1, bh / 22));
+        if (wide) text('Tasten', x + 36, by + bh / 2, s * 0.78, '#fff', 'left', 700);
+        lobbyHits.push({ x: x + 2, y: by - 4, w: bw + 8, h: bh + 8, type: 'keys', slot: i });   // vor den Kartenhälften, die darunter liegen
+        ay = Math.max(hy, by + bh + s);
+      }
       if (card.editable) {
-        text('‹', x + 14, hy, s * 2.2, 'rgba(255,255,255,.7)', 'center', 700);
-        text('›', x + cw - 14, hy, s * 2.2, 'rgba(255,255,255,.7)', 'center', 700);
+        text('‹', x + 14, ay, s * 2.2, 'rgba(255,255,255,.7)', 'center', 700);
+        text('›', x + cw - 14, ay, s * 2.2, 'rgba(255,255,255,.7)', 'center', 700);
         lobbyHits.push({ x, y, w: cw / 2, h: ch, type: 'char', slot: i, dir: -1 }, { x: x + cw / 2, y, w: cw / 2, h: ch, type: 'char', slot: i, dir: 1 });
       }
       if (card.host) pill('♛ HOST', x + 6, y + 6, s * 0.72, '#f7d154', '#16121c', 'left');   // der Host startet das Spiel

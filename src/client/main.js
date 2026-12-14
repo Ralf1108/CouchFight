@@ -486,7 +486,7 @@ function tickGame() {
 // ---------------------------------------------------------------- Menü
 
 function handleActs() {
-  const open = !demo && (mode === 'online' || (mode === 'lobby' && devices.length < MAX_PLAYERS));
+  const open = !demo && (mode === 'online' || (mode === 'lobby' && (devices.length < MAX_PLAYERS || input.pads.setup)));
   for (const a of input.pollActs(open)) {
     audio.unlock();
     if (input.pads.setup) { if (a.act === 'back') input.pads.cancel(); continue; }   // solange wartet die Auswahl
@@ -511,6 +511,7 @@ function lobbyAct(a) {
   if (a.act === 'online' || (hit && hit.type === 'online')) return goOnline(a.dev);
   if (a.act === 'book' || (hit && hit.type === 'book')) return openBook();
   if (hit && hit.type === 'aim') return crosshair.turn(hit.dir);
+  if (hit && hit.type === 'keys') return input.pads.restart(devices[hit.slot].index);
   if (a.act === 'back' || diffAct(a, hit)) return;
   const slot = devices.findIndex(d => keyOf(d) === keyOf(a.dev));
   if (slot < 0) {
@@ -541,6 +542,7 @@ function onlineAct(a) {
     else if (hit.type === 'retry') enterRoom();
     else if (hit.type === 'enter') askJoin();
     else if (hit.type === 'leave') leaveOnline();
+    else if (hit.type === 'keys') input.pads.restart(net.dev.index);
     else if (hit.type === 'char') { cycleChar(net.dev, hit.dir); hello(); }
   }
 }
@@ -583,7 +585,7 @@ const deviceLabel = d => (d.type === 'kb' ? 'Tastatur + Maus' : d.type === 'pad'
 function lobbyUi() {
   const touch = input.touch;
   if (mode === 'lobby') {
-    const cards = [0, 1, 2, 3].map(i => (devices[i] ? { char: devices[i].char, label: deviceLabel(devices[i]), editable: true } : null));
+    const cards = [0, 1, 2, 3].map(i => (devices[i] ? { char: devices[i].char, label: deviceLabel(devices[i]), pad: devices[i].type === 'pad', editable: true } : null));
     return {
       touch, cards, subtitle: SUBTITLE, status: notice, aims: aims(), diff: { at: diff, couch, editable: true },
       freeHint: touch.enabled ? 'Tippen zum Mitspielen' : 'Enter · Klick · Gamepad-Taste',
@@ -599,7 +601,7 @@ function lobbyUi() {
     const m = players[i];
     if (!m) return null;
     const me = m.peer === net.me;
-    return { char: me ? net.dev.char : (net.roster.get(m.peer)?.char || 'polster'), me, host: m.peer === net.hostPeer, editable: me, label: me ? deviceLabel(net.dev) : 'Mitspieler' };
+    return { char: me ? net.dev.char : (net.roster.get(m.peer)?.char || 'polster'), me, host: m.peer === net.hostPeer, editable: me, pad: me && net.dev.type === 'pad', label: me ? deviceLabel(net.dev) : 'Mitspieler' };
   });
   const joined = !!net.me && players.length > 0;
   const inRoom = players.some(m => m.peer === net.me);
@@ -719,8 +721,9 @@ function showPad() {
   if (key === padShown) return;
   padShown = key; padBox.hidden = !s;
   if (!s) return;
-  const step = s.steps[s.step], at = net.members.findIndex(m => m.peer === net.me), n = mode === 'online' ? at + 1 : devices.length + 1;
-  padBox.querySelector('h2').textContent = `Gamepad gefunden${n > 0 ? ` für Spieler ${n}` : ''}`;
+  const step = s.steps[s.step], at = net.members.findIndex(m => m.peer === net.me), slot = devices.findIndex(d => d.type === 'pad' && d.index === s.index);
+  const again = input.pads.all().includes(s.index), n = mode === 'online' ? at + 1 : slot < 0 ? devices.length + 1 : slot + 1;
+  padBox.querySelector('h2').textContent = `${again ? 'Tasten neu belegen' : 'Gamepad gefunden'}${n > 0 ? ` für Spieler ${n}` : ''}`;
   padBox.querySelector('b').textContent = step.ask;
   padBox.querySelector('p').textContent = s.note || step.info;
   padBox.querySelector('p').classList.toggle('bad', !!s.note);

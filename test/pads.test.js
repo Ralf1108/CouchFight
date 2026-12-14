@@ -23,6 +23,8 @@ test('Gamepad: erster Druck öffnet die Einrichtung, danach gelten genau die gew
   gp.axes[5] = 0; assert.equal(pads.setup, null);
   assert.deepEqual(tap(1).map(a => a.act), ['join']); assert.deepEqual([...tap(3), ...tap(0)].map(a => a.act), ['join', 'join'], 'im Menü klickt jede Taste');
 
+  pads.restart(0); assert.equal(pads.setup.step, 0, 'neu belegen'); tap(7); pads.cancel(); assert.deepEqual(pads.all(), [0], 'abgebrochen: alte Belegung bleibt');
+
   const use = enemies => { const inp = { aim: 0 }, turned = pads.sample(0, inp, enemies); return { ...inp, turned }; };
   gp.axes[5] = -1; assert.equal(use(false).aim, -Math.PI / 2); assert.equal(use(false).fire, true, 'ohne Gegner schießt der Ziel-Stick'); gp.axes[5] = 0;
   assert.equal(use(false).fire, false); assert.equal(use(true).fire, true, 'Autofeuer, sobald Gegner da sind');

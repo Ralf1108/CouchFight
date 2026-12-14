@@ -122,7 +122,7 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 Für mehrere Spieler an einem Gerät: Jedes weitere Gamepad tritt in der Auswahl mit einem Tastendruck bei.
 
 **Gamepads** sind verschieden belegt, darum fragt das Spiel beim ersten Tastendruck ab, welche Taste Autofeuer an/aus, Sprint und Benutzen ist,
-und bei einfachen Gamepads auch den Ziel-Stick. Das gilt, bis du die Seite neu lädst.
+und bei einfachen Gamepads auch den Ziel-Stick. Das gilt, bis du die Seite neu lädst. Vertippt? **Tasten** oben links auf deiner Karte fragt sie neu ab.
 Im Menü bewegen beide Sticks einen Zeiger und jede Taste klickt, so geht es auch ganz ohne Maus.
 
 ### Mehrspieler online
