@@ -102,6 +102,8 @@ msedge --headless=new --window-size=1280,720 --virtual-time-budget=3000 \
 - `.github/workflows/deploy.yml` läuft bei jedem Push auf `main`: erst `npm test`, dann werden `index.html`
   und `src/` nach GitHub Pages veröffentlicht. Dafür muss in den Repo-Einstellungen unter Pages die Quelle
   „GitHub Actions" gewählt sein.
+- Das Veröffentlichen ist ein eigener Job mit bis zu drei Versuchen: GitHub findet das frisch hochgeladene Paket manchmal nicht sofort
+  („No artifacts named "github-pages" were found"). Ein roter erster Versuch im grünen Lauf ist also harmlos.
 - Auf der Seite liegt der Code unter `v-<Commit>/src/` (gegen gemischte Stände im Browser-Cache). Den Einstieg
   `./src/client/main.js` in `index.html` nicht umbenennen, ohne die Action anzupassen.
 - Dateinamen unter `src/` unverfänglich halten (nichts mit Werbung, Tracking, Vollbild): uBlock Origin hat
