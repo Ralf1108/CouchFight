@@ -131,7 +131,7 @@ test('Figuren starten mit eigenen Werten', () => {
 });
 
 test('Alle Figuren: gültige Ausstattung, Startwerte kommen an, Bots spielen sie ohne Absturz', () => {
-  assert.equal(Object.keys(CHARACTERS).length, 12);
+  assert.equal(Object.keys(CHARACTERS).length, 14);
   for (const [id, c] of Object.entries(CHARACTERS)) {
     const s = createGame({ seed: 4, chars: [id] }), p = s.players[0];
     assert.ok(WEAPONS[c.weapon] && !WEAPONS[c.weapon].part, id);

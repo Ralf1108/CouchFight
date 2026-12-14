@@ -155,6 +155,11 @@ Die Farbe gehört zum Spielerplatz, die Form zum Charakter.
 | Sparfuchs | 4 | Erbsenpistole | startet mit 30 Münzen, Beute fliegt aus doppelter Entfernung zu ihm |
 | Flora | 3 | Erbsenpistole | alle 15 Siege ein Herz zurück (mit Herzdieb alle 7,5) |
 | Funki | 3 | Rattermax | 15 % mehr Feuerrate |
+| Viv | 4 | Wechselgeld | trägt eine Registrierkasse unterm Arm, startet mit 15 Münzen |
+| Franz | 5 | Bierflaschen | trägt einen Bierkasten, 8 % langsamer |
+
+Viv und Franz sind Spaßfiguren: Ihre Startwaffen gibt es weder im Laden noch in Truhen oder in der Kissenschlacht. Wer sie gegen eine andere
+Waffe tauscht, bekommt sie nicht wieder – sie fällt nicht zu Boden, sondern ist weg. Der Hinweis-Kasten warnt vor dem Tausch.
 
 ## Mehrspieler online
 
@@ -266,6 +271,8 @@ eigene Reichweite (der Raum ist 480 Einheiten breit); am Ende der Reichweite ver
 | Kuckucksuhr | 4 × 2,4 | 24 | 200 | Schießt in vier Richtungen zugleich | 45 |
 | Wunderkerze | 2 × 0,9 | 12 | 210 | Zwei Funken suchen sich Gegner und zünden sie an | 50 |
 | Seelenschussbogen | 3 × 2 | 44 | 520 | Drei blaue Pfeile prallen einmal ab, explodieren bei der zweiten Berührung und heilen | 55 |
+| Wechselgeld | 3 × 1,2 | 22 | 150 | Drei Münzen, prallen einmal ab; nur bei Viv | – |
+| Bierflaschen | 4 | 36 | 170 | Zerspringt in sechs Scherben (je 1); nur bei Franz | – |
 
 **Schaden je Sekunde** (Lexikon und Hinweis-Kasten) gilt für einen einzelnen Gegner aus der Nähe und zählt nur, was ihn trifft: bei Waffen, die rundum
 oder in feste Richtungen schießen, eine Kugel je Schuss, beim Bumerang Hin- und Rückweg, dazu Brennen und Splitter. Am stärksten ist hier die Fliegenklatsche (25,5), dann der Besen (24).
@@ -598,7 +605,7 @@ Der Knopf „Lexikon" im Hauptmenü (Taste L, am Gamepad (X)) öffnet ein Nachsc
 | Seite | Inhalt |
 |---|---|
 | Charaktere | alle 12 mit Herzen, Tempo, Schaden, Startwaffe und Besonderheit |
-| Waffen | alle 39 mit Wirkung, Schaden, Schüssen je Sekunde, Reichweite (als Zahl), Schaden je Sekunde und Preis |
+| Waffen | alle 41 mit Wirkung, Schaden, Schüssen je Sekunde, Reichweite (als Zahl), Schaden je Sekunde und Preis |
 | Fähigkeiten | 14 Verbesserungen und 21 Verschlechterungen, mit Preis bzw. Verkaufswert, dazu 4 Fundstücke (Herzen und Totem) |
 | Monster | 15 Gegner mit Leben, Tempo, Fundort und Münzen |
 | Endgegner | die 8 Endgegner mit Angriffen und dem Leben auf ihrer Ebene |

@@ -502,7 +502,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     const dup = e.kind === 'double' && room.doubles && room.doubles[e.id & 0xFFFF];
     if (dup) {                                              // dunkle Kopie eines Spielers mit glühendem Rand
       ctx.strokeStyle = `${PCOL[dup.pid % 4]}b0`; ctx.lineWidth = 1.4; circle(x, y, r + 5 + wob * 0.6); ctx.stroke();
-      drawHero(x, y, dup.char, white ? '#fff' : '#4a3d5c', Math.atan2(e.dy, e.dx), tick, { moving: true, dash: e.mode === 'charge' });
+      drawHero(x, y, dup.char, white ? '#fff' : '#4a3d5c', Math.atan2(e.dy, e.dx), tick, { moving: true, dash: e.mode === 'charge', weapon: dup.weapon });
     } else shadow(x, y + r * 0.9, r * 1.1);
     if (e.kind === 'crawler' || e.kind === 'boss') {        // Staubmaus / Wollmaus-König: flauschiger Ball
       const boss = e.kind === 'boss', rage = boss && e.hp < e.maxHp / 2;
@@ -720,8 +720,16 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
   }
 
   // Sofakissen-Helden. Jede Figur hat eine eigene Form; die Farbe gehört zum Spielerplatz.
+  // Bierflasche, der Hals zeigt nach oben
+  function bottle(x, y, k) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(k, k);
+    ctx.fillStyle = '#7a451c'; rr(-1.9, -2.2, 3.8, 6.4, 1.1); ctx.fill(); ctx.fillRect(-0.9, -5.2, 1.8, 3.6);
+    ctx.fillStyle = '#ffe9a8'; ctx.fillRect(-1.9, -0.4, 3.8, 2.6); ctx.fillStyle = '#e8ecf4'; ctx.fillRect(-1.1, -6, 2.2, 1.1);
+    ctx.restore();
+  }
   const HERO = { polster: [13, 13, 4], flitzi: [11, 11, 5.5], brummer: [16, 14, 4.5], kraemer: [13, 13, 3],
-    knopf: [10, 10, 3.5], plumeau: [17, 12, 5.5], schlummi: [13, 13, 5.5], brilli: [15, 11, 2.5], smutje: [14, 12, 4], fuchs: [14, 12, 5], flora: [12, 12, 6], funki: [13, 11, 1.5] };
+    knopf: [10, 10, 3.5], plumeau: [17, 12, 5.5], schlummi: [13, 13, 5.5], brilli: [15, 11, 2.5], smutje: [14, 12, 4], fuchs: [14, 12, 5], flora: [12, 12, 6], funki: [13, 11, 1.5],
+    viv: [12, 13, 5], franz: [15, 14, 5.5] };
   function drawHero(x, y, char, col, aim, tick, o = {}) {
     const [bw, bh, br] = HERO[char] || HERO.polster;
     const stepOff = o.moving ? Math.sin(tick / 4) * 1.5 : 0, top = -bh / 2 - 0.5;
@@ -736,6 +744,12 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       ctx.moveTo(bx, top + 3); ctx.lineTo(bx - Math.cos(aim) * 5, top + 2 + fl);
       ctx.moveTo(bx, top + 3); ctx.lineTo(bx - Math.cos(aim) * 4, top + 5 - fl);
       ctx.stroke();
+    }
+    const side = -Math.sign(Math.cos(aim) || 1);            // Kasse und Bierkasten trägt der Arm, der gerade nicht wirft
+    if (char === 'viv') {                                   // Haare bis zu den Schultern, hinter dem Körper
+      const sw = Math.sin(tick / 9) * 0.6;
+      ctx.fillStyle = '#7a3524'; ctx.beginPath(); ctx.moveTo(-bw / 2 - 1.2, top + 3); ctx.quadraticCurveTo(-bw / 2, top - 3.6, 0, top - 3.2); ctx.quadraticCurveTo(bw / 2, top - 3.6, bw / 2 + 1.2, top + 3);
+      ctx.lineTo(bw / 2 + 2.6 + sw, top + 10.5); ctx.quadraticCurveTo(bw / 2, top + 11.5, bw / 2 - 1, top + 9); ctx.lineTo(-bw / 2 + 1, top + 9); ctx.quadraticCurveTo(-bw / 2, top + 11.5, -bw / 2 - 2.6 + sw, top + 10.5); ctx.fill();
     }
     if (char === 'fuchs') {                                 // spitze Ohren und buschige Rute
       ctx.fillStyle = col;
@@ -791,18 +805,49 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       ctx.strokeStyle = '#4f9a4a'; ctx.lineWidth = 1.2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(0, top + 0.6); ctx.lineTo(sw, top - 2.6); ctx.stroke();
       ctx.fillStyle = '#ffd0e4'; for (let k = 0; k < 5; k++) { const a = k * 1.2566 - 1.5708 + sw * 0.2; circle(sw + Math.cos(a) * 2.3, top - 4 + Math.sin(a) * 2.3, 1.7); ctx.fill(); }
       ctx.fillStyle = '#f7b52c'; circle(sw, top - 4, 1.4); ctx.fill();
+    } else if (char === 'viv') {                            // Pony, Schleife, Wimpern, Lächeln; Registrierkasse unterm Arm
+      ctx.fillStyle = '#7a3524'; ctx.beginPath(); ctx.moveTo(-bw / 2, top + 4.2); ctx.quadraticCurveTo(-bw / 2, top - 1.6, 0, top - 1.8); ctx.quadraticCurveTo(bw / 2, top - 1.6, bw / 2, top + 4.2);
+      ctx.quadraticCurveTo(3.4, top + 3.4, 1.4, top + 1.4); ctx.quadraticCurveTo(-2, top + 3.4, -bw / 2, top + 4.2); ctx.fill();
+      ctx.fillStyle = '#ff5d8f'; ctx.beginPath(); ctx.moveTo(-side * 3.6, top - 1.6); ctx.lineTo(-side * 3.6 - 3, top - 3.8); ctx.lineTo(-side * 3.6 - 3, top + 0.4); ctx.closePath(); ctx.moveTo(-side * 3.6, top - 1.6); ctx.lineTo(-side * 3.6 + 3, top - 3.8); ctx.lineTo(-side * 3.6 + 3, top + 0.4); ctx.fill();
+      ctx.fillStyle = '#c2304a'; circle(-side * 3.6, top - 1.6, 1); ctx.fill();
+      ctx.strokeStyle = '#2a2030'; ctx.lineWidth = 0.7; ctx.lineCap = 'round'; ctx.beginPath();
+      for (const k of [-1, 1]) { ctx.moveTo(k * 3.8, -2.2); ctx.lineTo(k * 5.1, -3.1); ctx.moveTo(k * 4.1, -1.4); ctx.lineTo(k * 5.4, -1.7); }
+      ctx.stroke(); ctx.strokeStyle = '#c2304a'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.arc(0, 1.9, 1.6, 0.35, 2.8); ctx.stroke();
+      ctx.save(); ctx.translate(side * (bw / 2 + 2.2), 2.6);
+      ctx.fillStyle = '#4d5a70'; rr(-3.2, -6.6, 6.4, 3.4, 0.8); ctx.fill(); ctx.fillStyle = '#9be564'; ctx.fillRect(-2.3, -5.8, 4.6, 1.8);   // Anzeige
+      ctx.fillStyle = '#8494ad'; rr(-4.6, -3.6, 9.2, 4.6, 0.9); ctx.fill();                  // Tasten
+      ctx.fillStyle = '#f4f1ea'; for (const a of [-2.8, -0.6, 1.6]) for (const b of [-2.8, -1]) ctx.fillRect(a, b, 1.3, 1.1);
+      ctx.fillStyle = '#4d5a70'; rr(-5, 0.8, 10, 3.2, 0.8); ctx.fill(); ctx.fillStyle = '#f7d154'; ctx.fillRect(-1.3, 1.9, 2.6, 0.9);       // Schublade
+      ctx.restore();
+    } else if (char === 'franz') {                          // Filzhut mit Feder, Schnauzbart; Bierkasten am Arm
+      ctx.fillStyle = '#6b4a2e'; ctx.beginPath(); ctx.moveTo(0, 1.6); ctx.quadraticCurveTo(-2.4, 0.4, -5, 3.2); ctx.quadraticCurveTo(-2.4, 4.4, 0, 2.9); ctx.quadraticCurveTo(2.4, 4.4, 5, 3.2); ctx.quadraticCurveTo(2.4, 0.4, 0, 1.6); ctx.fill();
+      ctx.strokeStyle = '#f4f1ea'; ctx.lineWidth = 1.3; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-side * 3.4, top - 2.4); ctx.quadraticCurveTo(-side * 5.4, top - 5, -side * 5.6, top - 6.6); ctx.stroke();
+      ctx.fillStyle = '#3f6b45'; rr(-8.2, top - 0.8, 16.4, 2.2, 1.1); ctx.fill(); ctx.beginPath(); ctx.moveTo(-5.2, top); ctx.quadraticCurveTo(-4.6, top - 5.4, -1.6, top - 5); ctx.quadraticCurveTo(0, top - 4, 1.6, top - 5); ctx.quadraticCurveTo(4.6, top - 5.4, 5.2, top); ctx.fill();
+      ctx.fillStyle = '#e0b46a'; ctx.fillRect(-5, top - 1.8, 10, 1.2);
+      ctx.save(); ctx.translate(side * (bw / 2 + 2.4), 2.4);
+      for (const a of [-3.6, -1.2, 1.2, 3.6]) { ctx.fillStyle = '#7a451c'; ctx.fillRect(a - 0.8, -5.4, 1.6, 4); ctx.fillStyle = '#e8ecf4'; ctx.fillRect(a - 0.8, -6.2, 1.6, 1); }   // Flaschenhälse
+      ctx.fillStyle = '#c9332e'; rr(-5.6, -2.8, 11.2, 7, 0.9); ctx.fill(); ctx.fillStyle = '#8f1f1f'; rr(-2.2, -1.8, 4.4, 1.5, 0.7); ctx.fill();   // Kasten mit Griffloch
+      ctx.fillStyle = '#ffe9a8'; ctx.fillRect(-4.4, 0.8, 8.8, 1.8);
+      ctx.restore();
     }
     ctx.restore();
     ctx.save(); ctx.translate(x, y + 1); ctx.rotate(aim);
     const kick = o.cooldown > 0 ? Math.min(2, o.cooldown / 4) : 0;
-    ctx.fillStyle = '#20202c'; rr(bw / 2 - 2.5 - kick, -1.6, 8, 3.2, 1); ctx.fill();
-    ctx.fillStyle = '#ffe9a8'; ctx.fillRect(bw / 2 + 4 - kick, -1.6, 1.5, 3.2);
+    const held = o.weapon || (CHARACTERS[char] || CHARACTERS.polster).weapon;
+    if (held === 'change' || held === 'beer') {             // Wurfhand statt Waffe; direkt nach dem Wurf ist sie leer
+      const hx = bw / 2 + 2.5 - kick;
+      if (!(o.cooldown > WEAPONS[held].rate * 0.45)) { if (held === 'beer') bottle(hx + 1.5, 0, 0.9); else { coin(hx + 2, -1.2, 2); coin(hx + 2.6, 1.4, 2); } }
+      ctx.fillStyle = col; circle(hx - 0.8, 0, 1.9); ctx.fill(); ctx.strokeStyle = 'rgba(42,32,48,.5)'; ctx.lineWidth = 0.6; ctx.stroke();
+    } else {
+      ctx.fillStyle = '#20202c'; rr(bw / 2 - 2.5 - kick, -1.6, 8, 3.2, 1); ctx.fill();
+      ctx.fillStyle = '#ffe9a8'; ctx.fillRect(bw / 2 + 4 - kick, -1.6, 1.5, 3.2);
+    }
     ctx.restore();
   }
   function drawPlayer(p, tick) {
     if (!p.alive) return;
     if (p.invuln > 0 && p.dashT <= 0 && Math.floor(tick / 4) % 2) return;
-    drawHero(p.x, p.y, p.char, PCOL[p.id % 4], p.aim, tick, { moving: p.moving, dash: p.dashT > 0, cooldown: p.cooldown });
+    drawHero(p.x, p.y, p.char, PCOL[p.id % 4], p.aim, tick, { moving: p.moving, dash: p.dashT > 0, cooldown: p.cooldown, weapon: p.weapon });
     if (p.boost > 0 && (p.boost > 90 || p.boost % 20 < 12)) {   // Waffe ist geölt (Werkbank), blinkt kurz vor dem Ende
       ctx.strokeStyle = '#ffd65a'; ctx.lineWidth = 1.4; ctx.lineCap = 'round';
       for (let k = 0; k < 3; k++) { const a = tick / 9 + k * 2.094; ctx.beginPath(); ctx.arc(p.x, p.y, p.r + 3.5, a, a + 1.1); ctx.stroke(); }
@@ -910,6 +955,15 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
         ctx.restore();
       } else if (b.weapon === 'keys') {
         key(b.x, b.y, 4.5);
+      } else if (b.weapon === 'change') {                   // Gold-, Silber- und Kupfermünzen, sie trudeln
+        const [c1, c2] = [['#f7d154', '#b8862a'], ['#dfe5ee', '#8a94a6'], ['#d98a52', '#8a4d26']][b.id % 3], k = 0.35 + 0.65 * Math.abs(Math.cos(b.age * 0.3 + b.id));
+        ctx.fillStyle = c2; ctx.beginPath(); ctx.ellipse(b.x, b.y, b.r * 1.15 * k + 0.5, b.r * 1.15 + 0.4, 0, 0, 6.2832); ctx.fill();
+        ctx.fillStyle = c1; ctx.beginPath(); ctx.ellipse(b.x, b.y, b.r * k, b.r, 0, 0, 6.2832); ctx.fill();
+      } else if (b.weapon === 'beer') {                     // Flasche überschlägt sich
+        ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.age * 0.3); bottle(0, 0, b.r / 3.2); ctx.restore();
+      } else if (b.weapon === 'shard') {
+        ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.age * 0.4 + b.id);
+        ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(-2, 1.4); ctx.lineTo(2.2, 0.2); ctx.lineTo(-0.4, -1.8); ctx.fill(); ctx.restore();
       } else if (b.weapon === 'egg') {
         ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.age * 0.25);
         ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(0, 0, b.r * 1.25, b.r, 0, 0, 6.2832); ctx.fill();
@@ -1016,7 +1070,8 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     }
     // die Tabelle rechnet beide Waffen mit allem, was der Spieler trägt – das steht dabei, sobald er etwas trägt
     const geared = p.upgrades.length || p.artifacts.length ? ' Werte mit deinen Verbesserungen und Verschlechterungen gerechnet.' : '';
-    if (o.kind === 'weapon') return { title: WEAPONS[o.ref].name, desc: WEAPONS[o.ref].how + geared, preview: o.ref, table: weaponTable(p, o.ref), act: buy('Tauschen'), col: '#ffe9a8' };
+    const lost = WEAPONS[p.weapon].own ? ` Achtung: Deine Startwaffe (${WEAPONS[p.weapon].name}) ist nach dem Tausch für immer weg!` : '';
+    if (o.kind === 'weapon') return { title: WEAPONS[o.ref].name, desc: WEAPONS[o.ref].how + lost + geared, preview: o.ref, table: weaponTable(p, o.ref), act: buy('Tauschen'), col: '#ffe9a8' };
     if (o.kind === 'upgrade' && maxedUpgrade(p, o.ref)) return { title: UPGRADES[o.ref].name, desc: UPGRADES[o.ref].desc, act: `✓ Hast du schon ${UPGRADES[o.ref].max}×, mehr geht nicht`, col: '#a8a2b4' };
     const have = o.kind === 'upgrade' ? p.upgrades.filter(u => u === o.ref).length : 0;
     if (o.kind === 'upgrade') return { title: UPGRADES[o.ref].name, desc: UPGRADES[o.ref].desc + (have ? `. Schon ${have}× dabei, die Wirkung summiert sich.` : ''), act: buy('Nehmen'), col: '#9be564' };

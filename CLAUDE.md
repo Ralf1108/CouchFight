@@ -52,7 +52,7 @@ URL-Parameter zum Prüfen:
 | `?c64=1` | C64-Modus (Bild und Musik) an, `0` aus; sonst gilt die gespeicherte Wahl |
 | `?floor=2` | startet in dieser Ebene (1 bis 8); welches der beiden Themen der Stufe kommt, entscheidet der Seed |
 | `?theme=garage` | legt Thema und Ebene fest: `living`, `kids` (1), `kitchen`, `garden` (3), `bath`, `attic` (5), `cellar`, `garage` (7) |
-| `?char=brummer` | Charakter im Demo-Modus (`polster`, `flitzi`, `brummer`, `kraemer`, `knopf`, `plumeau`, `schlummi`, `brilli`, `smutje`, `fuchs`, `flora`, `funki`) |
+| `?char=brummer` | Charakter im Demo-Modus (`polster`, `flitzi`, `brummer`, `kraemer`, `knopf`, `plumeau`, `schlummi`, `brilli`, `smutje`, `fuchs`, `flora`, `funki`, `viv`, `franz`) |
 | `?lexikon=waffen` | öffnet das Lexikon auf dieser Seite (`charaktere`, `waffen`, `faehigkeiten`, `monster`, `bosse`, `level`; leer: Übersicht); `&at=rocket` springt zum Eintrag, `&cat=nahkampf` wählt die Kategorie (Waffen: auch `fernkampf`, `geradeaus`, `streuung`, `spezial`; Fähigkeiten: `verbesserungen`, `verschlechterungen`, `fundstuecke`; Level: `ebenen`, `raeume`, `moebel`), `&ff=300` spult die Szenen vor |
 | `?start=2` | startet sofort ein lokales Spiel mit so vielen Plätzen, ohne Bot – zeigt die Bereit-Runde |
 | `?lobby=3` | füllt so viele Plätze der Auswahl vor (nur zum Ansehen) |
@@ -86,7 +86,7 @@ msedge --headless=new --window-size=1280,720 --virtual-time-budget=3000 \
   `garten-boss` und `garage-boss` (`?demo=1&seed=2&theme=garden&boss=1&char=brummer&ff=260`, ebenso `garage`),
   `waschtag` (`?demo=1&seed=6&theme=bath&laundry=1&ff=220`), `schweinejagd` (`?demo=1&seed=6&theme=kids&piggy=1&ff=200`), `gaeste` (`?demo=1&seed=6&theme=garage&char=brummer&waves=1&ff=1300`),
   `c64` (`?demo=1&seed=4&theme=attic&ff=200&c64=1`; headless mit `--use-angle=swiftshader --enable-unsafe-swiftshader`, sonst fehlt WebGL),
-  `figuren` (Testseite `shots/heroes.html`), `monster` (`?lexikon=monster&ff=300`). Alle Spielbilder 1280×720.
+  `figuren` (Testseite `shots/heroes.html`, 1280×960), `monster` (`?lexikon=monster&ff=300`). Alle Spielbilder 1280×720.
   Ändert sich die Spiellogik, verschieben sich diese Zeitpunkte.
 
 ### Mehrspieler prüfen

@@ -14,8 +14,8 @@ langsamer laufen, weniger Schaden, eingeschränkte Sicht. Der Trödler im Laden 
 Wer gierig sammelt, kämpft geschwächt bis zum nächsten Laden. Wer nichts nimmt, kann sich dort nichts leisten.
 Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim Verkauf bekommt jeder das volle Geld.
 
-- **12 Charaktere** mit eigenen Startwerten, vom ausgewogenen Polster über die winzige Knöpfchen bis zum Smutje mit der Bratpfanne
-- **39 Waffen** mit eigener Reichweite und Schussart – Bumerang, Flammenstrahl, Blitzketten, Minen, kreisende
+- **14 Charaktere** mit eigenen Startwerten, vom ausgewogenen Polster über die winzige Knöpfchen bis zum Smutje mit der Bratpfanne
+- **41 Waffen** mit eigener Reichweite und Schussart – Bumerang, Flammenstrahl, Blitzketten, Minen, kreisende
   Schlüssel, Kleber, Bratpfanne …
 - **21 Verschlechterungen**, 14 Verbesserungen (mehrmals zu haben), jede mit eigenem Sinnbild, Truhen mit Glück oder Pech
 - **Seltene Funde:** goldene Herzen heilen drei auf einmal (der Überschuss wird blau), blaue fangen je einen Treffer ab, und ein gelbes Totem belebt dich einmal wieder
@@ -53,9 +53,9 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 
 ![Dachboden im C64-Modus](docs/screenshots/c64.png)
 
-### Zwölf Charaktere
+### Vierzehn Charaktere
 
-![Alle zwölf Charaktere](docs/screenshots/figuren.png)
+![Alle vierzehn Charaktere](docs/screenshots/figuren.png)
 
 ### Acht Ebenen
 

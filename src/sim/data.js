@@ -170,6 +170,8 @@ export const CHARACTERS = {
   fuchs:   { name: 'Sparfuchs', desc: 'Startet mit 30 Münzen und zieht Beute von weiter her an.', hp: 4, weapon: 'pistol', coins: 30, mods: { magnet: 2 } },
   flora:   { name: 'Flora',   desc: 'Blüht auf: Alle 15 Siege ein Herz zurück. 3 Herzen.', hp: 3, weapon: 'pistol', mods: { leech: 1 } },
   funki:   { name: 'Funki',   desc: 'Rattermax und 15 % mehr Feuerrate. Nur 3 Herzen.', hp: 3, weapon: 'smg', mods: { fireRate: 1.15 } },
+  viv:     { name: 'Viv',     desc: 'Kasse unterm Arm, wirft mit Wechselgeld. Startet mit 15 Münzen.', hp: 4, weapon: 'change', coins: 15, mods: {} },
+  franz:   { name: 'Franz',   desc: '5 Herzen und ein Kasten Bier: wirft mit Flaschen. Etwas träge.', hp: 5, weapon: 'beer', mods: { speed: 0.92 } },
 };
 
 // Waffen. range = Reichweite in Welt-Einheiten (Raum: 480 breit), rate = Ticks zwischen zwei Schüssen.
@@ -264,6 +266,12 @@ export const WEAPONS = {
     how: 'Zwei Funken sprühen seitlich weg und lenken dann auf Gegner. Getroffene brennen zwei Sekunden.', price: 50 },
   soul:    { name: 'Seelenschussbogen', dmg: 2,   rate: 44, speed: 3.8, range: 520, count: 3, spread: 0.03, size: 2.6, color: '#7db8ff', fan: 0.2, bounce: 1, explode: 32, soul: true, desc: 'Drei Seelenpfeile prallen einmal ab, explodieren dann und heilen',
     how: 'Drei blaue Pfeile prallen einmal ab oder durchschlagen einen Gegner. Bei der nächsten Berührung explodieren sie. Trifft das einen Gegner, bekommt jeder Spieler im Umkreis ein halbes Herz.', price: 55 },
+  // own: gibt es nur als Startwaffe einer Figur, nie im Laden oder in Truhen (price 0). Wer sie eintauscht, bekommt sie nicht wieder.
+  change:  { name: 'Wechselgeld',       dmg: 1.2, rate: 22, speed: 4,   range: 150, count: 3, spread: 0.35, size: 2,   color: '#ffd65a', jitter: 0.25, bounce: 1, own: true, desc: 'Drei Münzen, prallen einmal ab',
+    how: 'Eine Handvoll Münzen im Fächer. Sie prallen einmal von Wänden und Möbeln ab. Zu kaufen gibt es das nicht.', price: 0 },
+  beer:    { name: 'Bierflaschen',      dmg: 4,   rate: 36, speed: 3.3, range: 170, count: 1, spread: 0.05, size: 3.2, color: '#a8672e', split: 'shard', own: true, desc: 'Flasche zerspringt in sechs Scherben',
+    how: 'Eine Flasche fliegt geradeaus und zerspringt beim Treffer, an der Wand oder am Ende in sechs Scherben rundum. Zu kaufen gibt es sie nicht.', price: 0 },
+  shard:   { name: 'Scherbe',           dmg: 1,   rate: 1,  speed: 3.6, range: 45,  count: 6, spread: 0,    size: 1.5, color: '#c98a45', ring: true, part: true, desc: '', price: 0 },
 };
 
 // Verschlechterungen: bringen NUR Nachteile, solange man sie trägt – dafür zahlt der Händler gut.

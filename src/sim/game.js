@@ -392,7 +392,8 @@ function interact(s, p, it) {
   } else if (pk.kind === 'weapon') {
     // die alte Waffe fällt hinter den Spieler, damit der nächste Druck auf „Benutzen" nicht gleich zurücktauscht
     const clamp = (v, max) => Math.max(TILE * 1.5, Math.min(max - TILE * 1.5, v));
-    s.pickups.push({ id: s.nextId++, kind: 'weapon', ref: p.weapon, x: clamp(p.x - Math.cos(p.aim) * WEAPON_DROP, W), y: clamp(p.y - Math.sin(p.aim) * WEAPON_DROP, H), vx: 0, vy: 0 });
+    // Wechselgeld und Bierflaschen sind danach für immer weg
+    if (!WEAPONS[p.weapon].own) s.pickups.push({ id: s.nextId++, kind: 'weapon', ref: p.weapon, x: clamp(p.x - Math.cos(p.aim) * WEAPON_DROP, W), y: clamp(p.y - Math.sin(p.aim) * WEAPON_DROP, H), vx: 0, vy: 0 });
     p.weapon = pk.ref; p.cooldown = 10;
   } else if (pk.kind === 'upgrade') {
     p.upgrades.push(pk.ref);

@@ -247,7 +247,7 @@ function weaponEntry(id) {
   return {
     id, name: w.name, text: w.how, scene: () => weaponScene(id),
     facts: [['Schaden', st.count > 1 ? `${st.count} × ${num(st.dmg)}` : num(st.dmg)], ['Schüsse/s', num(st.rate)], ['Reichweite', Math.round(st.range)], ['Schaden/s', num(weaponDps(POLSTER, id))]],
-    tags: [...(start.length ? [{ text: 'Startwaffe: ' + start.join(', '), tone: 'blue' }] : []), ...(w.price ? [{ text: w.price + ' Münzen', tone: 'gold' }] : [])],
+    tags: [...(start.length ? [{ text: 'Startwaffe: ' + start.join(', '), tone: 'blue' }] : []), ...(w.price ? [{ text: w.price + ' Münzen', tone: 'gold' }] : []), ...(w.own ? [{ text: 'Nicht zu kaufen', tone: 'gold' }] : [])],
   };
 }
 
@@ -382,8 +382,8 @@ const gearEntry = kind => {
 // Knöpfe über den Waffen. Jede Waffe steht in genau einer Gruppe (prüft der Test); „Fernkampf" fasst die letzten drei zusammen.
 const MELEE = ['pan', 'keys', 'broom', 'swat', 'pin', 'mop', 'iron'];
 const STRAIGHT = ['pistol', 'smg', 'twin', 'burst', 'needle', 'bubble', 'tacker', 'laser'];
-const SPREAD = ['shotgun', 'flame', 'ring', 'confetti', 'chili', 'dual', 'mega', 'marble', 'cuckoo'];
-const TRICK = ['bouncer', 'cannon', 'wave', 'homing', 'boom', 'rocket', 'mine', 'glue', 'spark', 'egg', 'plate', 'plunger', 'hose', 'sparkler', 'soul'];
+const SPREAD = ['shotgun', 'flame', 'ring', 'confetti', 'chili', 'dual', 'mega', 'marble', 'cuckoo', 'change'];
+const TRICK = ['bouncer', 'cannon', 'wave', 'homing', 'boom', 'rocket', 'mine', 'glue', 'spark', 'egg', 'plate', 'plunger', 'hose', 'sparkler', 'soul', 'beer'];
 const WEAPON_FILTERS = [
   { id: 'nahkampf', name: 'Nahkampf', hint: 'Schläge direkt um dich herum. Viel Wucht, aber du musst nah ran.', ids: MELEE },
   { id: 'fernkampf', name: 'Fernkampf', hint: 'Alles, was schießt, spritzt oder fliegt.', ids: [...STRAIGHT, ...SPREAD, ...TRICK] },
