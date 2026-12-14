@@ -350,8 +350,8 @@ Liegen bleiben Herzen, Schlüssel, Waffen und Verbesserungen sowie Münzen, die 
 
 Kommt einmal je Ebene an zufälliger Stelle zwischen den Räumen. Keine Gegner, die Tür ist offen. Der Trödler kauft Verschlechterungen.
 Die Ware zeigt, was sie tut: Jede Waffe trägt ihr Schussbild (kleine Bahnen, auf denen die Geschosse laufen, bei
-Nahkampfwaffen ein Schwung), jede Verbesserung ein Sinnbild im grünen Kreis. Das Angebot ist ganz zufällig: 15 Plätze, bunt gemischt, jeder einzeln ausgewürfelt (Waffe 40 %, Verbesserung 40 %, Herz 12 %, Schlüssel 8 %).
-Wie viel es wovon gibt, ist also jedes Mal anders, es kann auch einmal kein Herz dabei sein. Waffen und Verbesserungen kommen nie doppelt vor. Leer
+Nahkampfwaffen ein Schwung), jede Verbesserung ein Sinnbild im grünen Kreis. Die 15 Plätze sind in fünf Spalten zu je drei sortiert: zwei Spalten Waffen,
+zwei Spalten Verbesserungen, ganz rechts zwei Herzen und ein Schlüssel. Welche Waffen und Verbesserungen ausliegen und wo in der letzten Spalte der Schlüssel liegt, ist zufällig. Waffen und Verbesserungen kommen nie doppelt vor. Leer
 wird ein Platz erst, wenn jemand etwas kauft. Ein Herz kostet 8, ein Schlüssel 10 Münzen.
 
 | Verbesserung | Wirkung | Preis |

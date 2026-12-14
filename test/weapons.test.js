@@ -27,8 +27,8 @@ test('Auswahl: 39 Waffen, 14 Verbesserungen, alle beschrieben', () => {
   for (const w of Object.values(WEAPONS)) if (w.part) assert.equal(w.price, 0, 'Splitter dürfen nie in Laden oder Truhe liegen');
 });
 
-test('Laden: 15 volle Plätze, Waren und Anzahl jedes Mal anders, nichts doppelt', () => {
-  const ids = Object.keys(UPGRADES), counts = { weapon: new Set(), upgrade: new Set(), heart: new Set(), key: new Set() }, first = new Set();
+test('Laden: zwei Spalten Waffen, zwei Verbesserungen, dann zwei Herzen und ein Schlüssel; Auswahl zufällig, nichts doppelt', () => {
+  const ids = Object.keys(UPGRADES), first = new Set(), keyAt = new Set();
   for (let seed = 1; seed < 80; seed++) {
     const s = createGame({ seed });
     if (seed % 2) s.players[0].upgrades = [...ids, ...ids];   // hat schon alles zweimal: trotzdem kein leerer Platz
@@ -37,13 +37,14 @@ test('Laden: 15 volle Plätze, Waren und Anzahl jedes Mal anders, nichts doppelt
     assert.equal(s.room.type, 'shop'); assert.equal(s.pickups.length, 15);
     assert.equal(new Set(s.pickups.map(p => p.x + '/' + p.y)).size, 15);
     assert.ok(s.pickups.every(p => p.price > 0));
-    for (const kind in counts) counts[kind].add(s.pickups.filter(p => p.kind === kind).length);
+    const cols = [...new Set(s.pickups.map(p => p.x))].sort((a, b) => a - b).map(x => s.pickups.filter(p => p.x === x).sort((a, b) => a.y - b.y).map(p => p.kind));
+    assert.deepEqual(cols.slice(0, 4).map(c => c.join()), ['weapon,weapon,weapon', 'weapon,weapon,weapon', 'upgrade,upgrade,upgrade', 'upgrade,upgrade,upgrade']);
+    assert.deepEqual([...cols[4]].sort(), ['heart', 'heart', 'key']); keyAt.add(cols[4].indexOf('key'));
     for (const kind of ['weapon', 'upgrade']) { const refs = s.pickups.filter(p => p.kind === kind).map(p => p.ref); assert.equal(new Set(refs).size, refs.length); }
     if (seed % 2) assert.ok(!s.pickups.some(p => p.ref === 'shoes'), 'Turnschuhe sind ausgereizt');
-    first.add(s.pickups[0].kind);
+    first.add(s.pickups[0].ref);
   }
-  for (const kind in counts) assert.ok(counts[kind].size >= 4, kind);
-  assert.equal(first.size, 4, 'auf dem ersten Platz kann alles liegen');
+  assert.ok(first.size > 15, 'immer andere Waffen'); assert.equal(keyAt.size, 3);
 });
 
 test('Klebespritze bremst, Chilistreuer brennt nach', () => {

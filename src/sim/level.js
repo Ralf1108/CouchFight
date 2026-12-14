@@ -285,10 +285,12 @@ export function generateRoom(s) {
     room.tiles = baseTiles(door);
     furnishWall(s, room.tiles, room.furni, theme, type, door);
     room.props.push({ kind: 'merchant', x: 6.5 * TILE, y: 8.5 * TILE });
-    // 15 Plätze, jeder für sich ausgewürfelt. Waffen und Verbesserungen kommen nie doppelt; was dem Team nichts mehr bringt, fehlt.
+    // Fünf Spalten zu drei Plätzen: zwei Waffen, zwei Verbesserungen, dann zwei Herzen und ein Schlüssel (der liegt jedes Mal woanders).
+    // Welche Waffen und Verbesserungen, ist zufällig, keine doppelt; was dem Team nichts mehr bringt, fehlt.
     const rest = { weapon: Object.keys(WEAPONS).filter(id => WEAPONS[id].price > 0), upgrade: openUpgrades(s) };
+    const keyRow = randInt(s, 0, 2);
     for (let k = 0; k < 15; k++) {
-      const roll = rand(s), want = roll < 0.4 ? 'weapon' : roll < 0.8 ? 'upgrade' : roll < 0.92 ? 'heart' : 'key';
+      const col = k % 5, want = col < 2 ? 'weapon' : col < 4 ? 'upgrade' : Math.floor(k / 5) === keyRow ? 'key' : 'heart';
       const kind = want === 'upgrade' && !rest.upgrade.length ? 'weapon' : want, ref = rest[kind] && takeSpot(s, rest[kind]);
       room.pickups.push({ kind, ref, price: ref ? (kind === 'weapon' ? WEAPONS : UPGRADES)[ref].price : SHOP_PRICES[kind], x: (10.5 + (k % 5) * 3.3) * TILE, y: (5.1 + Math.floor(k / 5) * 3.2) * TILE });
     }

@@ -29,7 +29,7 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 - **Eigene Musik** für jeden Spezialraum und jeden Endgegner, live im Browser erzeugt
 - Die Tür sitzt mal links, mal in der Mitte, mal rechts. Ihr Schild verrät, was dahinter wartet: normaler Raum, Spezialraum, Händler oder Endgegner
 - Räume werden zufällig erzeugt, jede Runde ist anders
-- **Jeder Laden ist anders:** Waffen, Verbesserungen, Herzen und Schlüssel liegen bunt gemischt. Jede Waffe trägt ihr Schussbild, jede Verbesserung ein Sinnbild; im Schild läuft eine kleine Vorschau
+- **Jeder Laden ist anders:** Links sechs zufällige Waffen, in der Mitte sechs zufällige Verbesserungen, rechts Herzen und ein Schlüssel. Jede Waffe trägt ihr Schussbild, jede Verbesserung ein Sinnbild; im Schild läuft eine kleine Vorschau
 - **Möbel helfen mit:** Was leuchtet, kannst du benutzen. Der Herd spuckt Flammen, die Toilette läuft über, der Kühlschrank friert Gegner ein
 - **Meldungen dort, wo etwas passiert:** Sprechblasen direkt bei der Figur, der Truhe oder dem Möbel, damit zu mehreren jeder sieht, was gemeint ist. Was alle betrifft, steht in einer Zeile ganz unten in der Wand
 - **Lexikon** im Hauptmenü: alle Charaktere, Waffen, Fähigkeiten, Monster, Endgegner und Räume, jeweils mit kleiner Spielszene und den Sinnbildern, die am Boden liegen; Waffen, Fähigkeiten und Level lassen sich nach Kategorien filtern
