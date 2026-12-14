@@ -1094,7 +1094,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       x += u * 0.8 + String(p.coins).length * u * 0.62 + u * 1.1;
       key(x, y, u * 0.5); text(String(p.keys), x + u * 0.9, y, u, '#ffe9a8'); x += u * 2.4;
       free = Math.min(free, view.w - x);
-      if (view.w - x > wide + u * 10 && !hits(x, x + ctx.measureText(WEAPONS[p.weapon].name).width)) text(WEAPONS[p.weapon].name, x, y, u * 0.9, '#fff');
+      if (view.w - x > wide + u * 10 && !(y < TILE * 1.1 * view.scale && hits(x, x + ctx.measureText(WEAPONS[p.weapon].name).width))) text(WEAPONS[p.weapon].name, x, y, u * 0.9, '#fff');
     });
     // Artefakte des Teams = aktive Nachteile für alle, gesammelt unter den Spielern (höchstens drei Zeilen)
     const arts = state.players[0].artifacts, left = 10 + u * (team.length > 1 ? 0 : 1.5), right = Math.min(view.w - 50, 620);
