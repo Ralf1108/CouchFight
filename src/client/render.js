@@ -1101,6 +1101,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     // Im Querformat liegt die Tür links oder rechts oben zwischen den Anzeigen: Was sie verdecken würde, weicht aus.
     const gate = doorPos(state.room.tiles), gx = view.portrait || gate.side ? null : worldToScreen(gate.x, 0).x, gw = TILE * 1.2 * view.scale;
     const hits = (a, b) => gx !== null && a < gx + gw && b > gx - gw;
+    const digits = Math.max(3, ...team.map(p => String(p.coins).length));   // feste Spalten: Münzen, Schlüssel, dahinter wachsen die Herzen nach rechts
     let free = view.w;
     team.forEach((p, i) => {
       const st = playerStats(p), y = 8 + u + i * rowH;
@@ -1109,23 +1110,23 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       if (ui.localPid === p.id) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke(); }   // das bin ich
       x += u * 1.5;
       const gap = view.portrait && (p.blue || p.totem) ? u * 1.2 : u * 1.5;   // hochkant rückt alles etwas zusammen
-      for (let h = 0; h < st.maxHp; h++) {
-        const hx = x + h * gap, part = p.hp - h;
+      const past = w => { if (y < TILE * 1.1 * view.scale && hits(x - u * 0.7, x + w)) x = gx + gw + u * 0.7; };   // hinter der Tür weiter
+      coin(x, y, u * 0.5); text(String(p.coins), x + u * 0.8, y, u, st.noCoins ? '#ff8a8a' : '#f7d154');
+      x += u * (1.85 + digits * 0.62);
+      key(x, y, u * 0.5); text(String(p.keys), x + u * 0.9, y, u, '#ffe9a8'); x += u * (2.4 + String(p.keys).length * 0.62);
+      for (let h = 0; h < st.maxHp; h++, x += gap) {
+        past(u * 0.7);
+        const hx = x, part = p.hp - h;
         heart(hx, y, u * 0.6, part >= 1 ? '#ff5d73' : 'rgba(0,0,0,.45)', '#3a1420');
         if (part > 0 && part < 1) { ctx.save(); ctx.beginPath(); ctx.rect(hx - u, y - u, u, u * 2); ctx.clip(); heart(hx, y, u * 0.6, '#ff5d73', '#3a1420'); ctx.restore(); }   // halbes Herz
       }
-      x += st.maxHp * gap;
-      const past = w => { if (y < TILE * 1.1 * view.scale && hits(x - u * 0.7, x + w)) x = gx + gw + u * 0.7; };   // hinter der Tür weiter
       if (p.blue > (view.portrait ? 1 : 3)) {                // viele: eins mit Anzahl
         const label = '×' + p.blue;
         past(u * 2.4); blueHeart(x, y, u * 0.6); text(label, x + u * 0.75, y, u * 0.9, '#8fc8ff');
-        x += u * 1.5 + ctx.measureText(label).width;
+        x += u * 1.7 + ctx.measureText(label).width;
       } else for (let h = 0; h < p.blue; h++) { past(u * 0.7); blueHeart(x, y, u * 0.6); x += gap; }
       if (p.totem) { past(u * 0.7); totem(x, y, u * 0.7); x += gap; }
-      x += u * 0.2; past(u * (1 + String(p.coins).length * 0.62));
-      coin(x, y, u * 0.5); text(String(p.coins), x + u * 0.8, y, u, st.noCoins ? '#ff8a8a' : '#f7d154');
-      x += u * 0.8 + String(p.coins).length * u * 0.62 + u * 1.1; past(u * 1.6);
-      key(x, y, u * 0.5); text(String(p.keys), x + u * 0.9, y, u, '#ffe9a8'); x += u * 2.4;
+      x += u * 0.2;
       free = Math.min(free, view.w - x);
       if (view.w - x > wide + u * 10 && !(y < TILE * 1.1 * view.scale && hits(x, x + ctx.measureText(WEAPONS[p.weapon].name).width))) text(WEAPONS[p.weapon].name, x, y, u * 0.9, '#fff');
     });
@@ -1386,7 +1387,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
   // noch gesperrt ist, bleibt er blass. Wer auf den Host wartet, hat nichts zu drücken und bekommt nur den Hinweis.
   function drawEndButton(over, touch, x, y, u, t) {
     if (over.wait) return text(over.wait, x, y, u * 1.1, '#ffe9a8', 'center', 700);
-    const pulse = over.ready ? 0.5 + 0.5 * Math.sin(t / 260) : 0, w = u * 17, h = u * 2.9;
+    const pulse = over.ready ? 0.5 + 0.5 * Math.sin(t / 260) : 0, w = u * 19, h = u * 2.9;
     ctx.save();
     ctx.globalAlpha = over.ready ? 1 : 0.35;
     if (over.ready) {                                       // Schein, der sich langsam öffnet
@@ -1395,7 +1396,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     }
     ctx.fillStyle = '#1f8a3b'; rr(x - w / 2, y - h / 2, w, h, u * 0.8); ctx.fill();
     ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(1.5, u * 0.14); ctx.stroke();
-    text('Zurück zur Auswahl', x, y - u * 0.45, u * 1.4, '#fff', 'center', 800);
+    text('Zurück zum Hauptmenü', x, y - u * 0.45, u * 1.4, '#fff', 'center', 800);
     text(touch ? 'Hier tippen' : 'Enter · Klick · (A)', x, y + u * 0.8, u * 0.85, '#fff', 'center', 600);
     ctx.restore();
   }
