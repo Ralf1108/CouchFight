@@ -215,17 +215,17 @@ wieder auf. Münzen, Schlüssel, Waffe und Verbesserungen hat jeder Spieler für
 | | Laufen | Zielen | Schießen | Sprint | Benutzen |
 |---|---|---|---|---|---|
 | Tastatur + Maus | WASD / Pfeile | Maus | linke Maustaste | Leertaste / Shift | E / F |
-| Gamepad | linker Stick / Steuerkreuz | rechter Stick | Autofeuer, solange Gegner da sind | selbst gewählte Taste | selbst gewählte Taste |
+| Gamepad | linker Stick / Steuerkreuz | rechter Stick | von selbst, solange Gegner da sind (siehe unten) | selbst gewählte Taste | selbst gewählte Taste |
 | Touch | linker Daumen | rechter Daumen | automatisch beim Zielen | Knopf „Sprint" | Knopf „Benutzen" |
 
 **Gamepad einrichten:** Drückt in der Auswahl (am Gerät oder online) jemand eine Taste an einem neuen Gamepad, öffnet sich ein Kasten „Gamepad gefunden für
-Spieler N". Er fragt nacheinander die Tasten für Autofeuer, Sprint und Benutzen ab, jede darf nur einmal vorkommen. Kennt der Browser das Gamepad nicht genau, fragt
+Spieler N". Er fragt nacheinander die Tasten für Schießen, Sprint und Benutzen ab, jede darf nur einmal vorkommen. Kennt der Browser das Gamepad nicht genau, fragt
 er auch den rechten Stick ab (nach rechts, nach unten); wer keinen hat, hält eine Taste eine Sekunde lang und zielt dann in Laufrichtung. Danach ist
 der Spieler dabei. Die Belegung gilt bis zum Neuladen der Seite, auch für weitere Spiele. Mehrere Gamepads werden nacheinander eingerichtet. Hat sich jemand vertan: Der Knopf „Tasten" oben links auf der Karte fragt die Belegung dieses Gamepads neu ab; bricht man ab, bleibt die alte. „Von vorn" beginnt
 neu, „Abbrechen" oder Esc schließt den Kasten.
 
-**Autofeuer am Gamepad:** ist anfangs an. Solange Gegner im Raum sind, schießt die Figur von selbst dorthin, wohin sie zielt. Die Autofeuer-Taste schaltet es aus und wieder
-an (kurze Sprechblase). Ohne Gegner, etwa für Kisten, oder bei ausgeschaltetem Autofeuer schießt, wer den Ziel-Stick drückt; ohne zweiten Stick hält man die Autofeuer-Taste.
+**Schießen am Gamepad:** Beide Daumen liegen auf den Sticks, darum schießt die Figur von selbst dorthin, wohin sie zielt, solange Gegner im Raum sind. Die Schuss-Taste kehrt
+das um, solange man sie hält: Mit Gegnern hört die Figur auf, ohne Gegner (beim Händler, für Kisten) schießt sie. Darauf weisen der Einrichtungs-Kasten und der „Bereit?"-Kasten hin.
 
 **Gamepad im Menü:** In Auswahl, Lexikon und der Abfrage vor dem Verlassen gibt es einen gemeinsamen Zeiger in Form des gewählten Fadenkreuzes. Jeder Spieler bewegt ihn mit
 beiden Sticks, jede Taste klickt, auch auf die Karten der anderen. Auf den Lexikonseiten scrollt der Ziel-Stick. Das Steuerkreuz wechselt den eigenen Charakter und die Schwierigkeit.

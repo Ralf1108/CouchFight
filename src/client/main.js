@@ -54,7 +54,6 @@ const asking = () => !askBox.hidden, closeAsk = () => { askBox.hidden = true; st
 const padBox = document.getElementById('pad'), [padAgain, padCancel] = padBox.querySelectorAll('button');
 padAgain.addEventListener('click', () => { input.pads.restart(); padAgain.blur(); });
 padCancel.addEventListener('click', () => { input.pads.cancel(); padCancel.blur(); });
-input.onAuto = (on, p) => renderer.onEvents([{ t: 'msg', code: on ? 'Autofeuer an' : 'Autofeuer aus', x: p.x, y: p.y }]);
 const demo = params.has('demo');
 const MAX_PLAYERS = 4;
 const CHAR_IDS = Object.keys(CHARACTERS);

@@ -33,7 +33,7 @@ src/net/              Mehrspieler online – ebenfalls ohne DOM, siehe MULTIPLAY
   replica.js          Mitspieler-Seite: Kopie des Zustands mit Vorhersage
 src/client/           Browser-Seite
   main.js             Auswahl (Geräte, Charaktere, Schwierigkeit), feste 60-Hz-Schleife, verbindet Eingabe → Simulation → Darstellung
-  pads.js             Gamepads: Einrichtung, Belegung, Menü-Aktionen, Autofeuer (ohne DOM, Test: test/pads.test.js)
+  pads.js             Gamepads: Einrichtung, Belegung, Menü-Aktionen, Schießen von selbst (ohne DOM, Test: test/pads.test.js)
   padcursor.js        gemeinsamer Zeiger der Gamepads in den Menüs: bewegt ein <img>, klickt über elementFromPoint
   input.js            Tastatur/Maus, Gamepads, Touch → neutrale Eingabe und Menü-Aktionen
   crosshair.js        Zehn Fadenkreuze als Mauszeiger, Auswahl im localStorage

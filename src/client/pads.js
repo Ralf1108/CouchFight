@@ -3,8 +3,8 @@
 // Welche Taste welche Nummer hat, ist von Gamepad zu Gamepad verschieden, und einfache USB-Gamepads melden auch den rechten
 // Stick auf anderen Achsen. Darum fragt der erste Tastendruck eines Gamepads ab, was womit bedient wird. Das gilt bis zum Neuladen.
 export const STEPS = [
-  { id: 'auto', button: true, name: 'Autofeuer', ask: 'Drück die Taste für Autofeuer an/aus',
-    info: 'Deine Figur schießt von selbst, solange Gegner da sind. Mit dieser Taste schaltest du das aus und wieder an.' },
+  { id: 'fire', button: true, name: 'Schießen', ask: 'Drück die Taste für Schießen',
+    info: 'Autofeuer ist an, solange Gegner im Raum sind: Du musst nur zielen. Die Taste hält es an. Ohne Gegner schießt du mit ihr selbst.' },
   { id: 'dash', button: true, name: 'Sprint', ask: 'Drück die Taste für Sprint', info: 'Ein kurzer, schneller Satz. Dabei kann dich nichts treffen.' },
   { id: 'use', button: true, name: 'Benutzen', ask: 'Drück die Taste für Benutzen', info: 'Kaufen, Waffen tauschen, Truhen und Möbel.' },
   { id: 'x', name: 'Zielen rechts', ask: 'Drück den rechten Stick nach rechts', info: '' },
@@ -14,7 +14,7 @@ const STICK_INFO = 'Tut sich nichts? Schalte am Gamepad „Analog“ ein. Kein z
 for (const s of STEPS) s.info ||= STICK_INFO;
 const SKIP_MS = 1000;                                       // so lange eine Taste halten heißt: kein zweiter Stick
 const STD_AIM = { x: { axis: 2, sign: 1 }, y: { axis: 3, sign: 1 } };
-const STANDARD = { auto: 7, dash: 0, use: 2, aim: STD_AIM };   // nur ohne Einrichtung (Prüf-Parameter ?start, ?lobby)
+const STANDARD = { fire: 7, dash: 0, use: 2, aim: STD_AIM };   // nur ohne Einrichtung (Prüf-Parameter ?start, ?lobby)
 const dz = v => (Math.abs(v) < 0.2 ? 0 : v);
 const list = () => (globalThis.navigator?.getGamepads ? navigator.getGamepads() : []);
 
@@ -41,12 +41,12 @@ export function createPads(read = list) {
     const m = maps[gp.index], c = cross(gp), cr = gp.mapping === 'standard' ? [12, 13, 14, 15] : [];
     return {
       join: fresh.some(i => !cr.includes(i)), left: c.x < 0, right: c.x > 0, up: c.y < 0, down: c.y > 0,
-      back: fresh.includes(8) && ![m.auto, m.dash, m.use].includes(8),
+      back: fresh.includes(8) && ![m.fire, m.dash, m.use].includes(8),
     };
   }
 
   function start(gp) {
-    setup = { index: gp.index, id: gp.id, step: 0, steps: STEPS.filter(s => s.button || gp.mapping !== 'standard'), map: { id: gp.id, on: true, held: true, aim: STD_AIM }, note: '', base: null, holdAt: 0 };
+    setup = { index: gp.index, id: gp.id, step: 0, steps: STEPS.filter(s => s.button || gp.mapping !== 'standard'), map: { id: gp.id, aim: STD_AIM }, note: '', base: null, holdAt: 0 };
   }
   function next(gp) {
     setup.note = ''; setup.holdAt = 0;
@@ -102,31 +102,22 @@ export function createPads(read = list) {
     // Von vorn oder neu belegen. Bis zum Ende der Einrichtung gilt die alte Belegung weiter.
     restart(index = setup?.index) { const gp = [...read()].find(g => g && g.index === index); if (gp) start(gp); },
 
-    // Spiel-Eingabe in inp eintragen. enemies: Sind Gegner da? Liefert true / false, wenn das Autofeuer gerade an- / ausging.
+    // Spiel-Eingabe in inp eintragen. enemies: Sind Gegner da?
     sample(index, inp, enemies) {
       const gp = read()[index];
-      if (!gp) return undefined;
+      if (!gp) return;
       const m = known(gp) ? maps[index] : STANDARD, c = cross(gp);
       inp.mx = c.x || dz(gp.axes[0] || 0); inp.my = c.y || dz(gp.axes[1] || 0);
       const val = a => (gp.axes[a.axis] || 0) * a.sign, ax = m.aim ? val(m.aim.x) : 0, ay = m.aim ? val(m.aim.y) : 0, al = Math.hypot(ax, ay);
       if (al > 0.35) inp.aim = Math.atan2(ay, ax);
       else if (inp.mx || inp.my) inp.aim = Math.atan2(inp.my, inp.mx);
       inp.dash = down(gp, m.dash); inp.interact = down(gp, m.use);
-      let turned;
-      if (m !== STANDARD) {
-        if (down(gp, m.auto) && !m.held) turned = m.on = !m.on;
-        m.held = down(gp, m.auto);
-      }
-      // ohne Gegner (Kisten) oder ohne Autofeuer schießt der Ziel-Stick; wer keinen hat, hält die Taste
-      inp.fire = al > 0.6 || (m.on !== false && enemies) || (!m.aim && m.held);
-      return turned;
+      inp.fire = enemies !== down(gp, m.fire);              // mit Gegnern von selbst, die Taste kehrt es um, solange man sie hält
     },
-    // „Bereit“ halten: irgendeine Taste. Die Autofeuer-Taste gilt danach als schon gedrückt, sonst ginge es beim Start gleich aus.
+    // „Bereit“ halten: irgendeine Taste
     holding(index) {
       const gp = read()[index];
-      if (!gp) return false;
-      if (known(gp)) maps[index].held = down(gp, maps[index].auto);
-      return gp.buttons.some(b => b.pressed);
+      return !!gp && gp.buttons.some(b => b.pressed);
     },
     // Für den Zeiger in den Menüs: linker Stick (x, y) und Ziel-Stick (ax, ay). cy: Steuerkreuz hoch/runter
     sticks(index) {

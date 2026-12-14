@@ -110,7 +110,7 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 | | Laufen | Zielen | Schießen | Sprint | Benutzen |
 |---|---|---|---|---|---|
 | Tastatur + Maus | WASD / Pfeile | Maus | linke Maustaste | Leertaste | E |
-| Gamepad | linker Stick | rechter Stick | automatisch, solange Gegner da sind | eigene Taste | eigene Taste |
+| Gamepad | linker Stick | rechter Stick | automatisch bei Gegnern, sonst eigene Taste | eigene Taste | eigene Taste |
 | Handy | linker Daumen | rechter Daumen | automatisch beim Zielen | Knopf „Sprint" | Knopf „Benutzen" |
 
 - **Sprint:** Der blaue Balken unter deiner Figur zeigt, wie er lädt. Funkelt es, kannst du wieder sprinten.
@@ -122,8 +122,9 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 
 Für mehrere Spieler an einem Gerät: Jedes weitere Gamepad tritt in der Auswahl mit einem Tastendruck bei.
 
-**Gamepads** sind verschieden belegt, darum fragt das Spiel beim ersten Tastendruck ab, welche Taste Autofeuer an/aus, Sprint und Benutzen ist,
-und bei einfachen Gamepads auch den Ziel-Stick. Das gilt, bis du die Seite neu lädst. Vertippt? **Tasten** oben links auf deiner Karte fragt sie neu ab.
+**Gamepads** sind verschieden belegt, darum fragt das Spiel beim ersten Tastendruck ab, welche Taste Schießen, Sprint und Benutzen ist,
+und bei einfachen Gamepads auch den Ziel-Stick. Sind Gegner da, schießt die Figur von selbst; hältst du die Schuss-Taste, macht sie Pause. Ohne Gegner, etwa beim Händler, schießt sie nur mit der Taste.
+Die Belegung gilt, bis du die Seite neu lädst. Vertippt? **Tasten** oben links auf deiner Karte fragt sie neu ab.
 Im Menü bewegen beide Sticks einen Zeiger und jede Taste klickt, so geht es auch ganz ohne Maus.
 
 ### Mehrspieler online

@@ -94,8 +94,7 @@ export function createInput(canvas, { forceTouch = false } = {}) {
       inp.dash = keys.has('Space') || keys.has('ShiftLeft');
       inp.interact = keys.has('KeyE') || keys.has('KeyF');
     } else if (device.type === 'pad') {
-      const turned = pads.sample(device.index, inp, enemies);
-      if (turned !== undefined) api.onAuto?.(turned, player);
+      pads.sample(device.index, inp, enemies);
     } else {
       const l = stick(touch.left), r = stick(touch.right);
       inp.mx = l.x; inp.my = l.y;
@@ -119,8 +118,7 @@ export function createInput(canvas, { forceTouch = false } = {}) {
     return pads.all().some(pads.holding);
   }
 
-  const api = { touch, pads, pollActs, sample, holding, onAuto: null };   // onAuto(an, Spieler): Autofeuer umgeschaltet
-  return api;
+  return { touch, pads, pollActs, sample, holding };
 }
 
 // ---------------------------------------------------------------- Vollbild

@@ -14,7 +14,7 @@ test('Gamepad: erster Druck öffnet die Einrichtung, danach gelten genau die gew
   const gp = cheap(), pads = createPads(() => [gp]), { poll, tap } = setups(gp, pads);
   assert.deepEqual(tap(6), []); assert.equal(pads.setup.step, 0, 'der erste Druck zählt noch nicht als Belegung');
   tap(5); assert.equal(pads.setup.step, 1);
-  tap(5); assert.equal(pads.setup.step, 1); assert.match(pads.setup.note, /schon „Autofeuer“/);
+  tap(5); assert.equal(pads.setup.step, 1); assert.match(pads.setup.note, /schon „Schießen“/);
   tap(3); tap(1); assert.equal(pads.setup.step, 3);
   gp.axes[0] = 1; poll(); assert.equal(pads.setup.step, 3, 'der linke Stick zählt nicht');
   gp.axes[0] = 0; gp.axes[2] = 1; poll(); assert.equal(pads.setup.step, 4);
@@ -25,11 +25,11 @@ test('Gamepad: erster Druck öffnet die Einrichtung, danach gelten genau die gew
 
   pads.restart(0); assert.equal(pads.setup.step, 0, 'neu belegen'); tap(7); pads.cancel(); assert.deepEqual(pads.all(), [0], 'abgebrochen: alte Belegung bleibt');
 
-  const use = enemies => { const inp = { aim: 0 }, turned = pads.sample(0, inp, enemies); return { ...inp, turned }; };
-  gp.axes[5] = -1; assert.equal(use(false).aim, -Math.PI / 2); assert.equal(use(false).fire, true, 'ohne Gegner schießt der Ziel-Stick'); gp.axes[5] = 0;
-  assert.equal(use(false).fire, false); assert.equal(use(true).fire, true, 'Autofeuer, sobald Gegner da sind');
-  gp.buttons[5].pressed = true; assert.equal(use(true).turned, false); assert.equal(use(true).turned, undefined); gp.buttons[5].pressed = false;
-  assert.equal(use(true).fire, false, 'ausgeschaltet');
+  const use = enemies => { const inp = { aim: 0 }; pads.sample(0, inp, enemies); return inp; };
+  gp.axes[5] = -1; assert.equal(use(false).aim, -Math.PI / 2); assert.equal(use(false).fire, false, 'Zielen allein schießt nicht'); gp.axes[5] = 0;
+  assert.equal(use(false).fire, false); assert.equal(use(true).fire, true, 'von selbst, sobald Gegner da sind');
+  gp.buttons[5].pressed = true; assert.equal(use(true).fire, false, 'gehalten: hört auf'); assert.equal(use(false).fire, true, 'ohne Gegner: schießt'); gp.buttons[5].pressed = false;
+  assert.equal(use(true).fire, true, 'losgelassen: wieder von selbst');
   gp.buttons[3].pressed = true; assert.deepEqual([use(true).dash, use(true).interact, pads.holding(0)], [true, false, true]); gp.buttons[3].pressed = false;
   gp.axes[9] = -1 + 2 * 2 / 7; assert.deepEqual([use(true).mx, use(true).my], [1, 0], 'Steuerkreuz nach rechts läuft');
 });
