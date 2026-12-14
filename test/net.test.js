@@ -1,7 +1,7 @@
 // Netz-Mehrspieler ohne Browser und ohne Relay: Host und Mitspieler tauschen ihre Bytes direkt aus.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createGame, step, removePlayer, addPlayer, freeSlot, playerStats } from '../src/sim/game.js';
+import { createGame, step, removePlayer, addPlayer, freeSlot, playerStats, freeChar, uniqueChars } from '../src/sim/game.js';
 import { botInput } from '../src/sim/bot.js';
 import { createHost, packState, unpackState } from '../src/net/host.js';
 import { createReplica } from '../src/net/replica.js';
@@ -210,4 +210,13 @@ test('Einsteigen in der Bereit-Runde: steht sofort neben den anderen; Verschlech
     removePlayer(s, 0);
     assert.deepEqual(addPlayer(s, 'polster', 0).artifacts, p.artifacts);
   }
+});
+
+test('Jede Figur nur einmal: Blättern überspringt vergebene, gleiche Wünsche werden aufgelöst', () => {
+  assert.equal(freeChar('polster', []), 'polster');
+  assert.equal(freeChar('polster', ['polster', 'flitzi']), 'brummer');
+  assert.equal(freeChar('polster', ['polster', 'franz'], -1), 'viv');   // rückwärts über den Anfang hinaus
+  assert.deepEqual(uniqueChars(['viv', 'viv', 'franz', 'viv']), ['viv', 'franz', 'polster', 'flitzi']);
+  assert.deepEqual(uniqueChars(['funki', 'flora']), ['funki', 'flora']);
+  assert.equal(new Set(uniqueChars(Array(8).fill('polster'))).size, 8);
 });

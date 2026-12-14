@@ -73,6 +73,10 @@ Nachrichten als JSON über den Relay:
 
 Beim Start spielen die ersten vier Mitglieder in Beitrittsreihenfolge mit. Jeder Browser stellt genau einen Spieler.
 
+**Jeder Charakter nur einmal:** `cycleChar()` überspringt, was die anderen laut `hello` haben. Haben zwei trotzdem denselben, rückt der
+weiter, der später in der Mitgliederliste steht (`yieldChar()`). Verbindlich ist, was der Host in `start` und `joined` verteilt
+(`uniqueChars()`, `freeChar()`); das übernimmt jeder als seine Wahl (`takeChars()`).
+
 ### Einsteigen in eine laufende Runde
 
 Wer während einer Runde in den Raum kommt, sieht bei freiem Platz (`freeSlot()`) den Knopf „Einsteigen" und schickt `join`. Der Host ruft

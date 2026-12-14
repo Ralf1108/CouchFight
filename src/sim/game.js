@@ -64,6 +64,16 @@ export function freeSlot(s, max = 4) {
   return i >= 0 ? i : s.players.length < max ? s.players.length : -1;
 }
 
+// Jede Figur gibt es nur einmal: diese, oder die nächste in Blätterrichtung, die nicht in taken steht.
+export function freeChar(char, taken, dir = 1) {
+  const ids = Object.keys(CHARACTERS), n = ids.length;
+  let i = Math.max(0, ids.indexOf(char));
+  for (let k = 0; k < n && taken.includes(ids[i]); k++) i = (i + dir + n) % n;
+  return ids[i];
+}
+// Wünsche der Reihe nach erfüllen: Bei gleicher Wahl behält sie, wer weiter vorn steht.
+export const uniqueChars = wishes => wishes.reduce((out, c) => [...out, freeChar(c, out)], []);
+
 // Setzt einen neuen Spieler auf diesen Platz. Er schaut zu (joining) und steht im nächsten Raum mit vollen Herzen da.
 // Als Starthilfe bekommt er so viele zufällige Verbesserungen, wie das Team im Schnitt hat, und ein paar Münzen.
 // now: noch vor dem Start (Bereit-Runde), dann steht er sofort neben den anderen.

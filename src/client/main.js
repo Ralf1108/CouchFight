@@ -2,7 +2,7 @@
 // Vier Zustände: 'lobby' (Auswahl am Gerät), 'online' (Auswahl im Netz-Raum), 'book' (Lexikon), 'game'.
 // Ein Spiel läuft lokal (alle Spieler an diesem Gerät), als Host (rechnet das Spiel, andere schicken Eingaben)
 // oder als Mitspieler (zeigt eine Kopie des Zustands, die der Host füttert).
-import { createGame, step, removePlayer, addPlayer, freeSlot, playerStats } from '../sim/game.js';
+import { createGame, step, removePlayer, addPlayer, freeSlot, playerStats, freeChar, uniqueChars } from '../sim/game.js';
 import { botInput } from '../sim/bot.js';
 import { TICK_RATE, DIFFS, COUCH, SPECIALS, CHARACTERS, WEAPONS, UPGRADES, THEMES, altOf } from '../sim/data.js';
 import { altFor } from '../sim/level.js';
@@ -128,10 +128,11 @@ function diffAct(a, hit) {
   return true;
 }
 
+// Blättern überspringt Figuren, die ein anderer schon hat. Die eigene zählt mit, damit es immer weitergeht.
 function cycleChar(dev, dir) {
-  const i = CHAR_IDS.indexOf(dev.char);
-  dev.char = CHAR_IDS[(i + dir + CHAR_IDS.length) % CHAR_IDS.length];
+  dev.char = freeChar(dev.char, [dev.char, ...takenChars(dev)], dir);
 }
+const takenChars = dev => (mode === 'online' ? net.members.filter(m => m.peer !== net.me).map(m => net.roster.get(m.peer)?.char) : devices.filter(d => d !== dev).map(d => d.char));
 
 // ---------------------------------------------------------------- lokales Spiel
 
@@ -192,13 +193,20 @@ function leaveOnline(text) {
   mode = 'lobby';
 }
 
+// Zwei im Raum haben dieselbe Figur (gleichzeitig gewählt oder gerade dazugekommen): Wer später kam, rückt weiter
+function yieldChar() {
+  const at = net.members.findIndex(m => m.peer === net.me);
+  if (mode !== 'online' || !net.members.slice(0, Math.max(0, at)).some(m => net.roster.get(m.peer)?.char === net.dev.char)) return;
+  net.dev.char = freeChar(net.dev.char, takenChars(net.dev));
+  hello();
+}
 const hello = () => { if (net.c && net.me) net.c.send({ t: 'hello', char: net.dev.char }); };
 
 function onMembers(list, host) {
   if (host !== net.hostPeer) net.busy = net.open = false;             // läuft die Runde weiter, meldet der neue Host gleich wieder „busy“
   net.members = list; net.hostPeer = host;
   for (const peer of [...net.roster.keys()]) if (!list.some(m => m.peer === peer)) net.roster.delete(peer);
-  hello();
+  hello(); yieldChar();
   if (mode !== 'game') return;
   if (net.role === 'host') {
     dropPlayers();
@@ -229,8 +237,9 @@ function admit(peer, char) {
   if (net.pids.includes(peer)) return;
   const pid = freeSlot(state, MAX_PLAYERS);
   if (pid < 0 || !present(peer)) return net.c.send({ t: 'busy', open: false }, peer);
+  char = freeChar(char, state.players.filter(q => !q.gone).map(q => q.char));   // falls die Wahl inzwischen vergeben ist
   const now = !!net.ready, p = addPlayer(state, char, pid, now);
-  net.pids[pid] = peer;
+  net.pids[pid] = peer; net.roster.set(peer, { char });
   if (now) net.ready.pids = net.ready.pids.filter(i => i !== pid);   // der Vorgänger auf diesem Platz war vielleicht schon bereit
   net.host.addSlot(pid);
   net.c.send({ t: 'joined', pid, peer, char: p.char, now });   // an alle; der Neue selbst ist noch in der Auswahl und überhört es
@@ -277,6 +286,7 @@ function onMsg(from, d) {
   if (!d || typeof d !== 'object') return;
   if (d.t === 'hello') {
     net.roster.set(from, { char: CHARACTERS[d.char] ? d.char : 'polster' });
+    yieldChar();
     if (mode === 'game' && net.role === 'host') net.c.send({ t: 'busy', open: freeSlot(state, MAX_PLAYERS) >= 0, diff: state.diff, couch: state.couch }, from);   // Nachzügler: Runde läuft schon
     else if (mode === 'online') sendDiff(from);
   } else if (d.t === 'diff') {
@@ -289,7 +299,7 @@ function onMsg(from, d) {
     if (mode === 'game' && net.role === 'host') admit(from, CHARACTERS[d.char] ? d.char : 'polster');
   } else if (d.t === 'joined') {
     if (mode !== 'game' || net.role !== 'client' || from !== net.gameHost || !(d.pid >= 0 && d.pid < MAX_PLAYERS) || d.peer === net.me) return;
-    net.pids[d.pid] = d.peer;
+    net.pids[d.pid] = d.peer; net.roster.set(d.peer, { char: d.char });
     net.replica.addPlayer(d.pid, d.char, d.now);
     if (net.ready) net.ready.pids = net.ready.pids.filter(i => i !== d.pid);
     renderer.onEvents([{ t: 'join', pid: d.pid, char: d.char, now: d.now }]);
@@ -299,6 +309,7 @@ function onMsg(from, d) {
     if (pid < 0) { net.busy = true; hello(); return; }       // der Host antwortet, ob noch ein Platz frei ist
     net.replica = createReplica({ chars: d.chars, localPid: pid });
     state = net.replica.state;
+    takeChars(d.players, d.chars);
     net.role = 'client'; net.pids = d.players; net.localPid = pid; net.gameHost = from; net.outbox = []; net.note = ''; net.backup = '';
     net.ready = d.join && !d.now ? null : newReady();
     if (net.ready && Array.isArray(d.ready)) net.ready.pids = d.ready;
@@ -351,11 +362,17 @@ function onClosed(why) {
 
 // ---------------------------------------------------------------- Mehrspieler: Spiel
 
+// Was der Host verteilt hat, gilt – auch für die nächste Auswahl
+function takeChars(pids, chars) {
+  pids.forEach((p, i) => { if (p === net.me) net.dev.char = chars[i]; else if (p) net.roster.set(p, { char: chars[i] }); });
+}
+
 function hostStart() {
   if (!isHost() || net.busy || mode !== 'online') return;
   const pids = net.members.slice(0, MAX_PLAYERS).map(m => m.peer);
   if (!pids.includes(net.me)) return;
-  const chars = pids.map(p => (p === net.me ? net.dev.char : (net.roster.get(p)?.char || 'polster')));
+  const chars = uniqueChars(pids.map(p => (p === net.me ? net.dev.char : (net.roster.get(p)?.char || 'polster'))));
+  takeChars(pids, chars);
   net.c.send({ t: 'start', players: pids, chars });
   state = newGame(chars);
   net.host = createHost(state);
@@ -472,7 +489,7 @@ function lobbyAct(a) {
   if (a.act === 'back' || diffAct(a, hit)) return;
   const slot = devices.findIndex(d => keyOf(d) === keyOf(a.dev));
   if (slot < 0) {
-    if (devices.length < MAX_PLAYERS) devices.push({ ...a.dev, char: CHAR_IDS[devices.length % CHAR_IDS.length] });
+    if (devices.length < MAX_PLAYERS) devices.push({ ...a.dev, char: freeChar(CHAR_IDS[0], devices.map(d => d.char)) });
     return;
   }
   const dev = devices[slot];

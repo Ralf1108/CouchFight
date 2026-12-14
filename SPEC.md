@@ -19,7 +19,7 @@ Grafik und Räume sind eigene: Sofakissen-Helden räumen eine Wohnung auf.
 
 1. **Auswahl.** Jedes Eingabegerät tritt mit einem Tastendruck bei, bis zu vier Spieler. Jeder Platz ist eine
    Karte mit dem gewählten Charakter. Charakter wechseln: A/D oder Pfeiltasten, Steuerkreuz oder Stick am Gamepad,
-   Tippen/Klicken auf die linke oder rechte Kartenhälfte. Start: Enter, (A) oder der Start-Knopf.
+   Tippen/Klicken auf die linke oder rechte Kartenhälfte. Jeden Charakter gibt es nur einmal: Beim Blättern werden vergebene übersprungen. Start: Enter, (A) oder der Start-Knopf.
    Darunter stehen Fadenkreuz (siehe „Steuerung"), Ultra Couch Mode und Schwierigkeit (siehe unten). Die Knöpfe haben feste Farben: Start grün, Mehrspieler online blau, Lexikon orange.
 2. **Ebene.** Eine Ebene besteht aus drei Räumen und dem Endgegner. Einer der drei ist ein **Spezialraum**
    (siehe unten), ab Ebene 2 mit 50 % Chance auch zwei; die übrigen sind normale Kampfräume. Der Laden liegt
@@ -168,7 +168,8 @@ Waffe tauscht, bekommt sie nicht wieder – sie fällt nicht zu Boden, sondern i
 - **Host:** Wer zuerst im Raum ist, ist der Host. Seine Karte trägt die gelbe Marke „♛ HOST", die eigene
   Karte die Marke „DU". Nur der Host sieht den Start-Knopf und startet die Runde – auch allein.
 - **Mitspieler:** Bis zu vier Spieler, beim Start die ersten vier im Raum. Jeder Browser stellt einen Spieler und
-  wählt seinen Charakter auf der eigenen Karte.
+  wählt seinen Charakter auf der eigenen Karte. Jeden Charakter gibt es nur einmal. Wählen zwei im selben Moment denselben, behält ihn,
+  wer länger im Raum ist, der andere rückt zum nächsten freien. Geht jemand, ist sein Charakter wieder frei.
 - **Schwierigkeit:** bestimmt der Host, die anderen sehen sie in der Auswahl. Wird ein anderer Host, gilt in der Auswahl dessen Wahl; ein laufendes Spiel behält seine Stufe.
 - **Bereit-Runde:** Nach dem Start sehen alle das erste Level, es steht aber noch still. Jeder bestätigt „Bereit", indem er
   etwa eine Dreiviertelsekunde den Finger auf dem Display, die Maus, die Leertaste oder (A) gedrückt hält. Ein Kasten
@@ -604,7 +605,7 @@ Der Knopf „Lexikon" im Hauptmenü (Taste L, am Gamepad (X)) öffnet ein Nachsc
 
 | Seite | Inhalt |
 |---|---|
-| Charaktere | alle 12 mit Herzen, Tempo, Schaden, Startwaffe und Besonderheit |
+| Charaktere | alle 14 mit Herzen, Tempo, Schaden, Startwaffe und Besonderheit |
 | Waffen | alle 41 mit Wirkung, Schaden, Schüssen je Sekunde, Reichweite (als Zahl), Schaden je Sekunde und Preis |
 | Fähigkeiten | 14 Verbesserungen und 21 Verschlechterungen, mit Preis bzw. Verkaufswert, dazu 4 Fundstücke (Herzen und Totem) |
 | Monster | 15 Gegner mit Leben, Tempo, Fundort und Münzen |
