@@ -265,7 +265,7 @@ export const ARTIFACTS = {
   lead:    { name: 'Bleigewicht',      desc: 'Du läufst 25 % langsamer',        value: 30, mods: { speed: 0.75 } },
   dull:    { name: 'Stumpfes Pulver',  desc: 'Deine Schüsse machen 30 % weniger Schaden', value: 30, mods: { damage: 0.7 } },
   bag:     { name: 'Löchriger Beutel', desc: 'Du kannst keine Münzen aufheben', value: 40, mods: { noCoins: true } },
-  glass:   { name: 'Glasherz',         desc: 'Ein Herz weniger',                value: 45, mods: { maxHp: -1 } },
+  glass:   { name: 'Glasherz',         desc: 'Ein Herz weniger, bis du es verkaufst',                value: 45, mods: { maxHp: -1 } },
   shake:   { name: 'Zitterhand',       desc: 'Deine Schüsse streuen stark',     value: 25, mods: { spread: 0.45 } },
   fog:     { name: 'Trübe Linse',      desc: 'Du siehst nur noch dein Umfeld',  value: 35, mods: { vision: 70 } },
   slow:    { name: 'Träger Abzug',     desc: 'Du schießt 30 % langsamer',       value: 30, mods: { fireRate: 0.7 } },

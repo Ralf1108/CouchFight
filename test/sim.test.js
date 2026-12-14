@@ -63,6 +63,17 @@ test('Verschlechterung schwächt, Händler kauft sie ab', () => {
   assert.equal(playerStats(p).speed, 1);
 });
 
+test('Glasherz: ein Herz weniger, nach dem Verkauf hat es jeder gefüllt zurück', () => {
+  const s = createGame({ seed: 5, chars: ['polster', 'knopf', 'flitzi'] }), [p, q, r] = s.players;
+  s.enemies = []; s.pickups = [{ id: 999, kind: 'artifact', ref: 'glass', x: p.x, y: p.y, vx: 0, vy: 0 }];
+  step(s, [{ interact: true }]);
+  assert.deepEqual([p.hp, q.hp, r.hp], [3, 1, 2]); assert.equal(playerStats(p).maxHp, 3);
+  p.hp = 1.5; r.alive = false; r.hp = 0;
+  s.props.push({ id: 1000, kind: 'merchant', x: p.x, y: p.y });
+  step(s, [{}]); step(s, [{ interact: true }]);
+  assert.deepEqual([p.hp, q.hp, r.hp], [2.5, 2, 0]); assert.equal(playerStats(p).maxHp, 4);
+});
+
 test('erster Raum liefert garantiert Verschlechterung und Schlüssel', () => {
   const s = createGame({ seed: 11 });
   const seen = new Set();

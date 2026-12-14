@@ -364,7 +364,11 @@ function interact(s, p, it) {
       // Ihr Aufschlag wandert fest in die Preise der Ware, die noch daliegt.
       const markup = p.artifacts.reduce((m, a) => m * (ARTIFACTS[a].mods.priceMul || 1), 1);
       if (markup !== 1) for (const pk of s.pickups) if (pk.price) pk.price = Math.round(pk.price * markup);
-      for (const q of s.players) q.artifacts = [];
+      for (const q of s.players) {                         // das Herz vom Glasherz kommt gefüllt zurück
+        const before = playerStats(q).maxHp;
+        q.artifacts = [];
+        if (q.alive) q.hp += playerStats(q).maxHp - before;
+      }
     }
     return;
   }

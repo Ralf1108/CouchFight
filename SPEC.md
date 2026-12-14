@@ -309,7 +309,7 @@ verlassen hat, bekommt nichts, seine Verschlechterungen bleiben beim Team.
 | Volle Taschen | je Münze 0,4 % langsamer, höchstens 45 % (100 Münzen: 40 %) | 40 |
 | Türzoll | jeder neue Raum kostet den Träger 5 Münzen | 35 |
 | Aufgedrehte Brut | Gegner laufen 25 % schneller (gilt für den ganzen Raum) | 40 |
-| Glasherz | ein Herz weniger | 45 |
+| Glasherz | ein Herz weniger; nach dem Verkauf kommt es gefüllt zurück, bei jedem im Team | 45 |
 | Münzmotte | frisst jedem alle 4 Sekunden eine Münze | 45 |
 
 Mit dem Löchrigen Beutel bekommt man beim Verkauf trotzdem Geld. Eine Verschlechterung, die das Team schon trägt
