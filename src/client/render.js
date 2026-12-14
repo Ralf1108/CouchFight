@@ -844,8 +844,33 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     }
     ctx.restore();
   }
+  // Sprint lädt: Balken unter der Figur füllt sich. Ist er voll, funkelt es kurz rundum.
+  const charge = new WeakMap();                             // je Spieler: { last, total, ready }
+  function drawCharge(p, tick) {
+    const c = charge.get(p) || { last: 0, total: 1, ready: -99 };
+    if (p.dashCd > c.last) c.total = p.dashCd;
+    if (p.dashCd <= 0 && c.last > 0) c.ready = tick;
+    c.last = p.dashCd; charge.set(p, c);
+    if (p.dashCd > 0) {
+      const w = 16, x = p.x - w / 2, y = p.y + 10.5;
+      ctx.fillStyle = '#16121c'; rr(x - 1, y - 1, w + 2, 4.4, 2.2); ctx.fill();
+      ctx.fillStyle = '#7fdcff'; rr(x, y, Math.max(2.4, w * (1 - p.dashCd / c.total)), 2.4, 1.2); ctx.fill();
+      return;
+    }
+    const q = (tick - c.ready) / 36;
+    if (q < 0 || q >= 1) return;
+    ctx.globalAlpha = 1 - q ** 4;
+    for (let k = 0; k < 6; k++) {                           // vierzackige Sterne, die nach außen fliegen
+      const a = k * 1.047 + q * 0.9, d = 9 + q * 9, r = (k % 2 ? 3.2 : 4.8) * Math.sin(Math.PI * (0.2 + q * 0.8)), x = p.x + Math.cos(a) * d, y = p.y + Math.sin(a) * d;
+      ctx.fillStyle = k % 2 ? '#ffffff' : '#7fdcff'; ctx.beginPath();
+      for (let j = 0; j < 8; j++) { const b = j * 0.7854, l = j % 2 ? r * 0.32 : r; ctx.lineTo(x + Math.cos(b) * l, y + Math.sin(b) * l); }
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
   function drawPlayer(p, tick) {
     if (!p.alive) return;
+    drawCharge(p, tick);
     if (p.invuln > 0 && p.dashT <= 0 && Math.floor(tick / 4) % 2) return;
     drawHero(p.x, p.y, p.char, PCOL[p.id % 4], p.aim, tick, { moving: p.moving, dash: p.dashT > 0, cooldown: p.cooldown, weapon: p.weapon });
     if (p.boost > 0 && (p.boost > 90 || p.boost % 20 < 12)) {   // Waffe ist geölt (Werkbank), blinkt kurz vor dem Ende

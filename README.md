@@ -113,6 +113,7 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 | Gamepad | linker Stick | rechter Stick | automatisch, solange Gegner da sind | eigene Taste | eigene Taste |
 | Handy | linker Daumen | rechter Daumen | automatisch beim Zielen | Knopf „Sprint" | Knopf „Benutzen" |
 
+- **Sprint:** Der blaue Balken unter deiner Figur zeigt, wie er lädt. Funkelt es, kannst du wieder sprinten.
 - **Fadenkreuz:** Unter den Charakteren blätterst du durch zehn Formen. Am Handy siehst du es beim Zielen.
 - **Vollbild:** Knopf oben rechts, Taste **V** oder direkt vor dem Start im Bereit-Kasten (nicht auf dem iPhone).
 - **Musik:** Der Knopf mit der Note schaltet sie aus und an. 

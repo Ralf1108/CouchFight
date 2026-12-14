@@ -105,7 +105,7 @@ export function createReplica({ chars, localPid }) {
       p.hp = d.hp; p.alive = d.alive; p.gone = d.gone; p.coins = d.coins; p.keys = d.keys; p.weapon = d.weapon; p.shield = d.shield; p.blue = d.blue; p.totem = d.totem;
       p.invuln = d.invuln; p.cooldown = d.cooldown;
       if (i === localPid) { if (d.alive) reconcile(p, d); return; }
-      p.tx = d.x; p.ty = d.y; p.aim = d.aim; p.moving = d.moving; p.dashT = d.dashT;
+      p.tx = d.x; p.ty = d.y; p.aim = d.aim; p.moving = d.moving; p.dashT = d.dashT; p.dashCd = d.dashCd;
       if (jump || Math.hypot(d.x - p.x, d.y - p.y) > 60) { p.x = d.x; p.y = d.y; }
     });
 
