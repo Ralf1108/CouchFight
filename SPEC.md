@@ -611,7 +611,7 @@ geschaffte Räume, besiegte Endgegner, Gegner des ganzen Laufs und die Schwierig
 (Abzüge), kassierte Treffer, wie oft ausgeknockt, gesammelte Münzen, aufgehobene Artefakte und Verbesserungen. Zu
 mehreren ist der beste Wert jeder Zeile golden (außer bei Schüssen). Online sehen alle dieselben Zahlen.
 
-Darunter pulsiert ein großer roter Knopf „Zurück zur Auswahl" (Tippen oder Klicken geht überall, dazu Enter und (A)). Die ersten
+Darunter pulsiert ein großer grüner Knopf „Zurück zur Auswahl" (Tippen oder Klicken geht überall, dazu Enter und (A)). Die ersten
 1,2 Sekunden ist er blass und nimmt nichts an, damit niemand das Ende beim Schießen wegklickt. Online drückt nur der Host,
 die anderen lesen dort „Warte auf den Host …".
 

@@ -1330,7 +1330,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     drawEndButton(ui.over || { ready: true }, ui.touch.enabled, vw / 2, Math.min(vh - u * 1.7, y + u * 3.3), u, t);
   }
 
-  // Wie es nach dem Ende weitergeht: großer roter Knopf (angenommen wird ein Tippen überall). Solange die Eingabe
+  // Wie es nach dem Ende weitergeht: großer grüner Knopf (angenommen wird ein Tippen überall). Solange die Eingabe
   // noch gesperrt ist, bleibt er blass. Wer auf den Host wartet, hat nichts zu drücken und bekommt nur den Hinweis.
   function drawEndButton(over, touch, x, y, u, t) {
     if (over.wait) return text(over.wait, x, y, u * 1.1, '#ffe9a8', 'center', 700);
@@ -1339,9 +1339,9 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     ctx.globalAlpha = over.ready ? 1 : 0.35;
     if (over.ready) {                                       // Schein, der sich langsam öffnet
       const g = u * (0.2 + 0.35 * pulse);
-      ctx.fillStyle = `rgba(255,60,85,${0.42 - 0.2 * pulse})`; rr(x - w / 2 - g, y - h / 2 - g, w + g * 2, h + g * 2, u * 0.8 + g); ctx.fill();
+      ctx.fillStyle = `rgba(90,220,110,${0.42 - 0.2 * pulse})`; rr(x - w / 2 - g, y - h / 2 - g, w + g * 2, h + g * 2, u * 0.8 + g); ctx.fill();
     }
-    ctx.fillStyle = '#d4213d'; rr(x - w / 2, y - h / 2, w, h, u * 0.8); ctx.fill();
+    ctx.fillStyle = '#1f8a3b'; rr(x - w / 2, y - h / 2, w, h, u * 0.8); ctx.fill();
     ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(1.5, u * 0.14); ctx.stroke();
     text('Zurück zur Auswahl', x, y - u * 0.45, u * 1.4, '#fff', 'center', 800);
     text(touch ? 'Hier tippen' : 'Enter · Klick · (A)', x, y + u * 0.8, u * 0.85, '#fff', 'center', 600);
