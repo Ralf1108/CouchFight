@@ -1,5 +1,5 @@
 // Abgeleitete Werte eines Spielers aus Figur, Verschlechterungen (Nachteile) und Verbesserungen (Vorteile).
-import { ARTIFACTS, UPGRADES, CHARACTERS, WEAPONS, HEARTS } from './data.js';
+import { ARTIFACTS, UPGRADES, CHARACTERS, WEAPONS } from './data.js';
 
 const MUL = ['speed', 'damage', 'fireRate', 'dashCd', 'sell', 'enemyBullet', 'priceMul', 'invuln', 'range', 'hitChance', 'enemySpeed'];
 const ADD = ['spread', 'maxHp', 'extraEnemies', 'extraShots', 'leech', 'shield', 'ram', 'pierce', 'bang', 'doorToll', 'coinWeight'];
@@ -75,5 +75,5 @@ export function teamStats(s) {
 export function canTake(p, pk, st = playerStats(p)) {
   if (pk.kind === 'coin') return !st.noCoins;
   if (pk.kind === 'totem') return !p.totem;
-  return !HEARTS[pk.kind] || p.hp < st.maxHp;
+  return pk.kind !== 'heart' || p.hp < st.maxHp;          // das goldene lohnt sich immer: Überschuss wird blau
 }

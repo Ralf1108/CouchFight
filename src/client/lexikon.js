@@ -270,7 +270,7 @@ const SKILL_SCENE = {
 // Fundstücke: was man im Vorbeigehen aufhebt (die Kennung ist zugleich das Sinnbild im Renderer)
 const FINDS = [
   ['redheart', 'Herz', 'Heilt ein Herz. Bei vollen Herzen bleibt es liegen.', { icon: 'heart', text: '+1' }],
-  ['goldheart', 'Goldenes Herz', `Selten. Heilt ${HEARTS.goldheart} Herzen auf einmal.`, { icon: 'goldheart', text: '+' + HEARTS.goldheart }],
+  ['goldheart', 'Goldenes Herz', `Selten. Heilt ${HEARTS.goldheart} Herzen auf einmal. Was über deine vollen Herzen hinausgeht, bekommst du als blaue Herzen.`, { icon: 'goldheart', text: '+' + HEARTS.goldheart }],
   ['blueheart', 'Blaues Herz', 'Kommt hinter deine normalen Herzen und fängt einen ganzen Treffer ab, dann ist es weg. Du kannst beliebig viele sammeln, heilen lassen sie sich nicht.', { icon: 'blueheart', then: 'shield' }],
   ['totem', 'Totem', 'Sehr selten. Wirst du ausgeknockt, stehst du sofort mit vollen Herzen wieder auf und bist kurz unverwundbar. Du kannst nur eines tragen.', { icon: 'totem', then: 'heart' }],
 ].map(([id, name, text, b]) => ({ id, icon: 'find', name, text, scene: badge(b), facts: [], tags: [] }));

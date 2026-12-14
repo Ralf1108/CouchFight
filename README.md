@@ -18,7 +18,7 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 - **39 Waffen** mit eigener Reichweite und Schussart – Bumerang, Flammenstrahl, Blitzketten, Minen, kreisende
   Schlüssel, Kleber, Bratpfanne …
 - **21 Verschlechterungen**, 14 Verbesserungen (mehrmals zu haben), jede mit eigenem Sinnbild, Truhen mit Glück oder Pech
-- **Seltene Funde:** goldene Herzen heilen drei auf einmal, blaue fangen je einen Treffer ab, und ein gelbes Totem belebt dich einmal wieder
+- **Seltene Funde:** goldene Herzen heilen drei auf einmal (der Überschuss wird blau), blaue fangen je einen Treffer ab, und ein gelbes Totem belebt dich einmal wieder
 - **15 Gegnerarten**, vom Stachelkaktus über das Staubgespenst bis zum fliehenden Sparschwein
 - **8 Ebenen, 8 Endgegner:** Ein Lauf führt durch Wohnzimmer, Kinderzimmer, Küche, Garten, Badezimmer, Dachboden, Keller und
   Garage; benachbarte Ebenen tauschen von Lauf zu Lauf die Reihenfolge. Jede hat eigene Möbel und einen eigenen Endgegner,

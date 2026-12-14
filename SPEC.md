@@ -321,7 +321,8 @@ Die Werte gelten auf jeder Schwierigkeit gleich; die zusätzlichen Gegner der h�
 
 Normale Gegner lassen Münzen fallen und mit einem Wurf zusätzlich: Herz 7 %, Schlüssel 3 %, Verschlechterung 4 %, Totem 1 %.
 **Goldene und blaue Herzen:** Jedes Herz, das irgendwo herausfällt oder auftaucht (Gegner, Endgegner, Möbel, Truhe, Labyrinth, Lava), ist mit einem Achtel Chance
-ein goldenes und mit einem Sechstel ein blaues. Das goldene heilt drei Herzen auf einmal, aber nie über voll. Im Laden gibt es nur normale.
+ein goldenes und mit einem Sechstel ein blaues. Das goldene heilt drei Herzen auf einmal; was über voll hinausgeht,
+wird zu blauen Herzen (2 von 4 Herzen: zwei geheilt, eines blau; bei vollen Herzen drei blaue). Ein halbes übriges verfällt. Im Laden gibt es nur normale.
 **Blaues Herz:** steht hinter den normalen Herzen und fängt einen ganzen Treffer ab (auch auf Schwer und Unmöglich, auch Lava), dann ist es weg.
 Beliebig viele, auch über Räume hinweg; nichts füllt sie auf. Ein geladener Kissenpanzer wird zuerst verbraucht. Mit dem Herzlosen Fluch fallen keine.
 **Totem** (gelbes Kreuz): Wer ausgeknockt würde, steht sofort an derselben Stelle mit vollen Herzen wieder auf und ist 2 Sekunden unverwundbar. Höchstens eines

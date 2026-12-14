@@ -318,12 +318,13 @@ test('Seelenschussbogen: prallt einmal ab, explodiert bei der zweiten Berührung
   assert.ok(n >= 1); assert.equal(w.p.hp, 2);
 });
 
-test('Goldenes Herz: heilt drei, nie über voll, bleibt bei vollen Herzen liegen und kommt beim Mitspieler an', () => {
+test('Goldenes Herz: heilt drei, der Überschuss wird blau, und kommt beim Mitspieler an', () => {
   const { s, p } = arena('pistol', [{ x: 400, y: 60 }]), gold = () => s.pickups.filter(k => k.kind === 'goldheart').length;
   const put = () => { s.pickups = [{ id: 9001, kind: 'goldheart', x: p.x, y: p.y, vx: 0, vy: 0, price: 0 }]; run(s, 6); };
-  p.hp = 1; put(); assert.equal(p.hp, 4); assert.equal(gold(), 0);
-  p.hp = 2.5; put(); assert.equal(p.hp, 4); assert.equal(gold(), 0);
-  put(); assert.equal(gold(), 1);
+  for (const [hp, blue] of [[1, 0], [2, 1], [2.5, 1], [3, 2], [4, 3]]) {
+    p.hp = hp; p.blue = 0; put();
+    assert.deepEqual([p.hp, p.blue, gold()], [4, blue, 0], `bei ${hp} Herzen`);
+  }
   const chars = ['polster', 'flitzi'], g = createGame({ seed: 3, chars }), host = createHost(g), rep = createReplica({ chars, localPid: 1 });
   g.pickups.push({ id: 9002, kind: 'goldheart', x: 200, y: 100, vx: 0, vy: 0, price: 0 }); host.collect(); rep.apply(host.snapshot());
   assert.ok(rep.state.pickups.some(k => k.kind === 'goldheart'));

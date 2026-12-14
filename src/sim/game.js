@@ -1396,13 +1396,17 @@ function pickupPulled(s, pk) {
     if (!canTake(p, pk, st)) continue;
     const dx = p.x - pk.x, dy = p.y - pk.y, d = Math.hypot(dx, dy) || 1;
     if (d < p.r + 5) {
+      let got = null;
       if (pk.kind === 'coin') { p.coins++; s.stats.players[p.id].coins++; }
-      else if (HEARTS[pk.kind]) p.hp = Math.min(st.maxHp, p.hp + HEARTS[pk.kind]);
-      else if (pk.kind === 'blueheart') p.blue++;
+      else if (HEARTS[pk.kind]) {
+        const heal = Math.min(HEARTS[pk.kind], st.maxHp - p.hp);
+        p.hp += heal;
+        if (pk.kind === 'goldheart') { got = { heal, blue: Math.floor(HEARTS.goldheart - heal) }; p.blue += got.blue; }   // was nicht mehr passt, wird blau
+      } else if (pk.kind === 'blueheart') p.blue++;
       else if (pk.kind === 'totem') p.totem = 1;
       else p.keys++;
       pk.dead = true;
-      s.events.push({ t: 'pickup', pid: p.id, kind: pk.kind, x: pk.x, y: pk.y });
+      s.events.push({ t: 'pickup', pid: p.id, kind: pk.kind, x: pk.x, y: pk.y, ...got });
       return true;
     }
     if (d < 42 * st.magnet) { pk.x += (dx / d) * 2.2; pk.y += (dy / d) * 2.2; return true; } // Magnet

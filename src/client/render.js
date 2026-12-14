@@ -1,7 +1,7 @@
 // Darstellung: liest den Spielzustand nur, verändert ihn nie.
 import { FS_PAD } from './input.js';
 import { createIcons } from './icons.js';
-import { TILE, COLS, ROWS, W, H, T, GEAR, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, ROOMS_PER_FLOOR, CHARACTERS, THEMES, FLOORS, MAZE, FLICKER, DIFFS, HEARTS, AUTO_TAKE, roomClass } from '../sim/data.js';
+import { TILE, COLS, ROWS, W, H, T, GEAR, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, ROOMS_PER_FLOOR, CHARACTERS, THEMES, FLOORS, MAZE, FLICKER, DIFFS, AUTO_TAKE, roomClass } from '../sim/data.js';
 import { playerStats, findInteractable, sellValue, priceFor, atDoor } from '../sim/game.js';
 import { weaponStats, maxedUpgrade } from '../sim/stats.js';
 import { weaponScene } from './lexikon.js';
@@ -158,7 +158,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
           if (e.kind === 'artifact') say(e, `${ARTIFACTS[e.ref].name}${e.team > 1 ? ' (für alle)' : ''}`, '#d9a8ff', ARTIFACTS[e.ref].desc);
           else if (e.kind === 'upgrade') say(e, UPGRADES[e.ref].name, '#9be564', UPGRADES[e.ref].desc);
           else if (e.kind === 'weapon') say(e, WEAPONS[e.ref].name, '#ffe9a8', WEAPONS[e.ref].desc);
-          else if (e.kind === 'goldheart') { say(e, 'Goldenes Herz', '#f7d154', `Heilt bis zu ${HEARTS.goldheart} Herzen`); burst(e.x, e.y, 18, '#ffd65a', 1.6, 2.2, 34); }
+          else if (e.kind === 'goldheart') { say(e, 'Goldenes Herz', '#f7d154', [e.heal && `+${String(e.heal).replace('.5', '½').replace(/^0(?=½)/, '')} ${e.heal > 1 ? 'Herzen' : 'Herz'}`, e.blue && `+${e.blue} ${e.blue > 1 ? 'blaue Herzen' : 'blaues Herz'}`].filter(Boolean).join(', ')); burst(e.x, e.y, 18, '#ffd65a', 1.6, 2.2, 34); }
           else if (e.kind === 'blueheart') { say(e, 'Blaues Herz', '#8fc8ff', 'Fängt einen Treffer ab'); burst(e.x, e.y, 10, '#4aa8ff', 1.2, 2, 26); }
           else if (e.kind === 'totem') { say(e, 'Totem', '#f7d154', 'Belebt dich einmal wieder'); burst(e.x, e.y, 22, '#ffd65a', 1.6, 2.2, 36); }
           else if (e.kind === 'key') say(e, 'Schlüssel', '#ffe9a8', 'Öffnet eine Truhe');
