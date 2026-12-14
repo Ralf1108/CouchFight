@@ -51,7 +51,7 @@ URL-Parameter zum Prüfen:
 | `?floor=2` | startet in dieser Ebene (1 bis 8); welches der beiden Themen der Stufe kommt, entscheidet der Seed |
 | `?theme=garage` | legt Thema und Ebene fest: `living`, `kids` (1), `kitchen`, `garden` (3), `bath`, `attic` (5), `cellar`, `garage` (7) |
 | `?char=brummer` | Charakter im Demo-Modus (`polster`, `flitzi`, `brummer`, `kraemer`, `knopf`, `plumeau`, `schlummi`, `brilli`, `smutje`, `fuchs`, `flora`, `funki`) |
-| `?lexikon=waffen` | öffnet das Lexikon auf dieser Seite (`charaktere`, `waffen`, `faehigkeiten`, `monster`, `bosse`, `level`; leer: Übersicht); `&at=rocket` springt zum Eintrag, `&cat=nahkampf` wählt die Kategorie (Waffen: auch `fernkampf`, `geradeaus`, `streuung`, `spezial`; Fähigkeiten: `verbesserungen`, `verschlechterungen`; Level: `ebenen`, `raeume`, `moebel`), `&ff=300` spult die Szenen vor |
+| `?lexikon=waffen` | öffnet das Lexikon auf dieser Seite (`charaktere`, `waffen`, `faehigkeiten`, `monster`, `bosse`, `level`; leer: Übersicht); `&at=rocket` springt zum Eintrag, `&cat=nahkampf` wählt die Kategorie (Waffen: auch `fernkampf`, `geradeaus`, `streuung`, `spezial`; Fähigkeiten: `verbesserungen`, `verschlechterungen`, `fundstuecke`; Level: `ebenen`, `raeume`, `moebel`), `&ff=300` spult die Szenen vor |
 | `?start=2` | startet sofort ein lokales Spiel mit so vielen Plätzen, ohne Bot – zeigt die Bereit-Runde |
 | `?lobby=3` | füllt so viele Plätze der Auswahl vor (nur zum Ansehen) |
 | `?mp=1` | geht sofort in den Mehrspieler-Raum |
@@ -75,7 +75,7 @@ msedge --headless=new --window-size=1280,720 --virtual-time-budget=3000 \
   `auswahl` (`?lobby=4`, 1280×660), `lexikon` (`?lexikon=waffen&ff=100`), `wohnzimmer` (`?demo=1&seed=4&theme=living&ff=150`), `kueche` (Testseite `shots/gearlive.html?f=3&k=stove&n=40&seed=9`: benutzt das Möbel `k`),
   `laden` (`?demo=1&seed=1&theme=living&char=kraemer&shop=1`), `bad-boss` (`?demo=1&seed=1&theme=bath&char=brummer&boss=1&ff=168`),
   `labyrinth` (`?demo=1&seed=10&theme=living&maze=1&ff=330`), `lava` (`?demo=1&seed=8&theme=living&lava=1&ff=200`),
-  `sieg` (Testseite `shots/end.html`: vier Bots spielen einen Lauf bis zum Sieg, zuletzt `?seed=5&t=90000&help=1` mit `--virtual-time-budget=20000`;
+  `sieg` (Testseite `shots/end.html`: vier Bots spielen einen Lauf bis zum Sieg, zuletzt `?seed=2&t=90000&help=1` mit `--virtual-time-budget=20000`;
   `help=1` füllt ihre Herzen auf, ohne Hilfe schaffen sie die acht Ebenen nicht; der Seed dafür ändert sich mit der Spiellogik),
   `online` (vier eigene Fenster über den lokalen Relay, `&demo=1`, siehe „Mehrspieler prüfen"; Seed 4, Thema `living`, `char` brummer, flitzi, plumeau, funki),
   `meldungen` (dieselbe Runde, kurz nach dem ersten „Raum geschafft!"), `unmoeglich` (`?demo=1&seed=3&theme=garden&char=brummer&diff=unmoeglich&ff=100`),

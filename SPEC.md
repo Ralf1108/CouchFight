@@ -188,7 +188,7 @@ Technik und Datenformat: [MULTIPLAYER.md](MULTIPLAYER.md).
 | Lauftempo | 1,7 Einheiten je Tick (Raum: 480 × 272 Einheiten) |
 | Sprint | 9 Ticks mit Tempo 5, dabei unverwundbar, danach 55 Ticks Pause |
 | Nach einem Treffer | 60 Ticks unverwundbar |
-| Aufheben | Münzen, Herzen, Schlüssel automatisch (Magnet ab 42 Einheiten; Magnetgürtel 105, Sparfuchs 84, beides zusammen 147); alles andere mit „Benutzen" in 22 Einheiten Nähe. Freie Waffen am Boden nur, wenn man darauf steht (11 Einheiten); Waffen im Laden aus 22 Einheiten |
+| Aufheben | Münzen, Herzen (auch goldene und blaue), Totem, Schlüssel automatisch (Magnet ab 42 Einheiten; Magnetgürtel 105, Sparfuchs 84, beides zusammen 147); alles andere mit „Benutzen" in 22 Einheiten Nähe. Freie Waffen am Boden nur, wenn man darauf steht (11 Einheiten); Waffen im Laden aus 22 Einheiten |
 
 Jeder Treffer kostet ein Herz, auf Schwer zwei, auf Unmöglich drei. Im Koop steht ein ausgeknockter Spieler im nächsten Raum mit einem Herz
 wieder auf. Münzen, Schlüssel, Waffe und Verbesserungen hat jeder Spieler für sich, Verschlechterungen gehören dem ganzen Team.
@@ -319,9 +319,13 @@ oder die im Raum liegt, fällt nicht noch einmal, solange andere frei sind.
 
 Die Werte gelten auf jeder Schwierigkeit gleich; die zusätzlichen Gegner der höheren Stufen lassen nichts fallen.
 
-Normale Gegner lassen Münzen fallen und mit einem Wurf zusätzlich: Herz 7 %, Schlüssel 3 %, Verschlechterung 4 %.
+Normale Gegner lassen Münzen fallen und mit einem Wurf zusätzlich: Herz 7 %, Schlüssel 3 %, Verschlechterung 4 %, blaues Herz 3 %, Totem 1 %.
 **Goldenes Herz:** Jedes Herz, das irgendwo herausfällt oder auftaucht (Gegner, Endgegner, Möbel, Truhe, Labyrinth, Lava), ist mit 12,5 % Chance
 ein goldenes. Es heilt drei Herzen auf einmal, aber nie über voll. Im Laden gibt es nur normale Herzen.
+**Blaues Herz:** steht hinter den normalen Herzen und fängt einen ganzen Treffer ab (auch auf Schwer und Unmöglich, auch Lava), dann ist es weg.
+Beliebig viele, auch über Räume hinweg; nichts füllt sie auf. Ein geladener Kissenpanzer wird zuerst verbraucht. Mit dem Herzlosen Fluch fallen keine.
+**Totem** (gelbes Kreuz): Wer ausgeknockt würde, steht sofort an derselben Stelle mit vollen Herzen wieder auf und ist 2 Sekunden unverwundbar. Höchstens eines
+je Spieler, ein zweites bleibt liegen; haben alle eines, fällt keines mehr. Zählt nicht als ausgeknockt.
 Dazu lässt in der Hälfte der Kampfräume (zufällig) der letzte Gegner sicher eine Verschlechterung fallen. Der allererste Raum liefert
 immer eine Verschlechterung und einen Schlüssel, der zweite immer eine Truhe – so sieht man die Mechanik sofort.
 Die kleinen Sachen zerbrechen bei einem Treffer (Kartons und Bücherstapel, Mehlsäcke und Apfelkisten, Handtücher und
@@ -544,7 +548,7 @@ Gleicher Seed ergibt die gleiche Raumfolge.
 ## Anzeige
 
 Ganz oben links steht klein die Zahl der Bilder je Sekunde (FPS), zweimal je Sekunde aktualisiert; im Lexikon fehlt sie.
-Oben links je Spieler: Herzen, Münzen, Schlüssel, Waffe. Unter allen Spielern stehen einmal gesammelt die Verschlechterungen des
+Oben links je Spieler: Herzen, blaue Herzen (ab 4, hochkant ab 2, als eines mit Anzahl), Totem, Münzen, Schlüssel, Waffe. Unter allen Spielern stehen einmal gesammelt die Verschlechterungen des
 Teams als lila Marken (höchstens drei Zeilen, dann „+3“).
 Oben rechts: Name der Ebene, ihre Nummer und der Raum, zum Beispiel „Garage · Ebene 7/8 · Raum 1/3" (statt des Raums auch Laden oder
 Endgegner; am Handy im Hochformat zweizeilig), im Netzspiel darunter die Datenmenge je Sekunde. Ganz in der Ecke oben rechts
@@ -570,7 +574,7 @@ Der Knopf „Lexikon" im Hauptmenü (Taste L, am Gamepad (X)) öffnet ein Nachsc
 |---|---|
 | Charaktere | alle 12 mit Herzen, Tempo, Schaden, Startwaffe und Besonderheit |
 | Waffen | alle 39 mit Wirkung, Schaden, Schüssen je Sekunde, Reichweite und Preis |
-| Fähigkeiten | 14 Verbesserungen und 21 Verschlechterungen, mit Preis bzw. Verkaufswert |
+| Fähigkeiten | 14 Verbesserungen und 21 Verschlechterungen, mit Preis bzw. Verkaufswert, dazu 4 Fundstücke (Herzen und Totem) |
 | Monster | 15 Gegner mit Leben, Tempo, Fundort und Münzen |
 | Endgegner | die 8 Endgegner mit Angriffen und dem Leben auf ihrer Ebene |
 | Level | die 8 Ebenen, 23 Möbel zum Benutzen, Kampfraum, Trödelladen und 15 Spezialräume |
@@ -579,7 +583,7 @@ Links neben jedem Eintrag läuft eine kleine Spielszene: Die Waffe schießt auf 
 im Raum spielt ein Bot. Die meisten Fähigkeiten zeigen zwei Spieler, oben ohne, unten mit der Wirkung; wo es nichts
 vorzuführen gibt (etwa „Wucherzins"), steht ein Sinnbild. Endgegner kämpfen abwechselnd mit viel und mit wenig Leben.
 
-Über drei Seiten stehen Knöpfe, die nur eine Kategorie zeigen, jeweils mit Anzahl. Fähigkeiten: Alle, Verbesserungen, Verschlechterungen;
+Über drei Seiten stehen Knöpfe, die nur eine Kategorie zeigen, jeweils mit Anzahl. Fähigkeiten: Alle, Verbesserungen, Verschlechterungen, Fundstücke;
 neben dem Namen steht dort das Sinnbild, das am Boden liegt. Level: Alle, Ebenen, Räume (auch Laden und Spezialräume), Möbel. Waffen: Alle, Nahkampf (7), Fernkampf (32) und darunter
 Geradeaus (8), Streuung (9: Fächer und mehrere Richtungen) und Spezial (15: lenken, abprallen, explodieren, bremsen). Sie bleiben
 beim Scrollen stehen; am Gamepad schaltet (A) weiter.

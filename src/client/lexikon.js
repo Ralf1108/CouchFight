@@ -267,6 +267,13 @@ const SKILL_SCENE = {
   extra: compare('shoot'), leech: badge({ icon: 'enemy', text: '× 15', then: 'heart' }), magnet: coinsScene, pillow: pillowScene, ram: ramScene,
   spring: springScene,
 };
+// Fundstücke: was man im Vorbeigehen aufhebt (die Kennung ist zugleich das Sinnbild im Renderer)
+const FINDS = [
+  ['redheart', 'Herz', 'Heilt ein Herz. Bei vollen Herzen bleibt es liegen.', { icon: 'heart', text: '+1' }],
+  ['goldheart', 'Goldenes Herz', `Selten. Heilt ${HEARTS.goldheart} Herzen auf einmal.`, { icon: 'goldheart', text: '+' + HEARTS.goldheart }],
+  ['blueheart', 'Blaues Herz', 'Kommt hinter deine normalen Herzen und fängt einen ganzen Treffer ab, dann ist es weg. Du kannst beliebig viele sammeln, heilen lassen sie sich nicht.', { icon: 'blueheart', then: 'shield' }],
+  ['totem', 'Totem', 'Sehr selten. Wirst du ausgeknockt, stehst du sofort mit vollen Herzen wieder auf und bist kurz unverwundbar. Du kannst nur eines tragen.', { icon: 'totem', then: 'heart' }],
+].map(([id, name, text, b]) => ({ id, icon: 'find', name, text, scene: badge(b), facts: [], tags: [] }));
 const skillEntry = (id, def, tag) => ({ id, icon: ARTIFACTS[id] ? 'artifact' : 'upgrade', name: def.name, text: def.desc.replaceAll(' %', '\u00a0%') + '.', scene: () => SKILL_SCENE[id](id), facts: [], tags: [tag] });
 
 const MONSTER_TEXT = {
@@ -333,7 +340,7 @@ Object.assign(THEME_TEXT, {
   garage: 'Werkbank, Kompressor, eine alte Rostlaube und Benzinkanister. Gehört zu den beiden letzten Ebenen mit den zähesten Gegnern.',
 });
 const ROOM_TEXT = {
-  combat: ['Kampfraum', `Besiege alle Gegner, dann öffnet sich die Tür. Weiter geht es, wenn alle Spieler darin stehen. Kleine Sachen wie Kartons, Mehlsäcke oder Klopapier kannst du zerschießen, Truhen brauchen einen Schlüssel. Heb Beute schnell auf: Münzen verschwinden nach ${sec(LOOT_LIFE.coin.time)} Sekunden, Verschlechterungen nach ${sec(LOOT_LIFE.artifact.time)}. Ein Herz heilt eins, das seltene goldene Herz gleich ${HEARTS.goldheart}.`],
+  combat: ['Kampfraum', `Besiege alle Gegner, dann öffnet sich die Tür. Weiter geht es, wenn alle Spieler darin stehen. Kleine Sachen wie Kartons, Mehlsäcke oder Klopapier kannst du zerschießen, Truhen brauchen einen Schlüssel. Heb Beute schnell auf: Münzen verschwinden nach ${sec(LOOT_LIFE.coin.time)} Sekunden, Verschlechterungen nach ${sec(LOOT_LIFE.artifact.time)}.`],
   shop: ['Trödelladen', `Einmal je Ebene, mit jedes Mal völlig zufälligem Angebot. Der Händler verkauft Waffen, Verbesserungen, Schlüssel (${SHOP_PRICES.key}) und Herzen (${SHOP_PRICES.heart}) und kauft dem Team alle Verschlechterungen ab: Jeder bekommt den vollen Betrag.`],
   maze: ['Labyrinth', `Im Dunkeln siehst du nur dein Umfeld. Finde den Ausgang auf der rechten Seite. Jeder Gegner bewacht sein Revier und lässt dich in Ruhe, wenn du Abstand hältst. Höchstens ${MAZE.maxHearts} Herzen tauchen unterwegs auf.`],
   lava: ['Der Boden ist Lava', 'Bleib auf den Inseln und Stegen. Mit dem Sprint kommst du über die Lava, wer darin steht, verliert ein Herz. Der Ausgang rechts ist offen.'],
@@ -384,11 +391,12 @@ export const PAGES = [
     { intro: 'Vor dem Start wählt jeder seinen Charakter. Sie unterscheiden sich in Herzen, Startwaffe und einer Besonderheit. Die Farbe hängt vom Spielerplatz ab.', entries: of(CHARACTERS).map(heroEntry) }] },
   { id: 'waffen', name: 'Waffen', sub: 'Womit du kämpfst', cover: 'rocket', filters: WEAPON_FILTERS, sections: [
     { intro: 'Du trägst immer eine Waffe. Neue gibt es beim Händler und in Truhen.', entries: of(WEAPONS, w => w.part).map(weaponEntry) }] },
-  { id: 'faehigkeiten', name: 'Fähigkeiten', sub: 'Verbesserungen und Verschlechterungen', cover: 'extra', sections: [
+  { id: 'faehigkeiten', name: 'Fähigkeiten', sub: 'Verbesserungen, Verschlechterungen und Fundstücke', cover: 'extra', sections: [
     { title: 'Verbesserungen', intro: `Helfen dir bis zum Ende des Laufs. Jede kannst du mehrmals haben, dann summiert sich die Wirkung (${Object.values(UPGRADES).filter(u => u.max).map(u => u.name + ' höchstens ' + u.max + '×').join(', ')}). Es gibt sie beim Händler, in Truhen und vom Endgegner.`,
       entries: of(UPGRADES).map(id => skillEntry(id, UPGRADES[id], { text: UPGRADES[id].price + ' Münzen', tone: 'green' })) },
     { title: 'Verschlechterungen', intro: `Schwächen das ganze Team, solange ihr sie tragt. Beim Händler werden sie zu Geld, und zwar für jeden Spieler. Liegt eine am Boden, verschwindet sie nach ${sec(LOOT_LIFE.artifact.time)} Sekunden.`,
-      entries: of(ARTIFACTS).map(id => skillEntry(id, ARTIFACTS[id], { text: 'bringt ' + ARTIFACTS[id].value + ' Münzen', tone: 'purple' })) }] },
+      entries: of(ARTIFACTS).map(id => skillEntry(id, ARTIFACTS[id], { text: 'bringt ' + ARTIFACTS[id].value + ' Münzen', tone: 'purple' })) },
+    { title: 'Fundstücke', intro: 'Meist lassen Gegner sie fallen. Du hebst sie im Vorbeigehen auf, und sie gehören nur dir.', entries: FINDS }] },
   { id: 'monster', name: 'Monster', sub: 'Wer dir im Weg steht', cover: 'crawler', sections: [
     { intro: 'Mit jeder Ebene halten alle mehr aus. Die Werte gelten für Ebene 1 und die Schwierigkeit Leicht.', entries: of(ENEMIES, e => e.boss).map(monsterEntry) }] },
   { id: 'bosse', name: 'Endgegner', sub: 'Am Ende jeder Ebene', cover: 'duck', sections: [
@@ -401,6 +409,6 @@ export const PAGES = [
     { title: 'Möbel zum Benutzen', intro: 'Was leuchtet, kannst du benutzen: hingehen und „Benutzen“ drücken (E, am Gamepad X). Mitspieler werden dabei nie verletzt.', entries: of(GEAR, g => g === GEAR.loveseat).map(gearEntry) }] },
 ];
 const addFilters = (id, cats) => { const p = PAGES.find(q => q.id === id); p.filters = bySection(p.sections, cats); };
-addFilters('faehigkeiten', [['verbesserungen', 'Verbesserungen', 'Verbesserungen'], ['verschlechterungen', 'Verschlechterungen', 'Verschlechterungen']]);
+addFilters('faehigkeiten', [['verbesserungen', 'Verbesserungen', 'Verbesserungen'], ['verschlechterungen', 'Verschlechterungen', 'Verschlechterungen'], ['fundstuecke', 'Fundstücke', 'Fundstücke']]);
 addFilters('level', [['ebenen', 'Ebenen', 'Ebenen'], ['raeume', 'Räume', 'Räume', 'Spezialräume'], ['moebel', 'Möbel', 'Möbel zum Benutzen']]);
 export const entriesOf = page => page.sections.flatMap(s => s.entries);

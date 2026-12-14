@@ -2,7 +2,7 @@
 import { TILE, COLS, ROWS, T, isRun, HEARTS } from './data.js';
 import { findInteractable, playerStats } from './game.js';
 import { doorPos } from './level.js';
-import { maxedUpgrade } from './stats.js';
+import { maxedUpgrade, canTake } from './stats.js';
 
 // Breitensuche auf dem Kachelraster: liefert die Richtung zum nächsten Wegpunkt Richtung Ziel.
 function pathDir(s, p, tx, ty) {
@@ -60,8 +60,7 @@ export function botInput(s, p) {
   const st = playerStats(p);
   for (const pk of s.pickups) {
     if (pk.price || pk.kind === 'weapon') continue;
-    if (HEARTS[pk.kind] && p.hp >= st.maxHp) continue;   // kann er nicht aufheben
-    if (pk.kind === 'coin' && st.noCoins) continue;
+    if (!canTake(p, pk, st)) continue;                     // kann er nicht aufheben
     if (pk.kind === 'upgrade' && maxedUpgrade(p, pk.ref)) continue;
     consider(pk.x, pk.y);
   }

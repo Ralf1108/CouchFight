@@ -329,6 +329,34 @@ test('Goldenes Herz: heilt drei, nie über voll, bleibt bei vollen Herzen liegen
   assert.ok(rep.state.pickups.some(k => k.kind === 'goldheart'));
 });
 
+test('Blaues Herz: unbegrenzt sammelbar, fängt je einen ganzen Treffer ab, auch auf Unmöglich', () => {
+  const { s, p } = arena('pistol', [{ x: 400, y: 60 }]); s.diff = 3;
+  for (let i = 0; i < 7; i++) s.pickups.push({ id: 9001 + i, kind: 'blueheart', x: p.x, y: p.y, vx: 0, vy: 0, price: 0 });
+  run(s, 12); assert.equal(p.blue, 7); assert.equal(p.hp, 4);
+  const hit = () => { p.invuln = 0; s.bullets.push(enemyBullet(9100, p.x + 8, p.y, Math.PI, 1)); run(s, 6); };
+  hit(); assert.equal(p.blue, 6); assert.equal(p.hp, 4);
+  p.shield = 1; hit(); assert.equal(p.shield, 0); assert.equal(p.blue, 6);   // erst der Kissenpanzer, der lädt wieder
+  p.blue = 0; hit(); assert.equal(p.hp, 1);
+});
+
+test('Totem: höchstens eines, belebt einmal mit vollen Herzen, danach ist Schluss', () => {
+  const { s, p } = arena('pistol', [{ x: 400, y: 60 }]), die = () => { p.hp = 1; p.invuln = 0; s.bullets.push(enemyBullet(9100, p.x + 8, p.y, Math.PI, 1)); run(s, 6); };
+  for (const id of [9001, 9002]) s.pickups.push({ id, kind: 'totem', x: p.x, y: p.y, vx: 0, vy: 0, price: 0 });
+  run(s, 12); assert.equal(p.totem, 1); assert.equal(s.pickups.filter(k => k.kind === 'totem').length, 1);
+  s.pickups = []; die();
+  assert.ok(p.alive); assert.equal(p.hp, 4); assert.equal(p.totem, 0); assert.ok(p.invuln > 100); assert.equal(s.status, 'playing');
+  die(); assert.ok(!p.alive); assert.equal(s.status, 'gameover');
+});
+
+test('Blaue Herzen, Totem und blinkende Beute kommen beim Mitspieler an', () => {
+  const chars = ['polster', 'flitzi'], g = createGame({ seed: 3, chars }), host = createHost(g), rep = createReplica({ chars, localPid: 1 });
+  g.players[0].blue = 12; g.players[1].totem = 1;
+  g.pickups = ['blueheart', 'totem', 'coin'].map((kind, i) => ({ id: 9002 + i, kind, x: 200, y: 100, vx: 0, vy: 0, price: 0, fade: kind === 'coin' }));
+  host.collect(); rep.apply(host.snapshot());
+  assert.deepEqual(rep.state.players.map(p => [p.blue, p.totem]), [[12, 0], [0, 1]]);
+  assert.deepEqual(rep.state.pickups.map(k => [k.kind, !!k.fade]), [['blueheart', false], ['totem', false], ['coin', true]]);
+});
+
 test('Halbe Herzen: ein Treffer lässt ein halbes übrig, ein Herz füllt nie über voll, der Mitspieler sieht sie', () => {
   const { s, p } = arena('pistol', [{ x: 400, y: 60 }]);
   p.hp = 1.5; s.bullets.push(enemyBullet(9000, p.x + 8, p.y, Math.PI, 1)); run(s, 6);

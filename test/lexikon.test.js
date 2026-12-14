@@ -9,7 +9,7 @@ test('Lexikon: jeder Charakter, jede Waffe, jede Fähigkeit, jeder Gegner und je
   const ids = Object.fromEntries(PAGES.map(p => [p.id, entriesOf(p).map(e => e.id)]));
   assert.deepEqual(ids.charaktere, Object.keys(CHARACTERS));
   assert.deepEqual(ids.waffen, Object.keys(WEAPONS).filter(id => !WEAPONS[id].part));
-  assert.deepEqual([...ids.faehigkeiten].sort(), [...Object.keys(UPGRADES), ...Object.keys(ARTIFACTS)].sort());
+  assert.deepEqual([...ids.faehigkeiten].sort(), [...Object.keys(UPGRADES), ...Object.keys(ARTIFACTS), 'redheart', 'goldheart', 'blueheart', 'totem'].sort());
   assert.deepEqual([...ids.monster, ...ids.bosse].sort(), Object.keys(ENEMIES).sort());
   for (const id of [...SPECIALS, ...THEMES.map(t => t.id), 'combat', 'shop']) assert.ok(ids.level.includes(id), id);
   for (const p of PAGES) {

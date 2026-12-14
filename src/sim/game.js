@@ -2,9 +2,9 @@
 //   createGame({seed, players})  -> state (reines JSON, serialisierbar)
 //   step(state, inputs)          -> ein fester Tick (1/60 s); inputs[i] gehört zu players[i]
 // state.events enthält die Ereignisse des letzten Ticks (für Partikel, Ton, Meldungen).
-import { TILE, COLS, ROWS, W, H, T, WEAPONS, SOUL, ARTIFACTS, UPGRADES, ENEMIES, CHARACTERS, MAZE, SWARM, TREASURE, BELT, isRun, themeFor, FLOORS, stageOf, rise, toughness, GEAR, MAGNET, PIGGY, LOOT_LIFE, HEARTS, GOLD_HEART, diffOf, NEST } from './data.js';
+import { TILE, COLS, ROWS, W, H, T, WEAPONS, SOUL, ARTIFACTS, UPGRADES, ENEMIES, CHARACTERS, MAZE, SWARM, TREASURE, BELT, isRun, themeFor, FLOORS, stageOf, rise, toughness, GEAR, MAGNET, PIGGY, LOOT_LIFE, HEARTS, GOLD_HEART, AUTO_TAKE, REVIVE_SAFE, diffOf, NEST } from './data.js';
 import { findGear, gearSpot, startGear, tickGear } from './gear.js';
-import { playerStats, sellValue, priceFor, teamStats, maxedUpgrade, openUpgrades } from './stats.js';
+import { playerStats, sellValue, priceFor, teamStats, maxedUpgrade, openUpgrades, canTake } from './stats.js';
 import { rand, randInt, pick } from './rng.js';
 import { generateRoom, SPAWN, distField, tileIndex, tileCenter, doorPos, runPool, planFloor, roomNumber, beltDir } from './level.js';
 
@@ -42,7 +42,7 @@ export function newPlayer(i, c) {
   return {
     id: i, char, x: 0, y: 0, vx: 0, vy: 0, r: 6, hp: def.hp, alive: true, gone: false, aim: -Math.PI / 2, moving: false,
     weapon: def.weapon, cooldown: 0, burstLeft: 0, burstT: 0, dashT: 0, dashCd: 0, dashDx: 0, dashDy: 0, invuln: 0,
-    coins: def.coins || 0, keys: def.keys || 0, artifacts: [], upgrades: [], shield: 0, leechN: 0, ramHit: [], soulT: 0, prevDash: false, prevInteract: false, kept: null, boost: 0,
+    coins: def.coins || 0, keys: def.keys || 0, artifacts: [], upgrades: [], shield: 0, blue: 0, totem: 0, leechN: 0, ramHit: [], soulT: 0, prevDash: false, prevInteract: false, kept: null, boost: 0,
   };
 }
 
@@ -95,7 +95,7 @@ function endRun(s, status) {
 export function findInteractable(s, p) {
   let best = null, bd = INTERACT_RANGE;
   for (const pk of s.pickups) {
-    const auto = !pk.price && (pk.kind === 'coin' || HEARTS[pk.kind] || pk.kind === 'key');
+    const auto = !pk.price && AUTO_TAKE.includes(pk.kind);
     if (auto) continue;
     const d = Math.hypot(pk.x - p.x, pk.y - p.y);
     if (pk.kind === 'weapon' && !pk.price && d >= WEAPON_RANGE) continue;
@@ -461,9 +461,18 @@ function hurtPlayer(s, p, dmg, from) {
     s.events.push({ t: 'shield', pid: p.id, x: p.x, y: p.y });
     return true;
   }
+  if (p.blue > 0) {                                      // ein blaues Herz schluckt den ganzen Treffer, egal wie stark
+    p.blue--;
+    s.events.push({ t: 'blue', pid: p.id, x: p.x, y: p.y });
+    return true;
+  }
   p.hp -= dmg; s.stats.players[p.id].hits++;
   if (st.bang) explode(s, p.x, p.y, 36, st.bang * st.damage, 'p', p.id);   // Knallkissen
   s.events.push({ t: 'hurt', pid: p.id, x: p.x, y: p.y });
+  if (p.hp <= 0 && p.totem) {                            // das Totem holt einmal zurück, an Ort und Stelle
+    p.totem = 0; p.hp = st.maxHp; p.invuln = REVIVE_SAFE;
+    s.events.push({ t: 'revive', pid: p.id, x: p.x, y: p.y });
+  }
   if (p.hp <= 0) {
     p.hp = 0; p.alive = false; s.stats.players[p.id].downs++;
     s.events.push({ t: 'pdie', pid: p.id, x: p.x, y: p.y });
@@ -571,6 +580,8 @@ function killEnemy(s, e, noLoot) {
   if (roll < 0.07) { if (!team.noHearts) drop(s, 'heart', e.x, e.y); }
   else if (roll < 0.10) drop(s, 'key', e.x, e.y);
   else if (roll < 0.14) drop(s, 'artifact', e.x, e.y, { ref: randomArtifact(s) });
+  else if (roll < 0.17) { if (!team.noHearts) drop(s, 'blueheart', e.x, e.y); }
+  else if (roll < 0.18 && s.players.some(p => !p.gone && !p.totem)) drop(s, 'totem', e.x, e.y);
 }
 
 // Explosion eines Geschosses. Seelenpfeile heilen dabei jeden Spieler im Umkreis, aber nur, wenn es auch einen Gegner
@@ -1366,16 +1377,17 @@ function updatePickups(s) {
 
 // Magnet und automatisches Aufheben. Liefert true, solange jemand das Stück heranzieht: Dann verschwindet es nicht.
 function pickupPulled(s, pk) {
-  if (pk.price || (pk.kind !== 'coin' && !HEARTS[pk.kind] && pk.kind !== 'key')) return false;
+  if (pk.price || !AUTO_TAKE.includes(pk.kind)) return false;
   for (const p of s.players) {
     if (!p.alive) continue;
     const st = playerStats(p);
-    if (pk.kind === 'coin' && st.noCoins) continue;
-    if (HEARTS[pk.kind] && p.hp >= st.maxHp) continue;
+    if (!canTake(p, pk, st)) continue;
     const dx = p.x - pk.x, dy = p.y - pk.y, d = Math.hypot(dx, dy) || 1;
     if (d < p.r + 5) {
       if (pk.kind === 'coin') { p.coins++; s.stats.players[p.id].coins++; }
       else if (HEARTS[pk.kind]) p.hp = Math.min(st.maxHp, p.hp + HEARTS[pk.kind]);
+      else if (pk.kind === 'blueheart') p.blue++;
+      else if (pk.kind === 'totem') p.totem = 1;
       else p.keys++;
       pk.dead = true;
       s.events.push({ t: 'pickup', pid: p.id, kind: pk.kind, x: pk.x, y: pk.y });

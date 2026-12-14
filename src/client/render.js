@@ -1,7 +1,7 @@
 // Darstellung: liest den Spielzustand nur, verändert ihn nie.
 import { FS_PAD } from './input.js';
 import { createIcons } from './icons.js';
-import { TILE, COLS, ROWS, W, H, T, GEAR, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, ROOMS_PER_FLOOR, CHARACTERS, THEMES, FLOORS, MAZE, FLICKER, DIFFS, HEARTS, roomClass } from '../sim/data.js';
+import { TILE, COLS, ROWS, W, H, T, GEAR, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, ROOMS_PER_FLOOR, CHARACTERS, THEMES, FLOORS, MAZE, FLICKER, DIFFS, HEARTS, AUTO_TAKE, roomClass } from '../sim/data.js';
 import { playerStats, findInteractable, sellValue, priceFor, atDoor } from '../sim/game.js';
 import { weaponStats, maxedUpgrade } from '../sim/stats.js';
 import { weaponScene } from './lexikon.js';
@@ -116,6 +116,11 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
           break;
         case 'zap': particles.push({ zap: true, x: e.x, y: e.y, x2: e.x2, y2: e.y2, life: 9, max: 9 }); break;
         case 'shield': burst(e.x, e.y, 16, '#cfe6ff', 1.8, 2.5, 24); say(e, 'Treffer abgefangen', '#cfe6ff'); break;
+        case 'blue': burst(e.x, e.y, 16, '#4aa8ff', 1.8, 2.5, 26); say(e, 'Treffer abgefangen', '#8fc8ff', 'Ein blaues Herz weniger'); break;
+        case 'revive':
+          for (const r of [20, 36]) particles.push({ ring: true, x: e.x, y: e.y, r, life: 34, max: 34, gold: true });
+          burst(e.x, e.y, 40, '#ffd65a', 2.4, 3, 46); say(e, 'Wiederbelebt!', '#f7d154', 'Dein Totem ist verbraucht');
+          break;
         case 'dodge':                                       // Federkern: der Schuss fliegt sichtbar davon
           particles.push({ word: 'Abgeprallt!', x: e.x, y: e.y - 13, life: 40, max: 40 });
           burst(e.x + Math.cos(e.a) * 7, e.y + Math.sin(e.a) * 7, 7, '#b5ee88', 1.4, 1.8, 16);
@@ -154,6 +159,8 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
           else if (e.kind === 'upgrade') say(e, UPGRADES[e.ref].name, '#9be564', UPGRADES[e.ref].desc);
           else if (e.kind === 'weapon') say(e, WEAPONS[e.ref].name, '#ffe9a8', WEAPONS[e.ref].desc);
           else if (e.kind === 'goldheart') { say(e, 'Goldenes Herz', '#f7d154', `Heilt bis zu ${HEARTS.goldheart} Herzen`); burst(e.x, e.y, 18, '#ffd65a', 1.6, 2.2, 34); }
+          else if (e.kind === 'blueheart') { say(e, 'Blaues Herz', '#8fc8ff', 'Fängt einen Treffer ab'); burst(e.x, e.y, 10, '#4aa8ff', 1.2, 2, 26); }
+          else if (e.kind === 'totem') { say(e, 'Totem', '#f7d154', 'Belebt dich einmal wieder'); burst(e.x, e.y, 22, '#ffd65a', 1.6, 2.2, 36); }
           else if (e.kind === 'key') say(e, 'Schlüssel', '#ffe9a8', 'Öffnet eine Truhe');
           burst(e.x, e.y, 5, e.kind === 'coin' ? '#f7d154' : '#ffffff', 1, 1.5, 14);
           break;
@@ -179,11 +186,31 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     if (fill) { ctx.fillStyle = fill; ctx.fill(); }
     if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = Math.max(0.6, s * 0.22); ctx.stroke(); }
   }
+  function glow(x, y, r, rgb, tick) {
+    const g = ctx.createRadialGradient(x, y, 1, x, y, r);
+    g.addColorStop(0, `rgba(${rgb},${0.5 + Math.sin(tick / 12) * 0.15})`); g.addColorStop(1, `rgba(${rgb},0)`);
+    ctx.fillStyle = g; circle(x, y, r); ctx.fill();
+  }
+  // blaues Herz mit Lichtfleck, damit es sich auch ohne Farbe vom roten unterscheidet
+  function blueHeart(x, y, s) {
+    heart(x, y, s, '#4aa8ff', '#123f7a');
+    ctx.fillStyle = '#d6ecff'; ctx.beginPath(); ctx.ellipse(x - s * 0.42, y - s * 0.32, s * 0.24, s * 0.15, -0.6, 0, 6.2832); ctx.fill();
+  }
+  // Totem: gelbes Kreuz mit breiten Enden und rotem Stein, s: halbe Höhe
+  function totem(x, y, s) {
+    const cy = y - s * 0.22, arm = (dx, dy, len) => {
+      const a = s * 0.17, b = s * 0.34;
+      ctx.moveTo(x - dy * a, cy + dx * a); ctx.lineTo(x + dx * len - dy * b, cy + dy * len + dx * b);
+      ctx.lineTo(x + dx * len + dy * b, cy + dy * len - dx * b); ctx.lineTo(x + dy * a, cy - dx * a); ctx.closePath();
+    };
+    ctx.beginPath(); arm(0, -1, s * 0.78); arm(0, 1, s * 1.22); arm(-1, 0, s * 0.74); arm(1, 0, s * 0.74);
+    ctx.lineJoin = 'round'; ctx.strokeStyle = '#7a4b00'; ctx.lineWidth = Math.max(0.8, s * 0.3); ctx.stroke();
+    ctx.fillStyle = '#ffd23e'; ctx.fill(); circle(x, cy, s * 0.32); ctx.fill();
+    ctx.fillStyle = '#e0383e'; circle(x, cy, s * 0.2); ctx.fill();
+  }
   // goldenes Herz: größer, mit Schein und wanderndem Funkeln
   function goldHeart(x, y, tick) {
-    const g = ctx.createRadialGradient(x, y, 1, x, y, 13);
-    g.addColorStop(0, `rgba(255,214,90,${0.5 + Math.sin(tick / 12) * 0.15})`); g.addColorStop(1, 'rgba(255,214,90,0)');
-    ctx.fillStyle = g; circle(x, y, 13); ctx.fill();
+    glow(x, y, 13, '255,214,90', tick);
     heart(x, y, 6.2, '#ffc928', '#8a5a00');
     ctx.fillStyle = '#fff3b0'; ctx.beginPath(); ctx.ellipse(x - 2.6, y - 2, 1.5, 0.9, -0.6, 0, 6.2832); ctx.fill();
     const k = (tick % 70) / 70, q = Math.floor(tick / 70) % 3, r = Math.sin(k * Math.PI) * 2.6, sx = x + [5, -5.5, 1][q], sy = y + [-4.5, 1, 5][q];
@@ -414,6 +441,8 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     if (pk.kind === 'coin') coin(x, y, 3);
     else if (pk.kind === 'heart') heart(x, y, 4.5, '#ff5d73', '#7d1f33');
     else if (pk.kind === 'goldheart') goldHeart(x, y, tick);
+    else if (pk.kind === 'blueheart') { glow(x, y, 11, '74,168,255', tick); blueHeart(x, y, 5.2); }
+    else if (pk.kind === 'totem') { glow(x, y, 14, '255,214,90', tick); totem(x, y, 7); }
     else if (pk.kind === 'key') key(x, y, 4.5);
     else if (pk.kind === 'artifact') faultIcon(pk.ref, x, y);
     else if (pk.kind === 'upgrade') upgradeIcon(pk.ref, x, y);
@@ -910,7 +939,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
         p.x += p.vx; p.y += p.vy;
       } else if (p.ring) {
         if (p.soul) { ctx.fillStyle = `rgba(125,184,255,${k * 0.28})`; circle(p.x, p.y, p.r); ctx.fill(); }   // Heilkreis
-        ctx.strokeStyle = `rgba(${p.soul ? '150,205,255' : '255,190,90'},${k})`; ctx.lineWidth = 2 * k + 0.5;
+        ctx.strokeStyle = `rgba(${p.soul ? '150,205,255' : p.gold ? '255,220,100' : '255,190,90'},${k})`; ctx.lineWidth = 2 * k + 0.5;
         circle(p.x, p.y, p.r * (1.1 - k * 0.6)); ctx.stroke();
       } else {
         ctx.globalAlpha = k; ctx.fillStyle = p.color;
@@ -1079,20 +1108,33 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       ctx.fillStyle = PCOL[p.id % 4]; rr(x, y - u * 0.7, u * 0.5, u * 1.4, u * 0.25); ctx.fill();
       if (ui.localPid === p.id) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke(); }   // das bin ich
       x += u * 1.5;
+      const gap = view.portrait && (p.blue || p.totem) ? u * 1.2 : u * 1.5;   // hochkant rückt alles etwas zusammen
       for (let h = 0; h < st.maxHp; h++) {
-        const hx = x + h * u * 1.5, part = p.hp - h;
+        const hx = x + h * gap, part = p.hp - h;
         heart(hx, y, u * 0.6, part >= 1 ? '#ff5d73' : 'rgba(0,0,0,.45)', '#3a1420');
         if (part > 0 && part < 1) { ctx.save(); ctx.beginPath(); ctx.rect(hx - u, y - u, u, u * 2); ctx.clip(); heart(hx, y, u * 0.6, '#ff5d73', '#3a1420'); ctx.restore(); }   // halbes Herz
       }
-      x += st.maxHp * u * 1.5 + u * 0.2;
+      x += st.maxHp * gap;
+      const past = w => { if (y < TILE * 1.1 * view.scale && hits(x - u * 0.7, x + w)) x = gx + gw + u * 0.7; };   // hinter der Tür weiter
+      if (p.blue > (view.portrait ? 1 : 3)) {                // viele: eins mit Anzahl
+        const label = '×' + p.blue;
+        past(u * 2.4); blueHeart(x, y, u * 0.6); text(label, x + u * 0.75, y, u * 0.9, '#8fc8ff');
+        x += u * 1.5 + ctx.measureText(label).width;
+      } else for (let h = 0; h < p.blue; h++) { past(u * 0.7); blueHeart(x, y, u * 0.6); x += gap; }
+      if (p.totem) { past(u * 0.7); totem(x, y, u * 0.7); x += gap; }
+      x += u * 0.2; past(u * (1 + String(p.coins).length * 0.62));
       coin(x, y, u * 0.5); text(String(p.coins), x + u * 0.8, y, u, st.noCoins ? '#ff8a8a' : '#f7d154');
-      x += u * 0.8 + String(p.coins).length * u * 0.62 + u * 1.1;
+      x += u * 0.8 + String(p.coins).length * u * 0.62 + u * 1.1; past(u * 1.6);
       key(x, y, u * 0.5); text(String(p.keys), x + u * 0.9, y, u, '#ffe9a8'); x += u * 2.4;
       free = Math.min(free, view.w - x);
       if (view.w - x > wide + u * 10 && !(y < TILE * 1.1 * view.scale && hits(x, x + ctx.measureText(WEAPONS[p.weapon].name).width))) text(WEAPONS[p.weapon].name, x, y, u * 0.9, '#fff');
     });
+    // Hochkant mit vollen Reihen: Ortsangabe rutscht als eine kurze Zeile unter die Anzeigen, neben die Verschlechterungen
+    const px = view.w - 10 - FS_PAD, two = free < wide || hits(view.w - wide, px);      // schmal (Handy hochkant): Name und Ebene untereinander
+    ctx.font = `700 ${u * 0.8}px ${FONT}`;
+    const atW = ctx.measureText(at).width, low = view.portrait && view.w - free > px - Math.max(atW, u * 6), lowX = px - (team.length > 1 ? 42 : 0);
     // Verschlechterungen des Teams = aktive Nachteile für alle, gesammelt unter den Spielern (höchstens drei Zeilen)
-    const arts = state.players[0].artifacts, left = 10 + u * (team.length > 1 ? 0 : 1.5), right = Math.min(view.w - 50, 620);
+    const arts = state.players[0].artifacts, left = 10 + u * (team.length > 1 ? 0 : 1.5), right = low ? lowX - atW - 8 : Math.min(view.w - 50, 620);
     let ax = left, ay = 8 + u + (team.length - 1) * rowH + u * (team.length > 1 ? 1.5 : 1.2), line = 1;
     const tag = (label, bg, more = 0) => {                   // more: Platz lassen für „+3“ am Ende der letzten Zeile
       ctx.font = `600 ${u * 0.72}px ${FONT}`;
@@ -1109,10 +1151,10 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     if (arts.length && team.length > 1) tag('Für alle:', 'rgba(22,18,28,.75)');
     for (let i = 0; i < arts.length; i++)
       if (!tag(ARTIFACTS[arts[i]].name, 'rgba(123,63,196,.9)', i < arts.length - 1 ? u * 2.6 : 0)) { tag(`+${arts.length - i}`, 'rgba(123,63,196,.9)'); break; }
-    const px = view.w - 10 - FS_PAD, two = free < wide || hits(view.w - wide, px);      // schmal (Handy hochkant): Name und Ebene untereinander
-    if (two) { text(place, px, 8 + u * 0.5, u * 0.9, '#ffe9a8', 'right'); text(at, px, 8 + u * 1.6, u * 0.8, '#ffe9a8', 'right'); }
+    if (low) text(at, lowX, 8 + u + (team.length - 1) * rowH + u * (team.length > 1 ? 1.5 : 1.2), u * 0.8, '#ffe9a8', 'right');
+    else if (two) { text(place, px, 8 + u * 0.5, u * 0.9, '#ffe9a8', 'right'); text(at, px, 8 + u * 1.6, u * 0.8, '#ffe9a8', 'right'); }
     else text(`${place} · ${at}`, px, 8 + u, u * 0.9, '#ffe9a8', 'right');
-    if (ui.netInfo) text(ui.netInfo, px, 8 + u * (two ? 2.5 : 2.2), u * 0.65, 'rgba(255,255,255,.6)', 'right', 500);
+    if (ui.netInfo) text(ui.netInfo, px, 8 + u * (low ? 0.4 : two ? 2.5 : 2.2), u * 0.65, 'rgba(255,255,255,.6)', 'right', 500);
 
     const roomBottom = view.portrait ? HUD_TOP + H * view.scale : view.h;
     if (state.room.left > 0) {                               // Restzeit: Mottenalarm und Schatzkammer
@@ -1282,7 +1324,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     const lights = list.map(p => ({ x: p.x, y: p.y, v: sight(p) || 150, a: 1 }));
     if (maze) {
       lights.push({ ...doorPos(state.room.tiles), v: 34, a: 0.7 });
-      for (const pk of state.pickups) if (HEARTS[pk.kind]) lights.push({ x: pk.x, y: pk.y, v: 18, a: 0.8 });
+      for (const pk of state.pickups) if (AUTO_TAKE.includes(pk.kind) && pk.kind !== 'coin' && pk.kind !== 'key') lights.push({ x: pk.x, y: pk.y, v: 18, a: 0.8 });
     }
     for (const l of [...lights, ...fx.lights(state)]) {
       const sp = worldToScreen(l.x, l.y), rad = l.v * view.scale * d;
@@ -1533,12 +1575,16 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     for (const l of labels || []) text(l.text, l.x, l.y, 8, '#fff', 'center', 700);
     return canvas;
   }
-  // Verbesserung oder Verschlechterung, wie sie am Boden liegt. Liefert die Leinwand, size in Bildpunkten.
+  const finds = {
+    redheart: (x, y, s) => heart(x, y, s, '#ff5d73', '#7d1f33'), goldheart: (x, y, s) => heart(x, y, s, '#ffc928', '#8a5a00'), blueheart: blueHeart, totem,
+  };
+  // Verbesserung, Verschlechterung oder Fundstück, wie sie am Boden liegt. Liefert die Leinwand, size in Bildpunkten.
   function drawIcon(kind, id, size) {
     if (canvas.width !== size || canvas.height !== size) canvas.width = canvas.height = size;
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, size, size);
     ctx.setTransform(size / 16, 0, 0, size / 16, size / 2, size / 2);
-    (kind === 'upgrade' ? upgradeIcon : faultIcon)(id, 0, 0);
+    if (kind === 'find') finds[id](0, 0, 5.6, 0);
+    else (kind === 'upgrade' ? upgradeIcon : faultIcon)(id, 0, 0);
     return canvas;
   }
   // Sinnbild für alles, was sich nicht als Szene zeigen lässt: Zeichen, dazu Text, Pfeil oder durchgestrichen
@@ -1548,9 +1594,10 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     const g = ctx.createRadialGradient(0, 0, 4, 0, 0, 52);
     g.addColorStop(0, '#4a3a5c'); g.addColorStop(1, '#241c2e');
     ctx.fillStyle = g; ctx.fillRect(-60, -30, 120, 60);
-    const bob = Math.sin(tick / 18) * 1.5, x = b.then ? -32 : b.text ? -15 : 0;
+    const bob = Math.sin(tick / 18) * 1.5, x = b.then ? (b.text ? -32 : -24) : b.text ? -15 : 0;
     const sign = (kind, sx) => {
       if (kind === 'heart') heart(sx, bob, 11, '#ff5d73', '#7d1f33');
+      else if (finds[kind]) finds[kind](sx, bob, 12);
       else if (kind === 'coin') coin(sx, bob, 10);
       else if (kind === 'shield') {
         ctx.fillStyle = '#cfe6ff'; ctx.strokeStyle = '#5f7fa6'; ctx.lineWidth = 1.6; ctx.lineJoin = 'round';
@@ -1564,7 +1611,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     };
     sign(b.icon, x);
     if (b.text) text(b.text, b.then ? -16 : 4, 1, b.then ? 12 : 20, '#fff', 'left', 800);
-    if (b.then) { text('›', 17, 0, 18, '#ffe9a8', 'center', 800); ctx.save(); ctx.translate(33, 0); ctx.scale(0.8, 0.8); sign(b.then, 0); ctx.restore(); }
+    if (b.then) { const ax = b.text ? 17 : 1; text('›', ax, 0, 18, '#ffe9a8', 'center', 800); ctx.save(); ctx.translate(ax + (b.text ? 16 : 23), 0); ctx.scale(0.8, 0.8); sign(b.then, 0); ctx.restore(); }
     if (b.cross) {
       ctx.strokeStyle = '#16121c'; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x - 15, 14); ctx.lineTo(x + 15, -14); ctx.stroke();
       ctx.strokeStyle = '#ff5d73'; ctx.lineWidth = 3; ctx.stroke();

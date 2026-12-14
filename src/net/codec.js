@@ -7,12 +7,12 @@ import { ENEMIES, WEAPONS, ARTIFACTS, UPGRADES } from '../sim/data.js';
 
 // Teil der Raumkennung: Stände mit unterschiedlichem Format treffen sich nicht im selben Raum.
 // Bei jeder Änderung an diesem Format oder an den Listen unten hochzählen.
-export const NET_VERSION = 16;
+export const NET_VERSION = 17;
 export const MSG_INPUT = 1, MSG_SNAP = 2;
 
 const KINDS = Object.keys(ENEMIES), WEAPON_IDS = Object.keys(WEAPONS);
 const ART_IDS = Object.keys(ARTIFACTS), UP_IDS = Object.keys(UPGRADES);
-const PICKUPS = ['coin', 'heart', 'key', 'artifact', 'weapon', 'upgrade', 'goldheart'];   // höchstens 8 (drei Bits)
+const PICKUPS = ['coin', 'heart', 'key', 'artifact', 'weapon', 'upgrade', 'goldheart', 'blueheart', 'totem'];
 const MODES = ['idle', 'wind', 'charge', 'rest', 'spiral', 'mortar', 'leap', 'spray'];   // höchstens 8 (drei Bits)
 const REFS = { artifact: ART_IDS, weapon: WEAPON_IDS, upgrade: UP_IDS };
 const TAU = Math.PI * 2;
@@ -93,9 +93,10 @@ export function encodeSnapshot(s, net) {
   w.u8(s.floor); w.u8(s.roomIndex);
 
   w.u8(s.players.length);
-  s.players.forEach((p, i) => {                                  // 20 Bytes je Spieler
+  s.players.forEach((p, i) => {                                  // 21 Bytes je Spieler
     w.u16(pos(p.x)); w.u16(pos(p.y)); w.u8(ang8(p.aim)); w.u8(clamp(p.hp * 2, 0, 255));   // halbe Herzen
-    w.u8((p.alive ? 1 : 0) | (p.moving ? 2 : 0) | (p.gone ? 4 : 0) | (p.shield > 0 ? 8 : 0));
+    w.u8((p.alive ? 1 : 0) | (p.moving ? 2 : 0) | (p.gone ? 4 : 0) | (p.shield > 0 ? 8 : 0) | (p.totem ? 16 : 0));
+    w.u8(clamp(p.blue, 0, 255));
     w.i8(p.vx * 40); w.i8(p.vy * 40);
     w.u8(clamp(p.dashT, 0, 255)); w.u8(clamp(p.dashCd, 0, 255)); w.u8(ang8(Math.atan2(p.dashDy, p.dashDx)));
     w.u8(clamp(p.invuln, 0, 255)); w.u8(clamp(p.cooldown, 0, 255));
@@ -120,7 +121,7 @@ export function encodeSnapshot(s, net) {
     const pk = s.pickups.slice(0, 255);
     w.u8(pk.length);
     for (const p of pk) {
-      w.u16(p.id); w.u8(PICKUPS.indexOf(p.kind) | (p.fade ? 8 : 0));   // 8: blinkt, verschwindet gleich
+      w.u16(p.id); w.u8(PICKUPS.indexOf(p.kind) | (p.fade ? 128 : 0));   // 128: blinkt, verschwindet gleich
       w.u8(REFS[p.kind] ? REFS[p.kind].indexOf(p.ref) : 255); w.u8(clamp(p.price || 0, 0, 255));
       w.u16(pos(p.x)); w.u16(pos(p.y));
     }
@@ -156,7 +157,8 @@ export function decodeSnapshot(bytes) {
   for (let n = r.u8(); n > 0; n--) {
     const p = { x: r.u16() / 8, y: r.u16() / 8, aim: unang8(r.u8()), hp: r.u8() / 2 };
     const f = r.u8();
-    p.alive = !!(f & 1); p.moving = !!(f & 2); p.gone = !!(f & 4); p.shield = f & 8 ? 1 : 0;
+    p.alive = !!(f & 1); p.moving = !!(f & 2); p.gone = !!(f & 4); p.shield = f & 8 ? 1 : 0; p.totem = f & 16 ? 1 : 0;
+    p.blue = r.u8();
     p.vx = r.i8() / 40; p.vy = r.i8() / 40;
     p.dashT = r.u8(); p.dashCd = r.u8(); p.dashAng = unang8(r.u8());
     p.invuln = r.u8(); p.cooldown = r.u8();
@@ -178,8 +180,8 @@ export function decodeSnapshot(bytes) {
   if (flags & 4) {
     m.pickups = [];
     for (let n = r.u8(); n > 0; n--) {
-      const id = r.u16(), k = r.u8(), kind = PICKUPS[k & 7], ref = r.u8(), price = r.u8();
-      m.pickups.push({ id, kind, fade: !!(k & 8), ref: REFS[kind] ? REFS[kind][ref] : undefined, price, x: r.u16() / 8, y: r.u16() / 8 });
+      const id = r.u16(), k = r.u8(), kind = PICKUPS[k & 127], ref = r.u8(), price = r.u8();
+      m.pickups.push({ id, kind, fade: !!(k & 128), ref: REFS[kind] ? REFS[kind][ref] : undefined, price, x: r.u16() / 8, y: r.u16() / 8 });
     }
   }
   m.shots = [];

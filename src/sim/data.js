@@ -32,6 +32,9 @@ export const LOOT_LIFE = { coin: { time: 300, fade: 120 }, artifact: { time: 600
 // Herzen: so viel heilt ein Stück. Ab und zu ist ein Herz, das irgendwo herausfällt, ein goldenes (nie im Laden).
 export const HEARTS = { heart: 1, goldheart: 3 };
 export const GOLD_HEART = 0.125;
+// Alles, was man im Vorbeigehen aufhebt. Blaue Herzen fangen je einen Treffer ab, das Totem belebt einmal wieder.
+export const AUTO_TAKE = ['coin', 'key', 'heart', 'goldheart', 'blueheart', 'totem'];
+export const REVIVE_SAFE = 120;                          // so viele Ticks unverwundbar nach der Wiederbelebung
 export const TREASURE = { time: 900, every: 28 };
 // Schweinejagd: so lange bleibt das Sparschwein (Ticks), so viele Münzen verliert es unterwegs
 export const PIGGY = { time: 1500, hurry: 300, coins: 10 };

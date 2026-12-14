@@ -139,7 +139,7 @@ was `level.js` auslegt, bleibt liegen. Ins Netz geht nur `fade`, das Verschwinde
 2. In Spezialräumen: Nachschub an Gegnern und Herzen. Gegner: Verhalten je Art, Berührungsschaden, gegenseitiges Wegschieben.
 3. Geschosse: Lenken, Bewegung, Wand, Treffer.
 4. Gefahrenfelder: herunterzählen, bei null explodieren.
-5. Beute: ausrollen, Ablaufzeit, Magnet, automatisches Aufheben.
+5. Beute: ausrollen, Ablaufzeit, Magnet, automatisches Aufheben (`AUTO_TAKE` in `data.js`; ob es für den Spieler gerade geht, sagt `canTake` in `stats.js`).
 6. Tote Objekte entfernen.
 7. Kein Gegner mehr → Raum gilt als geschafft, Tür-Kacheln werden zu `DOOR_OPEN`.
 8. Stehen alle lebenden Spieler in der Tür (`atDoor`) → nächster Raum (`enterRoom`), nach dem letzten die nächste Ebene.
