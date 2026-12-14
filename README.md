@@ -15,7 +15,7 @@ Wer gierig sammelt, kämpft geschwächt bis zum nächsten Laden. Wer nichts nimm
 Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim Verkauf bekommt jeder das volle Geld.
 
 - **12 Charaktere** mit eigenen Startwerten, vom ausgewogenen Polster über die winzige Knöpfchen bis zum Smutje mit der Bratpfanne
-- **38 Waffen** mit eigener Reichweite und Schussart – Bumerang, Flammenstrahl, Blitzketten, Minen, kreisende
+- **39 Waffen** mit eigener Reichweite und Schussart – Bumerang, Flammenstrahl, Blitzketten, Minen, kreisende
   Schlüssel, Kleber, Bratpfanne …
 - **21 Artefakte**, 14 Verbesserungen (mehrmals zu haben), Truhen mit Glück oder Pech
 - **15 Gegnerarten**, vom Stachelkaktus über das Staubgespenst bis zum fliehenden Sparschwein

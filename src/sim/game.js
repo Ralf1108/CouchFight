@@ -2,7 +2,7 @@
 //   createGame({seed, players})  -> state (reines JSON, serialisierbar)
 //   step(state, inputs)          -> ein fester Tick (1/60 s); inputs[i] gehört zu players[i]
 // state.events enthält die Ereignisse des letzten Ticks (für Partikel, Ton, Meldungen).
-import { TILE, COLS, ROWS, W, H, T, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, CHARACTERS, MAZE, SWARM, TREASURE, BELT, isRun, themeFor, FLOORS, stageOf, rise, toughness, GEAR, MAGNET, PIGGY, LOOT_LIFE, diffOf, NEST } from './data.js';
+import { TILE, COLS, ROWS, W, H, T, WEAPONS, SOUL, ARTIFACTS, UPGRADES, ENEMIES, CHARACTERS, MAZE, SWARM, TREASURE, BELT, isRun, themeFor, FLOORS, stageOf, rise, toughness, GEAR, MAGNET, PIGGY, LOOT_LIFE, diffOf, NEST } from './data.js';
 import { findGear, gearSpot, startGear, tickGear } from './gear.js';
 import { playerStats, sellValue, priceFor, teamStats, maxedUpgrade, openUpgrades } from './stats.js';
 import { rand, randInt, pick } from './rng.js';
@@ -42,7 +42,7 @@ export function newPlayer(i, c) {
   return {
     id: i, char, x: 0, y: 0, vx: 0, vy: 0, r: 6, hp: def.hp, alive: true, gone: false, aim: -Math.PI / 2, moving: false,
     weapon: def.weapon, cooldown: 0, burstLeft: 0, burstT: 0, dashT: 0, dashCd: 0, dashDx: 0, dashDy: 0, invuln: 0,
-    coins: def.coins || 0, keys: def.keys || 0, artifacts: [], upgrades: [], shield: 0, leechN: 0, ramHit: [], prevDash: false, prevInteract: false, kept: null, boost: 0,
+    coins: def.coins || 0, keys: def.keys || 0, artifacts: [], upgrades: [], shield: 0, leechN: 0, ramHit: [], soulT: 0, prevDash: false, prevInteract: false, kept: null, boost: 0,
   };
 }
 
@@ -243,6 +243,7 @@ function updatePlayer(s, p, raw) {
   if (p.invuln > 0) p.invuln--;
   if (p.cooldown > 0) p.cooldown--;
   if (p.boost > 0) p.boost--;
+  if (p.soulT > 0) p.soulT--;
   if (st.coinDrain && s.tick % st.coinDrain === 0 && p.coins > 0) {
     p.coins--;
     s.events.push({ t: 'drain', pid: p.id, x: p.x, y: p.y });
@@ -296,6 +297,7 @@ export function spawnShot(s, p, weaponId, x, y, aim, seed, first) {
     else {
       a += (rand(r) - 0.5) * (w.spread + st.spread);
       if (w.angles) a += w.angles[i % w.angles.length];
+      if (w.fan && i < w.count) a += (i - (w.count - 1) / 2) * w.fan;   // gleichmäßiger Fächer
       const k = i - w.count;                             // zusätzliche Geschosse (Zweitlauf) fliegen schräg daneben
       if (k >= 0) a += (k % 2 ? -0.16 : 0.16) * (Math.floor(k / 2) + 1);
     }
@@ -310,7 +312,7 @@ export function spawnShot(s, p, weaponId, x, y, aim, seed, first) {
       bounce: w.bounce || 0, explode: (w.explode || 0) * (w.drag ? st.range : 1), pierce: (w.pierce || 0) + st.pierce, hit: [],   // liegen bleibende Minen: Reichweite vergrößert den Knall
       wave: w.wave || 0, homing: w.homing || 0, boom: !!w.boom, back: false, dead: false,
       accel: w.accel || 0, drag: w.drag || 0, grow: w.grow || 0, orbit: w.orbit ? w.orbit * st.range : 0, ang: a,
-      slow: w.slow || 0, burn: w.burn || 0, chain: w.chain || 0, knock: w.knock || 0, split: w.split || '',
+      slow: w.slow || 0, burn: w.burn || 0, chain: w.chain || 0, knock: w.knock || 0, split: w.split || '', soul: !!w.soul,
     });
   }
 }
@@ -376,7 +378,7 @@ function interact(s, p, it) {
     p.upgrades.push(pk.ref);
     if (UPGRADES[pk.ref].mods.maxHp) p.hp += UPGRADES[pk.ref].mods.maxHp;
     if (UPGRADES[pk.ref].mods.shield) p.shield += UPGRADES[pk.ref].mods.shield;
-  } else if (pk.kind === 'heart') p.hp++;
+  } else if (pk.kind === 'heart') p.hp = Math.min(st.maxHp, p.hp + 1);
   else if (pk.kind === 'key') p.keys++;
   pk.dead = true;
   s.events.push({ t: 'pickup', pid: p.id, kind: pk.kind, ref: pk.ref, bought: !!pk.price, team: s.players.filter(q => !q.gone).length, x: pk.x, y: pk.y });
@@ -518,9 +520,16 @@ function damageEnemy(s, e, dmg, pid) {
   if (!p || !p.alive) return;
   const st = playerStats(p);
   if (st.leech && ++p.leechN >= 15 / st.leech && p.hp < st.maxHp) {
-    p.leechN = 0; p.hp++;
-    s.events.push({ t: 'heal', pid: p.id, x: p.x, y: p.y });
+    p.leechN = 0; healPlayer(s, p, 1);
   }
+}
+
+// Herzen gibt es auch halb (Seelenschussbogen), deshalb überall auf das Höchstmaß begrenzen
+function healPlayer(s, p, n) {
+  const full = playerStats(p).maxHp, got = Math.min(n, full - p.hp);
+  if (got <= 0) return;
+  p.hp += got;
+  s.events.push({ t: 'heal', pid: p.id, x: p.x, y: p.y, n: got });
 }
 
 function killEnemy(s, e, noLoot) {
@@ -563,8 +572,19 @@ function killEnemy(s, e, noLoot) {
   else if (roll < 0.14) drop(s, 'artifact', e.x, e.y, { ref: randomArtifact(s) });
 }
 
-function explode(s, x, y, rad, dmg, owner, pid) {
-  s.events.push({ t: 'explode', x, y, r: rad });
+// Explosion eines Geschosses. Seelenpfeile heilen dabei jeden Spieler im Umkreis, aber nur, wenn es auch einen Gegner
+// trifft: Sonst könnte man sich im leeren Raum an der Wand gesund schießen.
+function blast(s, b) {
+  if (!b.soul) return explode(s, b.x, b.y, b.explode, b.dmg, b.owner, b.pid);
+  const near = o => Math.hypot(o.x - b.x, o.y - b.y) < b.explode + o.r;
+  const feeds = s.enemies.some(e => !e.dead && e.spawnT <= 0 && near(e));
+  explode(s, b.x, b.y, b.explode, b.dmg, b.owner, b.pid, true);
+  s.events.push({ t: 'bx', id: b.id });                  // die Kopie beim Mitspieler kennt die Berührungen mit Gegnern nicht
+  if (feeds) for (const p of s.players) if (p.alive && !p.soulT && p.hp < playerStats(p).maxHp && near(p)) { p.soulT = SOUL.wait; healPlayer(s, p, SOUL.heal); }
+}
+
+function explode(s, x, y, rad, dmg, owner, pid, soul) {
+  s.events.push(soul ? { t: 'explode', x, y, r: rad, soul } : { t: 'explode', x, y, r: rad });
   if (owner === 'p') {
     for (const e of s.enemies) if (!e.dead && e.spawnT <= 0 && Math.hypot(e.x - x, e.y - y) < rad + e.r) damageEnemy(s, e, dmg, pid);
   } else {
@@ -1190,7 +1210,7 @@ function updateEnemies(s) {
 function hitEnemy(s, b, e) {
   s.events.push({ t: 'hit', x: b.x, y: b.y });
   b.hit.push(e.id);
-  if (b.explode) return explode(s, b.x, b.y, b.explode, b.dmg, 'p', b.pid);
+  if (b.explode && !(b.soul && b.bounce > 0)) return blast(s, b);   // Seelenpfeil: die erste Berührung ist nur ein Treffer
   const ex = e.x, ey = e.y;
   if (b.slow) e.slowT = b.slow;
   if (b.burn) { e.burnT = b.burn; e.burnPid = b.pid; }
@@ -1285,7 +1305,7 @@ export function updateBullets(s) {
           continue;
         }
         b.dead = true;
-        if (b.explode) { if (!rep) explode(s, b.x, b.y, b.explode, b.dmg, b.owner, b.pid); }
+        if (b.explode) { if (!rep) blast(s, b); }
         else s.events.push({ t: 'spark', x: b.x, y: b.y });
         if (b.split && !rep) splitBullet(s, b);
         continue;
@@ -1298,6 +1318,7 @@ export function updateBullets(s) {
         if (e.dead || e.spawnT > 0) continue;
         if (Math.hypot(e.x - b.x, e.y - b.y) < e.r + b.r && !b.hit.includes(e.id)) {
           hitEnemy(s, b, e);
+          if (b.soul && b.bounce > 0) { b.bounce--; continue; }
           if (b.pierce > 0) { b.pierce--; continue; }
           b.dead = true;
           s.events.push({ t: 'bx', id: b.id });
@@ -1311,7 +1332,7 @@ export function updateBullets(s) {
     }
     if (!b.dead && --b.life <= 0) {
       b.dead = true;
-      if (b.explode) explode(s, b.x, b.y, b.explode, b.dmg, b.owner, b.pid);
+      if (b.explode) blast(s, b);
       if (b.split) splitBullet(s, b);
     }
   }
@@ -1353,7 +1374,7 @@ function pickupPulled(s, pk) {
     const dx = p.x - pk.x, dy = p.y - pk.y, d = Math.hypot(dx, dy) || 1;
     if (d < p.r + 5) {
       if (pk.kind === 'coin') { p.coins++; s.stats.players[p.id].coins++; }
-      else if (pk.kind === 'heart') p.hp++;
+      else if (pk.kind === 'heart') p.hp = Math.min(st.maxHp, p.hp + 1);
       else p.keys++;
       pk.dead = true;
       s.events.push({ t: 'pickup', pid: p.id, kind: pk.kind, x: pk.x, y: pk.y });

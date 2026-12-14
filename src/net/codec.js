@@ -7,7 +7,7 @@ import { ENEMIES, WEAPONS, ARTIFACTS, UPGRADES } from '../sim/data.js';
 
 // Teil der Raumkennung: Stände mit unterschiedlichem Format treffen sich nicht im selben Raum.
 // Bei jeder Änderung an diesem Format oder an den Listen unten hochzählen.
-export const NET_VERSION = 14;
+export const NET_VERSION = 15;
 export const MSG_INPUT = 1, MSG_SNAP = 2;
 
 const KINDS = Object.keys(ENEMIES), WEAPON_IDS = Object.keys(WEAPONS);
@@ -94,7 +94,7 @@ export function encodeSnapshot(s, net) {
 
   w.u8(s.players.length);
   s.players.forEach((p, i) => {                                  // 20 Bytes je Spieler
-    w.u16(pos(p.x)); w.u16(pos(p.y)); w.u8(ang8(p.aim)); w.u8(clamp(p.hp, 0, 255));
+    w.u16(pos(p.x)); w.u16(pos(p.y)); w.u8(ang8(p.aim)); w.u8(clamp(p.hp * 2, 0, 255));   // halbe Herzen
     w.u8((p.alive ? 1 : 0) | (p.moving ? 2 : 0) | (p.gone ? 4 : 0) | (p.shield > 0 ? 8 : 0));
     w.i8(p.vx * 40); w.i8(p.vy * 40);
     w.u8(clamp(p.dashT, 0, 255)); w.u8(clamp(p.dashCd, 0, 255)); w.u8(ang8(Math.atan2(p.dashDy, p.dashDx)));
@@ -154,7 +154,7 @@ export function decodeSnapshot(bytes) {
 
   m.players = [];
   for (let n = r.u8(); n > 0; n--) {
-    const p = { x: r.u16() / 8, y: r.u16() / 8, aim: unang8(r.u8()), hp: r.u8() };
+    const p = { x: r.u16() / 8, y: r.u16() / 8, aim: unang8(r.u8()), hp: r.u8() / 2 };
     const f = r.u8();
     p.alive = !!(f & 1); p.moving = !!(f & 2); p.gone = !!(f & 4); p.shield = f & 8 ? 1 : 0;
     p.vx = r.i8() / 40; p.vy = r.i8() / 40;

@@ -257,6 +257,7 @@ eigene Reichweite (der Raum ist 480 Einheiten breit); am Ende der Reichweite ver
 | Murmelbeutel | 3 × 1,8 | 30 | 380 | Drei Murmeln, jede prallt dreimal ab | 40 |
 | Kuckucksuhr | 4 × 2,4 | 24 | 200 | Schießt in vier Richtungen zugleich | 45 |
 | Wunderkerze | 2 × 0,9 | 12 | 210 | Zwei Funken suchen sich Gegner und zünden sie an | 50 |
+| Seelenschussbogen | 3 × 2 | 44 | 520 | Drei blaue Pfeile prallen einmal ab, explodieren bei der zweiten Berührung und heilen | 55 |
 
 Nahkampf sind Bratpfanne, Besen, Fliegenklatsche, Nudelholz, Wischmopp und Bügeleisen: kurze, breite Schläge, die
 durch alle Gegner im Schwung gehen. Der Pömpel fliegt ein Stück und zieht den ersten Getroffenen heran.
@@ -272,6 +273,10 @@ Wirkungen im Einzelnen:
 - **Schlüsselbund:** Reichweite ist der Abstand zum Spieler. Die Schlüssel fliegen über Möbel hinweg und treffen
   denselben Gegner alle 24 Ticks erneut.
 - **Eierwerfer:** sechs Splitter mit je 1,2 Schaden und 48 Reichweite, bei Treffer, Wand oder am Ende des Flugs.
+- **Seelenschussbogen:** Drei Pfeile im Fächer. Die erste Berührung ist an der Wand ein Abprall, bei einem Gegner ein Treffer (2 Schaden), und
+  der Pfeil fliegt weiter. Bei der zweiten Berührung (spätestens am Ende des Flugs) explodiert er im Umkreis von 32 mit 2 Schaden. Trifft die
+  Explosion einen Gegner, bekommt jeder Spieler in diesem Umkreis ein halbes Herz zurück, höchstens alle 3 Sekunden. Ohne Gegner heilt sie
+  nicht, sonst könnte man sich im leeren Raum gesund schießen. Ein halbes Herz zählt: Bei 1,5 Herzen überlebt man einen Treffer mit einem halben.
 - **Tellerwurf:** nach jedem Abprall kann er dieselben Gegner noch einmal treffen.
 
 ## Artefakte
@@ -560,7 +565,7 @@ Der Knopf „Lexikon" im Hauptmenü (Taste L, am Gamepad (X)) öffnet ein Nachsc
 | Seite | Inhalt |
 |---|---|
 | Charaktere | alle 12 mit Herzen, Tempo, Schaden, Startwaffe und Besonderheit |
-| Waffen | alle 38 mit Wirkung, Schaden, Schüssen je Sekunde, Reichweite und Preis |
+| Waffen | alle 39 mit Wirkung, Schaden, Schüssen je Sekunde, Reichweite und Preis |
 | Fähigkeiten | 14 Verbesserungen und 21 Artefakte, mit Preis bzw. Verkaufswert |
 | Monster | 15 Gegner mit Leben, Tempo, Fundort und Münzen |
 | Endgegner | die 8 Endgegner mit Angriffen und dem Leben auf ihrer Ebene |
@@ -570,8 +575,8 @@ Links neben jedem Eintrag läuft eine kleine Spielszene: Die Waffe schießt auf 
 im Raum spielt ein Bot. Die meisten Fähigkeiten zeigen zwei Spieler, oben ohne, unten mit der Wirkung; wo es nichts
 vorzuführen gibt (etwa „Wucherzins"), steht ein Sinnbild. Endgegner kämpfen abwechselnd mit viel und mit wenig Leben.
 
-Über den Waffen stehen Knöpfe, die nur eine Kategorie zeigen, jeweils mit Anzahl: Alle, Nahkampf (7), Fernkampf (31) und darunter
-Geradeaus (8), Streuung (9: Fächer und mehrere Richtungen) und Spezial (14: lenken, abprallen, explodieren, bremsen). Sie bleiben
+Über den Waffen stehen Knöpfe, die nur eine Kategorie zeigen, jeweils mit Anzahl: Alle, Nahkampf (7), Fernkampf (32) und darunter
+Geradeaus (8), Streuung (9: Fächer und mehrere Richtungen) und Spezial (15: lenken, abprallen, explodieren, bremsen). Sie bleiben
 beim Scrollen stehen; am Gamepad schaltet (A) weiter.
 
 Bedienung: Wischen, Mausrad, Pfeile hoch/runter oder Stick scrollen; links/rechts wechselt die Seite; Esc, der Knopf

@@ -170,6 +170,7 @@ export const CHARACTERS = {
 // Treffer-Wirkungen: slow (klebt, Ticks), burn (brennt, Ticks), chain (springt auf so viele Gegner über), knock (Rückstoß).
 // desc: Kurzfassung für Meldungen, how: genaue Beschreibung für den Hinweis-Kasten.
 // part: nur Splitter einer anderen Waffe, nie zu finden. Neue Waffen ans Ende (Nummer im Netz, siehe NET_VERSION).
+export const SOUL = { heal: 0.5, wait: 180 };            // Seelenschussbogen: Herzen je Heilung, Pause je Spieler in Ticks
 export const WEAPONS = {
   pistol:  { name: 'Erbsenpistole',     dmg: 2,   rate: 15, speed: 4.2, range: 190, count: 1, spread: 0.05, size: 2,   color: '#fff3b0', desc: 'Einzelschuss, verlässlich',
     how: 'Eine Erbse pro Schuss, geradeaus und fast ohne Streuung. Verschwindet beim ersten Treffer.', price: 0 },
@@ -249,6 +250,8 @@ export const WEAPONS = {
     how: 'Vier Kuckucke gleichzeitig: nach vorn, hinten, links und rechts. Jeder durchschlägt einen Gegner.', price: 45 },
   sparkler: { name: 'Wunderkerze',      dmg: 0.9, rate: 12, speed: 3.2, range: 210, count: 2, spread: 0.7,  size: 1.8, color: '#ffe066', homing: 0.07, burn: 120, desc: 'Zwei Funken suchen sich Gegner und zünden sie an',
     how: 'Zwei Funken sprühen seitlich weg und lenken dann auf Gegner. Getroffene brennen zwei Sekunden.', price: 50 },
+  soul:    { name: 'Seelenschussbogen', dmg: 2,   rate: 44, speed: 3.8, range: 520, count: 3, spread: 0.03, size: 2.6, color: '#7db8ff', fan: 0.2, bounce: 1, explode: 32, soul: true, desc: 'Drei Seelenpfeile prallen einmal ab, explodieren dann und heilen',
+    how: 'Drei blaue Pfeile prallen einmal ab oder durchschlagen einen Gegner. Bei der nächsten Berührung explodieren sie. Trifft das einen Gegner, bekommt jeder Spieler im Umkreis ein halbes Herz.', price: 55 },
 };
 
 // Artefakte: bringen NUR Nachteile, solange man sie trägt – dafür zahlt der Händler gut.

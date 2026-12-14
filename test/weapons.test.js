@@ -19,9 +19,9 @@ function arena(weapon, enemies = [], upgrades = []) {
 const run = (s, n, inp = {}) => { for (let i = 0; i < n; i++) step(s, [{ aim: 0, ...inp }]); };
 const fire = s => step(s, [{ aim: 0, fire: true }]);
 
-test('Auswahl: 38 Waffen, 14 Verbesserungen, alle beschrieben', () => {
+test('Auswahl: 39 Waffen, 14 Verbesserungen, alle beschrieben', () => {
   const found = Object.values(WEAPONS).filter(w => !w.part);
-  assert.equal(found.length, 38);
+  assert.equal(found.length, 39);
   assert.equal(Object.keys(UPGRADES).length, 14);
   for (const w of found) assert.ok(w.desc && w.how, w.name);
   for (const w of Object.values(WEAPONS)) if (w.part) assert.equal(w.price, 0, 'Splitter dürfen nie in Laden oder Truhe liegen');
@@ -289,4 +289,58 @@ test('Magnet: 2,5-fach heißt 105 Einheiten, beim Sparfuchs zählen Figur und G�
     run(s, 1);
     assert.equal(s.pickups[0].x < p.x + dist, moves, 'Abstand ' + dist);
   }
+});
+
+test('Seelenschussbogen: prallt einmal ab, explodiert bei der zweiten Berührung und heilt ein halbes Herz', () => {
+  const booms = [], watch = (s, n) => { for (let i = 0; i < n; i++) { step(s, [{ aim: 0 }]); booms.push(...s.events.filter(e => e.t === 'explode')); } };
+  const a = arena('soul', [{ x: 60, y: 136, t: 9999 }]); fire(a.s);   // Gegner hinter der Figur: hält nur den Raum offen
+  assert.equal(a.s.bullets.length, 3);
+  watch(a.s, 103); assert.equal(booms.length, 0, 'erste Wand: noch kein Knall');
+  assert.ok(a.s.bullets.length === 3 && a.s.bullets.every(b => b.bounce === 0));
+
+  // Gegner zweimal berührt: erst Treffer, dann Explosion am nächsten Gegner, die Figur steht im Umkreis
+  const heal = (hp, far, empty) => {
+    const { s, p } = arena('soul', empty ? [{ x: 400, y: 60 }] : [{ x: 122, y: 136 }, { x: 128, y: 136 }]);
+    p.hp = hp; if (far) s.enemies.forEach(e => { e.x += 80; });
+    p.invuln = 9999; s.enemies.forEach(e => { e.slowT = 0; });
+    const ev = []; step(s, [{ aim: 0, fire: true }]);
+    for (let i = 0; i < 40; i++) { step(s, [{ aim: 0 }]); ev.push(...s.events); }
+    return { hp: p.hp, heals: ev.filter(e => e.t === 'heal').length, booms: ev.filter(e => e.t === 'explode').length };
+  };
+  assert.deepEqual({ ...heal(2), booms: 0 }, { hp: 2.5, heals: 1, booms: 0 });   // drei Pfeile, aber nur eine Heilung
+  assert.equal(heal(4).heals, 0, 'volle Herzen');
+  assert.equal(heal(2, true).hp, 2, 'zu weit weg');
+
+  // an der Wand ohne Gegner im Umkreis: Knall, aber keine Heilung
+  const w = arena('soul', [{ x: 400, y: 60 }]); w.p.x = 26; w.p.y = 30; w.p.hp = 2; w.p.invuln = 9999;
+  let n = 0; step(w.s, [{ aim: -2.4, fire: true }]);
+  for (let i = 0; i < 160; i++) { w.s.enemies.forEach(e => { e.x = 400; e.y = 200; }); step(w.s, [{ aim: 0 }]); n += w.s.events.filter(e => e.t === 'explode').length; }
+  assert.ok(n >= 1); assert.equal(w.p.hp, 2);
+});
+
+test('Halbe Herzen: ein Treffer lässt ein halbes übrig, ein Herz füllt nie über voll, der Mitspieler sieht sie', () => {
+  const { s, p } = arena('pistol', [{ x: 400, y: 60 }]);
+  p.hp = 1.5; s.bullets.push(enemyBullet(9000, p.x + 8, p.y, Math.PI, 1)); run(s, 6);
+  assert.equal(p.hp, 0.5); assert.ok(p.alive);
+  p.hp = 3.5; s.pickups.push({ id: 9001, kind: 'heart', x: p.x, y: p.y, vx: 0, vy: 0, price: 0 }); run(s, 6);
+  assert.equal(p.hp, 4);
+  const chars = ['polster', 'flitzi'], g = createGame({ seed: 3, chars }), host = createHost(g), rep = createReplica({ chars, localPid: 1 });
+  g.players[0].hp = 2.5; host.collect(); rep.apply(host.snapshot());
+  assert.equal(rep.state.players[0].hp, 2.5);
+});
+
+test('Seelenschussbogen: beim Mitspieler fliegt kein Pfeil weiter, der beim Host schon explodiert ist', () => {
+  const chars = ['polster', 'flitzi'], g = createGame({ seed: 3, chars }), host = createHost(g), rep = createReplica({ chars, localPid: 1 });
+  g.players[0].weapon = 'soul';
+  host.collect(); rep.apply(host.snapshot());
+  let booms = 0, ghosts = 0, max = 0;
+  for (let i = 0; i < 900; i++) {
+    g.players.forEach(p => { p.invuln = 99; }); g.enemies.forEach(e => { e.hp = e.maxHp; });
+    step(g, [{ aim: i / 60, fire: true }, {}]); host.collect(); booms += g.events.filter(e => e.t === 'explode' && e.soul).length;
+    rep.tick({}); if (i % 3 === 2) rep.apply(host.snapshot());
+    const live = new Set(g.bullets.filter(b => b.owner === 'p' && !b.dead).map(b => b.id)), over = rep.state.bullets.filter(b => b.owner === 'p' && !b.dead && !live.has(b.id)).length;
+    ghosts = over ? ghosts + 1 : 0; max = Math.max(max, ghosts);
+  }
+  assert.ok(booms > 30, `${booms} Explosionen`);
+  assert.ok(max < 8, `Geisterpfeil ${max} Ticks lang`);
 });

@@ -49,10 +49,12 @@ export function weaponScene(id, setup, line) {
   const w = WEAPONS[id], far = w.range >= 200 || w.bounce || w.orbit, sc = hall(far ? 'big' : 'small'), { s, half } = sc, p = s.players[0];
   const around = AROUND.includes(id);
   p.weapon = id; if (!around) p.x = CX - half + 14;
+  if (id === 'soul') p.x = CX + half - 46;                // nah an der Wand: dann steht die Figur im Umkreis der Explosion
   if (setup) setup(p);
   let wait = 0, dodge = 0, side = 1;
   sc.tick = () => {
     heal(s);
+    if (id === 'soul') p.hp -= 0.5;                      // damit man die Heilung sieht
     if (!s.enemies.length && --wait <= 0) {
       const right = CX + half - 12;
       if (around) [[-1, -0.5], [1, 0.5], [1, -0.6], [-1, 0.6]].forEach(([a, b]) => add(s, 'crawler', CX + a * (half - 12), CY + b * 30));
@@ -66,7 +68,7 @@ export function weaponScene(id, setup, line) {
     if (id === 'bouncer') aim = 0.75;
     const e = nearest(s, p);
     if (e && Math.hypot(e.x - p.x, e.y - p.y) < 12 && dodge < -30) { dodge = 30; side = p.x < CX ? 1 : -1; }   // sitzt sie auf der Figur, geht jeder Schuss daneben: zur anderen Seite laufen
-    const run = id === 'keys' ? round(p, s.tick * 1.5, half - 34, 32) : --dodge > 0 ? { mx: side } : {};   // die Schlüssel kreisen weiter außen: hier wird gelaufen
+    const run = id === 'keys' ? round(p, s.tick * 1.5, half - 34, 32) : id === 'soul' ? { mx: Math.max(-1, Math.min(1, (CX + half - 46 - p.x) / 8)) } : --dodge > 0 ? { mx: side } : {};   // die Schlüssel kreisen weiter außen: hier wird gelaufen
     step(s, [{ ...run, aim, fire: s.enemies.some(e => e.spawnT <= 0) }]);
   };
   return sc;
@@ -365,7 +367,7 @@ const gearEntry = kind => {
 const MELEE = ['pan', 'keys', 'broom', 'swat', 'pin', 'mop', 'iron'];
 const STRAIGHT = ['pistol', 'smg', 'twin', 'burst', 'needle', 'bubble', 'tacker', 'laser'];
 const SPREAD = ['shotgun', 'flame', 'ring', 'confetti', 'chili', 'dual', 'mega', 'marble', 'cuckoo'];
-const TRICK = ['bouncer', 'cannon', 'wave', 'homing', 'boom', 'rocket', 'mine', 'glue', 'spark', 'egg', 'plate', 'plunger', 'hose', 'sparkler'];
+const TRICK = ['bouncer', 'cannon', 'wave', 'homing', 'boom', 'rocket', 'mine', 'glue', 'spark', 'egg', 'plate', 'plunger', 'hose', 'sparkler', 'soul'];
 const WEAPON_FILTERS = [
   { id: 'nahkampf', name: 'Nahkampf', hint: 'Schläge direkt um dich herum. Viel Wucht, aber du musst nah ran.', ids: MELEE },
   { id: 'fernkampf', name: 'Fernkampf', hint: 'Alles, was schießt, spritzt oder fliegt.', ids: [...STRAIGHT, ...SPREAD, ...TRICK] },

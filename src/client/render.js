@@ -110,8 +110,8 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
           if (ENEMIES[e.kind].boss) shake = 14;
           break;
         case 'explode':
-          particles.push({ ring: true, x: e.x, y: e.y, r: e.r, life: 16, max: 16 });
-          burst(e.x, e.y, 14, '#ff9b42', 2.2, 2.5, 20); shake = Math.max(shake, 6);
+          particles.push({ ring: true, x: e.x, y: e.y, r: e.r, life: e.soul ? 24 : 16, max: e.soul ? 24 : 16, soul: e.soul });
+          burst(e.x, e.y, 14, e.soul ? '#7db8ff' : '#ff9b42', 2.2, 2.5, 20); shake = Math.max(shake, 6);
           break;
         case 'zap': particles.push({ zap: true, x: e.x, y: e.y, x2: e.x2, y2: e.y2, life: 9, max: 9 }); break;
         case 'shield': burst(e.x, e.y, 16, '#cfe6ff', 1.8, 2.5, 24); say(e, 'Treffer abgefangen', '#cfe6ff'); break;
@@ -124,7 +124,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
           say(e, GEAR[e.kind].name, '#ffe27a', GEAR[e.kind].desc);
           if (e.kind === 'boiler') shake = Math.max(shake, 7);
           break;
-        case 'heal': burst(e.x, e.y, 10, '#ff5d73', 1.2, 2, 26); say(e, '+1 Herz', '#ff9aa8'); break;
+        case 'heal': burst(e.x, e.y, 10, '#ff5d73', 1.2, 2, 26); say(e, e.n === 0.5 ? '+½ Herz' : '+1 Herz', '#ff9aa8'); break;
         case 'join': banner(`${CHARACTERS[e.char].name} ist dabei!`, e.now ? '' : 'Spielt ab dem nächsten Raum mit'); break;
         case 'crate': burst(e.x, e.y, 8, '#c9a26b', 1.4, 2.5, 22); break;
         case 'hurt': shake = Math.max(shake, 8); burst(e.x, e.y, 10, '#ff5d73', 1.8, 2); break;
@@ -394,7 +394,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
         else { circle(px, py, r); ctx.fill(); }
       }
       const [ex, ey] = path(k, 1);
-      if (w.explode && (q > 0.8 || w.drag)) { ctx.strokeStyle = '#ff9b42'; ctx.lineWidth = 1; circle(ex, ey, w.drag ? 3 + Math.sin(tick / 6) : (q - 0.8) * 24); ctx.stroke(); }
+      if (w.explode && (q > 0.8 || w.drag)) { ctx.strokeStyle = w.soul ? col : '#ff9b42'; ctx.lineWidth = 1; circle(ex, ey, w.drag ? 3 + Math.sin(tick / 6) : (q - 0.8) * 24); ctx.stroke(); }
       if (w.split && q > 0.8) { ctx.strokeStyle = col; ctx.lineWidth = 0.8; ctx.beginPath(); for (let j = 0; j < 6; j++) { const a = j * 1.047, d = (q - 0.8) * 22; ctx.moveTo(ex, ey); ctx.lineTo(ex + Math.cos(a) * d, ey + Math.sin(a) * d); } ctx.stroke(); }
       if (w.chain) { ctx.strokeStyle = col; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(ex + 2, ey - 3); ctx.lineTo(ex + 0.5, ey - 3.5); ctx.lineTo(ex + 3, ey - 6.5); ctx.stroke(); }
       if (w.knock < 0) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(ex - 1, ey - 4.5); ctx.lineTo(ex - 4, ey - 3); ctx.lineTo(ex - 1, ey - 1.5); ctx.stroke(); }
@@ -882,6 +882,14 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       } else if (b.weapon === 'sparkler') {                 // flackernder Funke
         ctx.strokeStyle = b.age % 4 < 2 ? '#fff' : col; ctx.lineWidth = 0.8; ctx.lineCap = 'round';
         for (let k = 0; k < 4; k++) { const a = k * 0.785 + b.age * 0.4; ctx.beginPath(); ctx.moveTo(b.x - Math.cos(a) * 3, b.y - Math.sin(a) * 3); ctx.lineTo(b.x + Math.cos(a) * 3, b.y + Math.sin(a) * 3); ctx.stroke(); }
+      } else if (b.weapon === 'soul') {                     // blauer Geisterpfeil, nach der ersten Berührung heller
+        ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(Math.atan2(b.vy, b.vx));
+        ctx.fillStyle = `rgba(125,184,255,${b.bounce ? 0.22 : 0.4})`; circle(-1, 0, 5.5 + Math.sin(b.age / 3)); ctx.fill();
+        ctx.strokeStyle = 'rgba(125,184,255,.5)'; ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-13, Math.sin(b.age / 2) * 1.4); ctx.quadraticCurveTo(-8, 0, -4, 0); ctx.stroke();
+        ctx.strokeStyle = b.bounce ? col : '#e4f1ff'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(-6, 0); ctx.lineTo(4, 0); ctx.stroke();
+        for (const o of [-1.8, 1.8]) { ctx.beginPath(); ctx.moveTo(-4.5, 0); ctx.lineTo(-6.8, o); ctx.stroke(); }
+        ctx.fillStyle = '#e4f1ff'; ctx.beginPath(); ctx.moveTo(6.5, 0); ctx.lineTo(2.5, -2.4); ctx.lineTo(2.5, 2.4); ctx.fill();
+        ctx.restore();
       } else if (b.weapon === 'keys') {
         key(b.x, b.y, 4.5);
       } else if (b.weapon === 'egg') {
@@ -922,7 +930,8 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
         ctx.fillStyle = '#ffd0da'; circle(p.x, p.y, 1.4); ctx.fill(); ctx.globalAlpha = 1;
         p.x += p.vx; p.y += p.vy;
       } else if (p.ring) {
-        ctx.strokeStyle = `rgba(255,190,90,${k})`; ctx.lineWidth = 2 * k + 0.5;
+        if (p.soul) { ctx.fillStyle = `rgba(125,184,255,${k * 0.28})`; circle(p.x, p.y, p.r); ctx.fill(); }   // Heilkreis
+        ctx.strokeStyle = `rgba(${p.soul ? '150,205,255' : '255,190,90'},${k})`; ctx.lineWidth = 2 * k + 0.5;
         circle(p.x, p.y, p.r * (1.1 - k * 0.6)); ctx.stroke();
       } else {
         ctx.globalAlpha = k; ctx.fillStyle = p.color;
@@ -1088,7 +1097,11 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       ctx.fillStyle = PCOL[p.id % 4]; rr(x, y - u * 0.7, u * 0.5, u * 1.4, u * 0.25); ctx.fill();
       if (ui.localPid === p.id) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke(); }   // das bin ich
       x += u * 1.5;
-      for (let h = 0; h < st.maxHp; h++) heart(x + h * u * 1.5, y, u * 0.6, h < p.hp ? '#ff5d73' : 'rgba(0,0,0,.45)', '#3a1420');
+      for (let h = 0; h < st.maxHp; h++) {
+        const hx = x + h * u * 1.5, part = p.hp - h;
+        heart(hx, y, u * 0.6, part >= 1 ? '#ff5d73' : 'rgba(0,0,0,.45)', '#3a1420');
+        if (part > 0 && part < 1) { ctx.save(); ctx.beginPath(); ctx.rect(hx - u, y - u, u, u * 2); ctx.clip(); heart(hx, y, u * 0.6, '#ff5d73', '#3a1420'); ctx.restore(); }   // halbes Herz
+      }
       x += st.maxHp * u * 1.5 + u * 0.2;
       coin(x, y, u * 0.5); text(String(p.coins), x + u * 0.8, y, u, st.noCoins ? '#ff8a8a' : '#f7d154');
       x += u * 0.8 + String(p.coins).length * u * 0.62 + u * 1.1;
