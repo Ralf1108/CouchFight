@@ -1,10 +1,12 @@
+import { createPads } from './pads.js';
+
 // Eingabegeräte -> neutrale Eingabe {mx,my,aim,fire,dash,interact} pro Spieler.
 // Geräte: {type:'kb'} | {type:'pad', index} | {type:'touch'}
 export function createInput(canvas, { forceTouch = false } = {}) {
   const keys = new Set();
   const mouse = { x: 0, y: 0, down: false };
   const acts = [];   // Menü-Aktionen: {dev, act: 'join'|'left'|'right'|'up'|'down'|'online'|'book'|'back'|'tap', x, y}
-  const padPrev = {};
+  const pads = createPads();
   const touch = {
     enabled: forceTouch || 'ontouchstart' in window || navigator.maxTouchPoints > 0,
     left: null, right: null, held: {}, buttons: [],
@@ -73,30 +75,15 @@ export function createInput(canvas, { forceTouch = false } = {}) {
     if (len > 1) { x /= len; y /= len; }
     return { x, y, len: Math.min(len, 1) };
   };
-  const dz = v => (Math.abs(v) < 0.2 ? 0 : v);
 
   // Liefert die Menü-Aktionen seit dem letzten Aufruf (Gamepads werden hier abgefragt).
-  function pollActs() {
-    for (const gp of navigator.getGamepads ? navigator.getGamepads() : []) {
-      if (!gp) continue;
-      const now = {
-        join: !!(gp.buttons[0]?.pressed || gp.buttons[9]?.pressed),
-        left: !!gp.buttons[14]?.pressed || (gp.axes[0] || 0) < -0.6,
-        right: !!gp.buttons[15]?.pressed || (gp.axes[0] || 0) > 0.6,
-        up: !!gp.buttons[12]?.pressed, down: !!gp.buttons[13]?.pressed,
-        online: !!gp.buttons[3]?.pressed,          // (Y)
-        book: !!gp.buttons[2]?.pressed,            // (X)
-        back: !!gp.buttons[8]?.pressed,            // Select/Back
-      };
-      const prev = padPrev[gp.index] || {};
-      for (const act of ['join', 'left', 'right', 'up', 'down', 'online', 'book', 'back'])
-        if (now[act] && !prev[act]) acts.push({ dev: { type: 'pad', index: gp.index }, act });
-      padPrev[gp.index] = now;
-    }
+  // open: Ein noch unbekanntes Gamepad darf jetzt eingerichtet werden (nur in der Auswahl).
+  function pollActs(open) {
+    acts.push(...pads.poll(open, performance.now()));
     return acts.splice(0);
   }
 
-  function sample(device, player, screenToWorld) {
+  function sample(device, player, screenToWorld, enemies) {
     const inp = { mx: 0, my: 0, aim: player.aim, fire: false, dash: false, interact: false };
     if (device.type === 'kb') {
       inp.mx = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0);
@@ -107,16 +94,8 @@ export function createInput(canvas, { forceTouch = false } = {}) {
       inp.dash = keys.has('Space') || keys.has('ShiftLeft');
       inp.interact = keys.has('KeyE') || keys.has('KeyF');
     } else if (device.type === 'pad') {
-      const gp = navigator.getGamepads()[device.index];
-      if (!gp) return inp;
-      inp.mx = dz(gp.axes[0] || 0); inp.my = dz(gp.axes[1] || 0);
-      const ax = gp.axes[2] || 0, ay = gp.axes[3] || 0, al = Math.hypot(ax, ay);
-      if (al > 0.35) inp.aim = Math.atan2(ay, ax);
-      else if (inp.mx || inp.my) inp.aim = Math.atan2(inp.my, inp.mx);
-      const b = i => !!gp.buttons[i]?.pressed;
-      inp.fire = b(7) || b(5) || al > 0.8;
-      inp.dash = b(0) || b(6) || b(4);
-      inp.interact = b(2) || b(3);
+      const turned = pads.sample(device.index, inp, enemies);
+      if (turned !== undefined) api.onAuto?.(turned, player);
     } else {
       const l = stick(touch.left), r = stick(touch.right);
       inp.mx = l.x; inp.my = l.y;
@@ -133,15 +112,15 @@ export function createInput(canvas, { forceTouch = false } = {}) {
   function holding(device) {
     if (device) {
       if (device.type === 'kb') return mouse.down || keys.has('Space') || keys.has('Enter');
-      if (device.type === 'pad') return !!(navigator.getGamepads ? navigator.getGamepads()[device.index] : null)?.buttons[0]?.pressed;
+      if (device.type === 'pad') return pads.holding(device.index);
       return !!(touch.left || touch.right || Object.keys(touch.held).length);
     }
     if (mouse.down || keys.has('Space') || keys.has('Enter') || touch.left || touch.right || Object.keys(touch.held).length) return true;
-    for (const gp of navigator.getGamepads ? navigator.getGamepads() : []) if (gp && gp.buttons[0]?.pressed) return true;
-    return false;
+    return pads.all().some(pads.holding);
   }
 
-  return { touch, pollActs, sample, holding };
+  const api = { touch, pads, pollActs, sample, holding, onAuto: null };   // onAuto(an, Spieler): Autofeuer umgeschaltet
+  return api;
 }
 
 // ---------------------------------------------------------------- Vollbild

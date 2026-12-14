@@ -1034,7 +1034,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     return lines;
   }
   const actionLabel = (dev, verb) =>
-    dev?.type === 'pad' ? `[X] ${verb}` : dev?.type === 'touch' ? `„Benutzen“: ${verb}` : `[E] ${verb}`;
+    dev?.type === 'pad' || dev?.type === 'touch' ? `„Benutzen“: ${verb}` : `[E] ${verb}`;
 
   // Werte einer Waffe neben denen der eigenen: [Bezeichnung, neu, eigene, besser (1) / schlechter (-1) / gleich (0)]
   function weaponTable(p, id) {
@@ -1367,8 +1367,8 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       text(ok ? '✓ bereit' : 'wartet …', px, y + u * 7.2, u * 0.8, ok ? '#9be564' : 'rgba(255,255,255,.6)', 'center');
     });
     if (r.sent) return text(`Warte auf die anderen (${team.filter(p => r.pids.includes(p.id)).length}/${team.length}) …`, cx, y + u * 10, u, '#ffe9a8', 'center');
-    const how = r.device === 'touch' ? 'Finger auf dem Display halten' : r.device === 'pad' ? '(A) gedrückt halten'
-      : r.device === 'mix' ? 'Jeder hält: Leertaste, Maus oder (A)' : 'Leertaste oder Maus gedrückt halten';
+    const how = r.device === 'touch' ? 'Finger auf dem Display halten' : r.device === 'pad' ? 'Sprint oder Benutzen gedrückt halten'
+      : r.device === 'mix' ? 'Jeder hält: Leertaste, Maus oder Sprint am Gamepad' : 'Leertaste oder Maus gedrückt halten';
     const bw = w - u * 2, by = y + u * 8.7, bh = u * 2.5;     // der Balken füllt sich, solange man hält
     ctx.fillStyle = 'rgba(255,255,255,.12)'; rr(x + u, by, bw, bh, bh / 2); ctx.fill();
     ctx.save(); ctx.clip(); ctx.fillStyle = '#4f9a3a'; ctx.fillRect(x + u, by, bw * Math.min(1, r.hold), bh); ctx.restore();

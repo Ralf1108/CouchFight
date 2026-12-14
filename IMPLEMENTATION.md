@@ -33,6 +33,7 @@ src/net/              Mehrspieler online – ebenfalls ohne DOM, siehe MULTIPLAY
   replica.js          Mitspieler-Seite: Kopie des Zustands mit Vorhersage
 src/client/           Browser-Seite
   main.js             Auswahl (Geräte, Charaktere, Schwierigkeit), feste 60-Hz-Schleife, verbindet Eingabe → Simulation → Darstellung
+  pads.js             Gamepads: Einrichtung, Belegung, Menü-Aktionen, Autofeuer (ohne DOM, Test: test/pads.test.js)
   input.js            Tastatur/Maus, Gamepads, Touch → neutrale Eingabe und Menü-Aktionen
   crosshair.js        Zehn Fadenkreuze als Mauszeiger, Auswahl im localStorage
   render.js           Canvas-Darstellung, Partikel, Anzeige, Meldungen, Auswahl-Ansicht
@@ -378,6 +379,9 @@ kein Vollbild, bleibt der Knopf versteckt und der Musik-Knopf rückt an seine St
   Umrechnung Bildschirm → Welt, weil der Zielwinkel von der Spielerposition abhängt.
 - `pollActs()` liefert Menü-Aktionen seit dem letzten Aufruf: `join`, `left`, `right`, `up`, `down`, `online`, `book`, `back`, `tap` (mit Position).
   Gamepads werden dabei abgefragt, Tastatur/Maus/Touch kommen aus Ereignissen.
+- **Gamepads** (`pads.js`): `poll(open, now)` erkennt neue Geräte, führt durch `STEPS` und meldet am Ende `ready`; `sample()` trägt die Eingabe ein. Die
+  Belegung liegt je Geräte-Nummer und gilt nur für dieselbe `id`. Nur bei `mapping === 'standard'` sind Stick und Steuerkreuz bekannt. Sonst lernt
+  der Assistent die Achsen des rechten Sticks (oft 2 und 5 statt 2 und 3), das Steuerkreuz steht auf Achse 9 in acht Stufen. Den Kasten (`#pad`) zeichnet `showPad()` in `main.js`.
 - Touch: Die linke Bildschirmhälfte ist der Lauf-Stick, die rechte der Ziel-Stick; beide entstehen dort,
   wo der Daumen aufsetzt. „Sprint" und „Benutzen" sind feste Kreise.
 

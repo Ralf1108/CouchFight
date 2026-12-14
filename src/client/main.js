@@ -50,6 +50,10 @@ const canFullscreen = initFullscreen(document.getElementById('fs'), fsReady, () 
 const askBox = document.getElementById('ask'), [stayBtn, menuBtn] = askBox.querySelectorAll('button');
 let askAt = 0;
 const asking = () => !askBox.hidden, closeAsk = () => { askBox.hidden = true; stayBtn.blur(); menuBtn.blur(); };
+const padBox = document.getElementById('pad'), [padAgain, padCancel] = padBox.querySelectorAll('button');
+padAgain.addEventListener('click', () => { input.pads.restart(); padAgain.blur(); });
+padCancel.addEventListener('click', () => { input.pads.cancel(); padCancel.blur(); });
+input.onAuto = (on, p) => renderer.onEvents([{ t: 'msg', code: on ? 'Autofeuer an' : 'Autofeuer aus', x: p.x, y: p.y }]);
 const demo = params.has('demo');
 const MAX_PLAYERS = 4;
 const CHAR_IDS = Object.keys(CHARACTERS);
@@ -440,7 +444,7 @@ function endNetGame(text) {
 
 function localInput(dev, p) {
   if (asking() && !demo) return { mx: 0, my: 0, aim: p.aim, fire: false, dash: false, interact: false };
-  return demo ? botInput(state, p) : input.sample(dev, p, renderer.screenToWorld);
+  return demo ? botInput(state, p) : input.sample(dev, p, renderer.screenToWorld, state.enemies.length > 0);
 }
 
 function tickGame() {
@@ -472,8 +476,10 @@ function tickGame() {
 // ---------------------------------------------------------------- Menü
 
 function handleActs() {
-  for (const a of input.pollActs()) {
+  const open = !demo && (mode === 'online' || (mode === 'lobby' && devices.length < MAX_PLAYERS));
+  for (const a of input.pollActs(open)) {
     audio.unlock();
+    if (input.pads.setup) { if (a.act === 'back') input.pads.cancel(); continue; }   // solange wartet die Auswahl
     if (mode === 'lobby') lobbyAct(a);
     else if (mode === 'online') onlineAct(a);
     else if (mode === 'book') lexikon.act(a);
@@ -493,6 +499,7 @@ function lobbyAct(a) {
     return;
   }
   const dev = devices[slot];
+  if (a.act === 'ready') return;                           // gerade neu eingerichtet
   if (a.act === 'join' || (hit && hit.type === 'start')) startLocal();
   else if (a.act === 'left') cycleChar(dev, -1);
   else if (a.act === 'right') cycleChar(dev, 1);
@@ -560,11 +567,11 @@ function lobbyUi() {
     const cards = [0, 1, 2, 3].map(i => (devices[i] ? { char: devices[i].char, label: deviceLabel(devices[i]), editable: true } : null));
     return {
       touch, cards, subtitle: SUBTITLE, status: notice, aims: aims(), diff: { at: diff, couch, editable: true },
-      freeHint: touch.enabled ? 'Tippen zum Mitspielen' : 'Enter · Klick · (A)',
+      freeHint: touch.enabled ? 'Tippen zum Mitspielen' : 'Enter · Klick · Gamepad-Taste',
       buttons: [...(devices.length ? [{ id: 'start', label: 'Start', primary: true, color: '#9be564' }] : []), { id: 'online', label: 'Mehrspieler online', color: '#5bc0ff' }, { id: 'book', label: 'Lexikon', color: '#ff8a5b' }],
-      hint: !devices.length ? (touch.enabled ? 'Zusammen an einem Gerät oder online mit anderen' : 'Zusammen an einem Gerät: Enter, Klick oder (A) am Gamepad · Online: Taste M · Lexikon: Taste L')
+      hint: !devices.length ? (touch.enabled ? 'Zusammen an einem Gerät oder online mit anderen' : 'Zusammen an einem Gerät: Enter, Klick oder eine Taste am Gamepad · Online: Taste M · Lexikon: Taste L')
         : touch.enabled ? 'Auf deine Karte tippen: Charakter wechseln'
-        : '◄ ► wechselt den Charakter · ▲ ▼ die Schwierigkeit · Enter oder (A) startet · weitere Gamepads: (A)',
+        : '◄ ► wechselt den Charakter · ▲ ▼ die Schwierigkeit · Enter startet, am Gamepad „Benutzen“ · weitere Gamepads: eine Taste drücken',
     };
   }
   const players = net.members.slice(0, MAX_PLAYERS);
@@ -685,6 +692,25 @@ function placeFsReady(on) {
   if (fsReady.textContent !== label) fsReady.textContent = label;
 }
 
+// Ein neues Gamepad einrichten: Kasten über der Auswahl, die Schritte kommen aus pads.js
+let padShown = '';
+function showPad() {
+  const s = input.pads.setup, key = s ? [s.index, s.step, s.note, devices.length].join() : '';
+  if (key === padShown) return;
+  padShown = key; padBox.hidden = !s;
+  if (!s) return;
+  const step = s.steps[s.step], at = net.members.findIndex(m => m.peer === net.me), n = mode === 'online' ? at + 1 : devices.length + 1;
+  padBox.querySelector('h2').textContent = `Gamepad gefunden${n > 0 ? ` für Spieler ${n}` : ''}`;
+  padBox.querySelector('b').textContent = step.ask;
+  padBox.querySelector('p').textContent = s.note || step.info;
+  padBox.querySelector('p').classList.toggle('bad', !!s.note);
+  padBox.querySelector('ol').replaceChildren(...s.steps.map((o, i) => {
+    const li = document.createElement('li');
+    li.textContent = (i < s.step ? '✓ ' : '') + o.name; li.className = i < s.step ? 'done' : i === s.step ? 'now' : '';
+    return li;
+  }));
+}
+
 // Schalter für den Ultra Couch Mode, rechts neben dem Fadenkreuz. Den Platz gibt auch hier der Renderer vor. d: ui.diff der Auswahl
 const couchBtn = document.getElementById('couch');
 couchBtn.addEventListener('click', () => {
@@ -722,6 +748,7 @@ function frame(now) {
   if (mode === 'game') renderer.draw(state, { ...gameUi(), aimImage: aims().image });
   else if (mode === 'book') lexikon.update(now);
   else { const ui = lobbyUi(); renderer.drawLobby(ui); placeCouch(ui.diff); }
+  showPad();
   music.update(musicState());
   if (!couchBtn.hidden && mode !== 'lobby' && mode !== 'online') couchBtn.hidden = true;
   placeFsReady(mode === 'game' && net.ready && canFullscreen());

@@ -415,7 +415,7 @@ export const PAGES = [
     { title: 'Räume', entries: ['combat', 'shop'].map(t => roomEntry(t, 1)) },
     { title: 'Spezialräume', intro: 'Mindestens einer in jeder Ebene, in einem Lauf nie derselbe zweimal.',
       entries: SPECIALS.map((t, i) => roomEntry(t, 1 + i % 4)) },
-    { title: 'Möbel zum Benutzen', intro: 'Was leuchtet, kannst du benutzen: hingehen und „Benutzen“ drücken (E, am Gamepad X). Mitspieler werden dabei nie verletzt.', entries: of(GEAR, g => g === GEAR.loveseat).map(gearEntry) }] },
+    { title: 'Möbel zum Benutzen', intro: 'Was leuchtet, kannst du benutzen: hingehen und „Benutzen“ drücken (Taste E, am Gamepad deine Taste dafür). Mitspieler werden dabei nie verletzt.', entries: of(GEAR, g => g === GEAR.loveseat).map(gearEntry) }] },
 ];
 const addFilters = (id, cats) => { const p = PAGES.find(q => q.id === id); p.filters = bySection(p.sections, cats); };
 addFilters('faehigkeiten', [['verbesserungen', 'Verbesserungen', 'Verbesserungen'], ['verschlechterungen', 'Verschlechterungen', 'Verschlechterungen'], ['fundstuecke', 'Fundstücke', 'Fundstücke']]);

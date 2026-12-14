@@ -129,7 +129,7 @@ export function createLexikon(root, onClose) {
     if (a.act === 'left' || a.act === 'right') { const d = a.act === 'left' ? -1 : 1; return page ? turnPage(d) : move(d); }
     if (a.dev.type !== 'pad') return;
     if (a.act === 'join' && !page) document.activeElement?.click?.();
-    if (a.act === 'join' && page?.filters) setFilter(page.filters[page.filters.indexOf(filter) + 1]);   // (A): nächste Kategorie, nach der letzten wieder alle
+    if (a.act === 'join' && page?.filters) setFilter(page.filters[page.filters.indexOf(filter) + 1]);   // nächste Kategorie, nach der letzten wieder alle
     if (a.act === 'book') goBack();
   }
   // Pfeile hoch/runter: input.js hält sie vom Browser fern, deshalb hier selbst

@@ -1,0 +1,132 @@
+// Gamepads: einrichten, Menü-Aktionen, Spiel-Eingabe. Kein DOM, damit es sich ohne Browser testen lässt.
+//
+// Welche Taste welche Nummer hat, ist von Gamepad zu Gamepad verschieden, und einfache USB-Gamepads melden auch den rechten
+// Stick auf anderen Achsen. Darum fragt der erste Tastendruck eines Gamepads ab, was womit bedient wird. Das gilt bis zum Neuladen.
+export const STEPS = [
+  { id: 'auto', button: true, name: 'Autofeuer', ask: 'Drück die Taste für Autofeuer an/aus',
+    info: 'Deine Figur schießt von selbst, solange Gegner da sind. Mit dieser Taste schaltest du das aus und wieder an.' },
+  { id: 'dash', button: true, name: 'Sprint', ask: 'Drück die Taste für Sprint', info: 'Ein kurzer, schneller Satz. Dabei kann dich nichts treffen.' },
+  { id: 'use', button: true, name: 'Benutzen', ask: 'Drück die Taste für Benutzen', info: 'Kaufen, Waffen tauschen, Truhen und Möbel. Im Menü bestätigst du damit.' },
+  { id: 'x', name: 'Zielen rechts', ask: 'Drück den rechten Stick nach rechts', info: '' },
+  { id: 'y', name: 'Zielen unten', ask: 'Drück den rechten Stick nach unten', info: '' },
+];
+const STICK_INFO = 'Tut sich nichts? Schalte am Gamepad „Analog“ ein. Kein zweiter Stick: eine Taste eine Sekunde lang halten.';
+for (const s of STEPS) s.info ||= STICK_INFO;
+const SKIP_MS = 1000;                                       // so lange eine Taste halten heißt: kein zweiter Stick
+const STD_AIM = { x: { axis: 2, sign: 1 }, y: { axis: 3, sign: 1 } };
+const STANDARD = { auto: 7, dash: 0, use: 2, aim: STD_AIM };   // nur ohne Einrichtung (Prüf-Parameter ?start, ?lobby)
+const dz = v => (Math.abs(v) < 0.2 ? 0 : v);
+const list = () => (globalThis.navigator?.getGamepads ? navigator.getGamepads() : []);
+
+// Steuerkreuz: eigene Tasten (12 bis 15) oder bei einfachen Gamepads eine Achse mit acht Stufen ab „oben“, in Ruhe außerhalb von -1 bis 1
+export function cross(gp) {
+  if (gp.mapping === 'standard') {
+    const b = i => (gp.buttons[i]?.pressed ? 1 : 0);
+    return { x: b(15) - b(14), y: b(13) - b(12) };
+  }
+  const k = ((gp.axes[9] ?? 9) + 1) * 3.5, n = Math.round(k);
+  if (n < 0 || n > 7 || Math.abs(k - n) > 0.1) return { x: 0, y: 0 };
+  return { x: Math.round(Math.sin(n * Math.PI / 4)), y: -Math.round(Math.cos(n * Math.PI / 4)) };
+}
+
+export function createPads(read = list) {
+  const maps = {}, seen = {}, acted = {};                   // je Nummer: Belegung, zuletzt gedrückte Tasten, zuletzt gemeldete Menü-Aktionen
+  let setup = null;
+
+  const known = gp => maps[gp.index] && maps[gp.index].id === gp.id;
+  const down = (gp, i) => !!gp.buttons[i]?.pressed;
+
+  function menu(gp) {
+    const m = maps[gp.index], c = cross(gp), x = gp.axes[0] || 0, used = [m.auto, m.dash, m.use], free = i => !used.includes(i) && down(gp, i);
+    const std = gp.mapping === 'standard';
+    return {
+      join: down(gp, m.use) || free(9), left: c.x < 0 || x < -0.6, right: c.x > 0 || x > 0.6, up: c.y < 0, down: c.y > 0,
+      online: std && free(3), book: std && free(2), back: free(8),
+    };
+  }
+
+  function start(gp) {
+    setup = { index: gp.index, id: gp.id, step: 0, steps: STEPS.filter(s => s.button || gp.mapping !== 'standard'), map: { id: gp.id, on: true, held: true, aim: STD_AIM }, note: '', base: null, holdAt: 0 };
+  }
+  function next(gp) {
+    setup.note = ''; setup.holdAt = 0;
+    if (++setup.step < setup.steps.length) { setup.base ||= setup.steps[setup.step].button ? null : [...gp.axes]; return false; }
+    maps[gp.index] = setup.map; setup = null;
+    acted[gp.index] = menu(gp);                             // die letzte Taste ist noch unten und soll nicht gleich „Start“ sein
+    return true;
+  }
+  // Ein Schritt der Einrichtung. Liefert true, wenn das Gamepad fertig ist.
+  function learn(gp, fresh, now) {
+    const s = setup.steps[setup.step], m = setup.map;
+    if (s.button) {
+      if (!fresh.length) return false;
+      const i = fresh[0], twice = STEPS.find(o => o.button && m[o.id] === i);
+      if (twice) { setup.note = `Diese Taste ist schon „${twice.name}“. Nimm eine andere.`; return false; }
+      m[s.id] = i;
+      return next(gp);
+    }
+    // In Ruhe steht ein Stick bei 0. Was schon woanders steht, ist ein Steuerkreuz oder eine Schultertaste; 0 und 1 sind der linke Stick.
+    const off = gp.axes.map((v, i) => (i < 2 || Math.abs(setup.base[i]) > 0.5 || (s.id === 'y' && i === m.aim.x.axis) ? 0 : v));
+    const i = off.reduce((a, v, k) => (Math.abs(v) > Math.abs(off[a]) ? k : a), 0);
+    if (Math.abs(off[i]) > 0.7 && !(s.id === 'y' && Math.abs(gp.axes[m.aim.x.axis]) > 0.5)) {
+      m.aim = { ...(s.id === 'y' ? m.aim : null), [s.id]: { axis: i, sign: Math.sign(off[i]) } };
+      return next(gp);
+    }
+    if (fresh.length) setup.holdAt = now;
+    if (!gp.buttons.some(b => b.pressed)) setup.holdAt = 0;
+    if (!setup.holdAt || now - setup.holdAt < SKIP_MS) return false;
+    m.aim = null; setup.step = setup.steps.length;          // ohne zweiten Stick zielt man in Laufrichtung
+    return next(gp);
+  }
+
+  return {
+    // Menü-Aktionen seit dem letzten Aufruf. open: Darf ein neues Gamepad jetzt eingerichtet werden? 'ready' meldet eines, das fertig ist.
+    poll(open, now) {
+      const acts = [];
+      if (setup && (!open || ![...read()].some(gp => gp && gp.index === setup.index && gp.id === setup.id))) setup = null;   // abgezogen
+      for (const gp of read()) {
+        if (!gp) continue;
+        const dev = { type: 'pad', index: gp.index }, old = seen[gp.index] || [], held = gp.buttons.map(b => b.pressed);
+        const fresh = held.map((v, i) => (v && !old[i] ? i : -1)).filter(i => i >= 0);
+        seen[gp.index] = held;
+        if (setup) { if (gp.index === setup.index) { if (learn(gp, fresh, now)) acts.push({ dev, act: 'ready' }); } else if (known(gp)) acted[gp.index] = menu(gp); continue; }
+        if (!known(gp)) { if (open && fresh.length) start(gp); continue; }
+        const is = menu(gp), was = acted[gp.index] || {};
+        for (const act of Object.keys(is)) if (is[act] && !was[act]) acts.push({ dev, act });
+        acted[gp.index] = is;
+      }
+      return acts;
+    },
+    get setup() { return setup; },
+    cancel() { setup = null; },
+    restart() { const gp = setup && [...read()].find(g => g && g.index === setup.index); if (gp) start(gp); },
+
+    // Spiel-Eingabe in inp eintragen. enemies: Sind Gegner da? Liefert true / false, wenn das Autofeuer gerade an- / ausging.
+    sample(index, inp, enemies) {
+      const gp = read()[index];
+      if (!gp) return undefined;
+      const m = known(gp) ? maps[index] : STANDARD, c = cross(gp);
+      inp.mx = c.x || dz(gp.axes[0] || 0); inp.my = c.y || dz(gp.axes[1] || 0);
+      const val = a => (gp.axes[a.axis] || 0) * a.sign, ax = m.aim ? val(m.aim.x) : 0, ay = m.aim ? val(m.aim.y) : 0, al = Math.hypot(ax, ay);
+      if (al > 0.35) inp.aim = Math.atan2(ay, ax);
+      else if (inp.mx || inp.my) inp.aim = Math.atan2(inp.my, inp.mx);
+      inp.dash = down(gp, m.dash); inp.interact = down(gp, m.use);
+      let turned;
+      if (m !== STANDARD) {
+        if (down(gp, m.auto) && !m.held) turned = m.on = !m.on;
+        m.held = down(gp, m.auto);
+      }
+      // ohne Gegner (Kisten) oder ohne Autofeuer schießt der Ziel-Stick; wer keinen hat, hält die Taste
+      inp.fire = al > 0.6 || (m.on !== false && enemies) || (!m.aim && m.held);
+      return turned;
+    },
+    // „Bereit“ halten: Sprint oder Benutzen. Die Autofeuer-Taste nicht, sonst ginge es beim Start gleich aus.
+    holding(index) {
+      const gp = read()[index];
+      if (!gp) return false;
+      const m = known(gp) ? maps[index] : STANDARD;
+      return down(gp, m.dash) || down(gp, m.use);
+    },
+    all: () => [...read()].filter(gp => gp && known(gp)).map(gp => gp.index),
+  };
+}

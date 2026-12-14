@@ -28,7 +28,7 @@ am Genre-Vorbild „Blazing Beaks"; Name, Figuren, Grafik und Level sind eigene 
 
 ```
 npm start        # Dev-Server auf http://localhost:5173 (ES-Module laufen nicht über file://)
-npm test         # Tests von Spiellogik, Mehrspieler und Musik (node --test), kein Browser und kein Relay nötig
+npm test         # Tests von Spiellogik, Mehrspieler, Gamepads und Musik (node --test), kein Browser und kein Relay nötig
 ```
 
 Kein Build-Schritt, keine Abhängigkeiten. Node wird nur für Dev-Server und Tests gebraucht.
@@ -133,5 +133,7 @@ msedge --headless=new --window-size=1280,720 --virtual-time-budget=3000 \
 - Die Charaktere unterscheiden sich nur in Startwerten, eine eigene Sonderfähigkeit haben sie noch nicht.
 - C64-Modus: Tempo nur am PC gemessen, auf echten Handys noch nicht.
 - Musik: Lautheit, Takt und Umschalten sind gemessen, der Klang ist noch nicht von einem Menschen beurteilt.
+- Gamepads: Einrichtung und Spiel mit zwei nachgebildeten USB-Gamepads geprüft (`navigator.getGamepads` ersetzt), mit echten noch nicht. Schultertasten,
+  die ein Gerät nur als Achse meldet, lassen sich nicht belegen.
 - Im Browser geprüft wurde nur per Screenshot im Demo-Modus (Edge). Tastatur, Maus, Gamepad und echte
   Touch-Eingabe sind noch nicht von Hand getestet.
