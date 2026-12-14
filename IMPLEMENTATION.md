@@ -350,7 +350,8 @@ kein Vollbild, bleibt der Knopf versteckt und der Musik-Knopf rückt an seine St
   Hinweis-Kasten, Anzeige, Touch-Flächen.
 - **Ereignisse:** `onEvents` macht aus `state.events` Partikel, Wackeln und Meldungen. Partikel gehören nur
   der Darstellung und nutzen `Math.random()`. Meldungen gibt es in zwei Arten: `say(e, Titel, Farbe, Text)` setzt eine Sprechblase an `e.x`/`e.y`
-  (`drawBubbles`, weicht anderen Blasen nach oben aus), `banner(Titel, …Zeilen)` stellt ein Schild für alle in die Warteschlange (`drawBanner`).
+  (`drawBubbles`, weicht anderen Blasen nach oben aus), `banner(Titel, Text)` stellt eine Zeile für alle in die Warteschlange. `drawBanner`
+  bricht nie um und bleibt niedriger als die untere Wand (`TILE * view.scale`); zu Langes wird kleiner geschrieben.
 - **Themen:** alles in `furniture.js`: Farben in `THEME_GFX`, Möbel in `DRAW`, Zerstörbares in `CRATES`, Wandschmuck in `DECOR`,
   dazu `floor`, `wall` und `rug`. Möbel an der Rückwand (Zeile 1) dürfen auf die Wand ragen und bekommen Zubehör (Dunstabzug,
   Spiegel, Werkzeugtafel). Sie stehen von der Tür nach außen, weil in den oberen Ecken die Anzeige darüber liegt.
@@ -404,7 +405,7 @@ den Hinweis-Kasten). Die Werte im Kasten rechnet `weaponStats()` in `stats.js`.
 - **Charakter:** Eintrag in `CHARACTERS` (Herzen, Startwaffe, `mods`, wahlweise `coins` und `keys`), Form in `HERO`/`drawHero`. Das Lexikon zeigt sie von selbst.
 
 - **Schwierigkeit:** Eintrag in `DIFFS` (`data.js`); die Auswahl zeigt ihn von selbst, dazu eine Farbe in `DIFF_COL` (`render.js`).
-- **Meldung:** in `onEvents` (`render.js`) `say()` für etwas an einer Stelle, `banner()` für etwas, das alle betrifft.
+- **Meldung:** in `onEvents` (`render.js`) `say()` für etwas an einer Stelle, `banner()` für etwas, das alle betrifft (Titel und Text zusammen höchstens etwa 55 Zeichen, sonst wird die Schrift am Handy kleiner).
 
 Danach SPEC.md nachziehen und einen Test ergänzen, wenn neue Logik dazukam.
 

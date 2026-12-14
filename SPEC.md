@@ -459,7 +459,7 @@ durchzukommen: Start ist links, der Ausgang liegt in der rechten Wand.
 - **Beute:** Nur die ersten 14 nachgekommenen Gegner lassen etwas fallen, endlos sammeln lohnt also nicht. In bis
   zu drei Sackgassen liegen je drei Münzen.
 - **Herzen:** Alle 10 Sekunden erscheint mit 60 % Chance irgendwo ein Herz, höchstens drei je Labyrinth. Eine
-  Schild am unteren Rand kündigt es an.
+  Zeile am unteren Rand kündigt es an.
 
 ## Gegner
 
@@ -547,8 +547,8 @@ Bei Waffen beschreibt er genau, wie sie schießen, und stellt Schaden, Schüsse 
 Werten der eigenen Waffe gegenüber (grün besser, rot schlechter). Artefakte und Verbesserungen sind eingerechnet.
 Meldungen erscheinen dort, wo etwas passiert: Aufheben, Truhe, Möbel, Verkauf, abgefangener Treffer oder „Zu wenig Münzen" als kleine Sprechblase an der
 Stelle im Raum, die nach 2 bis 4,5 Sekunden verschwindet. Was alle betrifft (neuer Raum, Raum geschafft, Tür verriegelt, Fließband, Herz im Labyrinth, neuer Mitspieler,
-Hostwechsel), steht auf einem halb durchsichtigen weißen Schild mit rotem Rahmen, das unten in der Mitte hochkommt und wieder verschwindet, immer eines nach dem anderen. Steht eine Figur
-dahinter, wird es noch durchsichtiger. Im Hochformat erscheint es im freien Streifen unter dem Raum. Im Hochformat füllt der Raum die obere Bildschirmhälfte und die
+Hostwechsel), steht in einer einzigen kurzen Zeile (weiß mit rotem Rahmen) ganz unten am Bildrand, immer eine nach der anderen. Sie ist höchstens so hoch wie die untere Wand und verdeckt
+den begehbaren Raum nie. Beim Endgegner weicht ihr so lange sein Lebensbalken. Im Hochformat erscheint sie im freien Streifen unter dem Raum, der Balken bleibt. Im Hochformat füllt der Raum die obere Bildschirmhälfte und die
 Kamera folgt dem Spieler; unten liegen die Daumenflächen.
 
 ## Lexikon

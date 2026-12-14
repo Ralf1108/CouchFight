@@ -12,21 +12,22 @@ const PCOL = ['#ff8a5b', '#5bc0ff', '#9be564', '#f7d154'];
 const ROOM_NAME = { combat: 'Kampfraum', shop: 'Trödelladen', boss: 'Endgegner', maze: 'Labyrinth', lava: 'Der Boden ist Lava', ice: 'Rutschpartie', swarm: 'Mottenalarm',
   treasure: 'Schatzkammer', belt: 'Fließband', pillow: 'Kissenschlacht', flicker: 'Wackelkontakt', double: 'Doppelgänger',
   nest: 'Mottennester', haunt: 'Geisterstunde', bubble: 'Schaumparty', pepper: 'Pfefferregen', laundry: 'Waschtag', piggy: 'Schweinejagd' };
+// Eine kurze Zeile je Raum: Titel und Hinweis müssen zusammen auf 390 px Breite passen (etwa 55 Zeichen)
 const ROOM_HINT = {
-  maze: 'Finde im Dunkeln den Ausgang auf der rechten Seite. Es kommen immer neue Gegner!',
-  lava: 'Zum Ausgang nach rechts! Bleib auf den Inseln – mit dem Sprint kommst du über die Lava.',
-  ice: 'Frisch gewischt: Hier rutschen alle Spieler. Besiege alle Gegner!',
-  swarm: 'Halte durch, bis die Zeit abgelaufen ist!',
-  treasure: 'Münzregen! Geh durch die Tür, bevor sie zufällt – sonst sitzt du mit Gegnern fest.',
-  belt: 'Der Boden schiebt dich und die Gegner, und er wechselt die Richtung.',
-  flicker: 'Das Licht geht immer wieder aus. Merk dir, wo die Gegner stehen!',
-  double: 'Besiege die Kopie von dir. Sie schießt mit deiner Waffe!',
-  nest: 'Zerstöre die Nester – vorher hören die Knallmotten nicht auf!',
-  haunt: 'Staubgespenster verblassen und tauchen neben dir wieder auf.',
-  bubble: 'Jede Seifenblase platzt in sechs Spritzer. Halt Abstand!',
-  pepper: 'Die Pfefferstreuer stehen fest. Nutze ihre Pausen!',
-  laundry: 'Weich den Sockenknäueln aus. Im Wäscheberg stecken noch mehr Socken.',
-  piggy: 'Fang das Sparschwein, bevor es türmt! Jeder Treffer bringt Münzen.',
+  maze: 'Such den Ausgang rechts!',
+  lava: 'Nach rechts, mit Sprint hinüber!',
+  ice: 'Rutschiger Boden – besiege alle!',
+  swarm: 'Halte durch, bis die Zeit um ist!',
+  treasure: 'Raus, bevor die Tür zufällt!',
+  belt: 'Der Boden schiebt mal hin, mal her',
+  flicker: 'Merk dir, wo die Gegner stehen!',
+  double: 'Deine Kopie schießt mit deiner Waffe!',
+  nest: 'Zerstöre zuerst die Nester!',
+  haunt: 'Gespenster tauchen neben dir auf!',
+  bubble: 'Abstand! Blasen platzen in Spritzer',
+  pepper: 'Nutze die Pausen der Pfefferstreuer!',
+  laundry: 'Weich den Sockenknäueln aus!',
+  piggy: 'Fang das Sparschwein, bevor es flieht!',
 };
 // Türschild: was hinter der Tür wartet
 const DOOR_SIGN = {
@@ -37,7 +38,7 @@ const DOOR_SIGN = {
 const DIFF_COL = ['#9be564', '#f7d154', '#ff9b42', '#ff5d73'];
 const roomLabel = r => (r.type === 'shop' ? 'Laden' : r.type === 'boss' ? 'Endgegner' : `Raum ${r.nr}/${ROOMS_PER_FLOOR}`);
 const MSG = { nokey: 'Dir fehlt ein Schlüssel', noart: 'Du hast keine Artefakte zum Verkaufen', hpfull: 'Deine Herzen sind voll', poor: 'Zu wenig Münzen', maxed: 'Mehr davon kannst du nicht tragen',
-  youhost: 'Der Host ist gegangen. Du bist jetzt der Host!', newhost: 'Der Host ist gegangen. Ein Mitspieler übernimmt.' };
+  youhost: 'Der Host ist weg – jetzt bist du der Host!', newhost: 'Der Host ist weg – ein Mitspieler übernimmt' };
 const CHEST_MSG = { weapon: 'Truhe: eine Waffe!', coins: 'Truhe: Münzregen!', upgrade: 'Truhe: eine Verbesserung!', swarm: 'Truhe: Knallmotten – aber mit Münzen!' };
 const NO_RUG = ['maze', 'lava', 'ice', 'belt', 'shop'];    // hier liegt kein Teppich
 const DIE_COLOR = { buzzer: '#f7d154', splitter: '#e8d9b5', crumb: '#e8d9b5', popper: '#fff3b0', toaster: '#b9c4cf', duck: '#ffd93b', washer: '#e6ebf0', double: '#7d6a96', teddy: '#b98558', gnome: '#e0483e', ghost: '#f1f1fa', magnet: '#d9453a',
@@ -87,10 +88,9 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     bubbles.push({ x: e.x, y: e.y, title, desc, color, at: now(), time: Math.min(4500, 1300 + (title.length + desc.length) * 42) });
     if (bubbles.length > 6) bubbles.shift();
   }
-  // Etwas betrifft alle: Schild, das unten in der Mitte hochkommt. Eines nach dem anderen.
-  function banner(title, ...lines) {
-    lines = lines.filter(Boolean);
-    banners.push({ title, lines, at: 0, time: Math.min(5200, 1600 + (title + lines.join('')).length * 38) });
+  // Etwas betrifft alle: eine Zeile ganz unten am Bildrand. Eine nach der anderen. Kurz halten!
+  function banner(title, line = '') {
+    banners.push({ title, line, at: 0, time: Math.min(4500, 1600 + (title + line).length * 42) });
     if (banners.length > 3) banners.splice(1, 1);
   }
   function burst(x, y, n, color, speed = 1.5, size = 2, life = 26) {
@@ -125,17 +125,18 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
           if (e.kind === 'boiler') shake = Math.max(shake, 7);
           break;
         case 'heal': burst(e.x, e.y, 10, '#ff5d73', 1.2, 2, 26); say(e, '+1 Herz', '#ff9aa8'); break;
-        case 'join': banner(`${CHARACTERS[e.char].name} (Spieler ${e.pid + 1}) ist dabei${e.now ? '!' : ' und kommt im nächsten Raum dazu!'}`); break;
+        case 'join': banner(`${CHARACTERS[e.char].name} ist dabei!`, e.now ? '' : 'Spielt ab dem nächsten Raum mit'); break;
         case 'crate': burst(e.x, e.y, 8, '#c9a26b', 1.4, 2.5, 22); break;
         case 'hurt': shake = Math.max(shake, 8); burst(e.x, e.y, 10, '#ff5d73', 1.8, 2); break;
         case 'pdie': burst(e.x, e.y, 30, PCOL[e.pid % 4], 2.2, 3, 40); break;
         case 'dash': burst(e.x, e.y, 6, '#ffffff', 0.8, 1.5, 14); break;
-        case 'clear': banner(e.type === 'boss' ? 'Boss besiegt!' : e.type === 'swarm' ? 'Durchgehalten!' : 'Raum geschafft!', `Die Tür oben ist offen. Dahinter: ${DOOR_SIGN[roomClass(e.next)].name}`); break;
+        case 'clear': banner(e.type === 'boss' ? 'Boss besiegt!' : e.type === 'swarm' ? 'Durchgehalten!' : 'Raum geschafft!', `Tür offen, dahinter: ${DOOR_SIGN[roomClass(e.next)].name}`); break;
         case 'room': bubbles = []; banners = [];             // was im alten Raum war, interessiert nicht mehr
-          banner(`${themeName(e.theme)} (Ebene ${e.floor}) · ${ROOM_NAME[e.type]}`, ROOM_HINT[e.type], e.weapon && `Alle kämpfen hier mit: ${WEAPONS[e.weapon].name} – ${WEAPONS[e.weapon].desc}`);
+          if (ROOM_HINT[e.type] || e.weapon) banner(ROOM_NAME[e.type], ROOM_HINT[e.type] || `Alle kämpfen mit: ${WEAPONS[e.weapon].name}`);
+          else banner(`${themeName(e.theme)} · Ebene ${e.floor}`, e.type === 'combat' ? '' : ROOM_NAME[e.type]);
           break;
-        case 'lock': banner('Zu gierig!', 'Die Tür ist zu – besiege alle Gegner.'); shake = 10; break;
-        case 'belt': banner('Das Fließband wechselt die Richtung'); break;
+        case 'lock': banner('Zu gierig!', 'Tür zu – besiege alle Gegner!'); shake = 10; break;
+        case 'belt': banner('Das Fließband dreht um'); break;
         case 'newheart': banner('Irgendwo ist ein Herz aufgetaucht'); break;
         case 'drain': burst(e.x, e.y - 6, 5, '#d9a8ff', 1, 1.5, 18); break;
         case 'msg': if (e.x === undefined) banner(MSG[e.code] || e.code); else say(e, MSG[e.code] || e.code, '#ffb3a8'); break;
@@ -1128,7 +1129,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       text(line, view.w / 2, ty, u, '#9be564', 'center', 700);
     }
     const boss = state.enemies.find(e => ENEMIES[e.kind].boss);
-    if (boss) {
+    if (boss && (view.portrait || !banners.length)) {        // im Querformat liegt die Meldung an derselben Stelle
       const bw = Math.min(view.w * 0.6, 360), bx = (view.w - bw) / 2, by = view.portrait ? roomBottom + 22 : view.h - 20;
       ctx.fillStyle = 'rgba(0,0,0,.6)'; rr(bx, by, bw, 10, 5); ctx.fill();
       ctx.fillStyle = '#ff5d73'; rr(bx, by, bw * Math.max(0.03, boss.hp / boss.maxHp), 10, 5); ctx.fill();
@@ -1136,7 +1137,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     }
 
     drawBubbles(roomBottom);
-    drawBanner(state, ui, roomBottom, !!boss);
+    drawBanner(roomBottom, !!boss);
   }
 
   function drawBubbles(roomBottom) {
@@ -1170,35 +1171,30 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     }
   }
 
-  // Querformat: am unteren Bildrand über der Wand. Hochformat: im freien Streifen unter dem Raum.
-  function drawBanner(state, ui, roomBottom, boss) {
+  // Immer eine Zeile. Querformat: am unteren Bildrand, höchstens so hoch wie die Wand, also nie über dem begehbaren Raum.
+  // Hochformat: im freien Streifen unter dem Raum.
+  function drawBanner(roomBottom, boss) {
     const t = now();
     if (banners[0] && banners[0].at && t - banners[0].at >= banners[0].time) banners.shift();
-    if (banners[0]) {
-      const b = banners[0]; b.at ||= t;
-      if (banners.length > 1 && !b.cut) { b.cut = true; b.time = Math.min(b.time, Math.max(1900, t - b.at + 240)); }   // das nächste wartet: früher einfahren
-    }
     const b = banners[0];
     if (!b) return;
-    const age = t - b.at, ts = Math.max(12, Math.min(17, view.w / 50)), lh = ts * 1.25, pad = ts * 0.8;
-    const maxW = Math.min(820, view.w - (ui.touch && ui.touch.enabled && !view.portrait ? 380 : 40));
-    const head = wrap(b.title, maxW, ts, 800), body = b.lines.flatMap(l => wrap(l, maxW, ts * 0.9, 600));
-    ctx.font = `800 ${ts}px ${FONT}`; let bw = Math.max(...head.map(l => ctx.measureText(l).width));
-    ctx.font = `600 ${ts * 0.9}px ${FONT}`; for (const l of body) bw = Math.max(bw, ctx.measureText(l).width);
-    bw += pad * 2;
-    const bh = (head.length + body.length) * lh + pad;
-    const a = Math.min(1, age / 320), out = Math.max(0, Math.min(1, (b.time - age) / 240)), c = 1.7;
-    const up = Math.min(1 + (c + 1) * (a - 1) ** 3 + c * (a - 1) ** 2, out < 1 ? out * out : 9);   // schießt kurz übers Ziel hinaus
-    const x = (view.w - bw) / 2, rest = view.portrait ? roomBottom + (boss ? 40 : 10) : view.h - bh - (boss ? 42 : 5);
-    const y = view.portrait ? rest + (1 - up) * 34 : view.h + 4 - (view.h + 4 - rest) * up;
-    const hides = state.players.some(p => { const s = worldToScreen(p.x, p.y), m = 3 * view.scale; return p.alive && s.x > x - m && s.x < x + bw + m && s.y > rest - m; });
-    b.see = (b.see ?? 1) + ((hides && !view.portrait ? 0.55 : 1) - (b.see ?? 1)) * 0.2;   // steht jemand dahinter, scheint er durch
-    ctx.save(); ctx.globalAlpha = b.see * (view.portrait ? Math.max(0, Math.min(1, a * 2, out)) : 1);
-    ctx.fillStyle = 'rgba(255,255,255,.8)'; rr(x, y, bw, bh, 12); ctx.fill(); ctx.strokeStyle = '#e0303f'; ctx.lineWidth = 3; ctx.stroke();
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    let ly = y + pad / 2 + lh / 2;
-    ctx.fillStyle = '#b3152a'; ctx.font = `800 ${ts}px ${FONT}`; for (const l of head) { ctx.fillText(l, view.w / 2, ly); ly += lh; }
-    ctx.fillStyle = '#241a2c'; ctx.font = `600 ${ts * 0.9}px ${FONT}`; for (const l of body) { ctx.fillText(l, view.w / 2, ly); ly += lh; }
+    b.at ||= t;
+    if (banners.length > 1 && !b.cut) { b.cut = true; b.time = Math.min(b.time, Math.max(1900, t - b.at + 240)); }   // die nächste wartet: früher einfahren
+    const age = t - b.at, wall = TILE * view.scale, maxW = view.w - 12, gap = b.line ? 0.5 : 0;
+    const wide = size => {
+      ctx.font = `800 ${size}px ${FONT}`; const head = ctx.measureText(b.title).width;
+      ctx.font = `600 ${size}px ${FONT}`; return [head, head + size * (gap + 1.6) + ctx.measureText(b.line).width];
+    };
+    let ts = view.portrait ? 13 : Math.max(11, Math.min(17, view.w / 50, wall * 0.56));
+    ts *= Math.min(1, maxW / wide(ts)[1]);                  // zu lang: kleiner statt umbrechen
+    const [head, bw] = wide(ts), bh = view.portrait ? ts * 1.9 : Math.min(ts * 1.75, wall - 2);
+    const a = Math.min(1, age / 260), up = Math.min(1 - (1 - a) ** 3, Math.max(0, Math.min(1, (b.time - age) / 240)));
+    const x = (view.w - bw) / 2, y = view.portrait ? roomBottom + (boss ? 40 : 10) : view.h - (bh + 1) * up;
+    ctx.save(); ctx.globalAlpha = view.portrait ? up : 1;
+    ctx.fillStyle = 'rgba(255,255,255,.88)'; rr(x, y, bw, bh, bh * 0.35); ctx.fill(); ctx.strokeStyle = '#e0303f'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#b3152a'; ctx.font = `800 ${ts}px ${FONT}`; ctx.fillText(b.title, x + ts * 0.8, y + bh / 2);
+    ctx.fillStyle = '#241a2c'; ctx.font = `600 ${ts}px ${FONT}`; ctx.fillText(b.line, x + ts * (0.8 + gap) + head, y + bh / 2);
     ctx.restore();
   }
 

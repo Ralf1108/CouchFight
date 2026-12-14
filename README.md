@@ -30,7 +30,7 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 - Räume werden zufällig erzeugt, jede Runde ist anders
 - **Jeder Laden ist anders:** Waffen, Verbesserungen, Herzen und Schlüssel liegen bunt gemischt. Jede Waffe trägt ihr Schussbild, jede Verbesserung ein Sinnbild; im Schild läuft eine kleine Vorschau
 - **Möbel helfen mit:** Was leuchtet, kannst du benutzen. Der Herd spuckt Flammen, die Toilette läuft über, der Kühlschrank friert Gegner ein
-- **Meldungen dort, wo etwas passiert:** Sprechblasen direkt bei der Figur, der Truhe oder dem Möbel, damit zu mehreren jeder sieht, was gemeint ist
+- **Meldungen dort, wo etwas passiert:** Sprechblasen direkt bei der Figur, der Truhe oder dem Möbel, damit zu mehreren jeder sieht, was gemeint ist. Was alle betrifft, steht in einer Zeile ganz unten in der Wand
 - **Lexikon** im Hauptmenü: alle Charaktere, Waffen, Fähigkeiten, Monster, Endgegner und Räume, jeweils mit kleiner Spielszene
 - Läuft am Rechner und am Handy, hoch wie quer
 
@@ -42,7 +42,7 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 
 | Meldungen direkt am Ort | Garten auf „Unmöglich" |
 |---|---|
-| ![Sprechblasen im Raum und Schild am unteren Rand](docs/screenshots/meldungen.png) | ![Sehr viele Gegner im Garten](docs/screenshots/unmoeglich.png) |
+| ![Sprechblasen im Raum und Meldungszeile am unteren Rand](docs/screenshots/meldungen.png) | ![Sehr viele Gegner im Garten](docs/screenshots/unmoeglich.png) |
 
 ### Zwölf Charaktere
 
@@ -88,7 +88,7 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 2. Charakter wählen: **◄ ►** oder A/D, Steuerkreuz, oder auf die Karte tippen.
 3. Schwierigkeit wählen (**▲ ▼** oder antippen): Leicht, Mittel, Schwer oder Unmöglich. Je höher, desto mehr Gegner und härtere Treffer, aber gleiche Beute. Online bestimmt sie der Host.
 4. Starten mit **Enter**, **(A)** oder dem Start-Knopf.
-5. Alle Gegner im Raum besiegen, dann durch die Tür – zu mehreren erst, wenn alle dort stehen. In Spezialräumen gilt, was das Schild am Anfang unten sagt.
+5. Alle Gegner im Raum besiegen, dann durch die Tür – zu mehreren erst, wenn alle dort stehen. In Spezialräumen gilt, was die Zeile am Anfang unten sagt.
 6. Nach drei Räumen kommt der Endgegner. Irgendwo dazwischen wartet der Trödler: Artefakte verkaufen, Waffen,
    Verbesserungen, Herzen und Schlüssel kaufen.
 7. Türschilder: Schwerter = normaler Raum, Stern = Spezialraum, Münze = Händler, Totenkopf = Endgegner.
