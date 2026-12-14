@@ -434,13 +434,12 @@ export const stepLength = (track, fast) => 60 / (track.bpm * (fast ? 1.12 : 1)) 
 
 // ---------------------------------------------------------------- Abspielen
 
-const KEY = 'couchfight-musik', KEY64 = 'couchfight-c64', LOUD = 0.3, AHEAD = 0.25, SID_VOL = 0.4;
+const KEY = 'couchfight-musik', LOUD = 0.3, AHEAD = 0.25, SID_VOL = 0.4;
 
 // getCtx: liefert den AudioContext der Soundeffekte (null, solange der Browser keinen Ton erlaubt)
 export function createMusic(getCtx) {
   let on = true, cur = null, master = null, retro = false, sidCode = null;
   try { on = localStorage.getItem(KEY) !== 'aus'; } catch { /* kein Speicher */ }
-  try { retro = localStorage.getItem(KEY64) === 'an'; } catch { /* kein Speicher */ }
   const parsed = {}, read = id => (parsed[id] ||= parseTrack(TRACKS[id]));
 
   function stop(ctx) {
@@ -514,23 +513,19 @@ export function createMusic(getCtx) {
   }
 
   // Knopf Musik an/aus. Die Wahl merkt sich der Browser.
-  // sidBtn: alle Stücke im C64-Klang; Einschalten macht auch stumme Musik wieder an.
-  function bindButton(btn, sidBtn) {
+  function bindButton(btn) {
     const show = () => {
-      sidBtn.setAttribute('aria-pressed', on && retro);
-      sidBtn.title = on && retro ? 'Zurück zur normalen Musik' : 'Alle Stücke im Klang des C64 spielen';
       btn.classList.toggle('off', !on);
       btn.title = on ? 'Musik ausschalten' : 'Musik einschalten';
       btn.setAttribute('aria-label', btn.title);
     };
-    const save = () => { try { localStorage.setItem(KEY, on ? 'an' : 'aus'); localStorage.setItem(KEY64, retro ? 'an' : 'aus'); } catch { /* kein Speicher */ } show(); };
-    sidBtn.addEventListener('click', () => { retro = !(on && retro); if (retro) on = true; save(); sidBtn.blur(); });
     btn.addEventListener('click', () => {
       on = !on;
-      save();
+      try { localStorage.setItem(KEY, on ? 'an' : 'aus'); } catch { /* kein Speicher */ }
+      show();
       btn.blur();                                          // sonst löst die Leertaste (Sprint) den Knopf erneut aus
     });
     show();
   }
-  return { update, bindButton, get playing() { return cur && cur.id; } };
+  return { update, bindButton, setRetro: v => { retro = v; }, get playing() { return cur && cur.id; } };
 }

@@ -604,14 +604,22 @@ beim Scrollen stehen; am Gamepad schaltet (A) weiter.
 Bedienung: Wischen, Mausrad, Pfeile hoch/runter oder Stick scrollen; links/rechts wechselt die Seite; Esc, der Knopf
 oben links oder (X) geht zurück. Im Online-Raum gibt es den Knopf nicht.
 
+## C64-Modus
+
+Der Knopf „C64 Modus" im Hauptmenü (oben links, hochkant unter dem Titel; leuchtet, solange er an ist) stellt Bild **und** Musik um. Vorgabe ist aus, der
+Browser merkt sich die Wahl. Ausgeschaltete Musik bleibt aus. Am Spiel selbst ändert sich nichts, im Mehrspieler entscheidet jeder für sich.
+
+- Raum, Figuren und Lexikonbilder bestehen aus groben Bildpunkten (der Raum aus 320 × 180) in den 16 Farben des C64.
+- Boden und Möbel mischen Zwischentöne als Punktraster. Figuren, Geschosse und Beute haben kein Raster, dafür einen schwarzen Umriss.
+- Anzeige und Menüs bleiben scharf, in denselben Farben und mit Schreibmaschinenschrift. Dazu kommen feine Röhrenzeilen.
+
 ## Musik
 
 Hauptmenü (auch Lexikon, Warteraum und Bereit-Runde) und normale Räume haben je ein eigenes Stück über 16 Takte, beide mit derselben Melodie: im Menü
 gemütlich in Dur, im Spiel flott in Moll. Das Raumstück läuft ohne Neuanfang von Raum zu Raum weiter. Ist ein Raum geschafft, und im Laden, bleiben davon
 nur Bass, Akkorde und ein leiser Takt. Spezialräume und Endgegner haben eigene Musik bis zum letzten Gegner, in Labyrinth und Lava bis zum Ausgang.
-**Jedes Stück gibt es in zwei Fassungen:** normal und im C64-Klang (drei Stimmen, eigene Begleitung, mindestens acht Takte). Im Hauptmenü schaltet der Knopf
-„C64 Musik" alle Stücke um (oben links, hochkant unter dem Titel; leuchtet, solange er an ist). Vorgabe ist aus, der Browser merkt sich die Wahl; stumme Musik geht
-beim Einschalten an. Auf dem Endbildschirm ist Ruhe. Der Browser erlaubt Ton erst nach dem ersten Klick oder Tastendruck.
+**Jedes Stück gibt es in zwei Fassungen:** normal und im C64-Klang (drei Stimmen, eigene Begleitung, mindestens acht Takte), umgeschaltet mit dem C64-Modus.
+Auf dem Endbildschirm ist Ruhe. Der Browser erlaubt Ton erst nach dem ersten Klick oder Tastendruck.
 
 | Wo | Stück |
 |---|---|

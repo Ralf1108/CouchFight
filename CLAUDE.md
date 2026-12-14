@@ -48,6 +48,7 @@ URL-Parameter zum Prüfen:
 | `?boss=1` | startet beim Endgegner der Ebene (mit `floor`) |
 | `?win=1` | geht (nach `ff`) durch die letzte Tür und zeigt den Siegbildschirm |
 | `?diff=schwer` | Schwierigkeit: `leicht`, `mittel`, `schwer`, `unmoeglich` (sonst gilt die gespeicherte) |
+| `?c64=1` | C64-Modus (Bild und Musik) an, `0` aus; sonst gilt die gespeicherte Wahl |
 | `?floor=2` | startet in dieser Ebene (1 bis 8); welches der beiden Themen der Stufe kommt, entscheidet der Seed |
 | `?theme=garage` | legt Thema und Ebene fest: `living`, `kids` (1), `kitchen`, `garden` (3), `bath`, `attic` (5), `cellar`, `garage` (7) |
 | `?char=brummer` | Charakter im Demo-Modus (`polster`, `flitzi`, `brummer`, `kraemer`, `knopf`, `plumeau`, `schlummi`, `brilli`, `smutje`, `fuchs`, `flora`, `funki`) |
@@ -83,6 +84,7 @@ msedge --headless=new --window-size=1280,720 --virtual-time-budget=3000 \
   `kinderzimmer` (`?demo=1&seed=4&theme=kids&ff=120`), `dachboden` (`?demo=1&seed=7&theme=attic&ff=140`),
   `garten-boss` und `garage-boss` (`?demo=1&seed=2&theme=garden&boss=1&char=brummer&ff=260`, ebenso `garage`),
   `waschtag` (`?demo=1&seed=6&theme=bath&laundry=1&ff=220`), `schweinejagd` (`?demo=1&seed=6&theme=kids&piggy=1&ff=200`), `gaeste` (`?demo=1&seed=6&theme=garage&char=brummer&waves=1&ff=1300`),
+  `c64` (`?demo=1&seed=4&theme=attic&ff=200&c64=1`; headless mit `--use-angle=swiftshader --enable-unsafe-swiftshader`, sonst fehlt WebGL),
   `figuren` (Testseite `shots/heroes.html`), `monster` (`?lexikon=monster&ff=300`). Alle Spielbilder 1280×720.
   Ändert sich die Spiellogik, verschieben sich diese Zeitpunkte.
 
@@ -127,6 +129,7 @@ msedge --headless=new --window-size=1280,720 --virtual-time-budget=3000 \
 - Die vier neueren Themen (Kinderzimmer, Garten, Dachboden, Garage) haben eigene Möbel und Endgegner, aber keinen
   Teppich und je nur eine eigene Gegnerart (Garage keine). Auch die Schwierigkeitsstufen hat noch kein Mensch beurteilt. Stärke der neuen Endgegner, Waffen und Fähigkeiten ist von Menschen noch nicht beurteilt.
 - Die Charaktere unterscheiden sich nur in Startwerten, eine eigene Sonderfähigkeit haben sie noch nicht.
+- C64-Modus: Tempo nur am PC gemessen, auf echten Handys noch nicht.
 - Musik: Lautheit, Takt und Umschalten sind gemessen, der Klang ist noch nicht von einem Menschen beurteilt.
 - Im Browser geprüft wurde nur per Screenshot im Demo-Modus (Edge). Tastatur, Maus, Gamepad und echte
   Touch-Eingabe sind noch nicht von Hand getestet.

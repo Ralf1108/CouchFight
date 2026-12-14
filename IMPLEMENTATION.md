@@ -44,7 +44,8 @@ src/client/           Browser-Seite
   audio.js            Töne per WebAudio
   c64.js              dieselben Stücke, für den C64-Klang neu gesetzt
   music.js            Musik für Menü, Räume und Endgegner: Notentexte, Klänge, Abspielen
-  sid.js              Probe, noch nicht im Spiel: Nachbau des C64-Soundchips mit zwei Stücken
+  sid.js              Nachbau des C64-Soundchips
+  retro.js            C64-Modus fürs Bild: Palette, Shader, Ebenen
   ticker.js           Worker-Takt, damit ein Netzspiel im Hintergrund weiterläuft
 test/sim.test.js      Tests der Spiellogik
 test/net.test.js      Tests des Mehrspielers ohne Relay
@@ -327,6 +328,19 @@ Im Netzspiel nennt `ui.localPid` die eigene Figur für Kamera, Dunkelheit und Hi
 - `playStep` nimmt auch einen `OfflineAudioContext`, damit lassen sich Lautheit und Übersteuerung messen.
 - Browser erlauben Ton erst nach einer Bedienung, deshalb ruft `main.js` `audio.unlock` bei jedem Tippen und Tastendruck auf.
 - Der Knopf `#snd` speichert die Wahl unter `couchfight-musik` im `localStorage`.
+
+### C64-Bild (`retro.js`)
+
+`retro.on` schaltet um (`setRetro` in `main.js`: Bild, Musik und die Klasse `retro` für die HTML-Teile). Aus heißt: kein zusätzlicher Aufwand.
+
+- `drawWorld` malt wie immer auf die Leinwand. Nach Boden und Möbeln, nach allem Beweglichen und nach der Dunkelheit nimmt `layers.take()` das Gemalte verkleinert
+  als Ebene und leert die Leinwand. `layers.show()` rechnet alle Ebenen in **einem** Shader-Durchlauf auf die Palette um und malt sie vergrößert zurück.
+- Nur ein Durchlauf je Bild ist wichtig: Jeder Wechsel zwischen Leinwand und WebGL kostet Zeit, egal wie klein das Bild ist. Mit mehreren fiel das Lexikon auf 15 Bilder
+  je Sekunde, und mit einem je Figur im Menü blieb der Browser im Test ohne Bildratengrenze hängen. Darum nimmt `filter()` auch mehrere Ausschnitte auf einmal.
+- Das Punktraster hängt an der Weltkoordinate (`gx`, `gy`), sonst flimmert es beim Wandern der Kamera.
+- Anzeige und Menüs laufen nicht durch den Shader: `snapper()` legt jede Malfarbe beim Setzen auf die Palette um. Schrift im Raum (Preise, „Abgeprallt!") malt `crisp()` danach.
+- Ohne WebGL bleiben die groben Punkte, nur die Palette im Raum fehlt.
+- Gemessen (RTX 3070, 1920×1080, doppelte Pixeldichte, ohne Bildratengrenze): rund 580 statt 730 Bilder je Sekunde. Auf einem Handy noch nicht gemessen.
 
 ### C64-Klang (`sid.js`, `c64.js`)
 

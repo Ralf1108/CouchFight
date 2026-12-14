@@ -6,6 +6,7 @@ import { playerStats, findInteractable, sellValue, priceFor, atDoor } from '../s
 import { weaponStats, weaponDps, maxedUpgrade } from '../sim/stats.js';
 import { weaponScene } from './lexikon.js';
 import { doorPos, beltDir } from '../sim/level.js';
+import { retro, filter, createLayers, snapper, scanlines, CELL, MONO } from './retro.js';
 import { THEME_GFX, createFurniture } from './furniture.js';
 import { createEffects } from './effects.js';
 
@@ -47,7 +48,9 @@ const NO_RUG = ['maze', 'lava', 'ice', 'belt', 'shop'];    // hier liegt kein Te
 const DIE_COLOR = { buzzer: '#f7d154', splitter: '#e8d9b5', crumb: '#e8d9b5', popper: '#fff3b0', toaster: '#b9c4cf', duck: '#ffd93b', washer: '#e6ebf0', double: '#7d6a96', teddy: '#b98558', gnome: '#e0483e', ghost: '#f1f1fa', magnet: '#d9453a',
   nest: '#b08a5a', spook: '#cfc8dc', bubble: '#aee1ff', shaker: '#c9ced6', sock: '#7fb36a', pile: '#f0e9d8', piggy: '#f29bb4' };
 const themeName = id => (THEMES.find(t => t.id === id) || THEMES[0]).name;
-const FONT = 'system-ui, "Segoe UI", Roboto, sans-serif';
+const SANS = 'system-ui, "Segoe UI", Roboto, sans-serif';
+let FONT = SANS;                                           // im C64-Modus eine Schreibmaschinenschrift
+const backdrop = () => { FONT = retro.on ? MONO : SANS; return retro.on ? '#2e2c9b' : '#16121c'; };   // Farbe um den Raum herum
 const HUD_TOP = 52; // Platz für die Anzeige über dem Raum im Hochformat (CSS-Pixel)
 
 // offscreen: zeichnet nur einzelne Szenen fürs Lexikon (drawScene), ohne Fenstergröße
@@ -56,7 +59,10 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
   const mask = document.createElement('canvas'), mctx = mask.getContext('2d');
   const deco = createFurniture(ctx), fx = createEffects(ctx);
   const view = { scale: 1, camX: 0, camY: 0, w: 0, h: 0, dpr: 1, portrait: false };
-  let particles = [], bubbles = [], banners = [], shake = 0;
+  let particles = [], bubbles = [], banners = [], shake = 0, late = [];
+  const layers = createLayers(ctx);
+  const snap = snapper(ctx);
+  const crisp = fn => { if (retro.on) late.push(fn); else fn(); };   // Schrift im Raum: im C64-Modus erst nach dem Filter, sonst unlesbar
   const t0 = performance.now();
   const now = () => performance.now() - t0;
 
@@ -450,10 +456,10 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     else if (pk.kind === 'artifact') faultIcon(pk.ref, x, y);
     else if (pk.kind === 'upgrade') upgradeIcon(pk.ref, x, y);
     else if (pk.kind === 'weapon') { weaponGlyph(pk.ref, x, y, tick + pk.id * 7); ctx.globalAlpha = 1; }
-    if (pk.price) {
+    if (pk.price) crisp(() => {
       ctx.font = `600 6px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#f7d154';
       ctx.fillText(shopper ? priceFor(shopper, pk) : pk.price, pk.x + 3, pk.y + 17.5); coin(pk.x - 6, pk.y + 17, 2);
-    }
+    });
     ctx.globalAlpha = 1;
   }
 
@@ -935,7 +941,8 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
         for (let i = 1; i < 5; i++) ctx.lineTo(p.x + (p.x2 - p.x) * i / 5 + (Math.random() - 0.5) * 8, p.y + (p.y2 - p.y) * i / 5 + (Math.random() - 0.5) * 8);
         ctx.lineTo(p.x2, p.y2); ctx.stroke();
       } else if (p.word) {
-        ctx.globalAlpha = Math.min(1, k * 2); text(p.word, p.x, p.y - (1 - k) * 9, 7, '#b5ee88', 'center', 800); ctx.globalAlpha = 1;
+        const wy = p.y - (1 - k) * 9;
+        crisp(() => { ctx.globalAlpha = Math.min(1, k * 2); text(p.word, p.x, wy, 7, '#b5ee88', 'center', 800); ctx.globalAlpha = 1; });
       } else if (p.shot) {
         ctx.globalAlpha = k; ctx.fillStyle = '#ff2e63'; circle(p.x, p.y, 3); ctx.fill();
         ctx.fillStyle = '#ffd0da'; circle(p.x, p.y, 1.4); ctx.fill(); ctx.globalAlpha = 1;
@@ -1314,7 +1321,8 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
 
   // „Trübe Linse“ und Labyrinth: alles außerhalb des Sichtkreises wird abgedunkelt. Im Labyrinth ist es ganz
   // schwarz, nur der Ausgang und Herzen leuchten.
-  function drawDarkness(state, ui) {
+  // Wer sieht wie weit? null: alles hell
+  function darkness(state, ui) {
     const me = ui.localPid != null ? state.players[ui.localPid] : null;
     const list = me ? (me.alive ? [me] : []) : state.players.filter(p => p.alive);
     const maze = state.room.type === 'maze';
@@ -1324,7 +1332,9 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       off = k < FLICKER.light ? 0 : k < FLICKER.dark ? blink : k < FLICKER.back ? 1 : blink;
     }
     const sight = p => { const v = playerStats(p).vision; return maze ? (v ? MAZE.visionFog : MAZE.vision) : off ? Math.min(v || 999, FLICKER.vision) : v; };
-    if (!list.some(sight)) return;
+    return list.some(sight) ? { list, sight, maze, off } : null;
+  }
+  function drawDarkness(state, { list, sight, maze, off }) {
     const d = view.dpr;
     mctx.setTransform(1, 0, 0, 1, 0, 0); mctx.globalCompositeOperation = 'source-over';
     mctx.clearRect(0, 0, mask.width, mask.height);
@@ -1413,21 +1423,30 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     updateCamera(state, ui);
     const d = view.dpr;
     ctx.setTransform(d, 0, 0, d, 0, 0);
-    ctx.fillStyle = '#16121c'; ctx.fillRect(0, 0, view.w, view.h);
+    ctx.fillStyle = backdrop(); ctx.fillRect(0, 0, view.w, view.h);
     const sx = shake > 0 ? (Math.random() - 0.5) * shake * 0.5 : 0, sy = shake > 0 ? (Math.random() - 0.5) * shake * 0.5 : 0;
     if (shake > 0) shake -= 0.6;
     ctx.setTransform(d * view.scale, 0, 0, d * view.scale, (-view.camX * view.scale + sx) * d, (-view.camY * view.scale + sy) * d);
     drawWorld(state, ui);
     ctx.setTransform(d, 0, 0, d, 0, 0);
+    snap(retro.on);
     drawHud(state, ui);
     if (!ui.ready) drawTooltips(state, ui);                   // über der Anzeige, sonst ist er im Querformat verdeckt
     if (ui.ready) drawReady(state, ui); else drawTouch(ui, state);
     if (state.status !== 'playing') drawEnd(state, ui);
+    snap(false);
+    if (retro.on) { scanlines(ctx, CELL * view.scale * d, -(((view.camY / CELL) % 1 + 1) % 1) * CELL * view.scale * d); }
+  }
+  // C64-Modus: Der Raum entsteht in Ebenen aus groben Punkten. Das Raster klebt am Boden, nicht am Bildschirm.
+  function startLayers() {
+    const cell = CELL * view.scale * view.dpr, gx = Math.floor(view.camX / CELL), gy = Math.floor(view.camY / CELL);
+    layers.start({ cell, gx, gy, ox: (gx - view.camX / CELL) * cell, oy: (gy - view.camY / CELL) * cell });
   }
   // Der Raum mit allem darin, in Welt-Einheiten (die Umrechnung ist schon eingestellt)
   function drawWorld(state, ui) {
     drawTiles(state);
     for (const pr of state.props) drawProp(pr, state.tick);
+    if (retro.on) { startLayers(); layers.take({ mixing: 0.3, boost: 0.4 }); }   // Boden und Möbel: ruhig, mit Punktraster
     for (const hz of state.hazards) drawHazard(hz, state.room.theme);
     for (const pk of state.pickups) drawPickup(pk, state.tick, state.players[0]);
     for (const e of state.enemies) { drawEnemy(e, state.tick, state.room); drawEnemyStatus(e, state.tick); }
@@ -1435,7 +1454,15 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     drawBullets(state);
     fx.over(state);
     drawParticles();
-    drawDarkness(state, ui);
+    const dark = darkness(state, ui);
+    if (retro.on) layers.take({ sprite: 1, boost: 1 });      // alles, was sich bewegt: satte Farben und schwarzer Umriss
+    if (dark) drawDarkness(state, dark);
+    if (retro.on) {
+      if (dark) layers.take({ sprite: 1 });
+      layers.show();
+      snap(true); for (const fn of late) fn(); snap(false);  // Schrift im Raum bleibt scharf
+      late = [];
+    }
     drawTouchAim(state, ui);
   }
   // Beim Zielen mit dem Daumen gibt es keinen Mauszeiger: Das gewählte Fadenkreuz schwebt vor der Figur
@@ -1464,15 +1491,16 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     const d = view.dpr, w = view.w, h = view.h, t = now(), cx = w / 2;
     lobbyHits = [];
     ctx.setTransform(d, 0, 0, d, 0, 0);
-    ctx.fillStyle = '#16121c'; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = backdrop(); ctx.fillRect(0, 0, w, h);
+    snap(retro.on);
     const u = Math.min(w / 7, h / 8, 72), s = Math.max(11, Math.min(15, w / 30));
-    text('CouchFight', cx, u * 0.85, u, '#ff8a5b', 'center', 800);
+    text('CouchFight', cx, u * 0.85, retro.on ? u * 0.85 : u, '#ff8a5b', 'center', 800);
     let top = u * 1.6;
     if (h > 560) {
       for (const l of wrap(ui.subtitle, Math.min(w - 32, 560), s)) { text(l, cx, top, s, '#e6e0ee', 'center', 500); top += s * 1.35; }
       top += s * 0.6;
     }
-    view.c64Y = view.portrait ? Math.round(top - s * 0.4) : null;   // Platz für den Knopf „C64 Musik“ (HTML); quer liegt er oben links
+    view.c64Y = view.portrait ? Math.round(top - s * 0.4) : null;   // Platz für den Knopf „C64 Modus“ (HTML); quer liegt er oben links
     if (view.portrait) top += 52;
     const statusLines = ui.status ? wrap(ui.status, Math.min(w - 28, 620), s, 700) : [];
     const hintLines = ui.hint ? wrap(ui.hint, w - 24, s * 0.85) : [];
@@ -1484,12 +1512,12 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     const cw = Math.min((w - 16 - (cols - 1) * gap) / cols, 250);
     const ch = Math.max(90, Math.min((h - top - footer - (rows - 1) * gap) / rows, 220));
     const gx = (w - (cols * cw + (cols - 1) * gap)) / 2;
-    let firstFree = true;
+    let firstFree = true, heroes = [], heroCell = 1;
     for (let i = 0; i < 4; i++) {
       const x = gx + (i % cols) * (cw + gap), y = top + Math.floor(i / cols) * (ch + gap), card = ui.cards[i];
-      ctx.fillStyle = card ? 'rgba(255,255,255,.08)' : 'rgba(255,255,255,.035)'; rr(x, y, cw, ch, 12); ctx.fill();
+      ctx.fillStyle = retro.on ? '#2e2c9b' : card ? 'rgba(255,255,255,.08)' : 'rgba(255,255,255,.035)'; rr(x, y, cw, ch, 12); ctx.fill();
       if (!card) {
-        text('frei', x + cw / 2, y + ch * 0.42, s * 1.1, 'rgba(255,255,255,.35)', 'center', 600);
+        text('frei', x + cw / 2, y + ch * 0.42, s * 1.1, retro.on ? '#b2b2b2' : 'rgba(255,255,255,.35)', 'center', 600);
         if (firstFree && ui.freeHint) text(ui.freeHint, x + cw / 2, y + ch * 0.42 + s * 1.6, s * 0.85, 'rgba(255,233,168,.8)', 'center', 500);
         firstFree = false;
         continue;
@@ -1499,6 +1527,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       ctx.save(); ctx.translate(x + cw / 2, hy); ctx.scale(k, k);
       drawHero(0, 0, card.char, PCOL[i], -0.4 + Math.sin(t / 900 + i) * 0.7, t / 16, { moving: true });
       ctx.restore();
+      if (retro.on) { const bx = Math.min(16 * k, cw / 2 - 30); heroes.push([(x + cw / 2 - bx) * d, (y + 4) * d, bx * 2 * d, (ch * 0.56 - s - 6) * d]); heroCell = CELL * k * d; }
       if (card.editable) {
         text('‹', x + 14, hy, s * 2.2, 'rgba(255,255,255,.7)', 'center', 700);
         text('›', x + cw - 14, hy, s * 2.2, 'rgba(255,255,255,.7)', 'center', 700);
@@ -1514,6 +1543,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       }
       if (card.label && ty < y + ch - s * 0.9) text(card.label, x + cw / 2, y + ch - s * 0.8, s * 0.72, PCOL[i], 'center', 600);
     }
+    filter(ctx, heroCell, { boost: 1, boxes: heroes });      // nur im C64-Modus gefüllt
     let by = top + rows * ch + (rows - 1) * gap + 12;
     view.aimCol = null;
     const g = 8, diffW = side ? w - 24 - aimW - 20 : w - 24, dn = DIFFS.length, dw = Math.min(side ? 110 : 120, (diffW - (dn - 1) * g) / dn), dAll = dn * dw + (dn - 1) * g;
@@ -1564,6 +1594,8 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       bx += bw + bgap;
     }
     hintLines.forEach((l, i) => text(l, cx, by + bh + s * 1.2 + i * s * 1.1, s * 0.85, 'rgba(255,255,255,.65)', 'center', 500));
+    snap(false);
+    if (retro.on) scanlines(ctx, 4 * d);
   }
 
   // ------------------------------------------------------------ Szenen fürs Lexikon
@@ -1574,9 +1606,10 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
   function drawScene(v, pw, ph, at) {
     if (canvas.width !== pw || canvas.height !== ph) { canvas.width = mask.width = pw; canvas.height = mask.height = ph; }
     const { s, cam, labels, meters, badge } = v.scene;
+    backdrop();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = '#16121c'; ctx.fillRect(0, 0, pw, ph);
-    if (badge) { drawBadge(badge, pw, ph, at / 16); return canvas; }
+    if (badge) { drawBadge(badge, pw, ph, at / 16); if (retro.on) filter(ctx, Math.max(1, ph / 90), { mixing: 0.55, boost: 1 }); return canvas; }
     view.dpr = 1; view.w = pw; view.h = ph; view.scale = pw / cam.w; view.camX = cam.x; view.camY = cam.y;
     ctx.setTransform(view.scale, 0, 0, view.scale, -cam.x * view.scale, -cam.y * view.scale);
     particles = v.fx;
@@ -1600,6 +1633,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     ctx.setTransform(size / 16, 0, 0, size / 16, size / 2, size / 2);
     if (kind === 'find') finds[id](0, 0, 5.6, 0);
     else (kind === 'upgrade' ? upgradeIcon : faultIcon)(id, 0, 0);
+    if (retro.on) filter(ctx, Math.max(1, size / 24), { boost: 1 });
     return canvas;
   }
   // Sinnbild für alles, was sich nicht als Szene zeigen lässt: Zeichen, dazu Text, Pfeil oder durchgestrichen

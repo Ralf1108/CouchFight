@@ -14,6 +14,7 @@ import { createInput, initFullscreen } from './input.js';
 import { createRenderer } from './render.js';
 import { createAudio } from './audio.js';
 import { createMusic } from './music.js';
+import { retro } from './retro.js';
 import { createLexikon } from './lexikon-view.js';
 import { createCrosshair, CROSSHAIRS } from './crosshair.js';
 
@@ -26,7 +27,22 @@ const crosshair = createCrosshair(canvas, document.getElementById('aimcol'), doc
 const aims = () => ({ image: crosshair.images[crosshair.index], name: CROSSHAIRS[crosshair.index].name, at: crosshair.index + 1, of: CROSSHAIRS.length });
 const audio = createAudio(), music = createMusic(audio.context);
 const c64 = document.getElementById('c64'), git = document.getElementById('git');
-music.bindButton(document.getElementById('snd'), c64);
+music.bindButton(document.getElementById('snd'));
+// C64-Modus: Bild und Musik wie früher. Vorgabe aus, der Browser merkt sich die Wahl. ?c64=1 schaltet ihn zum Prüfen ein.
+function setRetro(on) {
+  retro.on = on; music.setRetro(on);
+  document.documentElement.classList.toggle('retro', on);
+  c64.setAttribute('aria-pressed', on);
+  c64.title = on ? 'Zurück zu normaler Grafik und Musik' : 'Grafik und Musik wie auf dem C64';
+}
+const KEY64 = 'couchfight-c64';
+let was64 = false;
+try { was64 = localStorage.getItem(KEY64) === 'an'; } catch { /* kein Speicher */ }
+setRetro(params.has('c64') ? params.get('c64') !== '0' : was64);
+c64.addEventListener('click', () => {
+  setRetro(!retro.on); c64.blur();
+  try { localStorage.setItem(KEY64, retro.on ? 'an' : 'aus'); } catch { /* kein Speicher */ }
+});
 // Ton darf erst nach einer Bedienung starten, auf manchen Handys nur direkt aus dem Ereignis heraus.
 for (const ev of ['pointerdown', 'pointerup', 'touchend', 'keydown']) addEventListener(ev, audio.unlock, { capture: true, passive: true });
 const fsReady = document.getElementById('fsready');
