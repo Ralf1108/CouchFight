@@ -1367,8 +1367,8 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       text(ok ? '✓ bereit' : 'wartet …', px, y + u * 7.2, u * 0.8, ok ? '#9be564' : 'rgba(255,255,255,.6)', 'center');
     });
     if (r.sent) return text(`Warte auf die anderen (${team.filter(p => r.pids.includes(p.id)).length}/${team.length}) …`, cx, y + u * 10, u, '#ffe9a8', 'center');
-    const how = r.device === 'touch' ? 'Finger auf dem Display halten' : r.device === 'pad' ? 'Sprint oder Benutzen gedrückt halten'
-      : r.device === 'mix' ? 'Jeder hält: Leertaste, Maus oder Sprint am Gamepad' : 'Leertaste oder Maus gedrückt halten';
+    const how = r.device === 'touch' ? 'Finger auf dem Display halten' : r.device === 'pad' ? 'Eine Taste gedrückt halten'
+      : r.device === 'mix' ? 'Jeder hält: Leertaste, Maus oder Gamepad-Taste' : 'Leertaste oder Maus gedrückt halten';
     const bw = w - u * 2, by = y + u * 8.7, bh = u * 2.5;     // der Balken füllt sich, solange man hält
     ctx.fillStyle = 'rgba(255,255,255,.12)'; rr(x + u, by, bw, bh, bh / 2); ctx.fill();
     ctx.save(); ctx.clip(); ctx.fillStyle = '#4f9a3a'; ctx.fillRect(x + u, by, bw * Math.min(1, r.hold), bh); ctx.restore();
@@ -1536,6 +1536,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
   //   ui.buttons:   [{ id, label, primary, color }] (primary pulsiert, color färbt)   ui.status, ui.hint, ui.freeHint, ui.subtitle: Texte
   // Linke/rechte Hälfte einer eigenen Karte wechselt die Figur. lobbyHit(x, y) liefert die getroffene Fläche.
   let lobbyHits = [];
+  const lobbySpot = type => { const h = lobbyHits.find(h => h.type === type); return h && { x: h.x + h.w / 2, y: h.y + h.h / 2 }; };   // Mitte eines Knopfes
   const lobbyHit = (x, y) => lobbyHits.find(h => x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) || null;
 
   function pill(label, x, y, size, bg, fg, align) {
@@ -1725,5 +1726,5 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     }
   }
 
-  return { view, now, reset, resize, screenToWorld, onEvents, draw, drawLobby, lobbyHit, drawScene, sceneEvents, drawIcon };
+  return { view, now, reset, resize, screenToWorld, onEvents, draw, drawLobby, lobbyHit, lobbySpot, drawScene, sceneEvents, drawIcon };
 }

@@ -6,7 +6,7 @@ export const STEPS = [
   { id: 'auto', button: true, name: 'Autofeuer', ask: 'Drück die Taste für Autofeuer an/aus',
     info: 'Deine Figur schießt von selbst, solange Gegner da sind. Mit dieser Taste schaltest du das aus und wieder an.' },
   { id: 'dash', button: true, name: 'Sprint', ask: 'Drück die Taste für Sprint', info: 'Ein kurzer, schneller Satz. Dabei kann dich nichts treffen.' },
-  { id: 'use', button: true, name: 'Benutzen', ask: 'Drück die Taste für Benutzen', info: 'Kaufen, Waffen tauschen, Truhen und Möbel. Im Menü bestätigst du damit.' },
+  { id: 'use', button: true, name: 'Benutzen', ask: 'Drück die Taste für Benutzen', info: 'Kaufen, Waffen tauschen, Truhen und Möbel.' },
   { id: 'x', name: 'Zielen rechts', ask: 'Drück den rechten Stick nach rechts', info: '' },
   { id: 'y', name: 'Zielen unten', ask: 'Drück den rechten Stick nach unten', info: '' },
 ];
@@ -36,12 +36,12 @@ export function createPads(read = list) {
   const known = gp => maps[gp.index] && maps[gp.index].id === gp.id;
   const down = (gp, i) => !!gp.buttons[i]?.pressed;
 
-  function menu(gp) {
-    const m = maps[gp.index], c = cross(gp), used = [m.auto, m.dash, m.use], free = i => !used.includes(i) && down(gp, i);
-    const std = gp.mapping === 'standard';
+  // Im Menü ist jede Taste gleich: Sie klickt. Nur das Steuerkreuz wählt. back (Select) zählt nur im laufenden Spiel.
+  function menu(gp, fresh = []) {
+    const m = maps[gp.index], c = cross(gp), cr = gp.mapping === 'standard' ? [12, 13, 14, 15] : [];
     return {
-      join: down(gp, m.use) || free(9), left: c.x < 0, right: c.x > 0, up: c.y < 0, down: c.y > 0,
-      online: std && free(3), book: std && free(2), back: free(8),
+      join: fresh.some(i => !cr.includes(i)), left: c.x < 0, right: c.x > 0, up: c.y < 0, down: c.y > 0,
+      back: fresh.includes(8) && ![m.auto, m.dash, m.use].includes(8),
     };
   }
 
@@ -52,7 +52,7 @@ export function createPads(read = list) {
     setup.note = ''; setup.holdAt = 0;
     if (++setup.step < setup.steps.length) { setup.base ||= setup.steps[setup.step].button ? null : [...gp.axes]; return false; }
     maps[gp.index] = setup.map; setup = null;
-    acted[gp.index] = menu(gp);                             // die letzte Taste ist noch unten und soll nicht gleich „Start“ sein
+    acted[gp.index] = menu(gp);
     return true;
   }
   // Ein Schritt der Einrichtung. Liefert true, wenn das Gamepad fertig ist.
@@ -91,8 +91,8 @@ export function createPads(read = list) {
         seen[gp.index] = held;
         if (setup) { if (gp.index === setup.index) { if (learn(gp, fresh, now)) acts.push({ dev, act: 'ready' }); } else if (known(gp)) acted[gp.index] = menu(gp); continue; }
         if (!known(gp)) { if (open && fresh.length) start(gp); continue; }
-        const is = menu(gp), was = acted[gp.index] || {};
-        for (const act of Object.keys(is)) if (is[act] && !was[act]) acts.push({ dev, act, click: act === 'join' && down(gp, maps[gp.index].use) });
+        const is = menu(gp, fresh), was = acted[gp.index] || {}, press = act => act === 'join' || act === 'back';   // die sind schon ein neuer Druck
+        for (const act of Object.keys(is)) if (is[act] && (press(act) || !was[act])) acts.push({ dev, act });
         acted[gp.index] = is;
       }
       return acts;
@@ -120,12 +120,12 @@ export function createPads(read = list) {
       inp.fire = al > 0.6 || (m.on !== false && enemies) || (!m.aim && m.held);
       return turned;
     },
-    // „Bereit“ halten: Sprint oder Benutzen. Die Autofeuer-Taste nicht, sonst ginge es beim Start gleich aus.
+    // „Bereit“ halten: irgendeine Taste. Die Autofeuer-Taste gilt danach als schon gedrückt, sonst ginge es beim Start gleich aus.
     holding(index) {
       const gp = read()[index];
       if (!gp) return false;
-      const m = known(gp) ? maps[index] : STANDARD;
-      return down(gp, m.dash) || down(gp, m.use);
+      if (known(gp)) maps[index].held = down(gp, maps[index].auto);
+      return gp.buttons.some(b => b.pressed);
     },
     // Für den Zeiger in den Menüs: linker Stick (x, y) und Ziel-Stick (ax, ay). cy: Steuerkreuz hoch/runter
     sticks(index) {

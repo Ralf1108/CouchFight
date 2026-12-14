@@ -102,6 +102,10 @@ const lexikon = createLexikon(document.getElementById('book'), () => { mode = 'l
 // Ein gemeinsamer Zeiger für alle Gamepads
 const cursor = createPadCursor({
   pads: input.pads, image: () => aims().image,
+  home: () => {                                            // auf „Start“, in der Abfrage auf „Weiterspielen“
+    const r = asking() && stayBtn.getBoundingClientRect();
+    return r ? { x: r.x + r.width / 2, y: r.y + r.height / 2 } : renderer.lobbySpot('start');
+  },
   tap: (dev, x, y) => menuAct({ dev, act: 'tap', x, y }),
 });
 function openBook(page, at, ff, cat) { document.getElementById('fps').textContent = ''; notice = ''; mode = 'book'; lexikon.open(page, at, ff, cat); }
@@ -487,8 +491,9 @@ function handleActs() {
     audio.unlock();
     if (input.pads.setup) { if (a.act === 'back') input.pads.cancel(); continue; }   // solange wartet die Auswahl
     if (a.dev.type === 'pad' && pointing()) {
-      if (a.click && cursor.click(a.dev)) continue;
-      if (a.act !== 'join') cursor.hide();      // das Steuerkreuz wählt ohne Zeiger
+      if (a.act === 'back') continue;                       // Select ist hier eine Taste wie jede andere
+      const known = mode !== 'lobby' || devices.some(d => keyOf(d) === keyOf(a.dev));   // online eingerichtet, hier noch nicht dabei: tritt bei
+      if (a.act === 'join' && known) { cursor.click(a.dev); continue; }
     }
     menuAct(a);
   }
@@ -585,7 +590,7 @@ function lobbyUi() {
       buttons: [...(devices.length ? [{ id: 'start', label: 'Start', primary: true, color: '#9be564' }] : []), { id: 'online', label: 'Mehrspieler online', color: '#5bc0ff' }, { id: 'book', label: 'Lexikon', color: '#ff8a5b' }],
       hint: !devices.length ? (touch.enabled ? 'Zusammen an einem Gerät oder online mit anderen' : 'Zusammen an einem Gerät: Enter, Klick oder eine Taste am Gamepad · Online: Taste M · Lexikon: Taste L')
         : touch.enabled ? 'Auf deine Karte tippen: Charakter wechseln'
-        : devices.some(d => d.type === 'pad') ? 'Gamepad: Stick bewegt den Zeiger, „Benutzen“ klickt · Steuerkreuz: ◄ ► Charakter, ▲ ▼ Schwierigkeit · weitere Gamepads: eine Taste drücken'
+        : devices.some(d => d.type === 'pad') ? 'Gamepad: Stick bewegt den Zeiger, jede Taste klickt · Steuerkreuz: ◄ ► Charakter, ▲ ▼ Schwierigkeit · weitere Gamepads: eine Taste drücken'
         : '◄ ► wechselt den Charakter · ▲ ▼ die Schwierigkeit · Enter startet · Gamepads: eine Taste drücken',
     };
   }

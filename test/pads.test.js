@@ -21,7 +21,7 @@ test('Gamepad: erster Druck öffnet die Einrichtung, danach gelten genau die gew
   poll(); assert.equal(pads.setup.step, 4);
   gp.axes[2] = 0; gp.axes[5] = 1; assert.deepEqual(poll(), [{ dev: { type: 'pad', index: 0 }, act: 'ready' }]);
   gp.axes[5] = 0; assert.equal(pads.setup, null);
-  assert.deepEqual(tap(1).map(a => a.act), ['join']); assert.deepEqual(tap(3), []); assert.deepEqual(tap(0), []);
+  assert.deepEqual(tap(1).map(a => a.act), ['join']); assert.deepEqual([...tap(3), ...tap(0)].map(a => a.act), ['join', 'join'], 'im Menü klickt jede Taste');
 
   const use = enemies => { const inp = { aim: 0 }, turned = pads.sample(0, inp, enemies); return { ...inp, turned }; };
   gp.axes[5] = -1; assert.equal(use(false).aim, -Math.PI / 2); assert.equal(use(false).fire, true, 'ohne Gegner schießt der Ziel-Stick'); gp.axes[5] = 0;
@@ -40,7 +40,7 @@ test('Gamepad: zwei gleiche Geräte bekommen eigene Belegungen, eines nach dem a
   const inp = { aim: 0 }; a.axes[1] = 1; pads.sample(0, inp, true); assert.equal(inp.aim, Math.PI / 2, 'zielt in Laufrichtung'); a.axes[1] = 0;
   B.tap(4); assert.equal(pads.setup.index, 1);
   B.tap(4); B.tap(5); B.tap(6); b.axes[3] = -1; B.poll(); b.axes[3] = 0; b.axes[2] = 1; assert.equal(B.poll()[0].act, 'ready'); b.axes[2] = 0; B.poll();
-  assert.deepEqual(B.tap(6).map(x => [x.dev.index, x.act]), [[1, 'join']]); assert.deepEqual(A.tap(6), []);
+  assert.deepEqual(B.tap(6).map(x => [x.dev.index, x.act]), [[1, 'join']]); assert.deepEqual(A.tap(6).map(x => [x.dev.index, x.act]), [[0, 'join']]);
   b.axes[3] = -1; pads.sample(1, inp, false); assert.equal(inp.aim, 0, 'umgekehrte Achse');
 });
 

@@ -19,7 +19,7 @@ Grafik und Räume sind eigene: Sofakissen-Helden räumen eine Wohnung auf.
 
 1. **Auswahl.** Jedes Eingabegerät tritt mit einem Tastendruck bei, bis zu vier Spieler. Jeder Platz ist eine
    Karte mit dem gewählten Charakter. Charakter wechseln: A/D oder Pfeiltasten, Steuerkreuz oder Stick am Gamepad,
-   Tippen/Klicken auf die linke oder rechte Kartenhälfte. Ein Gamepad wird beim ersten Tastendruck eingerichtet (siehe „Steuerung"). Jeden Charakter gibt es nur einmal: Beim Blättern werden vergebene übersprungen. Start: Enter, „Benutzen" am Gamepad oder der Start-Knopf.
+   Tippen/Klicken auf die linke oder rechte Kartenhälfte. Ein Gamepad wird beim ersten Tastendruck eingerichtet (siehe „Steuerung"). Jeden Charakter gibt es nur einmal: Beim Blättern werden vergebene übersprungen. Start: Enter, eine Taste am Gamepad oder der Start-Knopf.
    Darunter stehen Fadenkreuz (siehe „Steuerung"), Ultra Couch Mode und Schwierigkeit (siehe unten). Die Knöpfe haben feste Farben: Start grün, Mehrspieler online blau, Lexikon orange.
 2. **Ebene.** Eine Ebene besteht aus drei Räumen und dem Endgegner. Einer der drei ist ein **Spezialraum**
    (siehe unten), ab Ebene 2 mit 50 % Chance auch zwei; die übrigen sind normale Kampfräume. Der Laden liegt
@@ -163,7 +163,7 @@ Waffe tauscht, bekommt sie nicht wieder – sie fällt nicht zu Boden, sondern i
 
 ## Mehrspieler online
 
-- **Beitreten:** In der Auswahl führt der Knopf „Mehrspieler online" (Taste M, am Gamepad (Y), falls nicht selbst belegt) in den
+- **Beitreten:** In der Auswahl führt der Knopf „Mehrspieler online" (Taste M) in den
   gemeinsamen Raum. Es gibt genau einen Raum; wer online geht, trifft alle, die gerade online sind.
 - **Host:** Wer zuerst im Raum ist, ist der Host. Seine Karte trägt die gelbe Marke „♛ HOST", die eigene
   Karte die Marke „DU". Nur der Host sieht den Start-Knopf und startet die Runde – auch allein.
@@ -227,8 +227,9 @@ neu, „Abbrechen" oder Esc schließt den Kasten.
 an (kurze Sprechblase). Ohne Gegner, etwa für Kisten, oder bei ausgeschaltetem Autofeuer schießt, wer den Ziel-Stick drückt; ohne zweiten Stick hält man die Autofeuer-Taste.
 
 **Gamepad im Menü:** In Auswahl, Lexikon und der Abfrage vor dem Verlassen gibt es einen gemeinsamen Zeiger in Form des gewählten Fadenkreuzes. Jeder Spieler bewegt ihn mit
-beiden Sticks, „Benutzen" klickt, auch auf die Karten der anderen. Auf den Lexikonseiten scrollt der Ziel-Stick. Das Steuerkreuz wechselt wie bisher den eigenen Charakter und die Schwierigkeit und
-blendet den Zeiger aus, ebenso die Maus; ohne Zeiger bestätigt „Benutzen". Die Start-Taste startet immer, Select geht zurück. „Bereit" bestätigt man mit Sprint oder Benutzen.
+beiden Sticks, jede Taste klickt, auch auf die Karten der anderen. Auf den Lexikonseiten scrollt der Ziel-Stick. Das Steuerkreuz wechselt den eigenen Charakter und die Schwierigkeit.
+Der Zeiger erscheint auf „Start", in der Abfrage auf „Weiterspielen". Bewegt jemand die Maus, verschwindet er bis zum nächsten Tastendruck oder bis ein Stick ihn bewegt.
+„Bereit" bestätigt man mit irgendeiner Taste. Im laufenden Spiel öffnet Select die Abfrage, falls die Taste nicht selbst belegt ist.
 
 Der Mauszeiger ist ein eigenes grünes Fadenkreuz mit dunklem Rand (48 Pixel). Unter den Charakteren blättert man mit ‹ und › durch zehn
 Formen, genau wie durch die Charaktere: Klassiker, Zielfernrohr, Volles Kreuz, Vier Bögen, Kontrast (Vorgabe, grün mit weißem Kreuz), Punkt im Ring, Doppelring, Ecken,
@@ -614,7 +615,7 @@ Kamera folgt dem Spieler; unten liegen die Daumenflächen.
 
 ## Lexikon
 
-Der Knopf „Lexikon" im Hauptmenü (Taste L, am Gamepad (X), falls nicht selbst belegt) öffnet ein Nachschlagewerk mit sechs Seiten:
+Der Knopf „Lexikon" im Hauptmenü (Taste L) öffnet ein Nachschlagewerk mit sechs Seiten:
 
 | Seite | Inhalt |
 |---|---|
@@ -632,7 +633,7 @@ vorzuführen gibt (etwa „Wucherzins"), steht ein Sinnbild. Endgegner kämpfen 
 Über drei Seiten stehen Knöpfe, die nur eine Kategorie zeigen, jeweils mit Anzahl. Fähigkeiten: Alle, Verbesserungen, Verschlechterungen, Fundstücke;
 neben dem Namen steht dort das Sinnbild, das am Boden liegt. Level: Alle, Ebenen, Räume (auch Laden und Spezialräume), Möbel. Waffen: Alle, Nahkampf (7), Fernkampf (32) und darunter
 Geradeaus (8), Streuung (9: Fächer und mehrere Richtungen) und Spezial (15: lenken, abprallen, explodieren, bremsen). Sie bleiben
-beim Scrollen stehen; am Gamepad schaltet „Benutzen“ weiter.
+beim Scrollen stehen.
 
 Bedienung: Wischen, Mausrad, Pfeile hoch/runter oder Stick scrollen; links/rechts wechselt die Seite; Esc, der Knopf
 oben links oder (X) geht zurück. Im Online-Raum gibt es den Knopf nicht.

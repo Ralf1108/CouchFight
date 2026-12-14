@@ -98,7 +98,7 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 1. Seite öffnen und beitreten: **Enter** oder Klick, am Gamepad **eine Taste**, am Handy tippen.
 2. Charakter wählen: **◄ ►** oder A/D, Steuerkreuz, oder auf die Karte tippen.
 3. Schwierigkeit wählen (**▲ ▼** oder antippen): Leicht, Mittel, Schwer oder Unmöglich. Je höher, desto mehr Gegner und härtere Treffer, aber gleiche Beute. Online bestimmt sie der Host.
-4. Starten mit **Enter**, am Gamepad mit **Benutzen** oder dem Start-Knopf.
+4. Starten mit **Enter**, dem Start-Knopf oder am Gamepad mit **einer Taste**.
 5. Alle Gegner im Raum besiegen, dann durch die Tür – zu mehreren erst, wenn alle dort stehen. In Spezialräumen gilt, was die Zeile am Anfang unten sagt.
 6. Nach drei Räumen kommt der Endgegner. Irgendwo dazwischen wartet der Trödler: Verschlechterungen verkaufen, Waffen,
    Verbesserungen, Herzen und Schlüssel kaufen.
@@ -123,14 +123,14 @@ Für mehrere Spieler an einem Gerät: Jedes weitere Gamepad tritt in der Auswahl
 
 **Gamepads** sind verschieden belegt, darum fragt das Spiel beim ersten Tastendruck ab, welche Taste Autofeuer an/aus, Sprint und Benutzen ist,
 und bei einfachen Gamepads auch den Ziel-Stick. Das gilt, bis du die Seite neu lädst.
-Im Menü bewegen beide Sticks einen Zeiger und **Benutzen** klickt, so geht es auch ganz ohne Maus.
+Im Menü bewegen beide Sticks einen Zeiger und jede Taste klickt, so geht es auch ganz ohne Maus.
 
 ### Mehrspieler online
 
 - In der Auswahl auf **Mehrspieler online** klicken (Taste **M**).
 - Wer zuerst da ist, ist der **Host** – erkennbar an der gelben Marke auf seiner Karte. Der Host startet.
 - Dann seht ihr das erste Level. Es geht los, sobald jeder **Bereit** bestätigt hat: Finger auf dem Display halten,
-  am PC Leertaste oder Maus, am Gamepad Sprint oder Benutzen.
+  am PC Leertaste oder Maus, am Gamepad irgendeine Taste.
 - Bis zu vier Spieler, jeder an seinem eigenen Gerät. Es gibt einen gemeinsamen Raum für alle.
 - Läuft schon eine Runde und ist noch ein Platz frei, kommst du mit **Einsteigen** dazu. Ab dem nächsten Raum spielst du mit und
   bekommst ein paar Verbesserungen und Münzen als Starthilfe.
