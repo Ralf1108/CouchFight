@@ -42,7 +42,7 @@ Grafik und Räume sind eigene: Sofakissen-Helden räumen eine Wohnung auf.
 4. **Nach dem Boss** beginnt die nächste Ebene mit dem nächsten **Thema** (siehe unten). Gegner haben je
    Ebene 17,5 % mehr Leben (bezogen auf Ebene 1), je Raum kommt ein Gegner dazu.
 5. **Ende.** Sind alle Spieler ausgeknockt, ist die Runde vorbei. Wer den Endgegner der achten Ebene besiegt und
-   durch die Tür geht, hat gewonnen. Beides zeigt den Endbildschirm (siehe unten), danach geht es zur Auswahl.
+   durch die Tür geht, hat gewonnen. Beides zeigt den Endbildschirm (siehe unten), danach geht es zurück zum Hauptmenü.
    Es gibt keinen dauerhaften Fortschritt.
 
 ## Schwierigkeit
@@ -319,9 +319,9 @@ oder die im Raum liegt, fällt nicht noch einmal, solange andere frei sind.
 
 Die Werte gelten auf jeder Schwierigkeit gleich; die zusätzlichen Gegner der höheren Stufen lassen nichts fallen.
 
-Normale Gegner lassen Münzen fallen und mit einem Wurf zusätzlich: Herz 7 %, Schlüssel 3 %, Verschlechterung 4 %, blaues Herz 3 %, Totem 1 %.
-**Goldenes Herz:** Jedes Herz, das irgendwo herausfällt oder auftaucht (Gegner, Endgegner, Möbel, Truhe, Labyrinth, Lava), ist mit 12,5 % Chance
-ein goldenes. Es heilt drei Herzen auf einmal, aber nie über voll. Im Laden gibt es nur normale Herzen.
+Normale Gegner lassen Münzen fallen und mit einem Wurf zusätzlich: Herz 7 %, Schlüssel 3 %, Verschlechterung 4 %, Totem 1 %.
+**Goldene und blaue Herzen:** Jedes Herz, das irgendwo herausfällt oder auftaucht (Gegner, Endgegner, Möbel, Truhe, Labyrinth, Lava), ist mit einem Achtel Chance
+ein goldenes und mit einem Sechstel ein blaues. Das goldene heilt drei Herzen auf einmal, aber nie über voll. Im Laden gibt es nur normale.
 **Blaues Herz:** steht hinter den normalen Herzen und fängt einen ganzen Treffer ab (auch auf Schwer und Unmöglich, auch Lava), dann ist es weg.
 Beliebig viele, auch über Räume hinweg; nichts füllt sie auf. Ein geladener Kissenpanzer wird zuerst verbraucht. Mit dem Herzlosen Fluch fallen keine.
 **Totem** (gelbes Kreuz): Wer ausgeknockt würde, steht sofort an derselben Stelle mit vollen Herzen wieder auf und ist 2 Sekunden unverwundbar. Höchstens eines
@@ -548,7 +548,7 @@ Gleicher Seed ergibt die gleiche Raumfolge.
 ## Anzeige
 
 Ganz oben links steht klein die Zahl der Bilder je Sekunde (FPS), zweimal je Sekunde aktualisiert; im Lexikon fehlt sie.
-Oben links je Spieler: Herzen, blaue Herzen (ab 4, hochkant ab 2, als eines mit Anzahl), Totem, Münzen, Schlüssel, Waffe. Unter allen Spielern stehen einmal gesammelt die Verschlechterungen des
+Oben links je Spieler: Münzen und Schlüssel (feste Spalten), dahinter Herzen, blaue Herzen (ab 4, hochkant ab 2, als eines mit Anzahl), Totem, Waffe. Unter allen Spielern stehen einmal gesammelt die Verschlechterungen des
 Teams als lila Marken (höchstens drei Zeilen, dann „+3“).
 Oben rechts: Name der Ebene, ihre Nummer und der Raum, zum Beispiel „Garage · Ebene 7/8 · Raum 1/3" (statt des Raums auch Laden oder
 Endgegner; am Handy im Hochformat zweizeilig), im Netzspiel darunter die Datenmenge je Sekunde. Ganz in der Ecke oben rechts
@@ -631,7 +631,7 @@ geschaffte Räume, besiegte Endgegner, Gegner des ganzen Laufs und die Schwierig
 (Abzüge), kassierte Treffer, wie oft ausgeknockt, gesammelte Münzen, aufgehobene Verschlechterungen und Verbesserungen. Zu
 mehreren ist der beste Wert jeder Zeile golden (außer bei Schüssen). Online sehen alle dieselben Zahlen.
 
-Darunter pulsiert ein großer grüner Knopf „Zurück zur Auswahl" (Tippen oder Klicken geht überall, dazu Enter und (A)). Die ersten
+Darunter pulsiert ein großer grüner Knopf „Zurück zum Hauptmenü" (Tippen oder Klicken geht überall, dazu Enter und (A)). Die ersten
 1,2 Sekunden ist er blass und nimmt nichts an, damit niemand das Ende beim Schießen wegklickt. Online drückt nur der Host,
 die anderen lesen dort „Warte auf den Host …".
 

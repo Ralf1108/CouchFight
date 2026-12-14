@@ -18,6 +18,7 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 - **39 Waffen** mit eigener Reichweite und Schussart – Bumerang, Flammenstrahl, Blitzketten, Minen, kreisende
   Schlüssel, Kleber, Bratpfanne …
 - **21 Verschlechterungen**, 14 Verbesserungen (mehrmals zu haben), jede mit eigenem Sinnbild, Truhen mit Glück oder Pech
+- **Seltene Funde:** goldene Herzen heilen drei auf einmal, blaue fangen je einen Treffer ab, und ein gelbes Totem belebt dich einmal wieder
 - **15 Gegnerarten**, vom Stachelkaktus über das Staubgespenst bis zum fliehenden Sparschwein
 - **8 Ebenen, 8 Endgegner:** Ein Lauf führt durch Wohnzimmer, Kinderzimmer, Küche, Garten, Badezimmer, Dachboden, Keller und
   Garage; benachbarte Ebenen tauschen von Lauf zu Lauf die Reihenfolge. Jede hat eigene Möbel und einen eigenen Endgegner,
@@ -31,7 +32,7 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 - **Jeder Laden ist anders:** Waffen, Verbesserungen, Herzen und Schlüssel liegen bunt gemischt. Jede Waffe trägt ihr Schussbild, jede Verbesserung ein Sinnbild; im Schild läuft eine kleine Vorschau
 - **Möbel helfen mit:** Was leuchtet, kannst du benutzen. Der Herd spuckt Flammen, die Toilette läuft über, der Kühlschrank friert Gegner ein
 - **Meldungen dort, wo etwas passiert:** Sprechblasen direkt bei der Figur, der Truhe oder dem Möbel, damit zu mehreren jeder sieht, was gemeint ist. Was alle betrifft, steht in einer Zeile ganz unten in der Wand
-- **Lexikon** im Hauptmenü: alle Charaktere, Waffen, Fähigkeiten, Monster, Endgegner und Räume, jeweils mit kleiner Spielszene; Waffen, Fähigkeiten und Level lassen sich nach Kategorien filtern
+- **Lexikon** im Hauptmenü: alle Charaktere, Waffen, Fähigkeiten, Monster, Endgegner und Räume, jeweils mit kleiner Spielszene und den Sinnbildern, die am Boden liegen; Waffen, Fähigkeiten und Level lassen sich nach Kategorien filtern
 - Läuft am Rechner und am Handy, hoch wie quer
 
 ![Kampf in der Küche](docs/screenshots/kueche.png)
@@ -80,7 +81,9 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 |---|---|
 | ![Lexikon mit allen Waffen](docs/screenshots/lexikon.png) | ![Lexikon mit allen Gegnern](docs/screenshots/monster.png) |
 
-![Siegbildschirm](docs/screenshots/sieg.png)
+| Fähigkeiten mit ihren Sinnbildern | Geschafft! |
+|---|---|
+| ![Lexikon mit den Verschlechterungen](docs/screenshots/faehigkeiten.png) | ![Siegbildschirm](docs/screenshots/sieg.png) |
 
 ## So geht's los
 

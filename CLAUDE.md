@@ -72,14 +72,14 @@ msedge --headless=new --window-size=1280,720 --virtual-time-budget=3000 \
   (lädt das Spiel in einem iframe fester Größe: `?w=390&h=844&u=<url-kodierte Parameter>`).
 - `shots/` ist Arbeitsordner und nicht im Repo. Die Bilder fürs README liegen in `docs/screenshots/`:
   Weil der Seed die Reihenfolge der Themen tauscht, gehört zu jedem Bild `&theme=…` (hier schon eingetragen), sonst wählt der Seed.
-  `auswahl` (`?lobby=4`, 1280×660), `lexikon` (`?lexikon=waffen&ff=100`), `wohnzimmer` (`?demo=1&seed=4&theme=living&ff=150`), `kueche` (Testseite `shots/gearlive.html?f=3&k=stove&n=40&seed=9`: benutzt das Möbel `k`),
+  `auswahl` (`?lobby=4`, 1280×660), `lexikon` (`?lexikon=waffen&ff=100`), `faehigkeiten` (`?lexikon=faehigkeiten&cat=verschlechterungen&ff=100`), `wohnzimmer` (`?demo=1&seed=4&theme=living&ff=150`), `kueche` (Testseite `shots/gearlive.html?f=3&k=stove&n=40&seed=9`: benutzt das Möbel `k`),
   `laden` (`?demo=1&seed=1&theme=living&char=kraemer&shop=1`), `bad-boss` (`?demo=1&seed=1&theme=bath&char=brummer&boss=1&ff=168`),
   `labyrinth` (`?demo=1&seed=10&theme=living&maze=1&ff=330`), `lava` (`?demo=1&seed=8&theme=living&lava=1&ff=200`),
-  `sieg` (Testseite `shots/end.html`: vier Bots spielen einen Lauf bis zum Sieg, zuletzt `?seed=2&t=90000&help=1` mit `--virtual-time-budget=20000`;
+  `sieg` (Testseite `shots/end.html`: vier Bots spielen einen Lauf bis zum Sieg, zuletzt `?seed=1&t=90000&help=1` mit `--virtual-time-budget=20000`;
   `help=1` füllt ihre Herzen auf, ohne Hilfe schaffen sie die acht Ebenen nicht; der Seed dafür ändert sich mit der Spiellogik),
   `online` (vier eigene Fenster über den lokalen Relay, `&demo=1`, siehe „Mehrspieler prüfen"; Seed 4, Thema `living`, `char` brummer, flitzi, plumeau, funki),
   `meldungen` (dieselbe Runde, kurz nach dem ersten „Raum geschafft!"), `unmoeglich` (`?demo=1&seed=3&theme=garden&char=brummer&diff=unmoeglich&ff=100`),
-  `lexikon` und `monster` auch neu aufnehmen, wenn sich Lexikontexte ändern,
+  `lexikon`, `faehigkeiten` und `monster` auch neu aufnehmen, wenn sich Lexikontexte ändern,
   `kinderzimmer` (`?demo=1&seed=4&theme=kids&ff=120`), `dachboden` (`?demo=1&seed=7&theme=attic&ff=140`),
   `garten-boss` und `garage-boss` (`?demo=1&seed=2&theme=garden&boss=1&char=brummer&ff=260`, ebenso `garage`),
   `waschtag` (`?demo=1&seed=6&theme=bath&laundry=1&ff=220`), `schweinejagd` (`?demo=1&seed=6&theme=kids&piggy=1&ff=200`),
@@ -115,8 +115,9 @@ msedge --headless=new --window-size=1280,720 --virtual-time-budget=3000 \
 - Die Kamera im Hochformat folgt dem Mittelpunkt aller Spieler; für mehrere Spieler ist das Querformat gedacht.
 - Beute kann unter einem Möbelstück landen, wenn ein fliegender Gegner dort stirbt. Münzen, Herzen und
   Schlüssel zieht der Magnet heraus, der Rest ist vom Nachbarfeld aus greifbar.
-- Balancing ist ungetestet durch Menschen. Der Test-Bot scheitert meist am Boss, er sammelt allerdings
-  jede Verschlechterung ein und weicht keinem Geschoss aus.
+- Balancing ist ungetestet durch Menschen. Der Test-Bot scheitert allein meist am ersten Endgegner, er sammelt allerdings
+  jede Verschlechterung ein und weicht keinem Geschoss aus. Wie oft goldene und blaue Herzen und das Totem fallen, ist nur mit Bots
+  gemessen (mit aufgefüllten Herzen über alle acht Ebenen: rund 23 normale, 4 goldene, 7 blaue, 1 Totem je Lauf).
 - Verbesserungen summieren sich ohne Obergrenze (nur Turnschuhe höchstens zweimal). Wie stark das bis Ebene 8 macht, hat noch niemand beurteilt.
 - Möbel zum Benutzen: Wirkung und Abgleich sind getestet, Stärke und Nachladezeiten noch nicht von Menschen beurteilt.
 - Mehrspieler online: geprüft mit Bots über den lokalen Relay, noch nicht von Hand über das Internet.

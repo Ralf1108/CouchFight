@@ -269,13 +269,17 @@ nur, wenn ein Gegner die Quelle ist (`from`), also nicht bei Lava.
 - **Reviere:** `spawnEnemy` merkt den Startpunkt (`hx`, `hy`). `homeWalk` entscheidet im Labyrinth je Gegner, ob er
   angreift oder umherstreift bzw. umkehrt (`back`); die Wegsuche oben gilt dort nur noch beim Angreifen. Werte:
   `MAZE.home`, `calm`, `apart`, `forget`.
+- **Startplätze:** In Labyrinth und Lava ist die Startinsel für vier Spieler untereinander oft zu klein. `freeSpot` (`game.js`) rückt jeden
+  auf den nächsten Platz ohne Wand, Lava und Mitspieler. `spawnEnemy` hält Gegner aus der Außenwand.
 - **Dunkelheit:** `drawDarkness` legt im Labyrinth eine deckende Maske mit Löchern für Spieler, Ausgang und Herzen an.
 
 ### Bot (`bot.js`)
 
-Erzeugt Eingaben aus dem Zustand, ohne eigenen Speicher. Er hält Abstand zum nächsten Gegner und schießt,
-sammelt danach Beute, öffnet Truhen, verkauft Verschlechterungen und geht zur Tür. Für den Weg nutzt er eine
+Erzeugt Eingaben aus dem Zustand, ohne eigenen Speicher. Er geht so nah an den nächsten Gegner, wie
+seine Waffe reicht, umläuft dabei Möbel, hält sonst Abstand und schießt; Mottennester greift er zuerst an. Er sammelt danach Beute, öffnet Truhen, verkauft Verschlechterungen und geht zur Tür. Für den Weg nutzt er eine
 Breitensuche auf dem Kachelraster. Er dient den Tests und dem Demo-Modus, nicht als Mitspieler.
+Werden seine Herzen aufgefüllt, schafft er alle acht Ebenen. Bleibt er in einem Raum hängen, steckt oft ein echter Fehler dahinter
+(so fielen Spieler auf, die in Lavaräumen in der Wand standen, und Motten, die in der Außenwand schlüpften).
 
 ## Client (`src/client/`)
 
