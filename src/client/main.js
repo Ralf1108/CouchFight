@@ -21,7 +21,7 @@ const params = new URLSearchParams(location.search);
 const canvas = document.getElementById('game');
 const input = createInput(canvas, { forceTouch: params.has('touch') });
 const renderer = createRenderer(canvas);
-const crosshair = createCrosshair(canvas, document.getElementById('aimcol'));
+const crosshair = createCrosshair(canvas, document.getElementById('aimcol'), document.getElementById('aimscale'));
 // Auswahl unter den Charakteren. Mit dem Finger gibt es keinen Mauszeiger, dort zeigt der Renderer das Fadenkreuz beim Zielen.
 const aims = () => ({ image: crosshair.images[crosshair.index], name: CROSSHAIRS[crosshair.index].name, at: crosshair.index + 1, of: CROSSHAIRS.length });
 const audio = createAudio(), music = createMusic(audio.context);
@@ -651,7 +651,7 @@ const aimBox = document.getElementById('aimcol');
 function placeAimColors(on) {
   const b = on && renderer.view.aimCol;
   if (aimBox.hidden !== !b) aimBox.hidden = !b;
-  if (!b) return;
+  if (!b) return crosshair.close();
   for (const [k, v] of [['left', b.x], ['top', b.y], ['width', b.w], ['height', b.h]]) if (aimBox.style[k] !== v + 'px') aimBox.style[k] = v + 'px';
 }
 

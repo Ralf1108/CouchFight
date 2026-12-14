@@ -202,7 +202,8 @@ wieder auf. Münzen, Schlüssel, Waffe und Verbesserungen hat jeder Spieler für
 
 Der Mauszeiger ist ein eigenes grünes Fadenkreuz mit dunklem Rand (48 Pixel). Unter den Charakteren blättert man mit ‹ und › durch zehn
 Formen, genau wie durch die Charaktere: Klassiker, Zielfernrohr, Volles Kreuz, Vier Bögen, Kontrast (Vorgabe, grün mit weißem Kreuz), Punkt im Ring, Doppelring, Ecken,
-Raute, Pfeile. Rechts daneben stehen zwei Farbfelder: „Innen" und „Außen" öffnen die Farbwahl des Browsers und färben das gewählte Fadenkreuz sofort um. Jede Form
+Raute, Pfeile. Rechts daneben stehen zwei Farbfelder: „Innen" und „Außen" öffnen eine einfache Farbskala: ein senkrechter Streifen von Weiß über alle Farben bis Schwarz. Hoch- und
+runterziehen (auch Mausrad oder Pfeiltasten) färbt das gewählte Fadenkreuz sofort um; daneben klicken, Enter oder Esc schließt die Skala. Jede Form
 hat ihre eigenen zwei Farben, der dunkle Rand bleibt immer. „Vorgabe" setzt die Farben der gewählten Form zurück. Der Browser merkt sich alles.
 Bei Touch-Bedienung gibt es keinen Mauszeiger; dort schwebt das gewählte Fadenkreuz beim Zielen vor der eigenen Figur.
 

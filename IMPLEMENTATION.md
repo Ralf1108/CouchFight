@@ -359,7 +359,7 @@ kein Vollbild, bleibt der Knopf versteckt und der Musik-Knopf rückt an seine St
 - **Auswahl:** `drawLobby` merkt sich die anklickbaren Flächen, `lobbyHit(x, y)` liefert die getroffene.
 - **Fadenkreuz:** `crosshair.js` baut zehn SVG-Bilder und setzt das gewählte als `cursor` des Canvas. Die Auswahl zeichnet `drawLobby`
   aus `ui.aims`; gespeichert wird sie unter `couchfight-fadenkreuz`. Neues Fadenkreuz: Eintrag in `SHAPES`.
-  Die Farbfelder (`#aimcol`, `<input type="color">`) liegen als HTML daneben; ihren Platz gibt `drawLobby` in `view.aimCol` vor. Die Farben
+  Die Farbfelder (`#aimcol`) und die Farbskala (`#aimscale`, Farben in `SCALE`, `scaleColor(t)`) liegen als HTML daneben; den Platz gibt `drawLobby` in `view.aimCol` vor. Die Farben
   stehen je Form als `[innen, außen]` unter `couchfight-fadenkreuz-farben`.
 
 ### Lexikon (`lexikon.js`, `lexikon-view.js`)

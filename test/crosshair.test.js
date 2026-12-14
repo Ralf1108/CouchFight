@@ -1,7 +1,7 @@
 // Fadenkreuz: Farben lesen und zeichnen
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CROSSHAIRS, readColors } from '../src/client/crosshair.js';
+import { CROSSHAIRS, readColors, SCALE, scaleColor, scalePos } from '../src/client/crosshair.js';
 
 test('Fadenkreuz: gespeicherte Farben je Form, Unbrauchbares wird zur Vorgabe', () => {
   const std = CROSSHAIRS.map(c => [c.inner, c.outer]);
@@ -15,4 +15,10 @@ test('Fadenkreuz: jede Form zeigt beide Farben', () => {
     const svg = decodeURIComponent(c.url('#123456', '#abcdef'));
     assert.ok(svg.includes('#123456') && svg.includes('#abcdef'), c.name);
   }
+});
+
+test('Fadenkreuz: Farbskala läuft von Weiß über alle Farben bis Schwarz', () => {
+  assert.equal(scaleColor(-1), '#ffffff'); assert.equal(scaleColor(0), '#ffffff'); assert.equal(scaleColor(1), '#000000'); assert.equal(scaleColor(2), '#000000');
+  SCALE.forEach((c, i) => { const t = i / (SCALE.length - 1); assert.equal(scaleColor(t), c); assert.ok(Math.abs(scalePos(c) - t) < 0.01, c); });
+  for (let t = 0; t <= 1; t += 0.01) assert.match(scaleColor(t), /^#[0-9a-f]{6}$/);
 });
