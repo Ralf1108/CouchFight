@@ -1519,13 +1519,15 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       snap(true); for (const fn of late) fn(); snap(false);  // Schrift im Raum bleibt scharf
       late = [];
     }
-    drawTouchAim(state, ui);
+    drawAims(state, ui);
   }
-  // Beim Zielen mit dem Daumen gibt es keinen Mauszeiger: Das gewählte Fadenkreuz schwebt vor der Figur
-  function drawTouchAim(state, ui) {
-    const r = ui && ui.touch && ui.touch.right, img = ui && ui.aimImage;
-    if (!r || !img || !img.naturalWidth || Math.hypot(r.x - r.ox, r.y - r.oy) < 12) return;
-    const p = state.players[(ui.devices || []).findIndex(d => d && d.type === 'touch')];
+  // Am Gamepad und beim Zielen mit dem Daumen gibt es keinen Mauszeiger: Das gewählte Fadenkreuz schwebt vor der Figur
+  function drawAims(state, ui) {
+    const img = ui && ui.aimImage, r = ui && ui.touch && ui.touch.right, thumb = r && Math.hypot(r.x - r.ox, r.y - r.oy) >= 12;
+    if (!img || !img.naturalWidth) return;
+    (ui.devices || []).forEach((d, i) => { if (d && (d.type === 'pad' || (d.type === 'touch' && thumb))) drawAim(state.players[i], img); });
+  }
+  function drawAim(p, img) {
     if (p && p.alive) ctx.drawImage(img, p.x + Math.cos(p.aim) * 62 - 10, p.y + Math.sin(p.aim) * 62 - 10, 20, 20);
   }
 

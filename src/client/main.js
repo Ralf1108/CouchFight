@@ -16,6 +16,7 @@ import { createAudio } from './audio.js';
 import { createMusic } from './music.js';
 import { retro } from './retro.js';
 import { createLexikon } from './lexikon-view.js';
+import { createPadCursor } from './padcursor.js';
 import { createCrosshair } from './crosshair.js';
 
 const params = new URLSearchParams(location.search);
@@ -97,7 +98,12 @@ const net = {
   ready: null,                                           // Bereit-Runde vor dem ersten Raum: { pids: [bereite Plätze], hold, armed, sent }
   info: '', infoAt: 0, infoSent: 0, infoRecv: 0,
 };
-const lexikon = createLexikon(document.getElementById('book'), () => { mode = 'lobby'; });
+const lexikon = createLexikon(document.getElementById('book'), () => { mode = 'lobby'; }, input.pads);
+// Ein gemeinsamer Zeiger für alle Gamepads
+const cursor = createPadCursor({
+  pads: input.pads, image: () => aims().image,
+  tap: (dev, x, y) => menuAct({ dev, act: 'tap', x, y }),
+});
 function openBook(page, at, ff, cat) { document.getElementById('fps').textContent = ''; notice = ''; mode = 'book'; lexikon.open(page, at, ff, cat); }
 const keyOf = d => d.type + (d.index ?? '');
 const isHost = () => !!net.me && net.hostPeer === net.me;
@@ -480,11 +486,19 @@ function handleActs() {
   for (const a of input.pollActs(open)) {
     audio.unlock();
     if (input.pads.setup) { if (a.act === 'back') input.pads.cancel(); continue; }   // solange wartet die Auswahl
-    if (mode === 'lobby') lobbyAct(a);
-    else if (mode === 'online') onlineAct(a);
-    else if (mode === 'book') lexikon.act(a);
-    else gameAct(a);
+    if (a.dev.type === 'pad' && pointing()) {
+      if (a.click && cursor.click(a.dev)) continue;
+      if (a.act !== 'join') cursor.hide();      // das Steuerkreuz wählt ohne Zeiger
+    }
+    menuAct(a);
   }
+}
+const pointing = () => !input.pads.setup && (mode !== 'game' || asking());   // die Gamepads haben gerade einen Zeiger
+function menuAct(a) {
+  if (mode === 'lobby') lobbyAct(a);
+  else if (mode === 'online') onlineAct(a);
+  else if (mode === 'book') lexikon.act(a);
+  else gameAct(a);
 }
 
 function lobbyAct(a) {
@@ -503,14 +517,14 @@ function lobbyAct(a) {
   if (a.act === 'join' || (hit && hit.type === 'start')) startLocal();
   else if (a.act === 'left') cycleChar(dev, -1);
   else if (a.act === 'right') cycleChar(dev, 1);
-  else if (hit && hit.type === 'char' && hit.slot === slot) cycleChar(dev, hit.dir);
+  else if (hit && hit.type === 'char' && devices[hit.slot] && (hit.slot === slot || a.dev.type === 'pad')) cycleChar(devices[hit.slot], hit.dir);   // der Zeiger der Gamepads gehört allen
 }
 
 function onlineAct(a) {
   if (a.act === 'back') return leaveOnline();
   if (a.act === 'up' || a.act === 'down') { if (isHost() && !net.busy) diffAct(a); return; }
   // das zuletzt benutzte Gerät steuert meine Figur
-  if (keyOf(a.dev) !== keyOf(net.dev) && (a.act !== 'tap' || a.dev.type === 'touch')) net.dev = { ...a.dev, char: net.dev.char };
+  if (keyOf(a.dev) !== keyOf(net.dev) && (a.act !== 'tap' || a.dev.type !== 'kb')) net.dev = { ...a.dev, char: net.dev.char };
   if (a.act === 'left' || a.act === 'right') { cycleChar(net.dev, a.act === 'left' ? -1 : 1); hello(); }
   else if (a.act === 'join') { if (net.status === 'failed') enterRoom(); else if (net.busy) askJoin(); else hostStart(); }
   else if (a.act === 'tap') {
@@ -571,7 +585,8 @@ function lobbyUi() {
       buttons: [...(devices.length ? [{ id: 'start', label: 'Start', primary: true, color: '#9be564' }] : []), { id: 'online', label: 'Mehrspieler online', color: '#5bc0ff' }, { id: 'book', label: 'Lexikon', color: '#ff8a5b' }],
       hint: !devices.length ? (touch.enabled ? 'Zusammen an einem Gerät oder online mit anderen' : 'Zusammen an einem Gerät: Enter, Klick oder eine Taste am Gamepad · Online: Taste M · Lexikon: Taste L')
         : touch.enabled ? 'Auf deine Karte tippen: Charakter wechseln'
-        : '◄ ► wechselt den Charakter · ▲ ▼ die Schwierigkeit · Enter startet, am Gamepad „Benutzen“ · weitere Gamepads: eine Taste drücken',
+        : devices.some(d => d.type === 'pad') ? 'Gamepad: Stick bewegt den Zeiger, „Benutzen“ klickt · Steuerkreuz: ◄ ► Charakter, ▲ ▼ Schwierigkeit · weitere Gamepads: eine Taste drücken'
+        : '◄ ► wechselt den Charakter · ▲ ▼ die Schwierigkeit · Enter startet · Gamepads: eine Taste drücken',
     };
   }
   const players = net.members.slice(0, MAX_PLAYERS);
@@ -742,6 +757,7 @@ function countFrame(now) {
 
 const musicState = () => (mode === 'game' && !net.ready ? state : 'menu');
 
+let drawnAt = performance.now();
 function frame(now) {
   countFrame(now);
   advance(now);
@@ -749,6 +765,7 @@ function frame(now) {
   else if (mode === 'book') lexikon.update(now);
   else { const ui = lobbyUi(); renderer.drawLobby(ui); placeCouch(ui.diff); }
   showPad();
+  cursor.update(now - drawnAt, pointing(), mode === 'book' && lexikon.reading); drawnAt = now;
   music.update(musicState());
   if (!couchBtn.hidden && mode !== 'lobby' && mode !== 'online') couchBtn.hidden = true;
   placeFsReady(mode === 'game' && net.ready && canFullscreen());

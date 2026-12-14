@@ -226,12 +226,14 @@ neu, „Abbrechen" oder Esc schließt den Kasten.
 **Autofeuer am Gamepad:** ist anfangs an. Solange Gegner im Raum sind, schießt die Figur von selbst dorthin, wohin sie zielt. Die Autofeuer-Taste schaltet es aus und wieder
 an (kurze Sprechblase). Ohne Gegner, etwa für Kisten, oder bei ausgeschaltetem Autofeuer schießt, wer den Ziel-Stick drückt; ohne zweiten Stick hält man die Autofeuer-Taste.
 
-**Gamepad im Menü:** Stick oder Steuerkreuz wählt, „Benutzen" (oder Start) bestätigt, Select geht zurück. „Bereit" bestätigt man mit Sprint oder Benutzen.
+**Gamepad im Menü:** In Auswahl, Lexikon und der Abfrage vor dem Verlassen gibt es einen gemeinsamen Zeiger in Form des gewählten Fadenkreuzes. Jeder Spieler bewegt ihn mit
+beiden Sticks, „Benutzen" klickt, auch auf die Karten der anderen. Auf den Lexikonseiten scrollt der Ziel-Stick. Das Steuerkreuz wechselt wie bisher den eigenen Charakter und die Schwierigkeit und
+blendet den Zeiger aus, ebenso die Maus; ohne Zeiger bestätigt „Benutzen". Die Start-Taste startet immer, Select geht zurück. „Bereit" bestätigt man mit Sprint oder Benutzen.
 
 Der Mauszeiger ist ein eigenes grünes Fadenkreuz mit dunklem Rand (48 Pixel). Unter den Charakteren blättert man mit ‹ und › durch zehn
 Formen, genau wie durch die Charaktere: Klassiker, Zielfernrohr, Volles Kreuz, Vier Bögen, Kontrast (Vorgabe, grün mit weißem Kreuz), Punkt im Ring, Doppelring, Ecken,
 Raute, Pfeile. Angezeigt wird nur das Bild, ohne Namen. Der Browser merkt sich die Wahl.
-Bei Touch-Bedienung gibt es keinen Mauszeiger; dort schwebt das gewählte Fadenkreuz beim Zielen vor der eigenen Figur.
+Bei Touch-Bedienung gibt es keinen Mauszeiger; dort schwebt das gewählte Fadenkreuz beim Zielen vor der eigenen Figur. Am Gamepad schwebt es immer dort, wohin die Figur zielt: mit dem Ziel-Stick, sonst in Laufrichtung.
 
 ## Waffen
 

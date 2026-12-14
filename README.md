@@ -123,6 +123,7 @@ Für mehrere Spieler an einem Gerät: Jedes weitere Gamepad tritt in der Auswahl
 
 **Gamepads** sind verschieden belegt, darum fragt das Spiel beim ersten Tastendruck ab, welche Taste Autofeuer an/aus, Sprint und Benutzen ist,
 und bei einfachen Gamepads auch den Ziel-Stick. Das gilt, bis du die Seite neu lädst.
+Im Menü bewegen beide Sticks einen Zeiger und **Benutzen** klickt, so geht es auch ganz ohne Maus.
 
 ### Mehrspieler online
 

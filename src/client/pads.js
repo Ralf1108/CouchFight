@@ -37,10 +37,10 @@ export function createPads(read = list) {
   const down = (gp, i) => !!gp.buttons[i]?.pressed;
 
   function menu(gp) {
-    const m = maps[gp.index], c = cross(gp), x = gp.axes[0] || 0, used = [m.auto, m.dash, m.use], free = i => !used.includes(i) && down(gp, i);
+    const m = maps[gp.index], c = cross(gp), used = [m.auto, m.dash, m.use], free = i => !used.includes(i) && down(gp, i);
     const std = gp.mapping === 'standard';
     return {
-      join: down(gp, m.use) || free(9), left: c.x < 0 || x < -0.6, right: c.x > 0 || x > 0.6, up: c.y < 0, down: c.y > 0,
+      join: down(gp, m.use) || free(9), left: c.x < 0, right: c.x > 0, up: c.y < 0, down: c.y > 0,
       online: std && free(3), book: std && free(2), back: free(8),
     };
   }
@@ -92,7 +92,7 @@ export function createPads(read = list) {
         if (setup) { if (gp.index === setup.index) { if (learn(gp, fresh, now)) acts.push({ dev, act: 'ready' }); } else if (known(gp)) acted[gp.index] = menu(gp); continue; }
         if (!known(gp)) { if (open && fresh.length) start(gp); continue; }
         const is = menu(gp), was = acted[gp.index] || {};
-        for (const act of Object.keys(is)) if (is[act] && !was[act]) acts.push({ dev, act });
+        for (const act of Object.keys(is)) if (is[act] && !was[act]) acts.push({ dev, act, click: act === 'join' && down(gp, maps[gp.index].use) });
         acted[gp.index] = is;
       }
       return acts;
@@ -126,6 +126,11 @@ export function createPads(read = list) {
       if (!gp) return false;
       const m = known(gp) ? maps[index] : STANDARD;
       return down(gp, m.dash) || down(gp, m.use);
+    },
+    // Für den Zeiger in den Menüs: linker Stick (x, y) und Ziel-Stick (ax, ay). cy: Steuerkreuz hoch/runter
+    sticks(index) {
+      const gp = read()[index], m = maps[index], val = a => dz((gp.axes[a.axis] || 0) * a.sign);
+      return { x: dz(gp.axes[0] || 0), y: dz(gp.axes[1] || 0), ax: m.aim ? val(m.aim.x) : 0, ay: m.aim ? val(m.aim.y) : 0, cy: cross(gp).y };
     },
     all: () => [...read()].filter(gp => gp && known(gp)).map(gp => gp.index),
   };

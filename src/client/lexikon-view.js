@@ -11,7 +11,7 @@ const el = (tag, cls, text) => {
   return n;
 };
 
-export function createLexikon(root, onClose) {
+export function createLexikon(root, onClose, gamepads) {
   const painter = createRenderer(document.createElement('canvas'), { offscreen: true });
   let page = null, shows = [], last = 0, acc = 0, turn = 0, padY = 0, warm = 75, filter = null;   // shows: { canvas, entry, scene, fx }
 
@@ -141,9 +141,8 @@ export function createLexikon(root, onClose) {
   });
   function pads(dt) {
     let y = 0;
-    for (const gp of navigator.getGamepads ? navigator.getGamepads() : []) {
-      if (!gp) continue;
-      const v = (gp.buttons[13]?.pressed ? 1 : 0) - (gp.buttons[12]?.pressed ? 1 : 0) || (Math.abs(gp.axes[1] || 0) > 0.3 ? gp.axes[1] : gp.axes[3] || 0);
+    for (const i of gamepads.all()) {                       // Steuerkreuz, auf den Seiten auch der Ziel-Stick (der andere bewegt den Zeiger)
+      const s = gamepads.sticks(i), v = s.cy || (page ? s.ay : 0);
       if (Math.abs(v) > 0.3) y = v;
     }
     if (page && y) root.querySelector('main').scrollTop += y * dt * 0.9;
@@ -176,5 +175,5 @@ export function createLexikon(root, onClose) {
     });
   }
 
-  return { open, act, update };
+  return { open, act, update, get reading() { return !!page; } };   // reading: eine Seite ist offen, nicht die Übersicht
 }

@@ -69,6 +69,10 @@
   #ask button + button { background: #ff8a5b; }
   #ask button:hover { filter: brightness(1.12); }
   #ask button:focus { outline: 3px solid #fff; outline-offset: 2px; }
+  /* Zeiger der Gamepads (padcursor.js) */
+  .padcur { position: fixed; z-index: 20; left: 0; top: 0; width: 48px; height: 48px; pointer-events: none; }
+  .padcur[hidden] { display: none; }
+  .padcursor, .padcursor * { cursor: none !important; }
   /* Gamepad einrichten: liegt über der Auswahl */
   #pad { position: fixed; z-index: 10; inset: 0; display: flex; align-items: center; justify-content: center; padding: 12px; box-sizing: border-box;
          background: rgba(12,9,16,.78); color: #e6e0ee; font: 400 16px/1.4 system-ui, "Segoe UI", Roboto, sans-serif; }
