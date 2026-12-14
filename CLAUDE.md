@@ -51,7 +51,7 @@ URL-Parameter zum Prüfen:
 | `?floor=2` | startet in dieser Ebene (1 bis 8); welches der beiden Themen der Stufe kommt, entscheidet der Seed |
 | `?theme=garage` | legt Thema und Ebene fest: `living`, `kids` (1), `kitchen`, `garden` (3), `bath`, `attic` (5), `cellar`, `garage` (7) |
 | `?char=brummer` | Charakter im Demo-Modus (`polster`, `flitzi`, `brummer`, `kraemer`, `knopf`, `plumeau`, `schlummi`, `brilli`, `smutje`, `fuchs`, `flora`, `funki`) |
-| `?lexikon=waffen` | öffnet das Lexikon auf dieser Seite (`charaktere`, `waffen`, `faehigkeiten`, `monster`, `bosse`, `level`; leer: Übersicht); `&at=rocket` springt zum Eintrag, `&ff=300` spult die Szenen vor |
+| `?lexikon=waffen` | öffnet das Lexikon auf dieser Seite (`charaktere`, `waffen`, `faehigkeiten`, `monster`, `bosse`, `level`; leer: Übersicht); `&at=rocket` springt zum Eintrag, `&cat=nahkampf` wählt bei den Waffen die Kategorie (`fernkampf`, `geradeaus`, `streuung`, `spezial`), `&ff=300` spult die Szenen vor |
 | `?start=2` | startet sofort ein lokales Spiel mit so vielen Plätzen, ohne Bot – zeigt die Bereit-Runde |
 | `?lobby=3` | füllt so viele Plätze der Auswahl vor (nur zum Ansehen) |
 | `?mp=1` | geht sofort in den Mehrspieler-Raum |

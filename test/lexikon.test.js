@@ -20,6 +20,12 @@ test('Lexikon: jeder Charakter, jede Waffe, jede Fähigkeit, jeder Gegner und je
   }
 });
 
+test('Lexikon: jede Waffe steht in genau einer Kategorie', () => {
+  const page = PAGES.find(p => p.id === 'waffen'), by = Object.fromEntries(page.filters.map(f => [f.id, f.ids])), all = entriesOf(page).map(e => e.id).sort();
+  assert.deepEqual([...by.nahkampf, ...by.geradeaus, ...by.streuung, ...by.spezial].sort(), all);
+  assert.deepEqual([...by.nahkampf, ...by.fernkampf].sort(), all);
+});
+
 test('Lexikon: jede Szene läuft 40 Sekunden, ohne stehen zu bleiben', () => {
   for (const p of PAGES) for (const e of entriesOf(p)) {
     const sc = e.scene();

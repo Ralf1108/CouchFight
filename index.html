@@ -65,6 +65,14 @@
   #book main { flex: 1; overflow-y: auto; overscroll-behavior: contain; outline: none; -webkit-overflow-scrolling: touch;
                padding: 6px calc(12px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left)); }
   #book main > * { max-width: 1240px; margin-left: auto; margin-right: auto; }
+  #book .filters { display: flex; flex-wrap: wrap; gap: 7px; flex: none; box-sizing: border-box; width: 100%; max-width: 1264px; margin: 0 auto; padding: 8px max(12px, env(safe-area-inset-right)) 4px max(12px, env(safe-area-inset-left)); }
+  #book .filters button { min-height: 36px; padding: 0 12px; border: 1.5px solid #ff8a5b; border-radius: 9px; background: rgba(255,138,91,.14); color: #fff; font: 700 14px/1 system-ui, "Segoe UI", Roboto, sans-serif; cursor: pointer; }
+  #book .filters button.sub { border-color: #8fd0ff; background: rgba(143,208,255,.12); }
+  #book .filters small { margin-left: 6px; font-size: 12px; font-weight: 600; opacity: .75; }
+  #book .filters button[aria-pressed="true"] { background: #ff8a5b; color: #1a1220; }
+  #book .filters button.sub[aria-pressed="true"] { background: #8fd0ff; }
+  #book .filters button:focus-visible { outline: 3px solid #fff; outline-offset: 1px; }
+  #book article[hidden] { display: none; }
   #book h2 { margin-top: 20px; margin-bottom: 2px; font-size: 19px; color: #ffe9a8; }
   #book main > h2:first-child { margin-top: 4px; }
   #book .intro { margin-top: 2px; margin-bottom: 12px; color: #c9c0d6; }

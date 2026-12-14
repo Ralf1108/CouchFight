@@ -13,7 +13,7 @@ const el = (tag, cls, text) => {
 
 export function createLexikon(root, onClose) {
   const painter = createRenderer(document.createElement('canvas'), { offscreen: true });
-  let page = null, shows = [], last = 0, acc = 0, turn = 0, padY = 0, warm = 75;   // shows: { canvas, entry, scene, fx }
+  let page = null, shows = [], last = 0, acc = 0, turn = 0, padY = 0, warm = 75, filter = null;   // shows: { canvas, entry, scene, fx }
 
   const show = entry => {
     const canvas = el('canvas', 'scene');
@@ -45,9 +45,10 @@ export function createLexikon(root, onClose) {
     (list.querySelector(`[data-id="${focus}"]`) || list.firstChild).focus({ preventScroll: true });
   }
 
-  function openPage(id, at) {
+  function openPage(id, at, cat) {
     page = PAGES.find(p => p.id === id);
     if (!page) return openHome();
+    filter = null;
     shows = [];
     const body = el('main');
     body.tabIndex = -1;
@@ -71,13 +72,35 @@ export function createLexikon(root, onClose) {
       }
       body.append(list);
     }
-    root.replaceChildren(head(page.name, 'Lexikon'), body);
+    root.replaceChildren(head(page.name, 'Lexikon'), ...(page.filters ? [filterBar()] : []), body);
+    if (cat) setFilter(page.filters?.find(f => f.id === cat));
     body.focus({ preventScroll: true });                     // Bild auf/ab, Pos1 und Ende wirken sofort
     if (at) body.querySelector(`article[data-id="${at}"]`)?.scrollIntoView();
   }
 
+  // Kategorien über der Liste (bisher nur bei den Waffen): bleiben beim Scrollen stehen
+  function filterBar() {
+    const bar = el('nav', 'filters');
+    bar.setAttribute('aria-label', 'Kategorien');
+    for (const f of [null, ...page.filters]) {
+      const b = el('button', f?.sub ? 'sub' : '', f ? f.name : 'Alle');
+      b.type = 'button'; b.dataset.id = f ? f.id : ''; b.setAttribute('aria-pressed', String(!f));
+      b.append(el('small', '', f ? f.ids.length : entriesOf(page).length));
+      b.addEventListener('click', () => setFilter(f));
+      bar.append(b);
+    }
+    return bar;
+  }
+  function setFilter(f) {
+    filter = f || null;
+    for (const b of root.querySelectorAll('.filters button')) b.setAttribute('aria-pressed', String(b.dataset.id === (filter ? filter.id : '')));
+    for (const a of root.querySelectorAll('article')) a.hidden = !!filter && !filter.ids.includes(a.dataset.id);
+    root.querySelector('.intro').textContent = filter ? filter.hint : page.sections[0].intro;
+    root.querySelector('main').scrollTop = 0;
+  }
+
   function goBack() { if (page) openHome(page.id); else close(); }
-  function open(id, at, ff) { root.hidden = false; last = 0; warm = ff || 75; if (id) openPage(id, at); else openHome(); }
+  function open(id, at, ff, cat) { root.hidden = false; last = 0; warm = ff || 75; if (id) openPage(id, at, cat); else openHome(); }
   function close() { root.hidden = true; root.replaceChildren(); shows = []; page = null; onClose(); }
 
   const tiles = () => [...root.querySelectorAll('.tile')];
@@ -93,6 +116,7 @@ export function createLexikon(root, onClose) {
     if (a.act === 'left' || a.act === 'right') { const d = a.act === 'left' ? -1 : 1; return page ? turnPage(d) : move(d); }
     if (a.dev.type !== 'pad') return;
     if (a.act === 'join' && !page) document.activeElement?.click?.();
+    if (a.act === 'join' && page?.filters) setFilter(page.filters[page.filters.indexOf(filter) + 1]);   // (A): nächste Kategorie, nach der letzten wieder alle
     if (a.act === 'book') goBack();
   }
   // Pfeile hoch/runter: input.js hält sie vom Browser fern, deshalb hier selbst

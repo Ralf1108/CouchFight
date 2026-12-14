@@ -31,7 +31,7 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 - **Jeder Laden ist anders:** Waffen, Verbesserungen, Herzen und Schlüssel liegen bunt gemischt. Jede Waffe trägt ihr Schussbild, jede Verbesserung ein Sinnbild; im Schild läuft eine kleine Vorschau
 - **Möbel helfen mit:** Was leuchtet, kannst du benutzen. Der Herd spuckt Flammen, die Toilette läuft über, der Kühlschrank friert Gegner ein
 - **Meldungen dort, wo etwas passiert:** Sprechblasen direkt bei der Figur, der Truhe oder dem Möbel, damit zu mehreren jeder sieht, was gemeint ist. Was alle betrifft, steht in einer Zeile ganz unten in der Wand
-- **Lexikon** im Hauptmenü: alle Charaktere, Waffen, Fähigkeiten, Monster, Endgegner und Räume, jeweils mit kleiner Spielszene
+- **Lexikon** im Hauptmenü: alle Charaktere, Waffen, Fähigkeiten, Monster, Endgegner und Räume, jeweils mit kleiner Spielszene; die Waffen nach Nahkampf, Fernkampf und Art des Schusses filterbar
 - Läuft am Rechner und am Handy, hoch wie quer
 
 ![Kampf in der Küche](docs/screenshots/kueche.png)

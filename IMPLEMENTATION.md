@@ -378,6 +378,8 @@ kein Vollbild, bleibt der Knopf versteckt und der Musik-Knopf rückt an seine St
   gerade zu sehen ist, gezeichnet jede Szene in jedem zweiten Bild.
 - **Bedienung:** HTML statt Canvas, damit der Browser das Scrollen übernimmt. `input.js` hält Pfeiltasten vom Browser
   fern, deshalb scrollt `lexikon-view.js` damit selbst; Enter drückt den markierten Knopf ohne Zutun.
+- **Kategorien:** Eine Seite mit `filters` (bisher die Waffen, `WEAPON_FILTERS`) bekommt Knöpfe über der Liste. `setFilter` blendet
+  Zeilen nur aus; ausgeblendete Szenen werden nicht gerechnet.
 
 ## Tests
 
@@ -394,7 +396,7 @@ Die Darstellung hat keine automatischen Tests. Sie wird per Screenshot im Demo-M
 Jede Waffe braucht zwei Texte: `desc` (kurz, für die Sprechblase beim Aufheben) und `how` (genaue Beschreibung für
 den Hinweis-Kasten). Die Werte im Kasten rechnet `weaponStats()` in `stats.js`.
 
-- **Waffe:** Eintrag in `WEAPONS`. Eigene Geschoss-Optik bei Bedarf in `drawBullets`.
+- **Waffe:** Eintrag in `WEAPONS`, dazu eine Kategorie fürs Lexikon (`MELEE`, `STRAIGHT`, `SPREAD` oder `TRICK` in `lexikon.js`). Eigene Geschoss-Optik bei Bedarf in `drawBullets`.
 - **Artefakt/Verbesserung:** Eintrag in `ARTIFACTS`/`UPGRADES` mit `mods`. Eine neue Wirkung braucht einen
   Schlüssel in `stats.js` und die Stelle in `game.js`, die ihn auswertet.
 - **Gegner:** Eintrag in `ENEMIES`, Verhalten als Zweig in `updateEnemies`, Aussehen in `drawEnemy`.

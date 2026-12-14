@@ -361,11 +361,24 @@ const gearEntry = kind => {
     tags: [{ text: t.name, tone: 'blue' }, { text: def.once ? 'einmal je Raum' : `alle ${sec(def.cd)} s`, tone: 'gold' }] };
 };
 
+// Knöpfe über den Waffen. Jede Waffe steht in genau einer Gruppe (prüft der Test); „Fernkampf" fasst die letzten drei zusammen.
+const MELEE = ['pan', 'keys', 'broom', 'swat', 'pin', 'mop', 'iron'];
+const STRAIGHT = ['pistol', 'smg', 'twin', 'burst', 'needle', 'bubble', 'tacker', 'laser'];
+const SPREAD = ['shotgun', 'flame', 'ring', 'confetti', 'chili', 'dual', 'mega', 'marble', 'cuckoo'];
+const TRICK = ['bouncer', 'cannon', 'wave', 'homing', 'boom', 'rocket', 'mine', 'glue', 'spark', 'egg', 'plate', 'plunger', 'hose', 'sparkler'];
+const WEAPON_FILTERS = [
+  { id: 'nahkampf', name: 'Nahkampf', hint: 'Schläge direkt um dich herum. Viel Wucht, aber du musst nah ran.', ids: MELEE },
+  { id: 'fernkampf', name: 'Fernkampf', hint: 'Alles, was schießt, spritzt oder fliegt.', ids: [...STRAIGHT, ...SPREAD, ...TRICK] },
+  { id: 'geradeaus', name: 'Geradeaus', hint: 'Schusswaffen, die genau dorthin schießen, wo du hinzielst.', ids: STRAIGHT, sub: true },
+  { id: 'streuung', name: 'Streuung', hint: 'Schusswaffen, die in die Breite oder in mehrere Richtungen gehen. Gut gegen viele Gegner.', ids: SPREAD, sub: true },
+  { id: 'spezial', name: 'Spezial', hint: 'Schusswaffen mit Trick: Sie lenken, prallen ab, explodieren oder bremsen Gegner.', ids: TRICK, sub: true },
+];
+
 const of = (data, skip = () => false) => Object.keys(data).filter(id => !skip(data[id]));
 export const PAGES = [
   { id: 'charaktere', name: 'Charaktere', sub: 'Wen du spielen kannst', cover: 'smutje', sections: [
     { intro: 'Vor dem Start wählt jeder seinen Charakter. Sie unterscheiden sich in Herzen, Startwaffe und einer Besonderheit. Die Farbe hängt vom Spielerplatz ab.', entries: of(CHARACTERS).map(heroEntry) }] },
-  { id: 'waffen', name: 'Waffen', sub: 'Womit du schießt', cover: 'rocket', sections: [
+  { id: 'waffen', name: 'Waffen', sub: 'Womit du kämpfst', cover: 'rocket', filters: WEAPON_FILTERS, sections: [
     { intro: 'Du trägst immer eine Waffe. Neue gibt es beim Händler und in Truhen.', entries: of(WEAPONS, w => w.part).map(weaponEntry) }] },
   { id: 'faehigkeiten', name: 'Fähigkeiten', sub: 'Verbesserungen und Artefakte', cover: 'extra', sections: [
     { title: 'Verbesserungen', intro: `Helfen dir bis zum Ende des Laufs. Jede kannst du mehrmals haben, dann summiert sich die Wirkung (${Object.values(UPGRADES).filter(u => u.max).map(u => u.name + ' höchstens ' + u.max + '×').join(', ')}). Es gibt sie beim Händler, in Truhen und vom Endgegner.`,

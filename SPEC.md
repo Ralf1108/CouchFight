@@ -570,6 +570,10 @@ Links neben jedem Eintrag läuft eine kleine Spielszene: Die Waffe schießt auf 
 im Raum spielt ein Bot. Die meisten Fähigkeiten zeigen zwei Spieler, oben ohne, unten mit der Wirkung; wo es nichts
 vorzuführen gibt (etwa „Wucherzins"), steht ein Sinnbild. Endgegner kämpfen abwechselnd mit viel und mit wenig Leben.
 
+Über den Waffen stehen Knöpfe, die nur eine Kategorie zeigen, jeweils mit Anzahl: Alle, Nahkampf (7), Fernkampf (31) und darunter
+Geradeaus (8), Streuung (9: Fächer und mehrere Richtungen) und Spezial (14: lenken, abprallen, explodieren, bremsen). Sie bleiben
+beim Scrollen stehen; am Gamepad schaltet (A) weiter.
+
 Bedienung: Wischen, Mausrad, Pfeile hoch/runter oder Stick scrollen; links/rechts wechselt die Seite; Esc, der Knopf
 oben links oder (X) geht zurück. Im Online-Raum gibt es den Knopf nicht.
 

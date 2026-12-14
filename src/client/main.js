@@ -77,7 +77,7 @@ const net = {
   info: '', infoAt: 0, infoSent: 0, infoRecv: 0,
 };
 const lexikon = createLexikon(document.getElementById('book'), () => { mode = 'lobby'; });
-function openBook(page, at, ff) { document.getElementById('fps').textContent = ''; notice = ''; mode = 'book'; lexikon.open(page, at, ff); }
+function openBook(page, at, ff, cat) { document.getElementById('fps').textContent = ''; notice = ''; mode = 'book'; lexikon.open(page, at, ff, cat); }
 const keyOf = d => d.type + (d.index ?? '');
 const isHost = () => !!net.me && net.hostPeer === net.me;
 const seedNow = () => (params.has('seed') ? Number(params.get('seed')) : (Date.now() & 0x7fffffff));
@@ -614,8 +614,8 @@ if (params.has('start') && !demo && !params.has('mp')) {
 if (params.has('lobby'))
   for (let i = 0; i < Math.min(MAX_PLAYERS, Number(params.get('lobby')) || 1); i++)
     devices.push(i === 0 ? { type: params.has('touch') ? 'touch' : 'kb', char: CHAR_IDS[0] } : { type: 'pad', index: i - 1, char: CHAR_IDS[i] });
-// ?lexikon=waffen öffnet diese Seite (leer: Übersicht), &at=rocket springt zu einem Eintrag, &ff=300 spult die Szenen vor
-if (params.has('lexikon')) openBook(params.get('lexikon'), params.get('at'), Number(params.get('ff')));
+// ?lexikon=waffen öffnet diese Seite (leer: Übersicht), &at=rocket springt zu einem Eintrag, &cat=nahkampf wählt die Kategorie, &ff=300 spult die Szenen vor
+if (params.has('lexikon')) openBook(params.get('lexikon'), params.get('at'), Number(params.get('ff')), params.get('cat'));
 const autostart = Number(params.get('autostart')) || 0;
 
 // ---------------------------------------------------------------- Schleife
