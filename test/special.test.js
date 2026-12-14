@@ -464,6 +464,27 @@ test('Sparschwein: flieht, verliert Münzen bei Treffern, türmt nach Ablauf, be
   assert.ok(k.s.pickups.some(q => q.kind === 'upgrade'), 'keine Verbesserung');
 });
 
+test('Start in Labyrinth und Lava: niemand steckt zu viert in Wand, Lava oder Möbeln fest', () => {
+  for (const type of ['maze', 'lava']) for (let seed = 1; seed <= 40; seed++) {
+    const s = special(type, seed, { chars: ['polster', 'flitzi', 'brummer', 'kraemer'] });
+    const at = s.players.map(p => [p.x, p.y]), moved = [0, 0, 0, 0];
+    for (const [mx, my] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const c = JSON.parse(JSON.stringify(s));
+      for (let i = 0; i < 6; i++) step(c, c.players.map(() => ({ mx, my })));
+      c.players.forEach((p, i) => { moved[i] = Math.max(moved[i], Math.hypot(p.x - at[i][0], p.y - at[i][1])); });
+    }
+    assert.ok(Math.min(...moved) > 3, `${type}, Seed ${seed}: ${moved}`);
+  }
+});
+
+test('Gegner schlüpfen nie in der Außenwand', () => {
+  const s = createGame({ seed: 1 });
+  for (const [x, y] of [[0, 0], [475, 268], [470, 100]]) {
+    const e = spawnEnemy(s, 'buzzer', x, y);
+    assert.ok(e.x - e.r > 16 && e.x + e.r < 464 && e.y - e.r > 16 && e.y + e.r < 256);
+  }
+});
+
 test('Beute: Münzen und Verschlechterungen verschwinden, ausgelegte Münzen und alles andere bleiben', () => {
   const s = createGame({ seed: 3 }), p = s.players[0];
   s.room.left = Infinity; s.room.guaranteed = []; s.enemies = []; s.pickups = []; p.x = 40; p.y = 240;

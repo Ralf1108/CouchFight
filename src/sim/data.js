@@ -29,9 +29,9 @@ export const DIFFS = [
 export const diffOf = s => DIFFS[s.diff] || DIFFS[0];
 // Fallen gelassene Beute verschwindet nach so vielen Ticks; die letzten `fade` Ticks blinkt sie. Anderes bleibt liegen.
 export const LOOT_LIFE = { coin: { time: 300, fade: 120 }, artifact: { time: 600, fade: 180 } };
-// Herzen: so viel heilt ein Stück. Ab und zu ist ein Herz, das irgendwo herausfällt, ein goldenes (nie im Laden).
+// Herzen: so viel heilt ein Stück. Ein Teil der Herzen, die irgendwo herausfallen, ist golden oder blau (nie im Laden).
 export const HEARTS = { heart: 1, goldheart: 3 };
-export const GOLD_HEART = 0.125;
+export const GOLD_HEART = 1 / 8, BLUE_HEART = 1 / 6;
 // Alles, was man im Vorbeigehen aufhebt. Blaue Herzen fangen je einen Treffer ab, das Totem belebt einmal wieder.
 export const AUTO_TAKE = ['coin', 'key', 'heart', 'goldheart', 'blueheart', 'totem'];
 export const REVIVE_SAFE = 120;                          // so viele Ticks unverwundbar nach der Wiederbelebung

@@ -2,7 +2,7 @@
 //   createGame({seed, players})  -> state (reines JSON, serialisierbar)
 //   step(state, inputs)          -> ein fester Tick (1/60 s); inputs[i] gehört zu players[i]
 // state.events enthält die Ereignisse des letzten Ticks (für Partikel, Ton, Meldungen).
-import { TILE, COLS, ROWS, W, H, T, WEAPONS, SOUL, ARTIFACTS, UPGRADES, ENEMIES, CHARACTERS, MAZE, SWARM, TREASURE, BELT, isRun, themeFor, FLOORS, stageOf, rise, toughness, GEAR, MAGNET, PIGGY, LOOT_LIFE, HEARTS, GOLD_HEART, AUTO_TAKE, REVIVE_SAFE, diffOf, NEST } from './data.js';
+import { TILE, COLS, ROWS, W, H, T, WEAPONS, SOUL, ARTIFACTS, UPGRADES, ENEMIES, CHARACTERS, MAZE, SWARM, TREASURE, BELT, isRun, themeFor, FLOORS, stageOf, rise, toughness, GEAR, MAGNET, PIGGY, LOOT_LIFE, HEARTS, GOLD_HEART, BLUE_HEART, AUTO_TAKE, REVIVE_SAFE, diffOf, NEST } from './data.js';
 import { findGear, gearSpot, startGear, tickGear } from './gear.js';
 import { playerStats, sellValue, priceFor, teamStats, maxedUpgrade, openUpgrades, canTake } from './stats.js';
 import { rand, randInt, pick } from './rng.js';
@@ -137,10 +137,22 @@ function enterRoom(s) {
     const off = (i - (n - 1) / 2) * (g.gap || 18);            // nebeneinander, bei Start am linken Rand untereinander
     p.x = at.x + (run ? 0 : off); p.y = at.y + (run ? off : 0);
     if (!p.alive && !p.gone) { p.alive = true; p.hp = p.joining ? playerStats(p).maxHp : 1; p.joining = false; }   // Koop: Gefallene kommen im nächsten Raum zurück, Neue steigen ein
+    if (run) Object.assign(p, freeSpot(s, p, s.players.slice(0, i)));
     p.invuln = INVULN; p.dashT = 0; p.cooldown = 0; p.burstLeft = 0; p.vx = 0; p.vy = 0;
     p.shield = playerStats(p).shield; p.ramHit = [];          // Kissenpanzer lädt je Raum neu
   });
   s.events.push({ t: 'room', type: g.type, theme: g.theme, floor: s.floor, index: s.roomIndex, nr: s.room.nr, weapon: s.room.weapon });
+}
+
+// Nächster Platz, an dem die Figur nicht in der Wand oder in der Lava steckt und niemandem auf den Füßen steht.
+// Die Startinsel kann für vier Spieler untereinander zu klein sein.
+function freeSpot(s, p, others) {
+  let best = null, bd = Infinity;
+  for (let dy = -48; dy <= 48; dy += 3) for (let dx = -48; dx <= 48; dx += 3) {
+    const x = p.x + dx, y = p.y + dy, d = Math.hypot(dx, dy);
+    if (d < bd && !collides(s, x, y, p.r, 'walk') && others.every(o => Math.hypot(o.x - x, o.y - y) >= 12)) { bd = d; best = { x, y }; }
+  }
+  return best || { x: p.x, y: p.y };
 }
 
 function openDoor(s) {
@@ -148,7 +160,8 @@ function openDoor(s) {
 }
 
 export function spawnEnemy(s, kind, x, y, extra) {
-  const def = ENEMIES[kind];
+  const def = ENEMIES[kind], rim = TILE + def.r + 0.5;
+  x = Math.max(rim, Math.min(W - rim, x)); y = Math.max(rim, Math.min(H - rim, y));   // wer am Rand schlüpft, darf nicht in der Wand feststecken
   const hp = Math.round(def.hp * toughness(s.floor) * (def.boss ? diffOf(s).boss : 1));
   const e = {
     id: s.nextId++, kind, x, y, hx: x, hy: y, wx: x, wy: y, roam: 0, back: false, r: def.r, hp, maxHp: hp, spawnT: 50, flash: 0,
@@ -494,7 +507,7 @@ function nearestPlayer(s, x, y) {
 // ---------------------------------------------------------------- Beute
 
 function drop(s, kind, x, y, extra, still) {
-  if (kind === 'heart' && rand(s) < GOLD_HEART) kind = 'goldheart';
+  if (kind === 'heart') { const r = rand(s); kind = r < GOLD_HEART ? 'goldheart' : r < GOLD_HEART + BLUE_HEART ? 'blueheart' : 'heart'; }
   const a = rand(s) * 6.28, v = still ? 0 : 0.6 + rand(s) * 1.4;
   const pk = { id: s.nextId++, kind, x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, ...extra };
   if (LOOT_LIFE[kind]) pk.life = LOOT_LIFE[kind].time;
@@ -580,8 +593,7 @@ function killEnemy(s, e, noLoot) {
   if (roll < 0.07) { if (!team.noHearts) drop(s, 'heart', e.x, e.y); }
   else if (roll < 0.10) drop(s, 'key', e.x, e.y);
   else if (roll < 0.14) drop(s, 'artifact', e.x, e.y, { ref: randomArtifact(s) });
-  else if (roll < 0.17) { if (!team.noHearts) drop(s, 'blueheart', e.x, e.y); }
-  else if (roll < 0.18 && s.players.some(p => !p.gone && !p.totem)) drop(s, 'totem', e.x, e.y);
+  else if (roll < 0.15 && s.players.some(p => !p.gone && !p.totem)) drop(s, 'totem', e.x, e.y);
 }
 
 // Explosion eines Geschosses. Seelenpfeile heilen dabei jeden Spieler im Umkreis, aber nur, wenn es auch einen Gegner

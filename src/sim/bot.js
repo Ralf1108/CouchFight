@@ -2,7 +2,7 @@
 import { TILE, COLS, ROWS, T, isRun, HEARTS } from './data.js';
 import { findInteractable, playerStats } from './game.js';
 import { doorPos } from './level.js';
-import { maxedUpgrade, canTake } from './stats.js';
+import { maxedUpgrade, canTake, weaponStats } from './stats.js';
 
 // Breitensuche auf dem Kachelraster: liefert die Richtung zum nächsten Wegpunkt Richtung Ziel.
 function pathDir(s, p, tx, ty) {
@@ -22,6 +22,15 @@ function pathDir(s, p, tx, ty) {
   const n = next[start], wx = (n % COLS + 0.5) * TILE, wy = (Math.floor(n / COLS) + 0.5) * TILE;
   const d = Math.hypot(wx - p.x, wy - p.y) || 1;
   return { x: (wx - p.x) / d, y: (wy - p.y) / d };
+}
+
+// Steht auf der geraden Linie ein Möbel oder eine Wand? Kartons zählen nicht, die zerschießt er.
+function blocked(s, p, e) {
+  for (let i = 1; i < 12; i++) {
+    const x = p.x + (e.x - p.x) * i / 12, y = p.y + (e.y - p.y) * i / 12, t = s.room.tiles[Math.floor(y / TILE) * COLS + Math.floor(x / TILE)];
+    if (t === T.ROCK || t === T.WALL) return true;
+  }
+  return false;
 }
 
 export function botInput(s, p) {
@@ -47,8 +56,12 @@ export function botInput(s, p) {
   if (e) {
     const dx = (e.x - p.x) / (ed || 1), dy = (e.y - p.y) / (ed || 1);
     inp.aim = Math.atan2(dy, dx); inp.fire = true;
-    if (ed > 115) { const d = pathDir(s, p, e.x, e.y); inp.mx = d.x; inp.my = d.y; }
-    else { const k = ed < 75 ? -1 : 0; inp.mx = dx * k - dy * wob; inp.my = dy * k + dx * wob; }
+    const reach = Math.max(14 + e.r, Math.min(115, weaponStats(p, p.weapon).range * 0.75));   // so nah muss er mit seiner Waffe heran
+    if (ed > reach || blocked(s, p, e)) { const d = pathDir(s, p, e.x, e.y); inp.mx = d.x; inp.my = d.y; }
+    else { const k = ed < reach * 0.65 ? -1 : 0; inp.mx = dx * k - dy * wob; inp.my = dy * k + dx * wob; }
+    // Nester brüten endlos nach: Er geht auf das nächste los, statt nur den Motten auszuweichen
+    const far = o => Math.hypot(o.x - p.x, o.y - p.y), nest = s.enemies.filter(o => o.kind === 'nest').sort((a, b) => far(a) - far(b))[0];
+    if (nest && e !== nest && (far(nest) > reach || blocked(s, p, nest))) { const d = pathDir(s, p, nest.x, nest.y); inp.mx = d.x; inp.my = d.y; }
     inp.dash = ed < 30 && s.tick % 20 === 0;
     if (ed < 90 && s.tick % 2 === 0) inp.interact = findInteractable(s, p)?.type === 'gear';   // Möbel am Weg benutzen
     return inp;
@@ -68,7 +81,7 @@ export function botInput(s, p) {
     if (pr.kind === 'chest' && !pr.open && p.keys > 0) consider(pr.x, pr.y);
     if (pr.kind === 'merchant' && p.artifacts.length) consider(pr.x, pr.y);
   }
-  if (td === Infinity && p.y < TILE * 2) { inp.my = -1; inp.mx = (door.x - p.x) / 8; }   // letzter Schritt durch die Tür
+  if (td === Infinity && p.y < TILE * 2 && Math.abs(p.x - door.x) < TILE * 1.2) { inp.my = -1; inp.mx = (door.x - p.x) / 8; }   // letzter Schritt durch die Tür
   else { if (td === Infinity) ty = TILE * 1.5; const d = pathDir(s, p, tx, ty); inp.mx = d.x; inp.my = d.y; }
   const it = findInteractable(s, p);
   if (it && it.type !== 'gear' && !(it.type === 'pickup' && (it.ref.kind === 'weapon' || it.ref.price))) inp.interact = s.tick % 2 === 0;
