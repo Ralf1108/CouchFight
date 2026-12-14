@@ -1302,9 +1302,9 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
         ctx.fillStyle = [...PCOL, '#d08bff', '#ff5d73'][i % 6]; ctx.fillRect(-3, -2, 6, 4); ctx.restore();
       }
     const st = state.stats, list = state.players.map((p, i) => ({ p, q: st.players[i] })).filter(o => o.q);
-    const n = Math.max(1, list.length), u = Math.max(9.5, Math.min(19, vh / 26, vw / 27)), rowH = u * 1.55;
-    const total = u * 10.2 + (STAT_ROWS.length + 1) * rowH + u * 2.6;
-    let y = Math.max(u * 1.6, (vh - total) / 2 + u * 1.4);
+    const n = Math.max(1, list.length), u = Math.max(9.5, Math.min(19, vh / 29, vw / 27)), rowH = u * 1.55;
+    const total = u * 27.5;                                 // von der Überschrift bis zur Unterkante des Knopfes
+    let y = Math.max(u * 1.6, (vh - total) / 2 + u * 1.25);
     text(won ? 'Geschafft!' : 'Ausgeknockt!', vw / 2, y, u * 2.5, won ? '#f7d154' : '#ff5d73', 'center', 800);
     y += u * 2.2;
     const sub = won ? 'Alle Endgegner besiegt – die Wohnung ist sauber!' : `${themeName(state.room.theme)}, Ebene ${state.floor} · ${roomLabel(state.room)}`;
@@ -1331,7 +1331,25 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       vals.forEach((v, i) => text(String(v), bx + labelW + colW * (i + 0.5), y, u, n > 1 && better && v === best && vals.some(w => w !== best) ? '#f7d154' : '#fff', 'center', 700));
       y += rowH;
     });
-    text(ui.overText || (ui.touch.enabled ? 'Tippen: zurück zur Auswahl' : 'Enter / Klick / (A): zurück zur Auswahl'), vw / 2, Math.min(vh - u * 0.9, y + u * 1.3), u * 0.95, '#ffe9a8', 'center');
+    drawEndButton(ui.over || { ready: true }, ui.touch.enabled, vw / 2, Math.min(vh - u * 1.7, y + u * 3.3), u, t);
+  }
+
+  // Wie es nach dem Ende weitergeht: großer roter Knopf (angenommen wird ein Tippen überall). Solange die Eingabe
+  // noch gesperrt ist, bleibt er blass. Wer auf den Host wartet, hat nichts zu drücken und bekommt nur den Hinweis.
+  function drawEndButton(over, touch, x, y, u, t) {
+    if (over.wait) return text(over.wait, x, y, u * 1.1, '#ffe9a8', 'center', 700);
+    const pulse = over.ready ? 0.5 + 0.5 * Math.sin(t / 260) : 0, w = u * 17, h = u * 2.9;
+    ctx.save();
+    ctx.globalAlpha = over.ready ? 1 : 0.35;
+    if (over.ready) {                                       // Schein, der sich langsam öffnet
+      const g = u * (0.2 + 0.35 * pulse);
+      ctx.fillStyle = `rgba(255,60,85,${0.42 - 0.2 * pulse})`; rr(x - w / 2 - g, y - h / 2 - g, w + g * 2, h + g * 2, u * 0.8 + g); ctx.fill();
+    }
+    ctx.fillStyle = '#d4213d'; rr(x - w / 2, y - h / 2, w, h, u * 0.8); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(1.5, u * 0.14); ctx.stroke();
+    text('Zurück zur Auswahl', x, y - u * 0.45, u * 1.4, '#fff', 'center', 800);
+    text(touch ? 'Hier tippen' : 'Enter · Klick · (A)', x, y + u * 0.8, u * 0.85, '#fff', 'center', 600);
+    ctx.restore();
   }
 
   function draw(state, ui) {

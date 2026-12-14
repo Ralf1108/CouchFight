@@ -241,7 +241,8 @@ Welche Gegner und welcher Boss erscheinen, bestimmt das Thema der Ebene (`themeF
 
 `endRun(s, 'gameover' | 'won')` setzt den Status und schickt das gleichnamige Ereignis mit `state.stats`. Mitspieler zählen
 selbst nichts mit, sie bekommen die Statistik erst mit diesem Ereignis. Gewonnen ist der Lauf beim Verlassen eines Raums
-mit `room.next === 'win'`, das setzt `enterRoom` beim Endgegner der letzten Ebene (`FLOORS`). `drawEnd` zeichnet beide Endbildschirme.
+mit `room.next === 'win'`, das setzt `enterRoom` beim Endgegner der letzten Ebene (`FLOORS`). `drawEnd` zeichnet beide Endbildschirme,
+`drawEndButton` den roten Knopf darunter. Was dort steht, gibt `main.js` als `ui.over` vor: `{ ready }` (Eingabe schon frei?) oder `{ wait: 'Text' }`.
 
 ### Schwierigkeit
 

@@ -65,6 +65,7 @@ let mode = 'lobby';
 let devices = [];            // lokales Spiel: devices[i] steuert players[i]; jedes Gerät merkt sich seine Figur (char)
 let state = null;
 let overAt = 0, notice = '';
+const overReady = () => renderer.now() - overAt >= 1200;   // Endbildschirm nimmt erst dann Eingaben an (wer noch schießt, soll ihn nicht wegklicken)
 const net = {
   c: null, status: '', note: '', busy: false, open: false, busyPeer: 0, diff: 0, since: 0,  // since: Beginn des Verbindungsversuchs (ms)
   me: 0, hostPeer: 0, members: [], roster: new Map(),     // roster: Peer -> { char }
@@ -483,7 +484,7 @@ function onlineAct(a) {
 function gameAct(a) {
   if (asking()) return askAct(a.act);
   if (a.act === 'back') return askLeave();
-  if (state.status === 'playing' || renderer.now() - overAt < 1200 || (a.act !== 'join' && a.act !== 'tap')) return;
+  if (state.status === 'playing' || !overReady() || (a.act !== 'join' && a.act !== 'tap')) return;
   if (!net.role) { if (devices.some(d => keyOf(d) === keyOf(a.dev))) mode = 'lobby'; }
   else if (net.role === 'host') endNetGame('');
 }
@@ -566,7 +567,7 @@ function lobbyUi() {
 function gameUi() {
   if (!net.role) {
     const kinds = new Set(devices.map(d => d.type));
-    return { devices, touch: input.touch, ready: net.ready && { pids: net.ready.pids, hold: net.ready.hold / HOLD_TICKS, sent: false, fs: canFullscreen(), device: kinds.size > 1 ? 'mix' : devices[0].type } };
+    return { devices, touch: input.touch, over: { ready: overReady() }, ready: net.ready && { pids: net.ready.pids, hold: net.ready.hold / HOLD_TICKS, sent: false, fs: canFullscreen(), device: kinds.size > 1 ? 'mix' : devices[0].type } };
   }
   const map = [];
   map[net.localPid] = net.dev;
@@ -579,7 +580,7 @@ function gameUi() {
   return {
     devices: map, touch: input.touch, localPid: net.localPid, netInfo: net.info,
     ready: net.ready && { pids: net.ready.pids, hold: net.ready.hold / HOLD_TICKS, sent: net.ready.sent, fs: canFullscreen(), device: net.dev.type },
-    overText: net.role === 'host' ? (input.touch.enabled ? 'Tippen: zurück zur Auswahl' : 'Enter / Klick / (A): zurück zur Auswahl') : 'Warte auf den Host …',
+    over: net.role === 'host' ? { ready: overReady() } : { wait: 'Warte auf den Host …' },
   };
 }
 
