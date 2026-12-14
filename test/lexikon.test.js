@@ -35,6 +35,17 @@ test('Lexikon: Fähigkeiten und Level sind ganz auf ihre Kategorien verteilt', (
   }
 });
 
+test('Sprint-Vergleich: Turnschuhe öfter, Schwere Tasche seltener, Wadenkrampf gar nicht', () => {
+  const sprints = id => {
+    const sc = entriesOf(PAGES.find(p => p.id === 'faehigkeiten')).find(e => e.id === id).scene();
+    for (let i = 0; i < 590; i++) sc.tick();
+    return sc.labels.map(l => +l.text.match(/\d+/)[0]);
+  };
+  const [a, shoes] = sprints('shoes'), [b, bag] = sprints('satchel'), [c, cramp] = sprints('cramp');
+  assert.ok(a >= 9 && a === b && b === c);
+  assert.ok(shoes > a * 1.5, `${shoes} gegen ${a}`); assert.ok(bag < a * 0.6); assert.equal(cramp, 0);
+});
+
 test('Jede Verschlechterung hat ein eigenes Sinnbild', () => {
   assert.deepEqual(createIcons({}, {}).faults.sort(), Object.keys(ARTIFACTS).sort());
 });

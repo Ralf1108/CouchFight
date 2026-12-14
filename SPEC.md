@@ -581,7 +581,7 @@ Der Knopf „Lexikon" im Hauptmenü (Taste L, am Gamepad (X)) öffnet ein Nachsc
 | Level | die 8 Ebenen, 23 Möbel zum Benutzen, Kampfraum, Trödelladen und 15 Spezialräume |
 
 Links neben jedem Eintrag läuft eine kleine Spielszene: Die Waffe schießt auf Staubmäuse, der Gegner jagt eine Figur,
-im Raum spielt ein Bot. Die meisten Fähigkeiten zeigen zwei Spieler, oben ohne, unten mit der Wirkung; wo es nichts
+im Raum spielt ein Bot. Die meisten Fähigkeiten zeigen zwei Spieler, oben ohne, unten mit der Wirkung (beim Sprint mit Ladebalken und Zähler, der alle 10 Sekunden neu beginnt); wo es nichts
 vorzuführen gibt (etwa „Wucherzins"), steht ein Sinnbild. Endgegner kämpfen abwechselnd mit viel und mit wenig Leben.
 
 Über drei Seiten stehen Knöpfe, die nur eine Kategorie zeigen, jeweils mit Anzahl. Fähigkeiten: Alle, Verbesserungen, Verschlechterungen, Fundstücke;

@@ -2,7 +2,7 @@
 // Die Szenen rechnet die echte Spiellogik: Was im Lexikon zu sehen ist, verhält sich wie im Spiel.
 // Werte kommen aus data.js; nur Beschreibungen, die es dort nicht gibt, stehen hier.
 import { TILE, COLS, W, H, T, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, GEAR, FURNITURE, THEMES, altOf, CHARACTERS, MAZE, SWARM, TREASURE, BELT, FLICKER, SHOP_PRICES, SPECIALS, PIGGY, LOOT_LIFE, HEARTS, toughness } from '../sim/data.js';
-import { createGame, step, spawnEnemy, newPlayer } from '../sim/game.js';
+import { createGame, step, spawnEnemy, newPlayer, DASH_TICKS, DASH_CD } from '../sim/game.js';
 import { weaponStats, playerStats } from '../sim/stats.js';
 import { botInput } from '../sim/bot.js';
 
@@ -12,7 +12,7 @@ const CX = W / 2, CY = H / 2;
 
 // ---------------------------------------------------------------- Szenen
 
-// Eine Szene: { s: Spielzustand, cam: { x, y, w, h }, tick(), labels? }. Seitenverhältnis immer 5:3.
+// Eine Szene: { s: Spielzustand, cam: { x, y, w, h }, tick(), labels?, meters? }. Seitenverhältnis immer 5:3.
 const HALL = { small: [8, 5], big: [12, 7], boss: [16, 9] };   // freie Kacheln; außen herum Wand
 
 function hall(size, { chars = ['polster'], theme = 'living', seed = 7 } = {}) {
@@ -117,8 +117,11 @@ function compareScene(id, what, setup) {
   const left = CX - half + 12, right = CX + half - 12, lane = [CY - 20, CY + 20];
   s.players.forEach((p, i) => { p.x = left; p.y = lane[i]; });
   sc.labels = [{ x: CX, y: CY - 35, text: 'ohne' }, { x: CX, y: CY + 5, text: 'mit' }];
+  const count = [0, 0];                                      // Sprints: jede sprintet, sobald sie wieder kann; Zähler und Ladebalken zeigen den Unterschied
+  if (what === 'dash') sc.meters = [{}, {}];
   sc.tick = () => {
     heal(s);
+    if (what === 'dash' && s.tick % 600 === 0) count.fill(0);
     if (what === 'shoot') lane.forEach((y, i) => {          // Zielscheiben: bleiben stehen, damit man den Unterschied sieht
       if (!s.enemies.some(e => e.lane === i)) add(s, 'crawler', reachTest ? left + reachTest : CX + 34, y, { lane: i, hp: 12, maxHp: 12 });
     });
@@ -127,8 +130,14 @@ function compareScene(id, what, setup) {
     step(s, s.players.map((p, i) => {
       if (what === 'shoot') return { aim: 0, fire: true };
       if (p.x > right) dir[i] = -1; else if (p.x < left) dir[i] = 1;
-      return { mx: dir[i], my: Math.max(-1, Math.min(1, (lane[i] - p.y) / 8)), aim: dir[i] > 0 ? 0 : Math.PI, dash: what === 'dash' && s.tick % 80 < 3 };
+      return { mx: dir[i], my: Math.max(-1, Math.min(1, (lane[i] - p.y) / 8)), aim: dir[i] > 0 ? 0 : Math.PI, dash: what === 'dash' && p.dashCd <= 1 && !p.prevDash };
     }));
+    if (what === 'dash') s.players.forEach((p, i) => {
+      const st = playerStats(p);
+      if (p.dashT === DASH_TICKS) count[i]++;
+      sc.labels[i].text = `${i ? 'mit' : 'ohne'}: ${count[i]} ${count[i] === 1 ? 'Sprint' : 'Sprints'}`;
+      sc.meters[i] = { x: p.x, y: p.y + 11, k: st.noDash ? 0 : 1 - p.dashCd / Math.round(DASH_CD * st.dashCd) };
+    });
     for (const e of s.enemies) { e.x = e.hx; e.y = e.hy; }
   };
   return sc;

@@ -9,7 +9,8 @@ import { rand, randInt, pick } from './rng.js';
 import { generateRoom, SPAWN, distField, tileIndex, tileCenter, doorPos, runPool, planFloor, roomNumber, beltDir } from './level.js';
 
 const CHEST_SWARM_WAIT = 80;                             // Ticks, bis die Knallmotten aus der Truhe losfliegen
-const PLAYER_SPEED = 1.7, DASH_SPEED = 5, DASH_TICKS = 9, DASH_CD = 55, INVULN = 60;
+export const DASH_TICKS = 9, DASH_CD = 55;               // Sprint: Dauer und Ladezeit in Ticks
+const PLAYER_SPEED = 1.7, DASH_SPEED = 5, INVULN = 60;
 const INTERACT_RANGE = 22;
 const WEAPON_RANGE = 11;      // freie Waffen am Boden: nur, wer darauf steht – sonst tauscht man sie aus Versehen
 const WEAPON_DROP = 20;       // so weit hinter dem Spieler landet die alte Waffe (außerhalb von WEAPON_RANGE)

@@ -1563,7 +1563,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
   }
   function drawScene(v, pw, ph, at) {
     if (canvas.width !== pw || canvas.height !== ph) { canvas.width = mask.width = pw; canvas.height = mask.height = ph; }
-    const { s, cam, labels, badge } = v.scene;
+    const { s, cam, labels, meters, badge } = v.scene;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = '#16121c'; ctx.fillRect(0, 0, pw, ph);
     if (badge) { drawBadge(badge, pw, ph, at / 16); return canvas; }
@@ -1573,6 +1573,10 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     drawWorld(s, {});
     v.fx = particles;
     ctx.setTransform(view.scale, 0, 0, view.scale, -cam.x * view.scale, -cam.y * view.scale);
+    for (const m of meters || []) {                         // Ladebalken des Sprints unter der Figur
+      ctx.fillStyle = 'rgba(0,0,0,.6)'; rr(m.x - 8, m.y - 1.5, 16, 3, 1.5); ctx.fill();
+      if (m.k > 0.08) { ctx.fillStyle = m.k >= 0.97 ? '#9be564' : '#f7d154'; rr(m.x - 7.5, m.y - 1, 15 * Math.min(1, m.k), 2, 1); ctx.fill(); }
+    }
     for (const l of labels || []) text(l.text, l.x, l.y, 8, '#fff', 'center', 700);
     return canvas;
   }
