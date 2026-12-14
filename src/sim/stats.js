@@ -1,4 +1,4 @@
-// Abgeleitete Werte eines Spielers aus Figur, Artefakten (Nachteile) und Verbesserungen (Vorteile).
+// Abgeleitete Werte eines Spielers aus Figur, Verschlechterungen (Nachteile) und Verbesserungen (Vorteile).
 import { ARTIFACTS, UPGRADES, CHARACTERS, WEAPONS } from './data.js';
 
 const MUL = ['speed', 'damage', 'fireRate', 'dashCd', 'sell', 'enemyBullet', 'priceMul', 'invuln', 'range', 'hitChance', 'enemySpeed'];
@@ -27,7 +27,7 @@ export function playerStats(p) {
   return st;
 }
 
-// Was eine Waffe in der Hand dieses Spielers leistet, samt Artefakten und Verbesserungen.
+// Was eine Waffe in der Hand dieses Spielers leistet, samt Verschlechterungen und Verbesserungen.
 // count: Geschosse je Abzug, dmg: Schaden je Geschoss, rate: Abzüge je Sekunde, range: Reichweite
 export function weaponStats(p, id) {
   const w = WEAPONS[id], st = playerStats(p);
@@ -38,7 +38,7 @@ export function weaponStats(p, id) {
   };
 }
 
-// Was der Trödler jedem Spieler für die Artefakte des Teams zahlt (ohne list: für alle getragenen).
+// Was der Trödler jedem Spieler für die Verschlechterungen des Teams zahlt (ohne list: für alle getragenen).
 // Ein Krämer im Team verbessert den Preis für alle.
 export function sellValue(s, list = s.players[0].artifacts) {
   let sum = 0, sell = 1;
@@ -57,7 +57,7 @@ export function priceFor(p, pk) {
   return pk.price ? Math.round(pk.price * playerStats(p).priceMul) : 0;
 }
 
-// Artefakt-Wirkungen, die den ganzen Raum betreffen
+// Verschlechterung-Wirkungen, die den ganzen Raum betreffen
 export function teamStats(s) {
   const t = { noHearts: false, revenge: false, enemyBullet: 1, extraEnemies: 0, enemySpeed: 1 };
   for (const p of s.players) {
@@ -66,7 +66,7 @@ export function teamStats(s) {
     if (st.revenge) t.revenge = true;
     t.enemyBullet = Math.max(t.enemyBullet, st.enemyBullet);
     t.enemySpeed = Math.max(t.enemySpeed, st.enemySpeed);
-    t.extraEnemies = Math.max(t.extraEnemies, st.extraEnemies);   // alle tragen dieselben Artefakte
+    t.extraEnemies = Math.max(t.extraEnemies, st.extraEnemies);   // alle tragen dieselben Verschlechterungen
   }
   return t;
 }

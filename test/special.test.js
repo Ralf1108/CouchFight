@@ -464,7 +464,7 @@ test('Sparschwein: flieht, verliert Münzen bei Treffern, türmt nach Ablauf, be
   assert.ok(k.s.pickups.some(q => q.kind === 'upgrade'), 'keine Verbesserung');
 });
 
-test('Beute: Münzen und Artefakte verschwinden, ausgelegte Münzen und alles andere bleiben', () => {
+test('Beute: Münzen und Verschlechterungen verschwinden, ausgelegte Münzen und alles andere bleiben', () => {
   const s = createGame({ seed: 3 }), p = s.players[0];
   s.room.left = Infinity; s.room.guaranteed = []; s.enemies = []; s.pickups = []; p.x = 40; p.y = 240;
   const put = (kind, x, extra = {}) => { const k = { id: s.nextId++, kind, x, y: 60, vx: 0, vy: 0, ...extra }; s.pickups.push(k); return k; };
@@ -475,7 +475,7 @@ test('Beute: Münzen und Artefakte verschwinden, ausgelegte Münzen und alles an
   run(1); assert.ok(coin.fade, 'Münze blinkt nicht'); assert.ok(!art.fade);
   run(LOOT_LIFE.coin.fade - 1); assert.ok(!s.pickups.includes(coin), 'Münze noch da'); assert.ok(s.pickups.includes(art));
   run(LOOT_LIFE.artifact.time - LOOT_LIFE.coin.time - 1); assert.ok(s.pickups.includes(art) && art.fade);
-  run(1); assert.ok(!s.pickups.includes(art), 'Artefakt noch da');
+  run(1); assert.ok(!s.pickups.includes(art), 'Verschlechterung noch da');
   assert.ok(s.pickups.includes(laid) && s.pickups.includes(key));
   const near = put('coin', p.x + 35, { life: 2 }); near.y = p.y;
   const had = p.coins; run(30);

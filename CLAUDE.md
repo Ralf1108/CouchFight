@@ -1,11 +1,11 @@
 # CouchFight
 
-Browserspiel: Top-Down-Twin-Stick-Roguelite mit Risk/Reward-Artefakten. Die Spielmechanik orientiert sich
+Browserspiel: Top-Down-Twin-Stick-Roguelite mit Risk/Reward-Beute (Verschlechterungen). Die Spielmechanik orientiert sich
 am Genre-Vorbild „Blazing Beaks"; Name, Figuren, Grafik und Level sind eigene (Wohnungs-Thema).
 
 | Datei | Inhalt |
 |---|---|
-| [SPEC.md](SPEC.md) | Was das Spiel tut: Regeln, Charaktere, Waffen, Artefakte, Gegner, Themen, alle Werte |
+| [SPEC.md](SPEC.md) | Was das Spiel tut: Regeln, Charaktere, Waffen, Verschlechterungen, Gegner, Themen, alle Werte |
 | [IMPLEMENTATION.md](IMPLEMENTATION.md) | Wie es gebaut ist: Aufbau, Zustand, Tick-Ablauf, Darstellung, Eingabe, Erweitern |
 | [MULTIPLAYER.md](MULTIPLAYER.md) | Mehrspieler online: Relay, Raum, Datenformat, Host und Kopie, Testen |
 | [README.md](README.md) | Einstieg für Besucher auf GitHub, mit Screenshots |
@@ -51,7 +51,7 @@ URL-Parameter zum Prüfen:
 | `?floor=2` | startet in dieser Ebene (1 bis 8); welches der beiden Themen der Stufe kommt, entscheidet der Seed |
 | `?theme=garage` | legt Thema und Ebene fest: `living`, `kids` (1), `kitchen`, `garden` (3), `bath`, `attic` (5), `cellar`, `garage` (7) |
 | `?char=brummer` | Charakter im Demo-Modus (`polster`, `flitzi`, `brummer`, `kraemer`, `knopf`, `plumeau`, `schlummi`, `brilli`, `smutje`, `fuchs`, `flora`, `funki`) |
-| `?lexikon=waffen` | öffnet das Lexikon auf dieser Seite (`charaktere`, `waffen`, `faehigkeiten`, `monster`, `bosse`, `level`; leer: Übersicht); `&at=rocket` springt zum Eintrag, `&cat=nahkampf` wählt bei den Waffen die Kategorie (`fernkampf`, `geradeaus`, `streuung`, `spezial`), `&ff=300` spult die Szenen vor |
+| `?lexikon=waffen` | öffnet das Lexikon auf dieser Seite (`charaktere`, `waffen`, `faehigkeiten`, `monster`, `bosse`, `level`; leer: Übersicht); `&at=rocket` springt zum Eintrag, `&cat=nahkampf` wählt die Kategorie (Waffen: auch `fernkampf`, `geradeaus`, `streuung`, `spezial`; Fähigkeiten: `verbesserungen`, `verschlechterungen`; Level: `ebenen`, `raeume`, `moebel`), `&ff=300` spult die Szenen vor |
 | `?start=2` | startet sofort ein lokales Spiel mit so vielen Plätzen, ohne Bot – zeigt die Bereit-Runde |
 | `?lobby=3` | füllt so viele Plätze der Auswahl vor (nur zum Ansehen) |
 | `?mp=1` | geht sofort in den Mehrspieler-Raum |
@@ -116,7 +116,7 @@ msedge --headless=new --window-size=1280,720 --virtual-time-budget=3000 \
 - Beute kann unter einem Möbelstück landen, wenn ein fliegender Gegner dort stirbt. Münzen, Herzen und
   Schlüssel zieht der Magnet heraus, der Rest ist vom Nachbarfeld aus greifbar.
 - Balancing ist ungetestet durch Menschen. Der Test-Bot scheitert meist am Boss, er sammelt allerdings
-  jedes Artefakt ein und weicht keinem Geschoss aus.
+  jede Verschlechterung ein und weicht keinem Geschoss aus.
 - Verbesserungen summieren sich ohne Obergrenze (nur Turnschuhe höchstens zweimal). Wie stark das bis Ebene 8 macht, hat noch niemand beurteilt.
 - Möbel zum Benutzen: Wirkung und Abgleich sind getestet, Stärke und Nachladezeiten noch nicht von Menschen beurteilt.
 - Mehrspieler online: geprüft mit Bots über den lokalen Relay, noch nicht von Hand über das Internet.

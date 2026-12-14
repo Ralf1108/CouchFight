@@ -1,5 +1,6 @@
 // Darstellung: liest den Spielzustand nur, verändert ihn nie.
 import { FS_PAD } from './input.js';
+import { createIcons } from './icons.js';
 import { TILE, COLS, ROWS, W, H, T, GEAR, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, ROOMS_PER_FLOOR, CHARACTERS, THEMES, FLOORS, MAZE, FLICKER, DIFFS, roomClass } from '../sim/data.js';
 import { playerStats, findInteractable, sellValue, priceFor, atDoor } from '../sim/game.js';
 import { weaponStats, maxedUpgrade } from '../sim/stats.js';
@@ -37,7 +38,7 @@ const DOOR_SIGN = {
 };
 const DIFF_COL = ['#9be564', '#f7d154', '#ff9b42', '#ff5d73'];
 const roomLabel = r => (r.type === 'shop' ? 'Laden' : r.type === 'boss' ? 'Endgegner' : `Raum ${r.nr}/${ROOMS_PER_FLOOR}`);
-const MSG = { nokey: 'Dir fehlt ein Schlüssel', noart: 'Du hast keine Artefakte zum Verkaufen', hpfull: 'Deine Herzen sind voll', poor: 'Zu wenig Münzen', maxed: 'Mehr davon kannst du nicht tragen',
+const MSG = { nokey: 'Dir fehlt ein Schlüssel', noart: 'Du hast keine Verschlechterungen zum Verkaufen', hpfull: 'Deine Herzen sind voll', poor: 'Zu wenig Münzen', maxed: 'Mehr davon kannst du nicht tragen',
   youhost: 'Der Host ist weg – jetzt bist du der Host!', newhost: 'Der Host ist weg – ein Mitspieler übernimmt' };
 const CHEST_MSG = { weapon: 'Truhe: eine Waffe!', coins: 'Truhe: Münzregen!', upgrade: 'Truhe: eine Verbesserung!', swarm: 'Truhe: Knallmotten – aber mit Münzen!' };
 const NO_RUG = ['maze', 'lava', 'ice', 'belt', 'shop'];    // hier liegt kein Teppich
@@ -142,7 +143,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
         case 'msg': if (e.x === undefined) banner(MSG[e.code] || e.code); else say(e, MSG[e.code] || e.code, '#ffb3a8'); break;
         case 'sell':
           burst(e.x, e.y, 20, '#f7d154', 2, 2);
-          say(e, `+${e.coins} Münzen${e.team > 1 ? ' für jeden' : ''}`, '#f7d154', `${e.count} Artefakt${e.count > 1 ? 'e' : ''} verkauft`);
+          say(e, `+${e.coins} Münzen${e.team > 1 ? ' für jeden' : ''}`, '#f7d154', `${e.count} Verschlechterung${e.count > 1 ? 'en' : ''} verkauft`);
           break;
         case 'chest':
           burst(e.x, e.y, 14, '#f7d154', 1.8, 2);
@@ -191,15 +192,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     ctx.moveTo(x + s, y); ctx.lineTo(x + s, y + s * 0.5);
     ctx.stroke();
   }
-  function artifactIcon(x, y, s, tick) {
-    const g = ctx.createRadialGradient(x, y, 0, x, y, s * 2.4);
-    g.addColorStop(0, `rgba(190,110,255,${0.45 + Math.sin(tick / 12) * 0.15})`); g.addColorStop(1, 'rgba(190,110,255,0)');
-    ctx.fillStyle = g; circle(x, y, s * 2.4); ctx.fill();
-    ctx.fillStyle = '#7b3fc4'; ctx.beginPath();
-    ctx.moveTo(x, y - s); ctx.lineTo(x + s * 0.8, y); ctx.lineTo(x, y + s); ctx.lineTo(x - s * 0.8, y); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#d9a8ff'; ctx.beginPath();
-    ctx.moveTo(x, y - s); ctx.lineTo(x + s * 0.8, y); ctx.lineTo(x, y - s * 0.1); ctx.closePath(); ctx.fill();
-  }
+  const { upgradeIcon, faultIcon } = createIcons(ctx, { circle, heart, coin });
 
   // ------------------------------------------------------------ Welt
   function drawLava(x, y, c, r, tick) {
@@ -401,33 +394,6 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     }
   }
 
-  // Sinnbild einer Verbesserung auf dunkler Scheibe, dazu das grüne Plus als Marke
-  function upgradeIcon(id, x, y) {
-    ctx.fillStyle = '#1d3a2a'; circle(x, y, 7); ctx.fill(); ctx.strokeStyle = '#9be564'; ctx.lineWidth = 0.9; ctx.stroke();
-    const ink = '#f4fbe8', L = (...p) => { ctx.beginPath(); for (let i = 0; i < p.length; i += 2) ctx.lineTo(p[i] + x, p[i + 1] + y); };
-    ctx.strokeStyle = ink; ctx.fillStyle = ink; ctx.lineWidth = 1.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    const shoe = () => { L(-4, -2.5, -4, 2, 4.2, 2, 4.2, 0.4, 1, -0.4, -0.6, -2.5); ctx.closePath(); ctx.fill(); };
-    if (id === 'swift') { shoe(); ctx.strokeStyle = '#9be564'; ctx.lineWidth = 0.9; for (const o of [-1.4, 1]) { L(-6.5, o, -5, o); ctx.stroke(); } }
-    else if (id === 'shoes') { shoe(); ctx.fillStyle = '#f7d154'; L(1.2, -5.5, -1, -1.6, 0.6, -1.6, -0.6, 1.4, 2.6, -2.8, 1, -2.8); ctx.fill(); }
-    else if (id === 'sharp') { L(-3.4, 3.4, 3, -3); ctx.lineWidth = 1.8; ctx.stroke(); ctx.lineWidth = 1.1; L(-4.2, 1, -1, 4.2); ctx.stroke(); L(3, -3, 4.6, -4.6, 3.8, -1.8); ctx.closePath(); ctx.fill(); }
-    else if (id === 'heart') heart(x, y + 0.3, 4.4, '#ff5d73', '#7d1f33');
-    else if (id === 'rapid') { for (const o of [-3.6, 0, 3.6]) { circle(x + o, y, 1.3); ctx.fill(); } ctx.lineWidth = 0.8; L(-5.4, -3, 5.4, -3); ctx.stroke(); L(-5.4, 3, 5.4, 3); ctx.stroke(); }
-    else if (id === 'scope') { ctx.lineWidth = 1; circle(x, y, 3.6); ctx.stroke(); for (const [a, b] of [[0, 1], [1, 0], [0, -1], [-1, 0]]) { L(a * 2.2, b * 2.2, a * 5.2, b * 5.2); ctx.stroke(); } circle(x, y, 0.8); ctx.fill(); }
-    else if (id === 'extra') { for (const o of [-2.2, 2.2]) { L(-3.6, o, 1.6, o); ctx.stroke(); circle(x + 3.4, y + o, 1.4); ctx.fill(); } }
-    else if (id === 'leech') { heart(x - 1, y + 0.6, 3.6, '#ff5d73', '#7d1f33'); ctx.fillStyle = ink; L(2.2, -4.6, 4.8, -4.6, 3.5, -1.4); ctx.closePath(); ctx.fill(); }
-    else if (id === 'magnet') {
-      ctx.lineCap = 'butt'; ctx.lineWidth = 2.4; ctx.strokeStyle = '#e0483e'; ctx.beginPath(); ctx.moveTo(x - 2.8, y + 1.4); ctx.lineTo(x - 2.8, y - 0.6); ctx.arc(x, y - 0.6, 2.8, Math.PI, 0); ctx.lineTo(x + 2.8, y + 1.4); ctx.stroke();
-      ctx.strokeStyle = ink; for (const o of [-2.8, 2.8]) { ctx.beginPath(); ctx.moveTo(x + o, y + 1.4); ctx.lineTo(x + o, y + 3.8); ctx.stroke(); }
-    } else if (id === 'pillow') { L(0, -4.4, 3.8, -2.8, 3.8, 0.6, 0, 4.6, -3.8, 0.6, -3.8, -2.8); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#1d3a2a'; ctx.lineWidth = 0.9; L(0, -2.6, 0, 2.6); ctx.stroke(); }
-    else if (id === 'ram') { circle(x - 1.8, y, 2.2); ctx.fill(); ctx.lineWidth = 1; for (const a of [-0.7, 0, 0.7]) { L(1.6 * Math.cos(a) + 1, 1.6 * Math.sin(a), 4.6 * Math.cos(a) + 1, 4.6 * Math.sin(a)); ctx.stroke(); } }
-    else if (id === 'spring') { ctx.lineWidth = 1.1; L(-3, 4, 3, 2.4, -3, 0.8, 3, -0.8, -3, -2.4, 3, -4); ctx.stroke(); }
-    else if (id === 'drill') { L(-5, 0, 2, 0); ctx.stroke(); L(1.6, -2.4, 5, 0, 1.6, 2.4); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#ff9aa8'; ctx.lineWidth = 1; for (const o of [-2.6, 0]) { L(o, -3.4, o, 3.4); ctx.stroke(); } }
-    else if (id === 'bang') { ctx.fillStyle = '#ff9b42'; ctx.beginPath(); for (let j = 0; j < 16; j++) { const a = j * 0.3927, d = j % 2 ? 2.2 : 5; ctx.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d); } ctx.fill(); ctx.fillStyle = '#fff3b0'; circle(x, y, 1.5); ctx.fill(); }
-    else { ctx.fillRect(x - 1.2, y - 4, 2.4, 8); ctx.fillRect(x - 4, y - 1.2, 8, 2.4); }
-    ctx.fillStyle = '#2fae4a'; circle(x + 5.6, y - 5.6, 3.1); ctx.fill(); ctx.strokeStyle = '#16121c'; ctx.lineWidth = 0.6; ctx.stroke();
-    ctx.fillStyle = '#fff'; ctx.fillRect(x + 5.1, y - 7.5, 1, 3.8); ctx.fillRect(x + 3.7, y - 6.1, 3.8, 1);
-  }
-
   function drawPickup(pk, tick, shopper) {
     const bob = Math.sin(tick / 14 + pk.id) * 1.5, x = pk.x, y = pk.y + bob;
     if (pk.fade) ctx.globalAlpha = tick % 16 < 8 ? 0.25 : 1;   // verschwindet gleich
@@ -436,7 +402,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     if (pk.kind === 'coin') coin(x, y, 3);
     else if (pk.kind === 'heart') heart(x, y, 4.5, '#ff5d73', '#7d1f33');
     else if (pk.kind === 'key') key(x, y, 4.5);
-    else if (pk.kind === 'artifact') artifactIcon(x, y, 6, tick);
+    else if (pk.kind === 'artifact') faultIcon(pk.ref, x, y);
     else if (pk.kind === 'upgrade') upgradeIcon(pk.ref, x, y);
     else if (pk.kind === 'weapon') { weaponGlyph(pk.ref, x, y, tick + pk.id * 7); ctx.globalAlpha = 1; }
     if (pk.price) {
@@ -986,16 +952,16 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       const n = p.artifacts.length, sum = sellValue(state), team = state.players.filter(q => !q.gone).length > 1;
       return {
         title: 'Trödler', col: '#f7d154', act: actionLabel(dev, 'Verkaufen'),
-        desc: n ? `Kauft ${team ? 'eure' : 'deine'} ${n} Artefakt${n > 1 ? 'e' : ''} für ${sum} Münzen${team ? ' – jeder bekommt den vollen Betrag' : ''}` : 'Kauft Artefakte für gutes Geld',
+        desc: n ? `Kauft ${team ? 'eure' : 'deine'} ${n} Verschlechterung${n > 1 ? 'en' : ''} für ${sum} Münzen${team ? ' – jeder bekommt den vollen Betrag' : ''}` : 'Kauft Verschlechterungen für gutes Geld',
       };
     }
     const buy = verb => actionLabel(dev, o.price ? `Kaufen (${priceFor(p, o)} Münzen)` : verb);
     if (o.kind === 'artifact') {
       const a = ARTIFACTS[o.ref], team = state.players.filter(q => !q.gone).length > 1;
-      return { title: `Artefakt: ${a.name}`, desc: `Nachteil${team ? ' für alle' : ''}: ${a.desc}. Beim Trödler ${sellValue(state, [o.ref])} Münzen${team ? ' für jeden' : ' wert'}.`, act: actionLabel(dev, 'Nehmen'), col: '#d9a8ff' };
+      return { title: `Verschlechterung: ${a.name}`, desc: `Nachteil${team ? ' für alle' : ''}: ${a.desc}. Beim Trödler ${sellValue(state, [o.ref])} Münzen${team ? ' für jeden' : ' wert'}.`, act: actionLabel(dev, 'Nehmen'), col: '#d9a8ff' };
     }
     // die Tabelle rechnet beide Waffen mit allem, was der Spieler trägt – das steht dabei, sobald er etwas trägt
-    const geared = p.upgrades.length || p.artifacts.length ? ' Werte mit deinen Verbesserungen und Artefakten gerechnet.' : '';
+    const geared = p.upgrades.length || p.artifacts.length ? ' Werte mit deinen Verbesserungen und Verschlechterungen gerechnet.' : '';
     if (o.kind === 'weapon') return { title: WEAPONS[o.ref].name, desc: WEAPONS[o.ref].how + geared, preview: o.ref, table: weaponTable(p, o.ref), act: buy('Tauschen'), col: '#ffe9a8' };
     if (o.kind === 'upgrade' && maxedUpgrade(p, o.ref)) return { title: UPGRADES[o.ref].name, desc: UPGRADES[o.ref].desc, act: `✓ Hast du schon ${UPGRADES[o.ref].max}×, mehr geht nicht`, col: '#a8a2b4' };
     const have = o.kind === 'upgrade' ? p.upgrades.filter(u => u === o.ref).length : 0;
@@ -1109,7 +1075,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       free = Math.min(free, view.w - x);
       if (view.w - x > wide + u * 10 && !(y < TILE * 1.1 * view.scale && hits(x, x + ctx.measureText(WEAPONS[p.weapon].name).width))) text(WEAPONS[p.weapon].name, x, y, u * 0.9, '#fff');
     });
-    // Artefakte des Teams = aktive Nachteile für alle, gesammelt unter den Spielern (höchstens drei Zeilen)
+    // Verschlechterungen des Teams = aktive Nachteile für alle, gesammelt unter den Spielern (höchstens drei Zeilen)
     const arts = state.players[0].artifacts, left = 10 + u * (team.length > 1 ? 0 : 1.5), right = Math.min(view.w - 50, 620);
     let ax = left, ay = 8 + u + (team.length - 1) * rowH + u * (team.length > 1 ? 1.5 : 1.2), line = 1;
     const tag = (label, bg, more = 0) => {                   // more: Platz lassen für „+3“ am Ende der letzten Zeile
@@ -1314,7 +1280,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
   // Endbildschirm nach Sieg oder Niederlage: Überschrift, Lauf in Zahlen, Tabelle je Spieler
   const STAT_ROWS = [
     ['Besiegte Gegner', q => q.kills, 1], ['Schaden', q => Math.round(q.dmg), 1], ['Schüsse', q => q.shots, 0], ['Treffer kassiert', q => q.hits, -1],
-    ['Ausgeknockt', q => q.downs, -1], ['Münzen gesammelt', q => q.coins, 1], ['Artefakte genommen', q => q.arts, 1],
+    ['Ausgeknockt', q => q.downs, -1], ['Münzen gesammelt', q => q.coins, 1], ['Verschlechterungen', q => q.arts, 1],
   ];
   function drawEnd(state, ui) {
     const won = state.status === 'won', t = now(), vw = view.w, vh = view.h;
@@ -1551,6 +1517,14 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     for (const l of labels || []) text(l.text, l.x, l.y, 8, '#fff', 'center', 700);
     return canvas;
   }
+  // Verbesserung oder Verschlechterung, wie sie am Boden liegt. Liefert die Leinwand, size in Bildpunkten.
+  function drawIcon(kind, id, size) {
+    if (canvas.width !== size || canvas.height !== size) canvas.width = canvas.height = size;
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, size, size);
+    ctx.setTransform(size / 19, 0, 0, size / 19, size * 0.44, size * 0.54);
+    (kind === 'upgrade' ? upgradeIcon : faultIcon)(id, 0, 0);
+    return canvas;
+  }
   // Sinnbild für alles, was sich nicht als Szene zeigen lässt: Zeichen, dazu Text, Pfeil oder durchgestrichen
   function drawBadge(b, pw, ph, tick) {
     const k = ph / 60;
@@ -1581,5 +1555,5 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     }
   }
 
-  return { view, now, reset, resize, screenToWorld, onEvents, draw, drawLobby, lobbyHit, drawScene, sceneEvents };
+  return { view, now, reset, resize, screenToWorld, onEvents, draw, drawLobby, lobbyHit, drawScene, sceneEvents, drawIcon };
 }

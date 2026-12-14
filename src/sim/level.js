@@ -381,7 +381,7 @@ export function generateRoom(s) {
     const p = takeSpot(s, spots);
     room.enemies.push({ kind: pick(s, pool), x: p.x, y: p.y });
   }
-  // Der allererste Raum zeigt garantiert Artefakt + Schlüssel, der zweite Kampfraum eine Truhe
+  // Der allererste Raum zeigt garantiert Verschlechterung + Schlüssel, der zweite Kampfraum eine Truhe
   if (first === 0 && type === 'combat') room.guaranteed = ['artifact', 'key'];
   else if (type === 'pillow' || rand(s) < 0.5) room.guaranteed = ['artifact'];
   if (type !== 'pillow' && ((first === 1 && type === 'combat') || type === 'ice' || rand(s) < 0.4) && spots.length) {

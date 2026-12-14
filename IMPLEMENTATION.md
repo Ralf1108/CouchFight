@@ -19,9 +19,9 @@ Eingabegeräte ──► input.js ──► neutrale Eingabe ──► step(stat
 ```
 index.html            Canvas + Einstieg
 src/sim/              Spiellogik – kein DOM, kein window, läuft auch in Node
-  data.js             Spieldaten: Charaktere, Waffen, Artefakte, Verbesserungen, Gegner, Themen, Schwierigkeit, Raumfolge
+  data.js             Spieldaten: Charaktere, Waffen, Verschlechterungen, Verbesserungen, Gegner, Themen, Schwierigkeit, Raumfolge
   rng.js              deterministischer Zufall, Zustand liegt im Spielzustand
-  stats.js            Werte eines Spielers aus Charakter + Artefakten + Verbesserungen; Preise, Verkaufswert
+  stats.js            Werte eines Spielers aus Charakter + Verschlechterungen + Verbesserungen; Preise, Verkaufswert
   level.js            Raum-Erzeugung (Kacheln, Gegner, Truhen, Laden)
   gear.js             Benutzbare Möbel: bereit, Ort, Uhren
   game.js             createGame(), step(), findInteractable(); Spieler, Gegner, Geschosse, Gefahrenfelder
@@ -38,6 +38,7 @@ src/client/           Browser-Seite
   render.js           Canvas-Darstellung, Partikel, Anzeige, Meldungen, Auswahl-Ansicht
   effects.js          Benutzbare Möbel: Leuchten und Effekte (Flammen, Wasser, Dampf …)
   furniture.js        Einrichtung: Möbel, zerstörbare Sachen, Wände, Böden, Wandschmuck je Thema
+  icons.js            Sinnbilder der Verbesserungen und Verschlechterungen (Boden, Laden, Lexikon)
   lexikon.js          Lexikon: Inhalte und Spielszenen (ohne DOM)
   lexikon-view.js     Lexikon: Ansicht als HTML über dem Spielfeld
   audio.js            Töne per WebAudio
@@ -150,13 +151,15 @@ Wänden entlang. `collides` prüft den Kreis gegen die Kacheln in seinem Umfeld.
 (`flying: true`) ignorieren Hindernisse, aber nicht die Wand. Geschosse sind Punkte und prüfen nur die
 Kachel am Zielort; beim Abprallen wird je Achse geprüft, welche Seite getroffen wurde.
 
-### Werte und Artefakte (`stats.js`)
+### Werte und Verschlechterungen (`stats.js`)
 
-Artefakte gehören dem Team. Trotzdem führt jeder Spieler dieselbe Liste in `p.artifacts`: So genügt `playerStats(p)` für
+Im Code heißen die Verschlechterungen weiter `artifact` (`ARTIFACTS`, `p.artifacts`), das ist ihr alter Name.
+
+Verschlechterungen gehören dem Team. Trotzdem führt jeder Spieler dieselbe Liste in `p.artifacts`: So genügt `playerStats(p)` für
 alle Werte, auch beim Mitspieler im Netz. Geändert wird sie nur in `interact()` (aufheben, verkaufen), immer für alle
 zugleich. `sellValue(s)` ist der Betrag, den **jeder** bekommt.
 
-`playerStats(p)` beginnt mit Grundwerten und wendet nacheinander die `mods` des Charakters, der Artefakte und der
+`playerStats(p)` beginnt mit Grundwerten und wendet nacheinander die `mods` des Charakters, der Verschlechterungen und der
 Verbesserungen an. Es gibt drei Sorten von Schlüsseln:
 
 | Sorte | Schlüssel | Verrechnung |
@@ -271,7 +274,7 @@ nur, wenn ein Gegner die Quelle ist (`from`), also nicht bei Lava.
 ### Bot (`bot.js`)
 
 Erzeugt Eingaben aus dem Zustand, ohne eigenen Speicher. Er hält Abstand zum nächsten Gegner und schießt,
-sammelt danach Beute, öffnet Truhen, verkauft Artefakte und geht zur Tür. Für den Weg nutzt er eine
+sammelt danach Beute, öffnet Truhen, verkauft Verschlechterungen und geht zur Tür. Für den Weg nutzt er eine
 Breitensuche auf dem Kachelraster. Er dient den Tests und dem Demo-Modus, nicht als Mitspieler.
 
 ## Client (`src/client/`)
@@ -348,7 +351,7 @@ kein Vollbild, bleibt der Knopf versteckt und der Musik-Knopf rückt an seine St
   vergrößert (Raum füllt etwa die obere Bildschirmhälfte), die Kamera folgt dem Spieler und unten bleibt
   Platz für die Daumen.
 - **Reihenfolge:** Kacheln, Gefahrenfelder, Beute, Gegner, Spieler, Geschosse, Partikel, Dunkelheit
-  (Artefakt „Trübe Linse" und Labyrinth, über eine zweite Zeichenfläche als Maske), dann in Bildschirm-Pixeln:
+  (Verschlechterung „Trübe Linse" und Labyrinth, über eine zweite Zeichenfläche als Maske), dann in Bildschirm-Pixeln:
   Hinweis-Kasten, Anzeige, Touch-Flächen.
 - **Ereignisse:** `onEvents` macht aus `state.events` Partikel, Wackeln und Meldungen. Partikel gehören nur
   der Darstellung und nutzen `Math.random()`. Meldungen gibt es in zwei Arten: `say(e, Titel, Farbe, Text)` setzt eine Sprechblase an `e.x`/`e.y`
@@ -368,7 +371,7 @@ kein Vollbild, bleibt der Knopf versteckt und der Musik-Knopf rückt an seine St
 
 ### Lexikon (`lexikon.js`, `lexikon-view.js`)
 
-- **Inhalte:** `PAGES` baut alle Seiten aus `data.js`. Ein neuer Charakter, eine Waffe, ein Artefakt oder eine Verbesserung erscheint von
+- **Inhalte:** `PAGES` baut alle Seiten aus `data.js`. Ein neuer Charakter, eine Waffe, eine Verschlechterung oder eine Verbesserung erscheint von
   selbst; von Hand dazu kommen nur Texte für Gegner, Endgegner und Räume (`MONSTER_TEXT`, `BOSS_TEXT`, `ROOM_TEXT`) und
   die Szene einer Fähigkeit (`SKILL_SCENE`). Fehlt etwas davon, schlägt `test/lexikon.test.js` an.
 - **Szenen:** Eine Szene ist ein echter Spielzustand `s` mit Kameraausschnitt `cam` (immer 5:3) und `tick()`, das
@@ -378,13 +381,13 @@ kein Vollbild, bleibt der Knopf versteckt und der Musik-Knopf rückt an seine St
   gerade zu sehen ist, gezeichnet jede Szene in jedem zweiten Bild.
 - **Bedienung:** HTML statt Canvas, damit der Browser das Scrollen übernimmt. `input.js` hält Pfeiltasten vom Browser
   fern, deshalb scrollt `lexikon-view.js` damit selbst; Enter drückt den markierten Knopf ohne Zutun.
-- **Kategorien:** Eine Seite mit `filters` (bisher die Waffen, `WEAPON_FILTERS`) bekommt Knöpfe über der Liste. `setFilter` blendet
-  Zeilen nur aus; ausgeblendete Szenen werden nicht gerechnet.
+- **Kategorien:** Eine Seite mit `filters` bekommt Knöpfe über der Liste: Waffen aus `WEAPON_FILTERS`, Fähigkeiten und Level aus ihren
+  Abschnitten (`addFilters`). `setFilter` blendet Zeilen und leere Abschnitte nur aus; ausgeblendete Szenen werden nicht gerechnet.
 
 ## Tests
 
 `npm test` läuft ohne Browser (`node --test`). Geprüft wird unter anderem: Reproduzierbarkeit, JSON-Kopie,
-Bot-Läufe über viele Seeds ohne Absturz, jedes Thema und jeder Endgegner genau einmal je Lauf, Tür und Raumwechsel, Artefakt kaufen/verkaufen,
+Bot-Läufe über viele Seeds ohne Absturz, jedes Thema und jeder Endgegner genau einmal je Lauf, Tür und Raumwechsel, Verschlechterung kaufen/verkaufen,
 Startwerte der Charaktere, jede Waffe schießt und die Reichweiten sind gestaffelt, Durchschuss, Preise.
 `test/net.test.js` prüft den Mehrspieler ohne Relay (siehe MULTIPLAYER.md).
 
@@ -398,7 +401,7 @@ den Hinweis-Kasten). Die Werte im Kasten rechnet `weaponStats()` in `stats.js`.
 
 - **Herzen** (`p.hp`) gibt es auch halb. Heilen über `healPlayer` (`game.js`), das begrenzt auf das Höchstmaß; im Netz zählt das Byte halbe Herzen.
 - **Waffe:** Eintrag in `WEAPONS`, dazu eine Kategorie fürs Lexikon (`MELEE`, `STRAIGHT`, `SPREAD` oder `TRICK` in `lexikon.js`). Eigene Geschoss-Optik bei Bedarf in `drawBullets`.
-- **Artefakt/Verbesserung:** Eintrag in `ARTIFACTS`/`UPGRADES` mit `mods`. Eine neue Wirkung braucht einen
+- **Verschlechterung/Verbesserung:** Eintrag in `ARTIFACTS`/`UPGRADES` mit `mods`, dazu ein Sinnbild in `icons.js` (prüft der Test). Eine neue Wirkung braucht einen
   Schlüssel in `stats.js` und die Stelle in `game.js`, die ihn auswertet.
 - **Gegner:** Eintrag in `ENEMIES`, Verhalten als Zweig in `updateEnemies`, Aussehen in `drawEnemy`.
 - **Möbel:** Grundfläche in `FURNITURE` (`data.js`), Aussehen unter derselben Kennung in `DRAW` (`furniture.js`), dann in

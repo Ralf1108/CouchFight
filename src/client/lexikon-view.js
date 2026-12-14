@@ -21,6 +21,13 @@ export function createLexikon(root, onClose) {
     shows.push({ canvas, entry, scene: null, fx: [], ready: false });
     return canvas;
   };
+  // Sinnbild, wie es im Spiel am Boden liegt
+  function icon(e) {
+    const c = el('canvas', 'icon'), size = c.width = c.height = 34 * Math.ceil(Math.min(devicePixelRatio || 1, 3));
+    c.setAttribute('aria-hidden', 'true');
+    c.getContext('2d').drawImage(painter.drawIcon(e.icon, e.id, size), 0, 0);
+    return c;
+  }
   function head(title, backLabel) {
     const bar = el('header'), back = el('button', 'back', '‹ ' + backLabel);
     back.type = 'button'; back.addEventListener('click', goBack);
@@ -53,14 +60,17 @@ export function createLexikon(root, onClose) {
     const body = el('main');
     body.tabIndex = -1;
     for (const s of page.sections) {
-      if (s.title) body.append(el('h2', '', s.title));
-      if (s.intro) body.append(el('p', 'intro', s.intro));
+      const part = el('section');
+      if (s.title) part.append(el('h2', '', s.title));
+      if (s.intro) part.append(el('p', 'intro', s.intro));
       const list = el('div', 'rows');
       for (const e of s.entries) {
         const row = el('article'), words = el('div', 'words'), tags = el('div', 'tags');
         row.dataset.id = e.id;
         for (const t of e.tags) tags.append(el('span', 'tag ' + t.tone, t.text));
-        words.append(el('h3', '', e.name), el('p', '', e.text));
+        const name = el('h3', '', e.name);
+        if (e.icon) name.prepend(icon(e));
+        words.append(name, el('p', '', e.text));
         if (e.facts.length) {
           const dl = el('dl');
           for (const [k, v] of e.facts) { const d = el('div'); d.append(el('dt', '', k), el('dd', '', v)); dl.append(d); }
@@ -70,7 +80,8 @@ export function createLexikon(root, onClose) {
         row.append(show(e), words);
         list.append(row);
       }
-      body.append(list);
+      part.append(list);
+      body.append(part);
     }
     root.replaceChildren(head(page.name, 'Lexikon'), ...(page.filters ? [filterBar()] : []), body);
     if (cat) setFilter(page.filters?.find(f => f.id === cat));
@@ -78,7 +89,7 @@ export function createLexikon(root, onClose) {
     if (at) body.querySelector(`article[data-id="${at}"]`)?.scrollIntoView();
   }
 
-  // Kategorien über der Liste (bisher nur bei den Waffen): bleiben beim Scrollen stehen
+  // Kategorien über der Liste: bleiben beim Scrollen stehen
   function filterBar() {
     const bar = el('nav', 'filters');
     bar.setAttribute('aria-label', 'Kategorien');
@@ -95,7 +106,8 @@ export function createLexikon(root, onClose) {
     filter = f || null;
     for (const b of root.querySelectorAll('.filters button')) b.setAttribute('aria-pressed', String(b.dataset.id === (filter ? filter.id : '')));
     for (const a of root.querySelectorAll('article')) a.hidden = !!filter && !filter.ids.includes(a.dataset.id);
-    root.querySelector('.intro').textContent = filter ? filter.hint : page.sections[0].intro;
+    for (const p of root.querySelectorAll('section')) p.hidden = !p.querySelector('article:not([hidden])');   // Abschnitt ohne Treffer samt Überschrift weg
+    if (page.filters[0].hint) root.querySelector('.intro').textContent = filter ? filter.hint : page.sections[0].intro;
     root.querySelector('main').scrollTop = 0;
   }
 

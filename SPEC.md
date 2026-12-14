@@ -8,7 +8,7 @@ steht in [IMPLEMENTATION.md](IMPLEMENTATION.md), die Arbeitsweise in [CLAUDE.md]
 Ein Raum voller Gegner, von oben gesehen. Man läuft mit einem Stick und zielt mit dem anderen. Sind alle
 Gegner besiegt, öffnet sich die Tür zum nächsten Raum.
 
-Der Kern ist ein Tauschgeschäft: Gegner lassen **Artefakte** fallen. Ein Artefakt bringt nur einen Nachteil,
+Der Kern ist ein Tauschgeschäft: Gegner lassen **Verschlechterungen** fallen. Eine Verschlechterung bringt nur einen Nachteil,
 solange man es trägt. Der Trödler im Laden zahlt dafür aber viel Geld. Wer gierig sammelt, kämpft
 geschwächt bis zum nächsten Laden – wer nichts nimmt, kann sich dort nichts leisten.
 
@@ -136,7 +136,7 @@ Die Farbe gehört zum Spielerplatz, die Form zum Charakter.
 | Polster | 4 | Erbsenpistole | ausgewogen |
 | Flitzi | 3 | Zwillingsschleuder | 20 % schneller, Sprint lädt in 60 % der Zeit |
 | Brummer | 5 | Streubüchse | 14 % langsamer |
-| Krämer | 4 | Erbsenpistole | Artefakte bringen 25 % mehr (für das ganze Team), startet mit einem Schlüssel |
+| Krämer | 4 | Erbsenpistole | Verschlechterungen bringen 25 % mehr (für das ganze Team), startet mit einem Schlüssel |
 | Knöpfchen | 2 | Erbsenpistole | 40 % mehr Schaden |
 | Plumeau | 4 | Erbsenpistole | fängt in jedem Raum einen Treffer ab (mit Kissenpanzer zwei), 10 % langsamer |
 | Schlummi | 4 | Seifenblaser | nach Treffern zwei Sekunden statt einer geschützt, 10 % weniger Feuerrate |
@@ -165,7 +165,7 @@ Die Farbe gehört zum Spielerplatz, die Form zum Charakter.
   verkleinert oder die Abfrage „Zurück zum Hauptmenü?" offen hat – beim Host wie bei den Mitspielern. Geräusche und Musik laufen mit. (Ein lokales Spiel pausiert im Hintergrund.)
 - **Einsteigen:** Wer während einer Runde dazukommt, wählt seinen Charakter und drückt „Einsteigen" (auch Enter), solange weniger als vier
   mitspielen. Bis zum nächsten Raum schaut er zu, dann steht er mit vollen Herzen dabei. Als Starthilfe bekommt er so viele zufällige
-  Verbesserungen, wie das Team im Schnitt hat, und 10 Münzen plus 5 je Ebene. Die Artefakte des Teams gelten auch für ihn. Ist das ganze
+  Verbesserungen, wie das Team im Schnitt hat, und 10 Münzen plus 5 je Ebene. Die Verschlechterungen des Teams gelten auch für ihn. Ist das ganze
   Team vorher ausgeknockt, endet die Runde auch für ihn. In der Bereit-Runde steht er sofort neben den anderen, ohne Starthilfe. Wer
   hinausfällt, kann genauso zurückkommen, aber als neuer Charakter ohne alte Ausrüstung.
 - **Keine Verbindung:** Ist der Server nicht erreichbar oder antwortet er 45 Sekunden lang nicht, bleibt die
@@ -191,7 +191,7 @@ Technik und Datenformat: [MULTIPLAYER.md](MULTIPLAYER.md).
 | Aufheben | Münzen, Herzen, Schlüssel automatisch (Magnet ab 42 Einheiten; Magnetgürtel 105, Sparfuchs 84, beides zusammen 147); alles andere mit „Benutzen" in 22 Einheiten Nähe. Freie Waffen am Boden nur, wenn man darauf steht (11 Einheiten); Waffen im Laden aus 22 Einheiten |
 
 Jeder Treffer kostet ein Herz, auf Schwer zwei, auf Unmöglich drei. Im Koop steht ein ausgeknockter Spieler im nächsten Raum mit einem Herz
-wieder auf. Münzen, Schlüssel, Waffe und Verbesserungen hat jeder Spieler für sich, Artefakte gehören dem ganzen Team.
+wieder auf. Münzen, Schlüssel, Waffe und Verbesserungen hat jeder Spieler für sich, Verschlechterungen gehören dem ganzen Team.
 
 ### Steuerung
 
@@ -211,7 +211,7 @@ Bei Touch-Bedienung gibt es keinen Mauszeiger; dort schwebt das gewählte Fadenk
 ## Waffen
 
 Munition ist unbegrenzt. Man trägt eine Waffe. Verbesserungen hängen am Charakter und bleiben beim Waffenwechsel erhalten; das Schild an
-einer Waffe vergleicht sie mit der eigenen, beide mit allen Verbesserungen und Artefakten gerechnet. Darin läuft
+einer Waffe vergleicht sie mit der eigenen, beide mit allen Verbesserungen und Verschlechterungen gerechnet. Darin läuft
 eine kleine Vorschau: die Szene aus dem Lexikon, in der die Figur mit dieser Waffe und den eigenen Verbesserungen schießt. Getauscht wird nie von selbst: erst auf die Waffe am Boden stellen, dann „Benutzen" drücken. Die alte landet ein Stück hinter dem Spieler (20 Einheiten, entgegen der Zielrichtung), damit ein zweiter Druck nicht zurücktauscht. Zwei Sonderfälle bei Verbesserungen: Beim Eierwerfer bringt jedes zusätzliche Geschoss
 auch zwei Splitter mehr je Ei, und bei der Reißzweckenmine vergrößert mehr Reichweite den Umkreis der Explosion
 (die Mine selbst rutscht nicht weiter). Jede Waffe hat ihre
@@ -279,14 +279,15 @@ Wirkungen im Einzelnen:
   nicht, sonst könnte man sich im leeren Raum gesund schießen. Ein halbes Herz zählt: Bei 1,5 Herzen überlebt man einen Treffer mit einem halben.
 - **Tellerwurf:** nach jedem Abprall kann er dieselben Gegner noch einmal treffen.
 
-## Artefakte
+## Verschlechterungen
 
-Jedes Artefakt wirkt, solange es getragen wird. Zu mehreren gehört es dem Team: Egal wer es aufhebt, der Nachteil
+Sie liegen als rotes Sinnbild mit Minus am Boden, jede mit einem eigenen Bild (Verbesserungen: grün mit Plus).
+Jede Verschlechterung wirkt, solange sie getragen wird. Zu mehreren gehört sie dem Team: Egal wer sie aufhebt, der Nachteil
 trifft **alle**. Verkaufen kann jeder; der Trödler kauft alle auf einmal, und **jeder** Spieler bekommt den vollen
 Betrag. Ist ein Krämer dabei, steigt der Preis für alle um 25 % (auch zwei Krämer bringen nicht mehr). Wer das Spiel
-verlassen hat, bekommt nichts, seine Artefakte bleiben beim Team.
+verlassen hat, bekommt nichts, seine Verschlechterungen bleiben beim Team.
 
-| Artefakt | Nachteil | Wert |
+| Verschlechterung | Nachteil | Wert |
 |---|---|---|
 | Bleigewicht | 25 % langsamer laufen | 30 |
 | Stumpfes Pulver | 30 % weniger Schaden | 30 |
@@ -310,21 +311,21 @@ verlassen hat, bekommt nichts, seine Artefakte bleiben beim Team.
 | Glasherz | ein Herz weniger | 45 |
 | Münzmotte | frisst jedem alle 4 Sekunden eine Münze | 45 |
 
-Mit dem Löchrigen Beutel bekommt man beim Verkauf trotzdem Geld. Ein Artefakt, das das Team schon trägt
-oder das im Raum liegt, fällt nicht noch einmal, solange andere frei sind.
+Mit dem Löchrigen Beutel bekommt man beim Verkauf trotzdem Geld. Eine Verschlechterung, die das Team schon trägt
+oder die im Raum liegt, fällt nicht noch einmal, solange andere frei sind.
 
 ## Beute
 
 Die Werte gelten auf jeder Schwierigkeit gleich; die zusätzlichen Gegner der höheren Stufen lassen nichts fallen.
 
-Normale Gegner lassen Münzen fallen und mit einem Wurf zusätzlich: Herz 7 %, Schlüssel 3 %, Artefakt 4 %.
-Dazu lässt in der Hälfte der Kampfräume (zufällig) der letzte Gegner sicher ein Artefakt fallen. Der allererste Raum liefert
-immer ein Artefakt und einen Schlüssel, der zweite immer eine Truhe – so sieht man die Mechanik sofort.
+Normale Gegner lassen Münzen fallen und mit einem Wurf zusätzlich: Herz 7 %, Schlüssel 3 %, Verschlechterung 4 %.
+Dazu lässt in der Hälfte der Kampfräume (zufällig) der letzte Gegner sicher eine Verschlechterung fallen. Der allererste Raum liefert
+immer eine Verschlechterung und einen Schlüssel, der zweite immer eine Truhe – so sieht man die Mechanik sofort.
 Die kleinen Sachen zerbrechen bei einem Treffer (Kartons und Bücherstapel, Mehlsäcke und Apfelkisten, Handtücher und
 Klopapier, Holzkisten und Farbeimer) und enthalten in 35 % der Fälle eine Münze.
-Ein Boss hinterlässt viele Münzen, eine Verbesserung, ein Artefakt und zwei Herzen.
+Ein Boss hinterlässt viele Münzen, eine Verbesserung, eine Verschlechterung und zwei Herzen.
 
-**Zeitdruck:** Fallen gelassene Münzen verschwinden nach 5 Sekunden, Artefakte nach 10; die letzten 2 bzw. 3 Sekunden blinken sie.
+**Zeitdruck:** Fallen gelassene Münzen verschwinden nach 5 Sekunden, Verschlechterungen nach 10; die letzten 2 bzw. 3 Sekunden blinken sie.
 Das gilt auch für Münzen aus Truhen, Möbeln und dem Münzregen der Schatzkammer. Eine Münze, die der Magnet gerade heranzieht, verschwindet nicht.
 Liegen bleiben Herzen, Schlüssel, Waffen und Verbesserungen sowie Münzen, die schon beim Betreten ausliegen (Labyrinth, Lava, Schatzkammer).
 
@@ -339,7 +340,7 @@ Liegen bleiben Herzen, Schlüssel, Waffen und Verbesserungen sowie Münzen, die 
 
 ## Laden
 
-Kommt einmal je Ebene an zufälliger Stelle zwischen den Räumen. Keine Gegner, die Tür ist offen. Der Trödler kauft Artefakte.
+Kommt einmal je Ebene an zufälliger Stelle zwischen den Räumen. Keine Gegner, die Tür ist offen. Der Trödler kauft Verschlechterungen.
 Die Ware zeigt, was sie tut: Jede Waffe trägt ihr Schussbild (kleine Bahnen, auf denen die Geschosse laufen, bei
 Nahkampfwaffen ein Schwung), jede Verbesserung ein Sinnbild mit grünem Plus. Das Angebot ist ganz zufällig: 15 Plätze, bunt gemischt, jeder einzeln ausgewürfelt (Waffe 40 %, Verbesserung 40 %, Herz 12 %, Schlüssel 8 %).
 Wie viel es wovon gibt, ist also jedes Mal anders, es kann auch einmal kein Herz dabei sein. Waffen und Verbesserungen kommen nie doppelt vor. Leer
@@ -394,7 +395,7 @@ immer eine Truhe darin.
 
 25 Sekunden überleben, die Restzeit steht oben. Laufend kommen Knallmotten und leichte Gegner vom Rand (alle 0,8
 Sekunden, mit Ebene und Mitspielern schneller; höchstens 12 zugleich, je Mitspieler drei mehr). Sie lassen nichts
-fallen. Ist die Zeit um, verschwinden alle, die Tür geht auf, und es gibt ein Artefakt und acht Münzen (plus zwei
+fallen. Ist die Zeit um, verschwinden alle, die Tür geht auf, und es gibt eine Verschlechterung und acht Münzen (plus zwei
 je Spieler).
 
 ### Schatzkammer
@@ -412,7 +413,7 @@ nicht geschoben.
 ### Kissenschlacht
 
 Ein Kampfraum, in dem alle Spieler dieselbe zufällige Waffe tragen. Danach bekommt jeder seine eigene zurück. Der
-letzte Gegner lässt sicher ein Artefakt fallen.
+letzte Gegner lässt sicher eine Verschlechterung fallen.
 
 ### Wackelkontakt
 
@@ -432,11 +433,11 @@ wenn kein Gegner mehr lebt. Die Zahlen gelten für Ebene 1 bis 4, in Klammern ab
 
 | Raum | Besetzung | sicher am Ende |
 |---|---|---|
-| Mottennester | 3 (4) Mottennester, dazu 2 leichte Gegner des Themas | Artefakt |
-| Geisterstunde | 5 Staubgespenster plus eines je Stufe | Artefakt |
+| Mottennester | 3 (4) Mottennester, dazu 2 leichte Gegner des Themas | Verschlechterung |
+| Geisterstunde | 5 Staubgespenster plus eines je Stufe | Verschlechterung |
 | Schaumparty | 9 Seifenblasen plus eine je Ebene | Verbesserung |
 | Pfefferregen | 3 (4) Pfefferstreuer, dazu 3 leichte Gegner des Themas | Verbesserung |
-| Waschtag | 2 (3) Wäscheberge, dazu 3 Stinkesocken plus eine je Stufe | Artefakt |
+| Waschtag | 2 (3) Wäscheberge, dazu 3 Stinkesocken plus eine je Stufe | Verschlechterung |
 | Schweinejagd | ein Sparschwein, dazu 3 leichte Gegner plus einer je Stufe | Schlüssel |
 
 **Schweinejagd:** Das Sparschwein greift nicht an und flieht. Über sein Leben verteilt verliert es 10 Münzen, besiegt lässt es
@@ -540,7 +541,7 @@ Gleicher Seed ergibt die gleiche Raumfolge.
 ## Anzeige
 
 Ganz oben links steht klein die Zahl der Bilder je Sekunde (FPS), zweimal je Sekunde aktualisiert; im Lexikon fehlt sie.
-Oben links je Spieler: Herzen, Münzen, Schlüssel, Waffe. Unter allen Spielern stehen einmal gesammelt die Artefakte des
+Oben links je Spieler: Herzen, Münzen, Schlüssel, Waffe. Unter allen Spielern stehen einmal gesammelt die Verschlechterungen des
 Teams als lila Marken (höchstens drei Zeilen, dann „+3“).
 Oben rechts: Name der Ebene, ihre Nummer und der Raum, zum Beispiel „Garage · Ebene 7/8 · Raum 1/3" (statt des Raums auch Laden oder
 Endgegner; am Handy im Hochformat zweizeilig), im Netzspiel darunter die Datenmenge je Sekunde. Ganz in der Ecke oben rechts
@@ -551,7 +552,7 @@ großer Knopf „Vollbild einschalten" im Kasten, solange das Vollbild aus ist (
 „Weiterspielen" und „Zum Hauptmenü"; ein zweites Esc heißt weiterspielen. Im Vollbild beendet Esc auch das Vollbild. Ein lokales Spiel ist so lange
 angehalten, online läuft es weiter und die eigene Figur steht still. Nach dem Ende des Laufs kommt keine Abfrage. Steht man neben etwas, zeigt ein Kasten Name, Wirkung, Preis und die Taste.
 Bei Waffen beschreibt er genau, wie sie schießen, und stellt Schaden, Schüsse je Sekunde und Reichweite den
-Werten der eigenen Waffe gegenüber (grün besser, rot schlechter). Artefakte und Verbesserungen sind eingerechnet.
+Werten der eigenen Waffe gegenüber (grün besser, rot schlechter). Verschlechterungen und Verbesserungen sind eingerechnet.
 Meldungen erscheinen dort, wo etwas passiert: Aufheben, Truhe, Möbel, Verkauf, abgefangener Treffer oder „Zu wenig Münzen" als kleine Sprechblase an der
 Stelle im Raum, die nach 2 bis 4,5 Sekunden verschwindet. Was alle betrifft (neuer Raum, Raum geschafft, Tür verriegelt, Fließband, Herz im Labyrinth, neuer Mitspieler,
 Hostwechsel), steht in einer einzigen kurzen Zeile (weiß mit rotem Rahmen) ganz unten am Bildrand, immer eine nach der anderen. Sie ist höchstens so hoch wie die untere Wand und verdeckt
@@ -566,7 +567,7 @@ Der Knopf „Lexikon" im Hauptmenü (Taste L, am Gamepad (X)) öffnet ein Nachsc
 |---|---|
 | Charaktere | alle 12 mit Herzen, Tempo, Schaden, Startwaffe und Besonderheit |
 | Waffen | alle 39 mit Wirkung, Schaden, Schüssen je Sekunde, Reichweite und Preis |
-| Fähigkeiten | 14 Verbesserungen und 21 Artefakte, mit Preis bzw. Verkaufswert |
+| Fähigkeiten | 14 Verbesserungen und 21 Verschlechterungen, mit Preis bzw. Verkaufswert |
 | Monster | 15 Gegner mit Leben, Tempo, Fundort und Münzen |
 | Endgegner | die 8 Endgegner mit Angriffen und dem Leben auf ihrer Ebene |
 | Level | die 8 Ebenen, 23 Möbel zum Benutzen, Kampfraum, Trödelladen und 15 Spezialräume |
@@ -575,7 +576,8 @@ Links neben jedem Eintrag läuft eine kleine Spielszene: Die Waffe schießt auf 
 im Raum spielt ein Bot. Die meisten Fähigkeiten zeigen zwei Spieler, oben ohne, unten mit der Wirkung; wo es nichts
 vorzuführen gibt (etwa „Wucherzins"), steht ein Sinnbild. Endgegner kämpfen abwechselnd mit viel und mit wenig Leben.
 
-Über den Waffen stehen Knöpfe, die nur eine Kategorie zeigen, jeweils mit Anzahl: Alle, Nahkampf (7), Fernkampf (32) und darunter
+Über drei Seiten stehen Knöpfe, die nur eine Kategorie zeigen, jeweils mit Anzahl. Fähigkeiten: Alle, Verbesserungen, Verschlechterungen;
+neben dem Namen steht dort das Sinnbild, das am Boden liegt. Level: Alle, Ebenen, Räume (auch Laden und Spezialräume), Möbel. Waffen: Alle, Nahkampf (7), Fernkampf (32) und darunter
 Geradeaus (8), Streuung (9: Fächer und mehrere Richtungen) und Spezial (15: lenken, abprallen, explodieren, bremsen). Sie bleiben
 beim Scrollen stehen; am Gamepad schaltet (A) weiter.
 
@@ -619,7 +621,7 @@ Unter halbem Leben des Endgegners wird seine Musik 12 % schneller, und (wie er s
 
 Erscheint nach Sieg („Geschafft!", mit Konfetti und Fanfare) und Niederlage („Ausgeknockt!"). Oben stehen Zeit,
 geschaffte Räume, besiegte Endgegner, Gegner des ganzen Laufs und die Schwierigkeit. Darunter je Spieler: besiegte Gegner, Schaden, Schüsse
-(Abzüge), kassierte Treffer, wie oft ausgeknockt, gesammelte Münzen, aufgehobene Artefakte und Verbesserungen. Zu
+(Abzüge), kassierte Treffer, wie oft ausgeknockt, gesammelte Münzen, aufgehobene Verschlechterungen und Verbesserungen. Zu
 mehreren ist der beste Wert jeder Zeile golden (außer bei Schüssen). Online sehen alle dieselben Zahlen.
 
 Darunter pulsiert ein großer grüner Knopf „Zurück zur Auswahl" (Tippen oder Klicken geht überall, dazu Enter und (A)). Die ersten

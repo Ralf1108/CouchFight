@@ -58,7 +58,7 @@ export function createHost(state) {
         pend.events.push(c);
       }
     }
-    for (const p of state.players) {                         // Artefakte und Verbesserungen nur bei Änderung
+    for (const p of state.players) {                         // Verschlechterungen und Verbesserungen nur bei Änderung
       const sig = p.artifacts.join() + '|' + p.upgrades.join();
       if (sig !== invSig[p.id]) { invSig[p.id] = sig; pend.events.push(invEvent(p)); }
     }

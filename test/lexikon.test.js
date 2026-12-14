@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PAGES, entriesOf } from '../src/client/lexikon.js';
+import { createIcons } from '../src/client/icons.js';
 import { WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, SPECIALS, THEMES, CHARACTERS } from '../src/sim/data.js';
 
 test('Lexikon: jeder Charakter, jede Waffe, jede Fähigkeit, jeder Gegner und jeder Raum hat einen Eintrag', () => {
@@ -24,6 +25,18 @@ test('Lexikon: jede Waffe steht in genau einer Kategorie', () => {
   const page = PAGES.find(p => p.id === 'waffen'), by = Object.fromEntries(page.filters.map(f => [f.id, f.ids])), all = entriesOf(page).map(e => e.id).sort();
   assert.deepEqual([...by.nahkampf, ...by.geradeaus, ...by.streuung, ...by.spezial].sort(), all);
   assert.deepEqual([...by.nahkampf, ...by.fernkampf].sort(), all);
+});
+
+test('Lexikon: Fähigkeiten und Level sind ganz auf ihre Kategorien verteilt', () => {
+  for (const id of ['faehigkeiten', 'level']) {
+    const page = PAGES.find(p => p.id === id), all = entriesOf(page).map(e => e.id);
+    assert.equal(new Set(all).size, all.length, 'Kennungen doppelt');   // gefiltert wird nach Kennung
+    assert.deepEqual(page.filters.flatMap(f => f.ids), all);
+  }
+});
+
+test('Jede Verschlechterung hat ein eigenes Sinnbild', () => {
+  assert.deepEqual(createIcons({}, {}).faults.sort(), Object.keys(ARTIFACTS).sort());
 });
 
 test('Lexikon: jede Szene läuft 40 Sekunden, ohne stehen zu bleiben', () => {

@@ -200,7 +200,7 @@ test('Einsteigen mitten im Lauf: Zuschauer bis zum nächsten Raum, dann mit Star
   assert.equal(copy.players[3].alive, true);
 });
 
-test('Einsteigen in der Bereit-Runde: steht sofort neben den anderen; Artefakte des Teams gelten auch für Neue', () => {
+test('Einsteigen in der Bereit-Runde: steht sofort neben den anderen; Verschlechterungen des Teams gelten auch für Neue', () => {
   for (let seed = 1; seed <= 40; seed++) {
     const s = createGame({ seed, chars: ['polster'] });
     const p = addPlayer(s, 'flitzi', 1, true);

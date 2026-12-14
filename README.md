@@ -9,7 +9,7 @@ allein, mit bis zu vier Leuten an einem Gerät oder online.
 
 ## Worum es geht
 
-Gegner lassen **Artefakte** fallen. Ein Artefakt bringt nur einen Nachteil, solange du es trägst –
+Gegner lassen **Verschlechterungen** fallen. Eine Verschlechterung bringt nur einen Nachteil, solange du sie trägst –
 langsamer laufen, weniger Schaden, eingeschränkte Sicht. Der Trödler im Laden zahlt dafür aber gutes Geld.
 Wer gierig sammelt, kämpft geschwächt bis zum nächsten Laden. Wer nichts nimmt, kann sich dort nichts leisten.
 Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim Verkauf bekommt jeder das volle Geld.
@@ -17,7 +17,7 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 - **12 Charaktere** mit eigenen Startwerten, vom ausgewogenen Polster über die winzige Knöpfchen bis zum Smutje mit der Bratpfanne
 - **39 Waffen** mit eigener Reichweite und Schussart – Bumerang, Flammenstrahl, Blitzketten, Minen, kreisende
   Schlüssel, Kleber, Bratpfanne …
-- **21 Artefakte**, 14 Verbesserungen (mehrmals zu haben), Truhen mit Glück oder Pech
+- **21 Verschlechterungen**, 14 Verbesserungen (mehrmals zu haben), jede mit eigenem Sinnbild, Truhen mit Glück oder Pech
 - **15 Gegnerarten**, vom Stachelkaktus über das Staubgespenst bis zum fliehenden Sparschwein
 - **8 Ebenen, 8 Endgegner:** Ein Lauf führt durch Wohnzimmer, Kinderzimmer, Küche, Garten, Badezimmer, Dachboden, Keller und
   Garage; benachbarte Ebenen tauschen von Lauf zu Lauf die Reihenfolge. Jede hat eigene Möbel und einen eigenen Endgegner,
@@ -31,7 +31,7 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 - **Jeder Laden ist anders:** Waffen, Verbesserungen, Herzen und Schlüssel liegen bunt gemischt. Jede Waffe trägt ihr Schussbild, jede Verbesserung ein Sinnbild; im Schild läuft eine kleine Vorschau
 - **Möbel helfen mit:** Was leuchtet, kannst du benutzen. Der Herd spuckt Flammen, die Toilette läuft über, der Kühlschrank friert Gegner ein
 - **Meldungen dort, wo etwas passiert:** Sprechblasen direkt bei der Figur, der Truhe oder dem Möbel, damit zu mehreren jeder sieht, was gemeint ist. Was alle betrifft, steht in einer Zeile ganz unten in der Wand
-- **Lexikon** im Hauptmenü: alle Charaktere, Waffen, Fähigkeiten, Monster, Endgegner und Räume, jeweils mit kleiner Spielszene; die Waffen nach Nahkampf, Fernkampf und Art des Schusses filterbar
+- **Lexikon** im Hauptmenü: alle Charaktere, Waffen, Fähigkeiten, Monster, Endgegner und Räume, jeweils mit kleiner Spielszene; Waffen, Fähigkeiten und Level lassen sich nach Kategorien filtern
 - Läuft am Rechner und am Handy, hoch wie quer
 
 ![Kampf in der Küche](docs/screenshots/kueche.png)
@@ -89,7 +89,7 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 3. Schwierigkeit wählen (**▲ ▼** oder antippen): Leicht, Mittel, Schwer oder Unmöglich. Je höher, desto mehr Gegner und härtere Treffer, aber gleiche Beute. Online bestimmt sie der Host.
 4. Starten mit **Enter**, **(A)** oder dem Start-Knopf.
 5. Alle Gegner im Raum besiegen, dann durch die Tür – zu mehreren erst, wenn alle dort stehen. In Spezialräumen gilt, was die Zeile am Anfang unten sagt.
-6. Nach drei Räumen kommt der Endgegner. Irgendwo dazwischen wartet der Trödler: Artefakte verkaufen, Waffen,
+6. Nach drei Räumen kommt der Endgegner. Irgendwo dazwischen wartet der Trödler: Verschlechterungen verkaufen, Waffen,
    Verbesserungen, Herzen und Schlüssel kaufen.
 7. Türschilder: Schwerter = normaler Raum, Stern = Spezialraum, Münze = Händler, Totenkopf = Endgegner.
 8. Nach dem Endgegner kommt die nächste Ebene mit neuem Thema. Nach allen acht Ebenen hast du gewonnen.
@@ -122,10 +122,10 @@ Für mehrere Spieler an einem Gerät: Jedes weitere Gamepad tritt in der Auswahl
 
 ### Tipps
 
-- Im **Lexikon** (Knopf im Hauptmenü oder Taste **L**) siehst du vorab, was jede Waffe, jedes Artefakt und jeder Gegner tut.
+- Im **Lexikon** (Knopf im Hauptmenü oder Taste **L**) siehst du vorab, was jede Waffe, jede Verschlechterung und jeder Gegner tut.
 - Der Sprint macht kurz unverwundbar – damit kommst du durch Kugelkränze.
-- Steht ein Kasten über einem Gegenstand, lies ihn: Dort steht, was ein Artefakt kostet und was es bringt.
-- Beeil dich mit der Beute: Münzen verschwinden nach 5 Sekunden, Artefakte nach 10. Vorher blinken sie.
+- Steht ein Kasten über einem Gegenstand, lies ihn: Dort steht, was eine Verschlechterung kostet und was sie bringt.
+- Beeil dich mit der Beute: Münzen verschwinden nach 5 Sekunden, Verschlechterungen nach 10. Vorher blinken sie.
 - Schlüssel öffnen Truhen. Es lohnt sich fast immer: Münzen sind stets dabei, meist auch eine Waffe oder Verbesserung. Fliegen Knallmotten heraus, hast du eine gute Sekunde zum Weglaufen.
 - Eine Waffe am Boden nimmst du erst, wenn du darauf stehst und „Benutzen" drückst.
 - Die Reichweite der Waffe entscheidet, wie nah du ran musst. Der Glutpuster trifft nur aus nächster Nähe.
@@ -145,7 +145,7 @@ Praktisch zum Ausprobieren: `?theme=garden` startet im Garten (`living`, `kids`,
 
 ## Mehr dazu
 
-- [SPEC.md](SPEC.md) – Spielregeln, alle Waffen, Artefakte, Gegner und Werte
+- [SPEC.md](SPEC.md) – Spielregeln, alle Waffen, Verschlechterungen, Gegner und Werte
 - [IMPLEMENTATION.md](IMPLEMENTATION.md) – Aufbau des Codes und wie man Inhalte ergänzt
 - [MULTIPLAYER.md](MULTIPLAYER.md) – wie der Mehrspieler online funktioniert
 - [CLAUDE.md](CLAUDE.md) – Arbeitsregeln für die Entwicklung mit Claude Code
@@ -155,5 +155,5 @@ das Spiel; die Verbindung läuft über das Relay [BlindSwitch](https://github.co
 
 ## Hinweise
 
-Die Risiko-Mechanik mit den Artefakten ist vom Spiel „Blazing Beaks" inspiriert. Charaktere, Grafik, Namen und
+Die Risiko-Mechanik mit den Verschlechterungen ist vom Spiel „Blazing Beaks" inspiriert. Charaktere, Grafik, Namen und
 Räume sind eigene. Lizenz: [MIT](LICENSE).

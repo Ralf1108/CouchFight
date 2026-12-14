@@ -46,7 +46,7 @@ test('Raum leer -> Tür offen -> nächster Raum', () => {
   assert.equal(s.roomIndex, 1);
 });
 
-test('Artefakt schwächt, Händler kauft es ab', () => {
+test('Verschlechterung schwächt, Händler kauft sie ab', () => {
   const s = createGame({ seed: 5 });
   const p = s.players[0];
   s.enemies = [];
@@ -63,7 +63,7 @@ test('Artefakt schwächt, Händler kauft es ab', () => {
   assert.equal(playerStats(p).speed, 1);
 });
 
-test('erster Raum liefert garantiert Artefakt und Schlüssel', () => {
+test('erster Raum liefert garantiert Verschlechterung und Schlüssel', () => {
   const s = createGame({ seed: 11 });
   const seen = new Set();
   for (const e of [...s.enemies]) { e.spawnT = 0; e.hp = 0.1; }
@@ -107,7 +107,7 @@ test('Alle Figuren: gültige Ausstattung, Startwerte kommen an, Bots spielen sie
   assert.equal(createGame({ seed: 4, chars: ['plumeau'] }).players[0].shield, 1);   // schon im ersten Raum geladen
 });
 
-test('Artefakte gelten fürs ganze Team, beim Verkauf bekommt jeder den vollen Betrag', () => {
+test('Verschlechterungen gelten fürs ganze Team, beim Verkauf bekommt jeder den vollen Betrag', () => {
   const s = createGame({ seed: 5, chars: ['polster', 'flitzi', 'brummer'] });
   const [a, b, c] = s.players;
   s.enemies = [];

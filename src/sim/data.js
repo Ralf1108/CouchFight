@@ -150,7 +150,7 @@ export const CHARACTERS = {
   polster: { name: 'Polster', desc: 'Ausgewogen: 4 Herzen und Erbsenpistole.', hp: 4, weapon: 'pistol', mods: {} },
   flitzi:  { name: 'Flitzi',  desc: 'Flink, Sprint lädt schnell. Nur 3 Herzen.', hp: 3, weapon: 'twin', mods: { speed: 1.2, dashCd: 0.6 } },
   brummer: { name: 'Brummer', desc: '5 Herzen und Streubüchse, dafür träge.', hp: 5, weapon: 'shotgun', mods: { speed: 0.86 } },
-  kraemer: { name: 'Krämer',  desc: 'Artefakte bringen 25 % mehr. Startet mit Schlüssel.', hp: 4, weapon: 'pistol', keys: 1, mods: { sell: 1.25 } },
+  kraemer: { name: 'Krämer',  desc: 'Verschlechterungen bringen 25 % mehr. Startet mit Schlüssel.', hp: 4, weapon: 'pistol', keys: 1, mods: { sell: 1.25 } },
   knopf:   { name: 'Knöpfchen', desc: 'Winzig, aber 40 % mehr Schaden. Nur 2 Herzen.', hp: 2, weapon: 'pistol', mods: { damage: 1.4 } },
   plumeau: { name: 'Plumeau', desc: 'Dick gefüttert: Jeder Raum ein Treffer frei. Etwas träge.', hp: 4, weapon: 'pistol', mods: { shield: 1, speed: 0.9 } },
   schlummi: { name: 'Schlummi', desc: 'Nach Treffern doppelt so lange geschützt. Schießt gemütlich.', hp: 4, weapon: 'bubble', mods: { invuln: 2, fireRate: 0.9 } },
@@ -254,7 +254,7 @@ export const WEAPONS = {
     how: 'Drei blaue Pfeile prallen einmal ab oder durchschlagen einen Gegner. Bei der nächsten Berührung explodieren sie. Trifft das einen Gegner, bekommt jeder Spieler im Umkreis ein halbes Herz.', price: 55 },
 };
 
-// Artefakte: bringen NUR Nachteile, solange man sie trägt – dafür zahlt der Händler gut.
+// Verschlechterungen: bringen NUR Nachteile, solange man sie trägt – dafür zahlt der Händler gut.
 export const ARTIFACTS = {
   lead:    { name: 'Bleigewicht',      desc: 'Du läufst 25 % langsamer',        value: 30, mods: { speed: 0.75 } },
   dull:    { name: 'Stumpfes Pulver',  desc: 'Deine Schüsse machen 30 % weniger Schaden', value: 30, mods: { damage: 0.7 } },

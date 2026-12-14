@@ -106,7 +106,7 @@ function bossScene(kind, theme) {
   return sc;
 }
 
-// Vergleich: oben eine Figur ohne, unten dieselbe mit dem Artefakt oder der Verbesserung
+// Vergleich: oben eine Figur ohne, unten dieselbe mit der Verschlechterung oder der Verbesserung
 const give = (p, id) => { (ARTIFACTS[id] ? p.artifacts : p.upgrades).push(id); };
 function compareScene(id, what, setup) {
   const reachTest = { breath: 144, scope: 126 }[id];         // Abstand der Zielscheibe, den nur eine der beiden Figuren schafft
@@ -267,7 +267,7 @@ const SKILL_SCENE = {
   extra: compare('shoot'), leech: badge({ icon: 'enemy', text: '× 15', then: 'heart' }), magnet: coinsScene, pillow: pillowScene, ram: ramScene,
   spring: springScene,
 };
-const skillEntry = (id, def, tag) => ({ id, name: def.name, text: def.desc.replaceAll(' %', '\u00a0%') + '.', scene: () => SKILL_SCENE[id](id), facts: [], tags: [tag] });
+const skillEntry = (id, def, tag) => ({ id, icon: ARTIFACTS[id] ? 'artifact' : 'upgrade', name: def.name, text: def.desc.replaceAll(' %', '\u00a0%') + '.', scene: () => SKILL_SCENE[id](id), facts: [], tags: [tag] });
 
 const MONSTER_TEXT = {
   crawler: 'Krabbelt in Schlangenlinien auf dich zu. Einzeln harmlos, im Rudel lästig. Rückwärts laufen und schießen.',
@@ -333,22 +333,22 @@ Object.assign(THEME_TEXT, {
   garage: 'Werkbank, Kompressor, eine alte Rostlaube und Benzinkanister. Gehört zu den beiden letzten Ebenen mit den zähesten Gegnern.',
 });
 const ROOM_TEXT = {
-  combat: ['Kampfraum', `Besiege alle Gegner, dann öffnet sich die Tür. Weiter geht es, wenn alle Spieler darin stehen. Kleine Sachen wie Kartons, Mehlsäcke oder Klopapier kannst du zerschießen, Truhen brauchen einen Schlüssel. Heb Beute schnell auf: Münzen verschwinden nach ${sec(LOOT_LIFE.coin.time)} Sekunden, Artefakte nach ${sec(LOOT_LIFE.artifact.time)}.`],
-  shop: ['Trödelladen', `Einmal je Ebene, mit jedes Mal völlig zufälligem Angebot. Der Händler verkauft Waffen, Verbesserungen, Schlüssel (${SHOP_PRICES.key}) und Herzen (${SHOP_PRICES.heart}) und kauft dem Team alle Artefakte ab: Jeder bekommt den vollen Betrag.`],
+  combat: ['Kampfraum', `Besiege alle Gegner, dann öffnet sich die Tür. Weiter geht es, wenn alle Spieler darin stehen. Kleine Sachen wie Kartons, Mehlsäcke oder Klopapier kannst du zerschießen, Truhen brauchen einen Schlüssel. Heb Beute schnell auf: Münzen verschwinden nach ${sec(LOOT_LIFE.coin.time)} Sekunden, Verschlechterungen nach ${sec(LOOT_LIFE.artifact.time)}.`],
+  shop: ['Trödelladen', `Einmal je Ebene, mit jedes Mal völlig zufälligem Angebot. Der Händler verkauft Waffen, Verbesserungen, Schlüssel (${SHOP_PRICES.key}) und Herzen (${SHOP_PRICES.heart}) und kauft dem Team alle Verschlechterungen ab: Jeder bekommt den vollen Betrag.`],
   maze: ['Labyrinth', `Im Dunkeln siehst du nur dein Umfeld. Finde den Ausgang auf der rechten Seite. Jeder Gegner bewacht sein Revier und lässt dich in Ruhe, wenn du Abstand hältst. Höchstens ${MAZE.maxHearts} Herzen tauchen unterwegs auf.`],
   lava: ['Der Boden ist Lava', 'Bleib auf den Inseln und Stegen. Mit dem Sprint kommst du über die Lava, wer darin steht, verliert ein Herz. Der Ausgang rechts ist offen.'],
   ice: ['Rutschpartie', 'Frisch gewischt: Du rutschst nach, die Gegner nicht. Dafür steht hier immer eine Truhe.'],
-  swarm: ['Mottenalarm', `Halte ${sec(SWARM.time)} Sekunden durch, während immer neue Gegner kommen. Zur Belohnung gibt es ein Artefakt und viele Münzen.`],
+  swarm: ['Mottenalarm', `Halte ${sec(SWARM.time)} Sekunden durch, während immer neue Gegner kommen. Zur Belohnung gibt es viele Münzen und eine Verschlechterung zum Verkaufen.`],
   treasure: ['Schatzkammer', `${sec(TREASURE.time)} Sekunden lang regnet es Münzen. Geht rechtzeitig alle durch die Tür – sonst fällt sie zu und ihr sitzt mit Gegnern fest.`],
   belt: ['Fließband', `Der Boden schiebt dich und die Gegner, jede zweite Bahn andersherum. Alle ${sec(BELT.every)} Sekunden wechselt die Richtung. Im Sprint schiebt dich nichts.`],
-  pillow: ['Kissenschlacht', 'Alle Spieler bekommen für diesen Raum dieselbe zufällige Waffe. Der letzte Gegner lässt sicher ein Artefakt fallen.'],
+  pillow: ['Kissenschlacht', 'Alle Spieler bekommen für diesen Raum dieselbe zufällige Waffe. Der letzte Gegner lässt sicher eine Verschlechterung fallen.'],
   flicker: ['Wackelkontakt', `Alle ${sec(FLICKER.period)} Sekunden geht das Licht aus, dann siehst du nur noch dein Umfeld. Merk dir, wo die Gegner stehen.`],
   double: ['Doppelgänger', 'Je Spieler eine dunkle Kopie mit seinem Charakter und seiner Waffe. Die letzte lässt sicher eine Verbesserung fallen.'],
-  nest: ['Mottennester', 'Drei oder vier Nester brüten laufend Knallmotten aus. Erst wenn alle Nester zerstört sind, hört der Nachschub auf. Am Ende gibt es sicher ein Artefakt.'],
-  haunt: ['Geisterstunde', 'Ein Raum voller Staubgespenster, die verblassen und neben dir wieder auftauchen. Bleib in Bewegung. Am Ende gibt es sicher ein Artefakt.'],
+  nest: ['Mottennester', 'Drei oder vier Nester brüten laufend Knallmotten aus. Erst wenn alle Nester zerstört sind, hört der Nachschub auf. Am Ende gibt es sicher eine Verschlechterung.'],
+  haunt: ['Geisterstunde', 'Ein Raum voller Staubgespenster, die verblassen und neben dir wieder auftauchen. Bleib in Bewegung. Am Ende gibt es sicher eine Verschlechterung.'],
   bubble: ['Schaumparty', 'Viele Seifenblasen treiben auf dich zu, und jede platzt in sechs Spritzer. Zerschieß sie, solange sie weit weg sind. Am Ende gibt es sicher eine Verbesserung.'],
   pepper: ['Pfefferregen', 'Pfefferstreuer stehen fest im Raum und streuen drehende Kugelspuren. Nutze die Pausen und die Möbel als Deckung. Am Ende gibt es sicher eine Verbesserung.'],
-  laundry: ['Waschtag', 'Wäscheberge werfen Sockenknäuel, Stinkesocken springen dich an. Aus jedem besiegten Wäscheberg hüpfen zwei weitere Socken. Am Ende gibt es sicher ein Artefakt.'],
+  laundry: ['Waschtag', 'Wäscheberge werfen Sockenknäuel, Stinkesocken springen dich an. Aus jedem besiegten Wäscheberg hüpfen zwei weitere Socken. Am Ende gibt es sicher eine Verschlechterung.'],
   piggy: ['Schweinejagd', `Ein Sparschwein flieht vor dir. Jeder Treffer schüttelt Münzen heraus, besiegt lässt es eine Verbesserung fallen. Nach ${sec(PIGGY.time)} Sekunden türmt es. Der Raum ist geschafft, wenn die übrigen Gegner besiegt sind.`],
 };
 const roomEntry = (type, floor) => ({ id: type, name: ROOM_TEXT[type][0], text: ROOM_TEXT[type][1], scene: () => roomScene(type, floor, type === 'shop' || type === 'lava' ? 'all' : 'follow'), facts: [], tags: [] });
@@ -376,16 +376,18 @@ const WEAPON_FILTERS = [
   { id: 'spezial', name: 'Spezial', hint: 'Schusswaffen mit Trick: Sie lenken, prallen ab, explodieren oder bremsen Gegner.', ids: TRICK, sub: true },
 ];
 
+// Kategorien aus ganzen Abschnitten: Name → die Überschriften, die dazugehören
+const bySection = (sections, cats) => cats.map(([id, name, ...titles]) => ({ id, name, ids: sections.filter(s => titles.includes(s.title)).flatMap(s => s.entries.map(e => e.id)) }));
 const of = (data, skip = () => false) => Object.keys(data).filter(id => !skip(data[id]));
 export const PAGES = [
   { id: 'charaktere', name: 'Charaktere', sub: 'Wen du spielen kannst', cover: 'smutje', sections: [
     { intro: 'Vor dem Start wählt jeder seinen Charakter. Sie unterscheiden sich in Herzen, Startwaffe und einer Besonderheit. Die Farbe hängt vom Spielerplatz ab.', entries: of(CHARACTERS).map(heroEntry) }] },
   { id: 'waffen', name: 'Waffen', sub: 'Womit du kämpfst', cover: 'rocket', filters: WEAPON_FILTERS, sections: [
     { intro: 'Du trägst immer eine Waffe. Neue gibt es beim Händler und in Truhen.', entries: of(WEAPONS, w => w.part).map(weaponEntry) }] },
-  { id: 'faehigkeiten', name: 'Fähigkeiten', sub: 'Verbesserungen und Artefakte', cover: 'extra', sections: [
+  { id: 'faehigkeiten', name: 'Fähigkeiten', sub: 'Verbesserungen und Verschlechterungen', cover: 'extra', sections: [
     { title: 'Verbesserungen', intro: `Helfen dir bis zum Ende des Laufs. Jede kannst du mehrmals haben, dann summiert sich die Wirkung (${Object.values(UPGRADES).filter(u => u.max).map(u => u.name + ' höchstens ' + u.max + '×').join(', ')}). Es gibt sie beim Händler, in Truhen und vom Endgegner.`,
       entries: of(UPGRADES).map(id => skillEntry(id, UPGRADES[id], { text: UPGRADES[id].price + ' Münzen', tone: 'green' })) },
-    { title: 'Artefakte', intro: `Schwächen das ganze Team, solange ihr sie tragt. Beim Händler werden sie zu Geld, und zwar für jeden Spieler. Liegt eines am Boden, verschwindet es nach ${sec(LOOT_LIFE.artifact.time)} Sekunden.`,
+    { title: 'Verschlechterungen', intro: `Schwächen das ganze Team, solange ihr sie tragt. Beim Händler werden sie zu Geld, und zwar für jeden Spieler. Liegt eine am Boden, verschwindet sie nach ${sec(LOOT_LIFE.artifact.time)} Sekunden.`,
       entries: of(ARTIFACTS).map(id => skillEntry(id, ARTIFACTS[id], { text: 'bringt ' + ARTIFACTS[id].value + ' Münzen', tone: 'purple' })) }] },
   { id: 'monster', name: 'Monster', sub: 'Wer dir im Weg steht', cover: 'crawler', sections: [
     { intro: 'Mit jeder Ebene halten alle mehr aus. Die Werte gelten für Ebene 1 und die Schwierigkeit Leicht.', entries: of(ENEMIES, e => e.boss).map(monsterEntry) }] },
@@ -393,9 +395,12 @@ export const PAGES = [
     { intro: 'Jede Ebene endet mit einem Endgegner. In einem Lauf triffst du auf alle acht; sind sie besiegt, hast du gewonnen. Je zwei tauschen von Lauf zu Lauf die Reihenfolge.', entries: BY_FLOOR.map(bossEntry) }] },
   { id: 'level', name: 'Level', sub: 'Ebenen und Räume', cover: 'lava', sections: [
     { title: 'Ebenen', intro: 'Ein Lauf führt durch alle acht Ebenen, jede mit drei Räumen, einem Laden und einem Endgegner. Je zwei benachbarte tauschen von Lauf zu Lauf die Reihenfolge. Das Schild über der Tür zeigt, was dahinter wartet.', entries: BY_FLOOR.map(themeEntry) },
-    { title: 'Möbel zum Benutzen', intro: 'Was leuchtet, kannst du benutzen: hingehen und „Benutzen“ drücken (E, am Gamepad X). Mitspieler werden dabei nie verletzt.', entries: of(GEAR, g => g === GEAR.loveseat).map(gearEntry) },
     { title: 'Räume', entries: ['combat', 'shop'].map(t => roomEntry(t, 1)) },
     { title: 'Spezialräume', intro: 'Mindestens einer in jeder Ebene, in einem Lauf nie derselbe zweimal.',
-      entries: SPECIALS.map((t, i) => roomEntry(t, 1 + i % 4)) }] },
+      entries: SPECIALS.map((t, i) => roomEntry(t, 1 + i % 4)) },
+    { title: 'Möbel zum Benutzen', intro: 'Was leuchtet, kannst du benutzen: hingehen und „Benutzen“ drücken (E, am Gamepad X). Mitspieler werden dabei nie verletzt.', entries: of(GEAR, g => g === GEAR.loveseat).map(gearEntry) }] },
 ];
+const addFilters = (id, cats) => { const p = PAGES.find(q => q.id === id); p.filters = bySection(p.sections, cats); };
+addFilters('faehigkeiten', [['verbesserungen', 'Verbesserungen', 'Verbesserungen'], ['verschlechterungen', 'Verschlechterungen', 'Verschlechterungen']]);
+addFilters('level', [['ebenen', 'Ebenen', 'Ebenen'], ['raeume', 'Räume', 'Räume', 'Spezialräume'], ['moebel', 'Möbel', 'Möbel zum Benutzen']]);
 export const entriesOf = page => page.sections.flatMap(s => s.entries);

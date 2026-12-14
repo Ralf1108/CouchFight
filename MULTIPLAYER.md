@@ -45,7 +45,7 @@ Raums weiter und kennt das Spiel nicht. `relay.js` ist aus dem Schwesterprojekt 
   damit man nicht in ein echtes Spiel gerät).
 - **Version:** `NET_VERSION` steckt in der Raumkennung. Stände mit anderem Datenformat landen so in
   verschiedenen Räumen. Bei jeder Änderung am Format oder an der Reihenfolge der Listen in `data.js`
-  (Waffen, Gegner, Artefakte, Verbesserungen werden als Nummer übertragen) hochzählen.
+  (Waffen, Gegner, Verschlechterungen, Verbesserungen werden als Nummer übertragen) hochzählen.
 - **Neuer Raum:** Ist der Raum leer, verlangt der Relay eine Rechenaufgabe (etwa 2^18 Hashes). `relay.js`
   löst sie mit eigenem SHA-256 in Häppchen, damit die Seite nicht stehen bleibt.
 - **Host:** Der Relay nennt den Host: das Mitglied, das am längsten im Raum ist. Geht es, rückt das nächste nach.

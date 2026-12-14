@@ -53,7 +53,7 @@ export function botInput(s, p) {
     if (ed < 90 && s.tick % 2 === 0) inp.interact = findInteractable(s, p)?.type === 'gear';   // Möbel am Weg benutzen
     return inp;
   }
-  // Raum leer: Beute holen, Truhe öffnen, Artefakte verkaufen, dann zur Tür
+  // Raum leer: Beute holen, Truhe öffnen, Verschlechterungen verkaufen, dann zur Tür
   const door = doorPos(s.room.tiles);
   let tx = door.x, ty = 0, td = Infinity;
   const consider = (x, y) => { const d = Math.hypot(x - p.x, y - p.y); if (d < td) { td = d; tx = x; ty = y; } };

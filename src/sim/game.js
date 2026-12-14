@@ -26,7 +26,7 @@ export function createGame({ seed = 1, players = 1, chars = null, floor = 1, alt
     room: null, players: [], enemies: [], bullets: [], pickups: [], props: [], hazards: [], events: [],
     stats: {
       kills: 0, rooms: 0, bosses: 0, ticks: 0,
-      // je Spieler: Siege, Schaden, Schüsse, kassierte Treffer, ausgeknockt, Münzen, aufgehobene Artefakte
+      // je Spieler: Siege, Schaden, Schüsse, kassierte Treffer, ausgeknockt, Münzen, aufgehobene Verschlechterungen
       players: chars.map(() => ({ kills: 0, dmg: 0, shots: 0, hits: 0, downs: 0, coins: 0, arts: 0 })),
     },
   };
@@ -346,7 +346,7 @@ function interact(s, p, it) {
       const sum = sellValue(s), team = s.players.filter(q => !q.gone);
       s.events.push({ t: 'sell', pid: p.id, count: p.artifacts.length, coins: sum, team: team.length, x: pr.x, y: pr.y });
       for (const q of team) q.coins += sum;              // jeder bekommt den vollen Betrag
-      // Preis-Artefakte (Wucherzins) wirken in diesem Laden weiter, sonst wäre Verkaufen ein Ausweg ohne Nachteil:
+      // Preis-Verschlechterungen (Wucherzins) wirken in diesem Laden weiter, sonst wäre Verkaufen ein Ausweg ohne Nachteil:
       // Ihr Aufschlag wandert fest in die Preise der Ware, die noch daliegt.
       const markup = p.artifacts.reduce((m, a) => m * (ARTIFACTS[a].mods.priceMul || 1), 1);
       if (markup !== 1) for (const pk of s.pickups) if (pk.price) pk.price = Math.round(pk.price * markup);
@@ -546,7 +546,7 @@ function killEnemy(s, e, noLoot) {
     for (let k = 0; k < 6; k++) enemyShot(s, e, off + k * 1.0472, 1.4);
   }
   if (e.kind === 'piggy' && !noLoot) dropUpgrade(s, e.x, e.y);
-  if (team.revenge && !def.boss) {               // Artefakt "Zornige Brut"
+  if (team.revenge && !def.boss) {               // Verschlechterung "Zornige Brut"
     const off = rand(s) * 6.28;
     for (let k = 0; k < 4; k++) enemyShot(s, e, off + k * 1.5708, 1.5);
   }
