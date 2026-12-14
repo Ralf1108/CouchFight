@@ -680,6 +680,8 @@ function frame(now) {
   placeFsReady(mode === 'game' && net.ready && canFullscreen());
   const menu = mode === 'lobby' || mode === 'online';
   if (c64.hidden === menu) c64.hidden = !menu;
+  const c64Y = renderer.view.c64Y, c64Top = c64Y == null ? '' : c64Y + 'px';
+  if (menu && c64.style.top !== c64Top) { c64.style.top = c64Top; c64.classList.toggle('mid', !!c64Top); }
   if (quit.hidden !== (mode !== 'game')) quit.hidden = mode !== 'game';
   if (mode !== 'game' && asking()) closeAsk();              // die Runde endete, während die Abfrage offen war
   requestAnimationFrame(frame);

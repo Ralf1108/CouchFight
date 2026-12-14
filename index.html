@@ -40,13 +40,13 @@
   #aimcol button:disabled { opacity: .4; cursor: default; }
   #fps { position: fixed; top: calc(1px + env(safe-area-inset-top)); left: calc(6px + env(safe-area-inset-left)); pointer-events: none;
          color: #9be564; font: 700 10px/12px system-ui, sans-serif; text-shadow: 0 0 2px #000, 0 0 2px #000; font-variant-numeric: tabular-nums; }
-  /* Probe des C64-Klangs, nur im Hauptmenü */
-  #c64 { position: fixed; top: calc(16px + env(safe-area-inset-top)); left: calc(6px + env(safe-area-inset-left)); min-height: 34px; padding: 0 12px; border: 1.5px solid #8f86e8; border-radius: 9px;
-         background: #40318d; color: #cfc9ff; font: 700 13px/1.15 ui-monospace, Consolas, monospace; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  /* Musik normal oder im C64-Klang, nur im Hauptmenü */
+  #c64 { position: fixed; top: calc(16px + env(safe-area-inset-top)); left: calc(6px + env(safe-area-inset-left)); min-height: 46px; padding: 0 18px; border: 2px solid #8f86e8; border-radius: 11px;
+         background: #40318d; color: #cfc9ff; font: 700 17px/1.15 ui-monospace, Consolas, monospace; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
   #c64[hidden] { display: none; }
   #c64:hover { filter: brightness(1.2); }
   #c64[aria-pressed="true"] { background: #b8b0ff; color: #2a1f6b; }
-  @media (max-width: 560px) { #c64 { top: calc(77px + env(safe-area-inset-top)); min-height: 30px; padding: 0 8px; font-size: 12px; } }   /* neben dem Titel ist dort kein Platz */
+  #c64.mid { left: 50%; transform: translateX(-50%); }   /* hochkant: eigene Zeile unter dem Titel, den Platz gibt drawLobby vor */
   /* Abfrage vor dem Verlassen: liegt über allem */
   #ask { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box;
          background: rgba(12,9,16,.66); color: #e6e0ee; font: 400 16px/1.4 system-ui, "Segoe UI", Roboto, sans-serif; touch-action: none; }

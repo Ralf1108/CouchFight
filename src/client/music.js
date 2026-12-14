@@ -7,7 +7,8 @@
 // Jede Stimme wiederholt sich für sich, darf also kürzer sein als die anderen. rage: spielt nur, wenn es eng wird.
 // hot: schweigt, solange es ruhig ist (Raum geschafft, Laden); das Schlagzeug wechselt dann zu `calm`.
 import { isRun, ENEMIES, FLICKER } from '../sim/data.js';
-import { createSidPlayer, SID_TRACKS } from './sid.js';
+import { createSidPlayer } from './sid.js';
+import { arrange } from './c64.js';
 
 const bars = (...a) => a.join(' | ');
 const rep = (s, n) => new Array(n).fill(s).join(' | ');
@@ -433,13 +434,14 @@ export const stepLength = (track, fast) => 60 / (track.bpm * (fast ? 1.12 : 1)) 
 
 // ---------------------------------------------------------------- Abspielen
 
-const KEY = 'couchfight-musik', LOUD = 0.3, AHEAD = 0.25, SID_VOL = 0.4;
+const KEY = 'couchfight-musik', KEY64 = 'couchfight-c64', LOUD = 0.3, AHEAD = 0.25, SID_VOL = 0.4;
 
 // getCtx: liefert den AudioContext der Soundeffekte (null, solange der Browser keinen Ton erlaubt)
 export function createMusic(getCtx) {
   let on = true, cur = null, master = null, retro = false, sidCode = null;
   try { on = localStorage.getItem(KEY) !== 'aus'; } catch { /* kein Speicher */ }
-  const parsed = {};
+  try { retro = localStorage.getItem(KEY64) === 'an'; } catch { /* kein Speicher */ }
+  const parsed = {}, read = id => (parsed[id] ||= parseTrack(TRACKS[id]));
 
   function stop(ctx) {
     if (!cur) return;
@@ -452,21 +454,28 @@ export function createMusic(getCtx) {
 
   // C64-Fassung: rechnet im AudioWorklet. Den gibt es nur über https und auf localhost, sonst (Handy im Heimnetz) rechnet die Seite selbst.
   function playSid(ctx, out, id) {
-    let node = null, dead = false;
+    let node = null, dead = false, player = null, mood = { fast: false, calm: false };
+    const track = arrange(id, read(id));
     const here = () => {
       if (dead) return;
-      const player = createSidPlayer(SID_TRACKS[id], ctx.sampleRate);
+      player = Object.assign(createSidPlayer(track, ctx.sampleRate), mood);
       node = ctx.createScriptProcessor(4096, 0, 1);
       node.onaudioprocess = e => player.render(e.outputBuffer.getChannelData(0));
       node.connect(out);
     };
     if (ctx.audioWorklet) (sidCode ||= ctx.audioWorklet.addModule(new URL('./sid.js', import.meta.url))).then(() => {
       if (dead) return;
-      node = new AudioWorkletNode(ctx, 'couch-sid', { numberOfInputs: 0, outputChannelCount: [1], processorOptions: { id } });
+      node = new AudioWorkletNode(ctx, 'couch-sid', { numberOfInputs: 0, outputChannelCount: [1], processorOptions: { track } });
+      node.port.postMessage(mood);
       node.connect(out);
     }).catch(here);
     else here();
-    return { stop: () => { dead = true; setTimeout(() => { node?.port?.postMessage?.({ stop: true }); node?.disconnect(); }, 800); } };
+    const set = (fast, calm) => {
+      if (fast === mood.fast && calm === mood.calm) return;
+      mood = { fast, calm };
+      if (player) Object.assign(player, mood); else node?.port.postMessage(mood);
+    };
+    return { set, stop: () => { dead = true; setTimeout(() => { node?.port?.postMessage?.({ stop: true }); node?.disconnect(); }, 800); } };
   }
   // Im Hintergrund bekommt update() keine Aufrufe mehr, der Worklet liefe aber weiter
   document.addEventListener('visibilitychange', () => { if (document.hidden && cur && cur.sid) stop(getCtx()); });
@@ -477,8 +486,7 @@ export function createMusic(getCtx) {
     const ctx = getCtx();
     if (!ctx || ctx.state !== 'running') return;
     const want = musicFor(on ? state : null);
-    const sid = retro && !!SID_TRACKS[want.id] && want.id === 'menu';   // vorerst nur im Hauptmenü
-    if (cur && (cur.id !== want.id || !!cur.sid !== sid)) stop(ctx);
+    if (cur && (cur.id !== want.id || !!cur.sid !== retro)) stop(ctx);
     if (!want.id) return;
     if (!master) {
       master = ctx.createDynamicsCompressor();
@@ -490,14 +498,14 @@ export function createMusic(getCtx) {
       lp.type = 'lowpass'; lp.frequency.value = 16000;
       lp.connect(gain).connect(master);
       cur = { id: want.id, gain, lp, step: 0, at: ctx.currentTime + 0.08, dull: false };
-      if (sid) { gain.gain.value = SID_VOL; cur.sid = playSid(ctx, lp, want.id); }
+      if (retro) { gain.gain.value = SID_VOL; cur.sid = playSid(ctx, lp, want.id); }
     }
-    if (cur.sid) return;
     if (want.dull !== cur.dull) {                          // Licht aus: Musik klingt dumpf
       cur.dull = want.dull;
       cur.lp.frequency.setTargetAtTime(want.dull ? 380 : 16000, ctx.currentTime, 0.04);
     }
-    const track = parsed[cur.id] ||= parseTrack(TRACKS[cur.id]), dur = stepLength(track, want.fast);
+    if (cur.sid) return cur.sid.set(want.fast, !!want.calm);
+    const track = read(cur.id), dur = stepLength(track, want.fast);
     if (cur.at < ctx.currentTime) cur.at = ctx.currentTime + 0.03;
     while (cur.at < ctx.currentTime + AHEAD) {
       playStep(ctx, cur.lp, track, cur.step, cur.at, dur, want.fast, want.calm);
@@ -506,16 +514,16 @@ export function createMusic(getCtx) {
   }
 
   // Knopf Musik an/aus. Die Wahl merkt sich der Browser.
-  // sidBtn: Probe des C64-Klangs; Einschalten macht auch stumme Musik wieder an. Gilt bis zum Neuladen.
+  // sidBtn: alle Stücke im C64-Klang; Einschalten macht auch stumme Musik wieder an.
   function bindButton(btn, sidBtn) {
     const show = () => {
       sidBtn.setAttribute('aria-pressed', on && retro);
-      sidBtn.title = on && retro ? 'Zurück zur normalen Musik' : 'Menümusik im Klang des C64 anhören';
+      sidBtn.title = on && retro ? 'Zurück zur normalen Musik' : 'Alle Stücke im Klang des C64 spielen';
       btn.classList.toggle('off', !on);
       btn.title = on ? 'Musik ausschalten' : 'Musik einschalten';
       btn.setAttribute('aria-label', btn.title);
     };
-    const save = () => { try { localStorage.setItem(KEY, on ? 'an' : 'aus'); } catch { /* kein Speicher */ } show(); };
+    const save = () => { try { localStorage.setItem(KEY, on ? 'an' : 'aus'); localStorage.setItem(KEY64, retro ? 'an' : 'aus'); } catch { /* kein Speicher */ } show(); };
     sidBtn.addEventListener('click', () => { retro = !(on && retro); if (retro) on = true; save(); sidBtn.blur(); });
     btn.addEventListener('click', () => {
       on = !on;

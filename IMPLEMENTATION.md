@@ -42,6 +42,7 @@ src/client/           Browser-Seite
   lexikon.js          Lexikon: Inhalte und Spielszenen (ohne DOM)
   lexikon-view.js     Lexikon: Ansicht als HTML über dem Spielfeld
   audio.js            Töne per WebAudio
+  c64.js              dieselben Stücke, für den C64-Klang neu gesetzt
   music.js            Musik für Menü, Räume und Endgegner: Notentexte, Klänge, Abspielen
   sid.js              Probe, noch nicht im Spiel: Nachbau des C64-Soundchips mit zwei Stücken
   ticker.js           Worker-Takt, damit ein Netzspiel im Hintergrund weiterläuft
@@ -327,13 +328,18 @@ Im Netzspiel nennt `ui.localPid` die eigene Figur für Kamera, Dunkelheit und Hi
 - Browser erlauben Ton erst nach einer Bedienung, deshalb ruft `main.js` `audio.unlock` bei jedem Tippen und Tastendruck auf.
 - Der Knopf `#snd` speichert die Wahl unter `couchfight-musik` im `localStorage`.
 
-### C64-Klang (`sid.js`, Probe)
+### C64-Klang (`sid.js`, `c64.js`)
 
 Eigener, vereinfachter Nachbau des SID ohne fremden Code: drei Stimmen, ADSR, Ringmodulation, ein gemeinsames Filter.
 Der Player ändert Klänge wie damals 50-mal je Sekunde (`INSTRUMENTS`: Wellenform- und Tonfolgen, daher die Arpeggios).
 Trommel und Bass teilen sich eine Stimme. Die Datei ist zugleich das AudioWorklet (`couch-sid`) und läuft auch in Node,
-so lassen sich Audiodateien rechnen. Stücke: `menu`, `washer` und `pillow`. Das Spiel nutzt nur `menu`, über den Knopf `#c64`: `playSid` (`music.js`) startet das AudioWorklet. Das gibt es nur über
-https und auf localhost; sonst rechnet dieselbe Datei in einem ScriptProcessor (rund 2 % Rechenlast). Ist die Seite verdeckt, hält `visibilitychange` den Klang an.
+so lassen sich Audiodateien rechnen.
+
+- `sid.js`: Chip, Player und die drei von Hand gesetzten Stücke `menu`, `washer`, `pillow` (`SID_TRACKS`).
+- `c64.js`: setzt alle übrigen aus den Noten in `music.js` neu. `SCORE` legt je Stück Akkordfolge, Bassklang, Begleitmuster und Melodiestimmen fest, `arrange(id, track)`
+  liefert die drei Stimmen samt Fassungen für `rage` und `calm`. Neues Stück: auch dort einen Eintrag anlegen, sonst schlägt der Test fehl.
+- Abspielen: `playSid` (`music.js`) startet das AudioWorklet und übergibt ihm das fertige Stück. Das Worklet gibt es nur über https und auf localhost; sonst rechnet dieselbe
+  Datei in einem ScriptProcessor (rund 2 % Rechenlast). Ist die Seite verdeckt, hält `visibilitychange` den Klang an. Die Wahl steht unter `couchfight-c64` im `localStorage`.
 
 ### Vollbild (in `input.js`)
 

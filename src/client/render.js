@@ -1472,6 +1472,8 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       for (const l of wrap(ui.subtitle, Math.min(w - 32, 560), s)) { text(l, cx, top, s, '#e6e0ee', 'center', 500); top += s * 1.35; }
       top += s * 0.6;
     }
+    view.c64Y = view.portrait ? Math.round(top - s * 0.4) : null;   // Platz für den Knopf „C64 Musik“ (HTML); quer liegt er oben links
+    if (view.portrait) top += 52;
     const statusLines = ui.status ? wrap(ui.status, Math.min(w - 28, 620), s, 700) : [];
     const hintLines = ui.hint ? wrap(ui.hint, w - 24, s * 0.85) : [];
     const cols = view.portrait ? 2 : 4, rows = 4 / cols, gap = 8, bh = 44;

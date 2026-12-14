@@ -27,7 +27,7 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
   Kissenschlacht, Wackelkontakt, Doppelgänger, Mottennester, Geisterstunde, Schaumparty, Pfefferregen, Waschtag, Schweinejagd und
   Ungebetene Gäste, die in Wellen von allen Seiten kommen
 - **Vier Schwierigkeiten** von Leicht bis Unmöglich: bis zu dreimal so viele Gegner und härtere Treffer, die Beute bleibt gleich
-- **Eigene Musik** für Hauptmenü, normale Räume, jeden Spezialraum und jeden Endgegner, live im Browser erzeugt
+- **Eigene Musik** für Hauptmenü, normale Räume, jeden Spezialraum und jeden Endgegner, live im Browser erzeugt – jedes Stück auf Knopfdruck auch im **C64-Klang**
 - Die Tür sitzt mal links, mal in der Mitte, mal rechts. Ihr Schild verrät, was dahinter wartet: normaler Raum, Spezialraum, Händler oder Endgegner
 - Räume werden zufällig erzeugt, jede Runde ist anders
 - **Jeder Laden ist anders:** Links sechs zufällige Waffen, in der Mitte sechs zufällige Verbesserungen, rechts Herzen und ein Schlüssel. Jede Waffe trägt ihr Schussbild, jede Verbesserung ein Sinnbild; im Schild läuft eine kleine Vorschau
@@ -108,7 +108,7 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 
 - **Fadenkreuz:** Unter den Charakteren blätterst du durch zehn Formen, dazu gibt es für jede eine Innen- und eine Außenfarbe, die du auf einer Farbskala aussuchst. Am Handy siehst du es beim Zielen.
 - **Vollbild:** Knopf oben rechts, Taste **V** oder direkt vor dem Start im Bereit-Kasten (nicht auf dem iPhone).
-- **Musik:** Der Knopf mit der Note schaltet sie aus und an.
+- **Musik:** Der Knopf mit der Note schaltet sie aus und an. „C64 Musik" im Hauptmenü wechselt zwischen normalem und C64-Klang.
 - **Verlassen:** Der Knopf mit der Tür oder **Esc** bringt dich nach einer Abfrage zurück ins Hauptmenü. Allein oder zu mehreren an einem Gerät ist **Esc** zugleich die Pause.
 
 Für mehrere Spieler an einem Gerät: Jedes weitere Gamepad tritt in der Auswahl mit **(A)** bei.

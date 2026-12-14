@@ -77,7 +77,7 @@ export function createSid(rate) {
 //
 // seq: je Fünfzigstelsekunde ein Eintrag [Wellenform, Halbtöne] oder [Wellenform, Hertz, 'hz'], ab loop wiederholt
 // adsr wie im Chip (4 Stufen 0–15), pw: [Start, Schritt, min, max], vib: [Halbtöne, Tempo, Verzögerung]
-// slide: Halbtöne je Bild, filt: [Art, Start-Hertz, Ziel-Hertz, Anteil je Bild, Resonanz]
+// slide: Halbtöne je Bild, port: gleitet vom vorigen Ton herüber (Anteil je Bild), filt: [Art, Start-Hertz, Ziel-Hertz, Anteil je Bild, Resonanz]
 const arp = (...n) => n.map(x => [PULSE, x]);
 const KICK = [[NOISE, 1800, 'hz'], [PULSE, 230, 'hz'], [PULSE, 130, 'hz'], [PULSE, 75, 'hz']];
 const SNARE = [[PULSE, 330, 'hz'], [NOISE, 2600, 'hz'], [PULSE, 190, 'hz'], [NOISE, 2200, 'hz'], [NOISE, 1900, 'hz'], [NOISE, 1700, 'hz']];
@@ -107,7 +107,7 @@ export const INSTRUMENTS = {
 // ---------------------------------------------------------------- Stücke
 //
 // Je Stimme Text mit 16 Schritten je Takt: Klang + Note ('bF1'), 'h' ohne Note, '-' halten, '.' loslassen, '|' Taktstrich.
-// tempo: Fünfzigstelsekunden je Schritt, reihum (so entstanden damals krumme Tempi und Swing).
+// tempo: Fünfzigstelsekunden je Schritt, reihum (so entstanden damals krumme Tempi und Swing). Alle übrigen Stücke setzt c64.js.
 const bars = (...a) => a.join(' | ');
 const join = (list, fn) => list.map(c => fn(...c.split(' '))).join(' | ');
 
@@ -129,15 +129,15 @@ const bridge = i => bars('@D5 - - - @F5 - @D5 . @Bb4 - - - - - . .', '@C5 - - - 
   '@D5 - - - @F5 - @D5 . @Bb4 - - - - - . .', '@C5 - - - @E5 - @G5 . @A5 - - - - - . .', '@G5 . @F5 . @D5 . @Bb4 . @A4 . @Bb4 . @D5 . @F5 .', '@E5 - - - - - pC5 pE5 pG5 pBb5 pC6 pBb5 pG5 pE5 pC5 .').replaceAll('@', i);
 
 export const SID_TRACKS = {
-  // Hauptmenü: das CouchFight-Thema aus music.js, zum Ausprobieren über den Knopf „C64-Musik“
-  menu: { tempo: [9, 6], fast: [7, 6], bar: 16, voices: [
+  // Hauptmenü: das CouchFight-Thema aus music.js
+  menu: { tempo: [9, 6], bar: 16, voices: [
     bars(COUCH_BASS, COUCH_BASS),
     bars(join(LOUNGE_A, lounge), '. . . . jBb3 - - . dC4 - - . dC4 - - .', lounge('jF4'), join(LOUNGE_B, lounge), '. . . . dC4 - - . dC4 - - . dC4 - dC4 -',
       join(['F4 A4 C5 F5', 'D4 F4 A4 D5', 'G4 Bb4 D5 G5', 'C4 E4 G4 Bb4', 'F4 A4 C5 F5', 'D4 F4 A4 D5', 'D4 F4 Bb4 D5', 'F4 A4 C5 F5'], run), join(LOUNGE_B, lounge), '. . . . dC4 - - . dC4 - - . dC4 - dC4 -'),
     bars(hook('l'), bridge('y'), hook('y'), bridge('l'))] },
 
   // Schleudergang: anlaufen, Schleudern, Vollgas
-  washer: { tempo: [5, 4], fast: [4], bar: 16, voices: [
+  washer: { tempo: [5, 4], bar: 16, voices: [
     bars(join(['F1 F2 Ab1', 'F1 F2 C2', 'F1 F2 Ab1', 'C2 C3 E2'], spin),
       join(['F1 F2 Ab1', 'F1 F2 C2', 'Db2 Db3 C2', 'C2 C3 E2', 'F1 F2 G1', 'Ab1 Ab2 A1', 'Bb1 Bb2 B1', 'C2 C3 E2'], spin),
       join(['F1 F2 Ab1', 'F1 F2 C2', 'Db2 Db3 Ab1', 'Db2 Db3 C2', 'Bb1 Bb2 Db2', 'Bb1 Bb2 B1', 'C2 C3 G1', 'C2 C3 E2'], spin)),
@@ -151,7 +151,7 @@ export const SID_TRACKS = {
       'yBb5 - yDb6 - yF6 - - - - - yEb6 - yDb6 - yC6 -', 'yDb6 - - yC6 - - yBb5 - - - - - . . . .', 'yC6 - - yE6 - - yG6 - - - - - - - yE6 -', 'lG5 lE5 lG5 lBb5 lG5 lBb5 lC6 lBb5 lC6 lE6 lC6 lE6 lG6 - - .')] },
 
   // Kissenschlacht: Blaskapelle im Schlafanzug
-  pillow: { tempo: [6, 5], fast: [5], bar: 16, voices: [
+  pillow: { tempo: [6, 5], bar: 16, voices: [
     bars(join(['G2 D2', 'C2 G2', 'D2 A2', 'G2 D2', 'G2 D2', 'C2 G2', 'D2 A2'], oom), 'oG2 - h . sD2 - h . oG2 - tF#2 - tE2 - tD2 -',
       join(['C2 G2', 'C2 G2', 'G2 D2', 'G2 D2', 'A2 E2', 'A2 E2', 'D2 A2'], oom), 'oD2 - h . sA2 - h . q . . . q . q q'),
     bars(join(['jG4', 'jC4', 'dD4', 'jG4', 'jG4', 'jC4', 'dD4'], pah), '. . jG4 - . . jG4 - . . jG4 - gG5 - . .',
@@ -175,21 +175,22 @@ export function parseVoice(text) {
 
 // ---------------------------------------------------------------- Player
 
+// track.voices: Text oder fertig gelesen. rage und calm (gleich lang) ersetzen sie, solange player.fast oder player.calm gilt.
 export function createSidPlayer(track, rate) {
-  const sid = createSid(rate), rows = track.voices.map(parseVoice), frameLen = rate / 50;
-  const st = rows.map(() => ({ ins: null, note: 0, age: 0, pw: 2048, dir: 1 }));
-  const player = { sid, fast: false, render, steps: rows[0].length, step: -1 };
+  const sid = createSid(rate), rows = track.voices.map(v => (typeof v === 'string' ? parseVoice(v) : v)), frameLen = rate / (track.hz || 50);
+  const st = rows.map(() => ({ ins: null, note: 0, age: 0, pw: 2048, dir: 1, from: 0 }));
+  const player = { sid, fast: false, calm: false, render, steps: rows[0].length, step: -1 };
   let wait = 0, toFrame = 0, cut = null;
 
   function frame() {
     if (wait <= 0) {
       player.step = (player.step + 1) % player.steps;
-      const tempo = player.fast ? track.fast : track.tempo;
-      wait = tempo[player.step % tempo.length];
-      rows.forEach((row, i) => {
+      wait = track.tempo[player.step % track.tempo.length];
+      ((player.calm && track.calm) || (player.fast && track.rage) || rows).forEach((row, i) => {
         const n = row[player.step], v = sid.voices[i], s = st[i];
         if (n === '-') return;
         if (n === '.') { v.gate = false; return; }
+        s.from = n.ins.port && s.ins === n.ins ? s.from : n.note;
         s.ins = n.ins; s.note = n.note; s.age = 0; s.dir = 1;
         if (n.ins.pw) s.pw = n.ins.pw[0];
         [v.a, v.d, v.s, v.r] = n.ins.adsr;
@@ -203,7 +204,8 @@ export function createSidPlayer(track, rate) {
       if (!q) return;
       const last = q.seq.length - 1;
       const [wave, pitch, hz] = q.seq[s.age <= last ? s.age : q.loop === undefined ? last : q.loop + (s.age - q.loop) % (q.seq.length - q.loop)];
-      let n = s.note + (hz ? 0 : pitch) + (q.slide || 0) * s.age;
+      s.from += (s.note - s.from) * (q.port || 1);
+      let n = s.from + (hz ? 0 : pitch) + (q.slide || 0) * s.age;
       if (q.vib && s.age > q.vib[2]) n += Math.sin((s.age - q.vib[2]) * q.vib[1]) * q.vib[0];
       v.wave = wave;
       v.freq = Math.min(3995, hz ? pitch : 440 * 2 ** ((n - 69) / 12));      // höher kann der Chip nicht
@@ -218,7 +220,7 @@ export function createSidPlayer(track, rate) {
   }
   function render(out) {
     for (let i = 0; i < out.length; i++) {
-      if (toFrame <= 0) { frame(); toFrame += frameLen; }
+      if (toFrame <= 0) { frame(); toFrame += frameLen / (player.fast ? 1.12 : 1); }
       toFrame--;
       out[i] = sid.sample();
     }
@@ -227,13 +229,13 @@ export function createSidPlayer(track, rate) {
   return player;
 }
 
-// Im AudioWorklet: new AudioWorkletNode(ctx, 'couch-sid', { processorOptions: { id: 'washer' } }), port: { fast } oder { stop }
+// Im AudioWorklet: new AudioWorkletNode(ctx, 'couch-sid', { processorOptions: { track } }), port: { fast, calm } oder { stop }
 if (typeof registerProcessor === 'function') {
   registerProcessor('couch-sid', class extends AudioWorkletProcessor {
     constructor(o) {
       super();
-      this.player = createSidPlayer(SID_TRACKS[o.processorOptions.id], sampleRate);
-      this.port.onmessage = e => { if ('fast' in e.data) this.player.fast = e.data.fast; if (e.data.stop) this.done = true; };
+      this.player = createSidPlayer(o.processorOptions.track, sampleRate);
+      this.port.onmessage = e => { if ('fast' in e.data) Object.assign(this.player, e.data); if (e.data.stop) this.done = true; };
     }
     process(_, outputs) {
       const [first, ...rest] = outputs[0];

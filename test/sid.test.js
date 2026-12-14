@@ -1,6 +1,8 @@
 // SID-Nachbau: Tonhöhe, Hüllkurve, vollständige Stücke, keine Übersteuerung.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { TRACKS, parseTrack } from '../src/client/music.js';
+import { arrange, C64_IDS } from '../src/client/c64.js';
 import { createSid, createSidPlayer, parseVoice, SID_TRACKS, TRI, SAW, PULSE } from '../src/client/sid.js';
 
 test('Tonhöhe stimmt bei jeder Wellenform', () => {
@@ -30,6 +32,23 @@ test('Stücke: drei gleich lange Stimmen aus ganzen Takten, hörbar und ohne Üb
     assert.equal(new Set(tr.voices.map(v => parseVoice(v).length)).size, 1, id);
     const x = createSidPlayer(tr, 22050).render(new Float32Array(22050 * 8));
     const peak = x.reduce((m, y) => Math.max(m, Math.abs(y)), 0);
+    assert.ok(peak > 0.2 && peak < 0.76, `${id}: ${peak}`);
+  }
+});
+
+test('C64-Fassung: gibt es von jedem Stück, gleich lange Stimmen, hörbar, Tempo wie im Original', () => {
+  assert.deepEqual([...C64_IDS].sort(), Object.keys(TRACKS).sort());
+  for (const id of C64_IDS) {
+    const t = parseTrack(TRACKS[id]), a = arrange(id, t);
+    for (const set of [a.voices, a.rage, a.calm]) if (set) {
+      assert.equal(set.length, 3, id);
+      for (const v of set) { assert.equal(v.length, a.voices[0].length, id); for (const n of v) assert.ok(n === '-' || n === '.' || (n.ins.seq.length && n.note > 20 && n.note < 100), id); }
+    }
+    assert.equal(a.voices[0].length % t.bar, 0); assert.ok(a.voices[0].length >= 8 * t.bar, id);
+    const bpm = 1500 / ((a.tempo[0] + a.tempo[1]) / (a.hz || 50));
+    assert.ok(Math.abs(bpm / 50 - t.bpm) / t.bpm < 0.05, `${id}: ${bpm / 50} statt ${t.bpm}`);
+    assert.equal(!!a.rage, t.voices.some(v => v.rage) && id !== 'washer', id);
+    const x = createSidPlayer(a, 11025).render(new Float32Array(11025 * 4)), peak = x.reduce((m, y) => Math.max(m, Math.abs(y)), 0);
     assert.ok(peak > 0.2 && peak < 0.76, `${id}: ${peak}`);
   }
 });
