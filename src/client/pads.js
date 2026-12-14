@@ -2,9 +2,10 @@
 //
 // Welche Taste welche Nummer hat, ist von Gamepad zu Gamepad verschieden, und einfache USB-Gamepads melden auch den rechten
 // Stick auf anderen Achsen. Darum fragt der erste Tastendruck eines Gamepads ab, was womit bedient wird. Das gilt bis zum Neuladen.
+// hot: Anfang von info, in Rot
 export const STEPS = [
   { id: 'fire', button: true, name: 'Schießen', ask: 'Drück die Taste für Schießen',
-    info: 'Autofeuer ist an, solange Gegner im Raum sind: Du musst nur zielen. Die Taste hält es an. Ohne Gegner schießt du mit ihr selbst.' },
+    hot: 'Autofeuer ist an', info: ', solange Gegner im Raum sind. Du musst nur zielen, die Taste hält es an. Ohne Gegner schießt du mit ihr selbst.' },
   { id: 'dash', button: true, name: 'Sprint', ask: 'Drück die Taste für Sprint', info: 'Ein kurzer, schneller Satz. Dabei kann dich nichts treffen.' },
   { id: 'use', button: true, name: 'Benutzen', ask: 'Drück die Taste für Benutzen', info: 'Kaufen, Waffen tauschen, Truhen und Möbel.' },
   { id: 'x', name: 'Zielen rechts', ask: 'Drück den rechten Stick nach rechts', info: '' },

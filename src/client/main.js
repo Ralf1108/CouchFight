@@ -724,7 +724,9 @@ function showPad() {
   const again = input.pads.all().includes(s.index), n = mode === 'online' ? at + 1 : slot < 0 ? devices.length + 1 : slot + 1;
   padBox.querySelector('h2').textContent = `${again ? 'Tasten neu belegen' : 'Gamepad gefunden'}${n > 0 ? ` für Spieler ${n}` : ''}`;
   padBox.querySelector('b').textContent = step.ask;
-  padBox.querySelector('p').textContent = s.note || step.info;
+  const hot = document.createElement('strong');
+  hot.textContent = step.hot || '';
+  padBox.querySelector('p').replaceChildren(...(s.note ? [s.note] : [hot, step.info]));
   padBox.querySelector('p').classList.toggle('bad', !!s.note);
   padBox.querySelector('ol').replaceChildren(...s.steps.map((o, i) => {
     const li = document.createElement('li');
