@@ -60,12 +60,12 @@ Nachrichten als JSON über den Relay:
 |---|---|---|
 | `hello` | jedem, nach jeder Änderung der Mitgliederliste und des Charakters | `{ char }` |
 | `start` | Host | `{ players: [Peer…], chars: [Charakter…] }` – Platz im Spiel = Stelle in der Liste |
-| `diff` | Host, bei jeder Änderung und als Antwort auf `hello` | `{ v }` – Schwierigkeit (Platz in `DIFFS`); während einer Runde steht sie in `busy` |
+| `diff` | Host, bei jeder Änderung und als Antwort auf `hello` | `{ v, couch }` – Schwierigkeit (Platz in `DIFFS`) und Ultra Couch Mode; während einer Runde steht sie in `busy` |
 | `ready` | Mitspieler → Host | hat „Bereit“ bestätigt |
 | `ready` | Host → alle | `{ pids: [Platz…] }` – wer schon bereit ist |
 | `go` | Host | alle sind bereit, das Spiel läuft |
 | `backup` | Host → Nachfolger | `{ s }` – voller Spielstand als JSON-Text |
-| `busy` | Host, als Antwort auf `hello` während einer Runde | `{ open, diff }` – ist noch ein Platz frei? |
+| `busy` | Host, als Antwort auf `hello` während einer Runde | `{ open, diff, couch }` – ist noch ein Platz frei? |
 | `join` | Wartender → Host | `{ char }` – möchte einsteigen |
 | `joined` | Host → alle | `{ pid, peer, char, now }` – neuer Spieler auf diesem Platz |
 | `lobby` | Host | Runde vorbei, alle zurück in die Auswahl |

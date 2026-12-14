@@ -2,7 +2,7 @@
 //   createGame({seed, players})  -> state (reines JSON, serialisierbar)
 //   step(state, inputs)          -> ein fester Tick (1/60 s); inputs[i] gehört zu players[i]
 // state.events enthält die Ereignisse des letzten Ticks (für Partikel, Ton, Meldungen).
-import { TILE, COLS, ROWS, W, H, T, WEAPONS, SOUL, ARTIFACTS, UPGRADES, ENEMIES, PRACTICE, CHARACTERS, MAZE, SWARM, WAVES, TREASURE, BELT, isRun, themeFor, FLOORS, stageOf, rise, toughness, GEAR, MAGNET, PIGGY, LOOT_LIFE, HEARTS, GOLD_HEART, BLUE_HEART, BURN, AUTO_TAKE, REVIVE_SAFE, diffOf, NEST } from './data.js';
+import { TILE, COLS, ROWS, W, H, T, WEAPONS, SOUL, ARTIFACTS, UPGRADES, ENEMIES, PRACTICE, COUCH, CHARACTERS, MAZE, SWARM, WAVES, TREASURE, BELT, isRun, themeFor, FLOORS, stageOf, rise, toughness, GEAR, MAGNET, PIGGY, LOOT_LIFE, HEARTS, GOLD_HEART, BLUE_HEART, BURN, AUTO_TAKE, REVIVE_SAFE, diffOf, NEST } from './data.js';
 import { findGear, gearSpot, startGear, tickGear } from './gear.js';
 import { playerStats, sellValue, priceFor, teamStats, maxedUpgrade, openUpgrades, canTake } from './stats.js';
 import { rand, randInt, pick } from './rng.js';
@@ -19,11 +19,12 @@ export { playerStats, sellValue, priceFor };
 
 // chars: Figur je Spieler (Schlüssel aus CHARACTERS). floor: Start-Ebene (zum Testen der Themen).
 // diff: Schwierigkeit (Platz in DIFFS). alt: welches der beiden Themen einer Stufe zuerst kommt (je Stufe ein Bit, siehe themeFor).
-export function createGame({ seed = 1, players = 1, chars = null, floor = 1, alt = 0, diff = 0 } = {}) {
+// couch: Ultra Couch Mode, siehe COUCH.
+export function createGame({ seed = 1, players = 1, chars = null, floor = 1, alt = 0, diff = 0, couch = false } = {}) {
   chars = chars || new Array(players).fill('polster');
   const s = {
     tick: 0, seed, rng: seed | 0, nextId: 1,
-    floor: Math.max(1, floor | 0), alt: alt & ((1 << FLOORS / 2) - 1), roomIndex: 0, diff, status: 'playing', overTick: 0,
+    floor: Math.max(1, floor | 0), alt: alt & ((1 << FLOORS / 2) - 1), roomIndex: 0, diff, couch: !!couch, status: 'playing', overTick: 0,
     room: null, players: [], enemies: [], bullets: [], pickups: [], props: [], hazards: [], events: [],
     stats: {
       kills: 0, rooms: 0, bosses: 0, ticks: 0,
@@ -243,7 +244,7 @@ export function movePlayer(s, p, raw) {
     if (s.room.type === 'belt') { const b = beltDir(s.room, p.x, p.y); moveCircle(s, p, b.x * BELT.push, b.y * BELT.push, false); }
     const mg = s.enemies.find(e => e.kind === 'magnet' && e.mode === 'wind' && !e.dead && e.spawnT <= 0);
     if (mg) {                                              // Magnet-Magnus zieht heran; im Sprint zieht nichts
-      const d = Math.hypot(mg.x - p.x, mg.y - p.y) || 1, f = mg.hp < mg.maxHp / 2 ? MAGNET.rage : MAGNET.pull;
+      const d = Math.hypot(mg.x - p.x, mg.y - p.y) || 1, f = (mg.hp < mg.maxHp / 2 ? MAGNET.rage : MAGNET.pull) * (s.couch ? 0.5 : 1);
       if (d > mg.r + p.r + 2) moveCircle(s, p, (mg.x - p.x) / d * f, (mg.y - p.y) / d * f, false);
     }
   }
@@ -628,7 +629,7 @@ function explode(s, x, y, rad, dmg, owner, pid, soul) {
 // ---------------------------------------------------------------- Gegner
 
 function enemyShot(s, e, ang, speed) {
-  speed *= teamStats(s).enemyBullet;
+  speed *= teamStats(s).enemyBullet * (s.couch ? COUCH.shot : 1);
   const id = s.nextId++ & 0xFFFF;
   s.bullets.push(enemyBullet(id, e.x, e.y, ang, speed));
   s.events.push({ t: 'eb', id, x: e.x, y: e.y, a: ang, v: speed });
@@ -828,6 +829,7 @@ function homeWalk(s, e, tg, way) {
 function updateEnemies(s) {
   const haste = teamStats(s).enemySpeed;                 // Aufgedrehte Brut
   const field = isRun(s.room.type) ? playerField(s) : null;
+  const went = [];                                       // Ultra Couch Mode: wer in diesem Tick handelt, und von wo
   for (let i = 0; i < s.enemies.length; i++) {
     const e = s.enemies[i];
     if (e.dead) continue;
@@ -840,6 +842,11 @@ function updateEnemies(s) {
       moveCircle(s, e, e.kx, e.ky, !!def.flying);
       e.kx *= 0.75; e.ky *= 0.75;
       if (Math.abs(e.kx) + Math.abs(e.ky) < 0.1) { e.kx = 0; e.ky = 0; }
+    }
+    if (s.couch) {                                       // jeder zweite Tick vollendet nur den Schritt aus dem vorigen
+      if (e.gox || e.goy) { e.x += e.gox; e.y += e.goy; e.gox = 0; e.goy = 0; }
+      if (s.tick & 1) continue;
+      went.push({ e, x: e.x, y: e.y });
     }
     const tg = nearestPlayer(s, e.x, e.y);
     if (!tg) continue;
@@ -1255,6 +1262,11 @@ function updateEnemies(s) {
       if (p.alive && Math.hypot(p.x - e.x, p.y - e.y) < e.r + p.r - 1) hurtPlayer(s, p, 1, e);
   }
 
+  for (const { e, x, y } of went) {                      // den Schritt auf zwei Ticks verteilen, sonst ruckelt es; Sprünge an einen anderen Ort nicht
+    const gx = (e.x - x) / 2, gy = (e.y - y) / 2;
+    if (Math.hypot(gx, gy) < 6) { e.x -= gx; e.y -= gy; e.gox = gx; e.goy = gy; }
+  }
+
   // Gegner schieben sich gegenseitig auseinander
   for (let i = 0; i < s.enemies.length; i++) {
     const a = s.enemies[i];
@@ -1411,6 +1423,7 @@ export function updateBullets(s) {
 
 // Angekündigte Einschläge: nach Ablauf der Zeit explodiert das Feld.
 function updateHazards(s) {
+  if (s.couch && s.tick & 1) return;                     // im Takt der Gegner: Der Kreis endet, wenn sie landen
   for (const h of s.hazards) if (--h.t <= 0) explode(s, h.x, h.y, h.r, 1, 'e');
   s.hazards = s.hazards.filter(h => h.t > 0);
 }

@@ -29,6 +29,8 @@ export const DIFFS = [
   { id: 'schwer', name: 'Schwer', enemies: 2, dmg: 2, boss: 1.5, info: 'doppelt so viele Gegner, ein Treffer kostet zwei Herzen, Endgegner halten die Hälfte mehr aus, gleiche Beute' },
   { id: 'unmoeglich', name: 'Unmöglich', enemies: 3, dmg: 3, boss: 2, info: 'dreimal so viele Gegner, ein Treffer kostet drei Herzen, Endgegner halten doppelt so viel aus, gleiche Beute' },
 ];
+// Ultra Couch Mode: Gegner handeln nur jeden zweiten Tick (also halb so schnell), ihre Geschosse fliegen mit `shot` des Tempos
+export const COUCH = { shot: 0.7, info: 'Alle Gegner sind halb so schnell und ihre Schüsse fliegen 30 % langsamer' };
 export const diffOf = s => DIFFS[s.diff] || DIFFS[0];
 // Fallen gelassene Beute verschwindet nach so vielen Ticks; die letzten `fade` Ticks blinkt sie. Anderes bleibt liegen.
 export const LOOT_LIFE = { coin: { time: 300, fade: 120 }, artifact: { time: 600, fade: 180 } };

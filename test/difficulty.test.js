@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createGame, step, spawnEnemy } from '../src/sim/game.js';
 import { botInput } from '../src/sim/bot.js';
-import { DIFFS, SPECIALS, ENEMIES } from '../src/sim/data.js';
+import { DIFFS, SPECIALS, ENEMIES, T } from '../src/sim/data.js';
 import { createHost, packState, unpackState } from '../src/net/host.js';
 import { createReplica } from '../src/net/replica.js';
 
@@ -55,4 +55,44 @@ test('Schwierigkeit: voller Stand bleibt klein und läuft identisch weiter, Mits
   const s = createGame({ seed: 1, diff: 2, chars: ['polster', 'flitzi'] }), h = createHost(s), r = createReplica({ chars: ['polster', 'flitzi'], localPid: 1 });
   h.collect(); h.resync(); r.apply(h.snapshot());
   assert.equal(r.state.diff, 2);
+});
+
+test('Ultra Couch Mode: Gegner halb so schnell, ihre Schüsse 30 % langsamer, Spieler unverändert', () => {
+  const run = (kind, couch, ticks) => {
+    const s = createGame({ seed: 3, floor: 2, couch }), p = s.players[0];
+    s.room.tiles = s.room.tiles.map(t => (t === T.ROCK || t === T.CRATE ? T.FLOOR : t)); s.room.left = Infinity; s.enemies = [];
+    const e = spawnEnemy(s, kind, 60, 60, { spawnT: 0, phase: 0, strafe: 1, cd: 9999, cd2: 9999, cd3: 9999 });
+    let way = 0, shot = null;
+    for (let i = 0; i < ticks; i++) {
+      p.x = 400; p.y = 200; p.invuln = 9;
+      const x = e.x, y = e.y; step(s, []); way += Math.hypot(e.x - x, e.y - y);
+      shot ||= s.events.find(v => v.t === 'eb');
+    }
+    return { s, e, way, shot };
+  };
+  for (const kind of ['crawler', 'buzzer', 'spitter', 'charger', 'boss']) {
+    const a = run(kind, false, 120).way, b = run(kind, true, 120).way;
+    assert.ok(Math.abs(b / a - 0.5) < 0.06, `${kind} ${a} ${b}`);
+  }
+  const [fast, slow] = [false, true].map(couch => {
+    const s = createGame({ seed: 3, couch });             // Übungsraum: alle Schüsse gleich schnell
+    for (let i = 0; i < 900; i++) { s.players[0].invuln = 9; step(s, []); const v = s.events.find(q => q.t === 'eb'); if (v) return v.v; }
+  });
+  assert.ok(Math.abs(slow / fast - 0.7) < 1e-9);
+  const px = couch => { const s = createGame({ seed: 3, couch }), p = s.players[0], x = p.x; for (let i = 0; i < 30; i++) step(s, [{ mx: 1, my: 0 }]); return p.x - x; };
+  assert.equal(px(true), px(false));
+});
+
+test('Ultra Couch Mode: alle Räume und Endgegner laufen fehlerfrei, niemand steckt in der Wand, Mitspieler und neuer Host kennen ihn', () => {
+  for (const type of ['combat', 'boss', ...SPECIALS]) for (const floor of type === 'boss' ? [1, 2, 3, 4, 5, 6, 7, 8] : [1, 6]) {
+    const s = room(type, { seed: 5, floor, couch: true });
+    for (let i = 0; i < 900 && s.status === 'playing'; i++) {
+      s.players[0].hp = 4; step(s, s.players.map(p => botInput(s, p)));
+      for (const e of s.enemies) assert.ok(e.x > 8 && e.y > 8 && e.x < 472 && e.y < 264, `${type} ${floor} ${e.kind} ${e.x} ${e.y}`);
+    }
+    assert.equal(unpackState(packState(s)).couch, true);
+  }
+  const s = createGame({ seed: 1, couch: true, chars: ['polster', 'flitzi'] }), h = createHost(s), r = createReplica({ chars: ['polster', 'flitzi'], localPid: 1 });
+  h.collect(); h.resync(); r.apply(h.snapshot());
+  assert.equal(r.state.couch, true);
 });

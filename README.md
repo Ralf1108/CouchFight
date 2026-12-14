@@ -27,6 +27,7 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
   Kissenschlacht, Wackelkontakt, Doppelgänger, Mottennester, Geisterstunde, Schaumparty, Pfefferregen, Waschtag, Schweinejagd und
   Ungebetene Gäste, die in Wellen von allen Seiten kommen
 - **Sanfter Einstieg:** Im ersten Raum bleiben alle Gegner stehen und schießen nur langsam, zum Reinkommen
+- **Ultra Couch Mode:** Auf Wunsch sind alle Gegner halb so schnell und ihre Schüsse 30 % langsamer, für gemütliche Runden ohne schnelle Reaktionen
 - **Vier Schwierigkeiten** von Leicht bis Unmöglich: bis zu dreimal so viele Gegner und härtere Treffer, die Beute bleibt gleich
 - **Eigene Musik** für Hauptmenü, normale Räume, jeden Spezialraum und jeden Endgegner, live im Browser erzeugt
 - **C64-Modus** auf Knopfdruck: grobe Bildpunkte in den 16 Farben des C64, dazu jedes Musikstück in einer eigenen C64-Fassung
@@ -112,7 +113,7 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 | Gamepad | linker Stick | rechter Stick | RT | A | X |
 | Handy | linker Daumen | rechter Daumen | automatisch beim Zielen | Knopf „Sprint" | Knopf „Benutzen" |
 
-- **Fadenkreuz:** Unter den Charakteren blätterst du durch zehn Formen, dazu gibt es für jede eine Innen- und eine Außenfarbe, die du auf einer Farbskala aussuchst. Am Handy siehst du es beim Zielen.
+- **Fadenkreuz:** Unter den Charakteren blätterst du durch zehn Formen. Am Handy siehst du es beim Zielen.
 - **Vollbild:** Knopf oben rechts, Taste **V** oder direkt vor dem Start im Bereit-Kasten (nicht auf dem iPhone).
 - **Musik:** Der Knopf mit der Note schaltet sie aus und an. 
 - **C64-Modus:** Der Knopf im Hauptmenü stellt Grafik und Musik auf C64 um und wieder zurück.

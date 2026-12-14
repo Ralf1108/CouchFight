@@ -26,7 +26,7 @@ export function createReplica({ chars, localPid }) {
 
   function applyEvent(e) {
     if (e.t === 'room') {
-      s.floor = e.floor; s.diff = e.diff; s.roomIndex = e.index;
+      s.floor = e.floor; s.diff = e.diff; s.couch = !!e.couch; s.roomIndex = e.index;
       s.room = { type: e.type, theme: e.theme, tiles: Array.from(e.tiles, Number), furni: e.furni || [], gear: e.gear || {}, cleared: !!e.cleared, guaranteed: [], nr: e.nr, next: e.next, left: e.left, wave: e.wave, waves: e.waves, from: e.from, belt: e.belt, weapon: e.weapon, doubles: e.doubles };
       s.props = e.props.map(p => ({ ...p }));
       s.enemies = []; s.bullets = []; s.pickups = []; s.hazards = [];
@@ -152,10 +152,10 @@ export function createReplica({ chars, localPid }) {
       e.x += (e.tx - e.x) * SMOOTH; e.y += (e.ty - e.y) * SMOOTH;
       if (e.spawnT > 0) e.spawnT--;
       if (e.flash > 0) e.flash--;
-      if (e.t > 0) e.t--;
+      if (e.t > 0 && !(s.couch && s.tick & 1)) e.t--;
     }
     for (const p of s.pickups) if (p.tx !== undefined) { p.x += (p.tx - p.x) * SMOOTH; p.y += (p.ty - p.y) * SMOOTH; }
-    for (const h of s.hazards) if (h.t > 1) h.t--;
+    for (const h of s.hazards) if (h.t > 1 && !(s.couch && s.tick & 1)) h.t--;
     if (s.room.left > 0 && s.status === 'playing') s.room.left--;   // Uhr des Mottenalarms
     tickGear(s.room);
     updateBullets(s);

@@ -20,7 +20,7 @@ Grafik und Räume sind eigene: Sofakissen-Helden räumen eine Wohnung auf.
 1. **Auswahl.** Jedes Eingabegerät tritt mit einem Tastendruck bei, bis zu vier Spieler. Jeder Platz ist eine
    Karte mit dem gewählten Charakter. Charakter wechseln: A/D oder Pfeiltasten, Steuerkreuz oder Stick am Gamepad,
    Tippen/Klicken auf die linke oder rechte Kartenhälfte. Start: Enter, (A) oder der Start-Knopf.
-   Darunter stehen Fadenkreuz (siehe „Steuerung") und Schwierigkeit (siehe unten). Die Knöpfe haben feste Farben: Start grün, Mehrspieler online blau, Lexikon orange.
+   Darunter stehen Fadenkreuz (siehe „Steuerung"), Ultra Couch Mode und Schwierigkeit (siehe unten). Die Knöpfe haben feste Farben: Start grün, Mehrspieler online blau, Lexikon orange.
 2. **Ebene.** Eine Ebene besteht aus drei Räumen und dem Endgegner. Einer der drei ist ein **Spezialraum**
    (siehe unten), ab Ebene 2 mit 50 % Chance auch zwei; die übrigen sind normale Kampfräume. Der Laden liegt
    zufällig nach dem ersten, zweiten oder dritten Raum, genau einmal je Ebene, und zählt nicht als Raum.
@@ -61,6 +61,16 @@ Die Belohnung bleibt auf jeder Stufe gleich: Nur so viele Gegner wie auf Leicht 
 Je Raum bleibt es bei einem Endgegner. Beim Raum „Ungebetene Gäste" wächst jede Welle, nicht ihre Zahl. In Labyrinth, Mottenalarm und Schatzkammer kommt auch der Nachschub entsprechend schneller und es dürfen mehr
 gleichzeitig leben. Feststehende Gegner (Nester, Streuer) wachsen nur halb so stark an, Doppelgänger gibt es ab Schwer zwei und auf Unmöglich drei je Spieler.
 In Labyrinth und Lava ist bei vollem Raum Schluss. Lava kostet immer ein Herz.
+
+### Ultra Couch Mode
+
+Schalter mit Sofa rechts neben dem Fadenkreuz, für alle, die es gemütlich mögen oder nicht so schnell reagieren. Vorgabe ist aus; der Browser merkt sich die Wahl.
+Er gilt zusätzlich zur Schwierigkeit für den ganzen Lauf, auch für Endgegner. Was er tut, steht im Tooltip und, solange er an ist, unter der Schwierigkeit (am Handy gibt es keinen Tooltip).
+
+- Alle Gegner sind halb so schnell: Sie laufen, springen, zielen und schießen im halben Tempo. Auch die roten Warnkreise ihrer Angriffe stehen doppelt so lange.
+- Ihre Geschosse fliegen 30 % langsamer.
+- Spieler, eigene Waffen, Feuer, Kleber, Rückstoß, Nachschub in den Spezialräumen und Beute bleiben gleich.
+- Online bestimmt ihn der Host; die anderen sehen den Schalter gesperrt. Auf dem Endbildschirm steht er hinter der Schwierigkeit.
 
 ## Themen
 
@@ -203,9 +213,7 @@ wieder auf. Münzen, Schlüssel, Waffe und Verbesserungen hat jeder Spieler für
 
 Der Mauszeiger ist ein eigenes grünes Fadenkreuz mit dunklem Rand (48 Pixel). Unter den Charakteren blättert man mit ‹ und › durch zehn
 Formen, genau wie durch die Charaktere: Klassiker, Zielfernrohr, Volles Kreuz, Vier Bögen, Kontrast (Vorgabe, grün mit weißem Kreuz), Punkt im Ring, Doppelring, Ecken,
-Raute, Pfeile. Rechts daneben stehen zwei Farbfelder: „Innen" und „Außen" öffnen eine einfache Farbskala: ein senkrechter Streifen von Weiß über alle Farben bis Schwarz. Hoch- und
-runterziehen (auch Mausrad oder Pfeiltasten) färbt das gewählte Fadenkreuz sofort um; daneben klicken, Enter oder Esc schließt die Skala. Jede Form
-hat ihre eigenen zwei Farben, der dunkle Rand bleibt immer. „Vorgabe" setzt die Farben der gewählten Form zurück. Der Browser merkt sich alles.
+Raute, Pfeile. Der Browser merkt sich die Wahl.
 Bei Touch-Bedienung gibt es keinen Mauszeiger; dort schwebt das gewählte Fadenkreuz beim Zielen vor der eigenen Figur.
 
 ## Waffen

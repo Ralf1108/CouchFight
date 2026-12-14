@@ -1,7 +1,7 @@
 // Darstellung: liest den Spielzustand nur, verändert ihn nie.
 import { FS_PAD } from './input.js';
 import { createIcons } from './icons.js';
-import { TILE, COLS, ROWS, W, H, T, GEAR, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, ROOMS_PER_FLOOR, CHARACTERS, THEMES, FLOORS, MAZE, FLICKER, DIFFS, AUTO_TAKE, roomClass } from '../sim/data.js';
+import { TILE, COLS, ROWS, W, H, T, GEAR, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, COUCH, ROOMS_PER_FLOOR, CHARACTERS, THEMES, FLOORS, MAZE, FLICKER, DIFFS, AUTO_TAKE, roomClass } from '../sim/data.js';
 import { playerStats, findInteractable, sellValue, priceFor, atDoor } from '../sim/game.js';
 import { weaponStats, weaponDps, maxedUpgrade } from '../sim/stats.js';
 import { weaponScene } from './lexikon.js';
@@ -1379,7 +1379,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     text(sub, vw / 2, y, u * 0.95, '#ffffff', 'center');
     y += u * 1.6;
     const sec = Math.floor(st.ticks / 60), time = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
-    text(`Zeit ${time} · Räume ${st.rooms} · Endgegner ${st.bosses}/${FLOORS} · Gegner ${st.kills} · ${(DIFFS[state.diff] || DIFFS[0]).name}`, vw / 2, y, u * 0.95, '#ffe9a8', 'center');
+    text(`Zeit ${time} · Räume ${st.rooms} · Endgegner ${st.bosses}/${FLOORS} · Gegner ${st.kills} · ${(DIFFS[state.diff] || DIFFS[0]).name}${state.couch ? ' · Ultra Couch Mode' : ''}`, vw / 2, y, u * 0.95, '#ffe9a8', 'center');
     y += u * 1.1;
     const labelW = u * 9.6, colW = Math.min(u * 6.5, (vw - 24 - labelW) / n), bw = labelW + colW * n, bx = (vw - bw) / 2;
     const headH = u * 3.4;
@@ -1508,7 +1508,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     const cols = view.portrait ? 2 : 4, rows = 4 / cols, gap = 8, bh = 44;
     // Fadenkreuz und Schwierigkeit: untereinander, bei wenig Höhe nebeneinander
     const ah = 50, side = !!ui.diff && h < 560 && w >= 640, aimW = 116 + 3 * Math.min(60, (w - 24 - 116 - 24) / 3) + 24;
-    const info = ui.diff ? wrap(`${DIFFS[ui.diff.at].name}${ui.diff.host ? ' (bestimmt der Host)' : ''}: ${DIFFS[ui.diff.at].info}.`, Math.min(w - 24, 640), s * 0.85) : [];
+    const info = ui.diff ? wrap(`${DIFFS[ui.diff.at].name}${ui.diff.host ? ' (bestimmt der Host)' : ''}: ${DIFFS[ui.diff.at].info}.${ui.diff.couch ? ` Ultra Couch Mode: ${COUCH.info}.` : ''}`, Math.min(w - 24, 640), s * 0.85) : [];
     const footer = ah + s * 1.7 + 8 + (ui.diff ? (side ? 0 : 36 + s * 1.7 + 4) + info.length * s * 1.1 + 6 : 0) + statusLines.length * s * 1.3 + bh + hintLines.length * s * 1.1 + 38;
     const cw = Math.min((w - 16 - (cols - 1) * gap) / cols, 250);
     const ch = Math.max(90, Math.min((h - top - footer - (rows - 1) * gap) / rows, 220));
@@ -1546,10 +1546,10 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     }
     filter(ctx, heroCell, { boost: 1, boxes: heroes });      // nur im C64-Modus gefüllt
     let by = top + rows * ch + (rows - 1) * gap + 12;
-    view.aimCol = null;
+    view.couch = null;
     const g = 8, diffW = side ? w - 24 - aimW - 20 : w - 24, dn = DIFFS.length, dw = Math.min(side ? 110 : 120, (diffW - (dn - 1) * g) / dn), dAll = dn * dw + (dn - 1) * g;
     const left = Math.round(side ? cx - (aimW + 20 + dAll) / 2 : cx - aimW / 2), head = s * 0.9;
-    if (ui.aims) {                                          // vor und zurück wie bei den Charakteren; rechts daneben die Farbfelder (HTML)
+    if (ui.aims) {                                          // vor und zurück wie bei den Charakteren; rechts daneben der Ultra Couch Mode (HTML)
       text(`Fadenkreuz: ${ui.aims.name} (${ui.aims.at}/${ui.aims.of})`, left + aimW / 2, by + s * 0.5, head, '#e6e0ee', 'center', 600);
       const y = by + s * 1.7, img = ui.aims.image;
       ctx.fillStyle = 'rgba(255,255,255,.08)'; rr(left, y, 116, ah, 10); ctx.fill();
@@ -1558,7 +1558,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       text('›', left + 102, y + ah / 2 - 2, s * 2.2, 'rgba(255,255,255,.7)', 'center', 700);
       if (img && img.complete && img.naturalWidth) ctx.drawImage(img, left + 38, y + ah / 2 - 20, 40, 40);
       lobbyHits.push({ x: left, y, w: 48, h: ah, type: 'aim', dir: -1 }, { x: left + 48, y, w: 68, h: ah, type: 'aim', dir: 1 });
-      view.aimCol = { x: left + 116 + g, y: Math.round(y), w: Math.round(aimW - 116 - g), h: ah };
+      if (ui.diff) view.couch = { x: left + 116 + g, y: Math.round(y), w: Math.round(aimW - 116 - g), h: ah };
     }
     if (!side) by += ah + s * 1.7 + 8;
     if (ui.diff) {

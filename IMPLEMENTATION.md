@@ -53,7 +53,7 @@ test/weapons.test.js  Wirkungen der Waffen und Verbesserungen, Flug bei Host und
 test/gear.test.js     Wirkung jedes benutzbaren Möbels, Abgleich mit dem Mitspieler
 test/special.test.js  Raumfolge, Türschild, Labyrinth, Lava, Rutschpartie, Mottenalarm, auch beim Mitspieler
 test/music.test.js    Notentexte vollständig, richtiges Stück zum Spielzustand
-test/crosshair.test.js  Farben des Fadenkreuzes
+test/crosshair.test.js  Formen des Fadenkreuzes
 test/difficulty.test.js Schwierigkeit: Zahl der Gegner, Beute, Schaden, voller Stand
 test/lexikon.test.js  Lexikon vollständig, jede Szene läuft
 test/sid.test.js      SID-Nachbau: Tonhöhe, Hüllkurve, Stücke vollständig
@@ -105,6 +105,7 @@ und Fehler mit einem Seed nachstellen.
   tick, seed, rng, nextId,
   alt, plan[],                 // Reihenfolge der Themen (Bitmaske), Raumfolge der Ebene
   diff,                        // Schwierigkeit: Platz in DIFFS (data.js)
+  couch,                       // Ultra Couch Mode an?
   floor, roomIndex,            // Ebene (ab 1) und Raum innerhalb der Ebene
   status,                      // 'playing' | 'gameover' | 'won'
   room:    { type, theme, tiles[], furni[], gear{}, cleared, guaranteed[] },
@@ -259,6 +260,12 @@ mit `room.next === 'win'`, das setzt `enterRoom` beim Endgegner der letzten Eben
 deshalb nichts fallen. Im Kampfraum kommen sie zuletzt dazu, damit derselbe Seed auf jeder Stufe denselben Raum ergibt. Der Schaden steigt in `hurtPlayer`
 nur, wenn ein Gegner die Quelle ist (`from`), also nicht bei Lava.
 
+### Ultra Couch Mode
+
+`createGame({ couch })`, Werte in `COUCH` (`data.js`). Statt jede Geschwindigkeit einzeln zu halbieren, handelt ein Gegner in `updateEnemies` nur in jedem zweiten Tick:
+So stimmen auch Sprünge, Anläufe und Pausen, und neue Gegner brauchen nichts Eigenes. Den Schritt verteilt `gox`/`goy` auf beide Ticks, damit es nicht ruckelt. Feuer, Kleber und
+Rückstoß zählen weiter in jedem Tick. Die Warnkreise (`hazards`) laufen im selben Takt, sonst passen sie nicht zur Landung. Die Kopie beim Mitspieler zählt ebenso (`s.couch`).
+
 ### Labyrinth
 
 - **Erzeugung:** `carveMaze` in `level.js` gräbt per Tiefensuche 9 × 5 Zellen aus einem vollen Raum und öffnet
@@ -395,8 +402,7 @@ kein Vollbild, bleibt der Knopf versteckt und der Musik-Knopf rückt an seine St
 - **Auswahl:** `drawLobby` merkt sich die anklickbaren Flächen, `lobbyHit(x, y)` liefert die getroffene.
 - **Fadenkreuz:** `crosshair.js` baut zehn SVG-Bilder und setzt das gewählte als `cursor` des Canvas. Die Auswahl zeichnet `drawLobby`
   aus `ui.aims`; gespeichert wird sie unter `couchfight-fadenkreuz`. Neues Fadenkreuz: Eintrag in `SHAPES`.
-  Die Farbfelder (`#aimcol`) und die Farbskala (`#aimscale`, Farben in `SCALE`, `scaleColor(t)`) liegen als HTML daneben; den Platz gibt `drawLobby` in `view.aimCol` vor. Die Farben
-  stehen je Form als `[innen, außen]` unter `couchfight-fadenkreuz-farben`.
+- **Ultra Couch Mode:** Der Schalter (`#couch`) liegt als HTML daneben, den Platz gibt `drawLobby` in `view.couch` vor, `placeCouch` (`main.js`) setzt ihn je Bild.
 
 ### Lexikon (`lexikon.js`, `lexikon-view.js`)
 

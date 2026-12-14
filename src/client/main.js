@@ -4,7 +4,7 @@
 // oder als Mitspieler (zeigt eine Kopie des Zustands, die der Host füttert).
 import { createGame, step, removePlayer, addPlayer, freeSlot, playerStats } from '../sim/game.js';
 import { botInput } from '../sim/bot.js';
-import { TICK_RATE, DIFFS, SPECIALS, CHARACTERS, WEAPONS, UPGRADES, THEMES, altOf } from '../sim/data.js';
+import { TICK_RATE, DIFFS, COUCH, SPECIALS, CHARACTERS, WEAPONS, UPGRADES, THEMES, altOf } from '../sim/data.js';
 import { altFor } from '../sim/level.js';
 import { connect, roomId } from '../net/relay.js';
 import { createHost, packState, unpackState } from '../net/host.js';
@@ -22,7 +22,7 @@ const params = new URLSearchParams(location.search);
 const canvas = document.getElementById('game');
 const input = createInput(canvas, { forceTouch: params.has('touch') });
 const renderer = createRenderer(canvas);
-const crosshair = createCrosshair(canvas, document.getElementById('aimcol'), document.getElementById('aimscale'));
+const crosshair = createCrosshair(canvas);
 // Auswahl unter den Charakteren. Mit dem Finger gibt es keinen Mauszeiger, dort zeigt der Renderer das Fadenkreuz beim Zielen.
 const aims = () => ({ image: crosshair.images[crosshair.index], name: CROSSHAIRS[crosshair.index].name, at: crosshair.index + 1, of: CROSSHAIRS.length });
 const audio = createAudio(), music = createMusic(audio.context);
@@ -84,7 +84,7 @@ let state = null;
 let overAt = 0, notice = '';
 const overReady = () => renderer.now() - overAt >= 1200;   // Endbildschirm nimmt erst dann Eingaben an (wer noch schießt, soll ihn nicht wegklicken)
 const net = {
-  c: null, status: '', note: '', busy: false, open: false, busyPeer: 0, diff: 0, since: 0,  // since: Beginn des Verbindungsversuchs (ms)
+  c: null, status: '', note: '', busy: false, open: false, busyPeer: 0, diff: 0, couch: false, since: 0,  // since: Beginn des Verbindungsversuchs (ms)
   me: 0, hostPeer: 0, members: [], roster: new Map(),     // roster: Peer -> { char }
   dev: null,                                              // das Gerät, mit dem ich online spiele
   role: null, pids: [], localPid: 0, gameHost: 0,         // laufendes Spiel: 'host' | 'client', Peer je Spielerplatz
@@ -103,13 +103,17 @@ const forcedTheme = THEMES.find(t => t.id === params.get('theme'));
 const startFloor = () => (forcedTheme ? forcedTheme.floor : Number(params.get('floor')) || 1);
 const altBit = th => 1 << ((th.floor - 1) / 2);
 const themesFor = seed => (forcedTheme ? (altFor(seed) & ~altBit(forcedTheme)) | altOf(forcedTheme) : altFor(seed));
-const newGame = chars => { const seed = seedNow(); return createGame({ seed, chars, floor: startFloor(), alt: themesFor(seed), diff }); };
+const newGame = chars => { const seed = seedNow(); return createGame({ seed, chars, floor: startFloor(), alt: themesFor(seed), diff, couch }); };
 
 // Schwierigkeit: gilt lokal und wenn ich der Host bin; der Browser merkt sie sich. Online sagt der Host sie den anderen (net.diff).
 const DIFF_KEY = 'couchfight-schwierigkeit';
 let diff = 0;
 try { diff = Math.max(0, DIFFS.findIndex(d => d.id === (params.get('diff') || localStorage.getItem(DIFF_KEY)))); } catch { /* kein Speicher */ }
-const sendDiff = to => { if (net.c && net.me && isHost()) net.c.send({ t: 'diff', v: diff }, to); };
+// Ultra Couch Mode (COUCH in data.js): wie die Schwierigkeit, bestimmt vom Host. ?couch=1 schaltet ihn zum Prüfen ein.
+const COUCH_KEY = 'couchfight-couch';
+let couch = false;
+try { couch = params.has('couch') ? params.get('couch') !== '0' : localStorage.getItem(COUCH_KEY) === 'an'; } catch { /* kein Speicher */ }
+const sendDiff = to => { if (net.c && net.me && isHost()) net.c.send({ t: 'diff', v: diff, couch }, to); };
 function setDiff(i) {
   if (!DIFFS[i] || i === diff) return;
   diff = i;
@@ -273,13 +277,13 @@ function onMsg(from, d) {
   if (!d || typeof d !== 'object') return;
   if (d.t === 'hello') {
     net.roster.set(from, { char: CHARACTERS[d.char] ? d.char : 'polster' });
-    if (mode === 'game' && net.role === 'host') net.c.send({ t: 'busy', open: freeSlot(state, MAX_PLAYERS) >= 0, diff: state.diff }, from);   // Nachzügler: Runde läuft schon
+    if (mode === 'game' && net.role === 'host') net.c.send({ t: 'busy', open: freeSlot(state, MAX_PLAYERS) >= 0, diff: state.diff, couch: state.couch }, from);   // Nachzügler: Runde läuft schon
     else if (mode === 'online') sendDiff(from);
   } else if (d.t === 'diff') {
-    if (from === net.hostPeer && DIFFS[d.v]) net.diff = d.v;
+    if (from === net.hostPeer && DIFFS[d.v]) { net.diff = d.v; net.couch = !!d.couch; }
   } else if (d.t === 'busy') {
     if (mode !== 'online') return;
-    net.busy = true; net.open = !!d.open; net.busyPeer = from; if (DIFFS[d.diff]) net.diff = d.diff;
+    net.busy = true; net.open = !!d.open; net.busyPeer = from; if (DIFFS[d.diff]) { net.diff = d.diff; net.couch = !!d.couch; }
     if (demo) askJoin();                                    // Bots steigen von selbst ein
   } else if (d.t === 'join') {
     if (mode === 'game' && net.role === 'host') admit(from, CHARACTERS[d.char] ? d.char : 'polster');
@@ -538,7 +542,7 @@ function lobbyUi() {
   if (mode === 'lobby') {
     const cards = [0, 1, 2, 3].map(i => (devices[i] ? { char: devices[i].char, label: deviceLabel(devices[i]), editable: true } : null));
     return {
-      touch, cards, subtitle: SUBTITLE, status: notice, aims: aims(), diff: { at: diff, editable: true },
+      touch, cards, subtitle: SUBTITLE, status: notice, aims: aims(), diff: { at: diff, couch, editable: true },
       freeHint: touch.enabled ? 'Tippen zum Mitspielen' : 'Enter · Klick · (A)',
       buttons: [...(devices.length ? [{ id: 'start', label: 'Start', primary: true, color: '#9be564' }] : []), { id: 'online', label: 'Mehrspieler online', color: '#5bc0ff' }, { id: 'book', label: 'Lexikon', color: '#ff8a5b' }],
       hint: !devices.length ? (touch.enabled ? 'Zusammen an einem Gerät oder online mit anderen' : 'Zusammen an einem Gerät: Enter, Klick oder (A) am Gamepad · Online: Taste M · Lexikon: Taste L')
@@ -569,7 +573,7 @@ function lobbyUi() {
     : isHost() ? (players.length < 2 ? 'Du bist der Host. Warte auf Mitspieler – oder starte allein.' : 'Du bist der Host: Du startest das Spiel.')
     : 'Warte, bis der Host startet …';
   return {
-    touch, cards, aims: aims(), diff: joined ? { at: isHost() && !net.busy ? diff : net.diff, editable: isHost() && !net.busy, host: !isHost() || net.busy } : null, subtitle: 'Mehrspieler online: Wer zuerst im Raum ist, ist der Host und startet das Spiel.', status,
+    touch, cards, aims: aims(), diff: joined ? { at: isHost() && !net.busy ? diff : net.diff, couch: isHost() && !net.busy ? couch : net.couch, editable: isHost() && !net.busy, host: !isHost() || net.busy } : null, subtitle: 'Mehrspieler online: Wer zuerst im Raum ist, ist der Host und startet das Spiel.', status,
     freeHint: joined ? 'wartet auf Mitspieler' : '',
     buttons: [...(joined && isHost() && !net.busy ? [{ id: 'start', label: `Start (${players.length} Spieler)`, primary: true, color: '#9be564' }] : []),
       ...(joined && net.busy && net.open ? [{ id: 'enter', label: 'Einsteigen', primary: true, color: '#9be564' }] : []),
@@ -664,13 +668,23 @@ function placeFsReady(on) {
   if (fsReady.textContent !== label) fsReady.textContent = label;
 }
 
-// Farbfelder rechts neben den Fadenkreuzen. Den Platz gibt auch hier der Renderer vor.
-const aimBox = document.getElementById('aimcol');
-function placeAimColors(on) {
-  const b = on && renderer.view.aimCol;
-  if (aimBox.hidden !== !b) aimBox.hidden = !b;
-  if (!b) return crosshair.close();
-  for (const [k, v] of [['left', b.x], ['top', b.y], ['width', b.w], ['height', b.h]]) if (aimBox.style[k] !== v + 'px') aimBox.style[k] = v + 'px';
+// Schalter für den Ultra Couch Mode, rechts neben dem Fadenkreuz. Den Platz gibt auch hier der Renderer vor. d: ui.diff der Auswahl
+const couchBtn = document.getElementById('couch');
+couchBtn.addEventListener('click', () => {
+  couchBtn.blur();                                         // sonst löst die Leertaste ihn erneut aus
+  couch = !couch;
+  try { localStorage.setItem(COUCH_KEY, couch ? 'an' : 'aus'); } catch { /* kein Speicher */ }
+  if (mode === 'online') sendDiff();
+});
+function placeCouch(d) {
+  const b = renderer.view.couch;
+  if (couchBtn.hidden !== !b) couchBtn.hidden = !b;
+  if (!b) return;
+  for (const [k, v] of [['left', b.x], ['top', b.y], ['width', b.w], ['height', b.h]]) if (couchBtn.style[k] !== v + 'px') couchBtn.style[k] = v + 'px';
+  if (couchBtn.disabled === d.editable) couchBtn.disabled = !d.editable;
+  if (couchBtn.getAttribute('aria-pressed') !== String(d.couch)) couchBtn.setAttribute('aria-pressed', d.couch);
+  const tip = `${COUCH.info}. Zum gemütlichen Spielen, auch ohne schnelle Reaktionen.${d.editable ? '' : ' Das bestimmt der Host.'}`;
+  if (couchBtn.dataset.tip !== tip) { couchBtn.dataset.tip = tip; couchBtn.setAttribute('aria-description', tip); }
 }
 
 // Bilder je Sekunde, oben links. Zweimal je Sekunde neu, sonst flimmert die Zahl. Im Lexikon sitzt dort der Zurück-Knopf.
@@ -690,9 +704,9 @@ function frame(now) {
   advance(now);
   if (mode === 'game') renderer.draw(state, { ...gameUi(), aimImage: aims().image });
   else if (mode === 'book') lexikon.update(now);
-  else renderer.drawLobby(lobbyUi());
+  else { const ui = lobbyUi(); renderer.drawLobby(ui); placeCouch(ui.diff); }
   music.update(musicState());
-  placeAimColors(mode === 'lobby' || mode === 'online');
+  if (!couchBtn.hidden && mode !== 'lobby' && mode !== 'online') couchBtn.hidden = true;
   placeFsReady(mode === 'game' && net.ready && canFullscreen());
   const menu = mode === 'lobby' || mode === 'online';
   if (c64.hidden === menu) c64.hidden = git.hidden = !menu;
