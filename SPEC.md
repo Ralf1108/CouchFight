@@ -248,7 +248,7 @@ eigene Reichweite (der Raum ist 480 Einheiten breit); am Ende der Reichweite ver
 | Laserpointer | 1,1 | 7 | 450 | Schnell, genau und fast durch den ganzen Raum | 50 |
 | Tellerwurf | 3 | 32 | 420 | Fliegt durch Gegner und prallt dreimal ab | 45 |
 | Besen | 5 × 2,4 | 30 | 38 | Breiter Schwung, fegt Gegner weg | 35 |
-| Fliegenklatsche | 1,7 | 8 | 30 | Sehr schnelle Schläge aus nächster Nähe | 35 |
+| Fliegenklatsche | 3,4 | 8 | 30 | Sehr schnelle Schläge aus nächster Nähe | 35 |
 | Nudelholz | 9 | 46 | 30 | Wuchtiger Hieb, Gegner fliegen weit und taumeln | 45 |
 | Wischmopp | 8 × 2,6 | 34 | 36 | Wirbel rundum, macht Gegner nass und langsam | 40 |
 | Pömpel | 3 | 24 | 120 | Saugt sich fest und zieht den Gegner zu dir | 40 |
@@ -258,6 +258,9 @@ eigene Reichweite (der Raum ist 480 Einheiten breit); am Ende der Reichweite ver
 | Kuckucksuhr | 4 × 2,4 | 24 | 200 | Schießt in vier Richtungen zugleich | 45 |
 | Wunderkerze | 2 × 0,9 | 12 | 210 | Zwei Funken suchen sich Gegner und zünden sie an | 50 |
 | Seelenschussbogen | 3 × 2 | 44 | 520 | Drei blaue Pfeile prallen einmal ab, explodieren bei der zweiten Berührung und heilen | 55 |
+
+**Schaden je Sekunde** (Lexikon und Hinweis-Kasten) gilt für einen einzelnen Gegner aus der Nähe und zählt nur, was ihn trifft: bei Waffen, die rundum
+oder in feste Richtungen schießen, eine Kugel je Schuss, beim Bumerang Hin- und Rückweg, dazu Brennen und Splitter. Am stärksten ist hier die Fliegenklatsche (25,5), dann der Besen (24).
 
 Nahkampf sind Bratpfanne, Besen, Fliegenklatsche, Nudelholz, Wischmopp und Bügeleisen: kurze, breite Schläge, die
 durch alle Gegner im Schwung gehen. Der Pömpel fliegt ein Stück und zieht den ersten Getroffenen heran.
@@ -559,7 +562,7 @@ großer Knopf „Vollbild einschalten" im Kasten, solange das Vollbild aus ist (
 (der Browser merkt sich die Wahl, Geräusche bleiben), und während des Spiels einer zum Verlassen. Vor dem Verlassen (Tür-Knopf, Esc oder Select am Gamepad) fragt ein Fenster „Zurück zum Hauptmenü?" mit
 „Weiterspielen" und „Zum Hauptmenü"; ein zweites Esc heißt weiterspielen. Im Vollbild beendet Esc auch das Vollbild. Ein lokales Spiel ist so lange
 angehalten, online läuft es weiter und die eigene Figur steht still. Nach dem Ende des Laufs kommt keine Abfrage. Steht man neben etwas, zeigt ein Kasten Name, Wirkung, Preis und die Taste.
-Bei Waffen beschreibt er genau, wie sie schießen, und stellt Schaden, Schüsse je Sekunde und Reichweite den
+Bei Waffen beschreibt er genau, wie sie schießen, und stellt Schaden, Schüsse je Sekunde, Reichweite und Schaden je Sekunde den
 Werten der eigenen Waffe gegenüber (grün besser, rot schlechter). Verschlechterungen und Verbesserungen sind eingerechnet.
 Meldungen erscheinen dort, wo etwas passiert: Aufheben, Truhe, Möbel, Verkauf, abgefangener Treffer oder „Zu wenig Münzen" als kleine Sprechblase an der
 Stelle im Raum, die nach 2 bis 4,5 Sekunden verschwindet. Was alle betrifft (neuer Raum, Raum geschafft, Tür verriegelt, Fließband, Herz im Labyrinth, neuer Mitspieler,
@@ -574,7 +577,7 @@ Der Knopf „Lexikon" im Hauptmenü (Taste L, am Gamepad (X)) öffnet ein Nachsc
 | Seite | Inhalt |
 |---|---|
 | Charaktere | alle 12 mit Herzen, Tempo, Schaden, Startwaffe und Besonderheit |
-| Waffen | alle 39 mit Wirkung, Schaden, Schüssen je Sekunde, Reichweite und Preis |
+| Waffen | alle 39 mit Wirkung, Schaden, Schüssen je Sekunde, Reichweite (als Zahl), Schaden je Sekunde und Preis |
 | Fähigkeiten | 14 Verbesserungen und 21 Verschlechterungen, mit Preis bzw. Verkaufswert, dazu 4 Fundstücke (Herzen und Totem) |
 | Monster | 15 Gegner mit Leben, Tempo, Fundort und Münzen |
 | Endgegner | die 8 Endgegner mit Angriffen und dem Leben auf ihrer Ebene |

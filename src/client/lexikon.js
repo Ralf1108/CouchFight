@@ -3,7 +3,7 @@
 // Werte kommen aus data.js; nur Beschreibungen, die es dort nicht gibt, stehen hier.
 import { TILE, COLS, W, H, T, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, GEAR, FURNITURE, THEMES, altOf, CHARACTERS, MAZE, SWARM, TREASURE, BELT, FLICKER, SHOP_PRICES, SPECIALS, PIGGY, LOOT_LIFE, HEARTS, toughness } from '../sim/data.js';
 import { createGame, step, spawnEnemy, newPlayer, DASH_TICKS, DASH_CD } from '../sim/game.js';
-import { weaponStats, playerStats } from '../sim/stats.js';
+import { weaponStats, weaponDps, playerStats } from '../sim/stats.js';
 import { botInput } from '../sim/bot.js';
 
 const num = v => String(Math.round(v * 10) / 10).replace('.', ',');
@@ -241,13 +241,12 @@ function gearScene(kind, theme) {
 
 const starters = id => Object.values(CHARACTERS).filter(c => c.weapon === id).map(c => c.name);
 const POLSTER = { char: 'polster', artifacts: [], upgrades: [] };
-const reach = r => (r < 70 ? 'sehr kurz' : r < 130 ? 'kurz' : r < 220 ? 'mittel' : r < 350 ? 'weit' : 'sehr weit');
 
 function weaponEntry(id) {
   const w = WEAPONS[id], st = weaponStats(POLSTER, id), start = starters(id);
   return {
     id, name: w.name, text: w.how, scene: () => weaponScene(id),
-    facts: [['Schaden', st.count > 1 ? `${st.count} × ${num(st.dmg)}` : num(st.dmg)], ['Schüsse/s', num(st.rate)], ['Reichweite', reach(st.range)]],
+    facts: [['Schaden', st.count > 1 ? `${st.count} × ${num(st.dmg)}` : num(st.dmg)], ['Schüsse/s', num(st.rate)], ['Reichweite', Math.round(st.range)], ['Schaden/s', num(weaponDps(POLSTER, id))]],
     tags: [...(start.length ? [{ text: 'Startwaffe: ' + start.join(', '), tone: 'blue' }] : []), ...(w.price ? [{ text: w.price + ' Münzen', tone: 'gold' }] : [])],
   };
 }
@@ -399,7 +398,7 @@ export const PAGES = [
   { id: 'charaktere', name: 'Charaktere', sub: 'Wen du spielen kannst', cover: 'smutje', sections: [
     { intro: 'Vor dem Start wählt jeder seinen Charakter. Sie unterscheiden sich in Herzen, Startwaffe und einer Besonderheit. Die Farbe hängt vom Spielerplatz ab.', entries: of(CHARACTERS).map(heroEntry) }] },
   { id: 'waffen', name: 'Waffen', sub: 'Womit du kämpfst', cover: 'rocket', filters: WEAPON_FILTERS, sections: [
-    { intro: 'Du trägst immer eine Waffe. Neue gibt es beim Händler und in Truhen.', entries: of(WEAPONS, w => w.part).map(weaponEntry) }] },
+    { intro: 'Du trägst immer eine Waffe. Neue gibt es beim Händler und in Truhen. Zur Reichweite: Ein Raum ist 480 breit. Schaden/s gilt für einen einzelnen Gegner aus der Nähe; wer rundum oder durch Gegner hindurch trifft, schafft gegen Gruppen mehr.', entries: of(WEAPONS, w => w.part).map(weaponEntry) }] },
   { id: 'faehigkeiten', name: 'Fähigkeiten', sub: 'Verbesserungen, Verschlechterungen und Fundstücke', cover: 'extra', sections: [
     { title: 'Verbesserungen', intro: `Helfen dir bis zum Ende des Laufs. Jede kannst du mehrmals haben, dann summiert sich die Wirkung (${Object.values(UPGRADES).filter(u => u.max).map(u => u.name + ' höchstens ' + u.max + '×').join(', ')}). Es gibt sie beim Händler, in Truhen und vom Endgegner.`,
       entries: of(UPGRADES).map(id => skillEntry(id, UPGRADES[id], { text: UPGRADES[id].price + ' Münzen', tone: 'green' })) },

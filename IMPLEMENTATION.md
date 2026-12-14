@@ -401,7 +401,7 @@ Die Darstellung hat keine automatischen Tests. Sie wird per Screenshot im Demo-M
 ## Inhalte ergänzen
 
 Jede Waffe braucht zwei Texte: `desc` (kurz, für die Sprechblase beim Aufheben) und `how` (genaue Beschreibung für
-den Hinweis-Kasten). Die Werte im Kasten rechnet `weaponStats()` in `stats.js`.
+den Hinweis-Kasten). Die Werte im Kasten rechnen `weaponStats()` und `weaponDps()` (Schaden je Sekunde, ein Test misst ihn im Spiel nach) in `stats.js`.
 
 - **Herzen** (`p.hp`) gibt es auch halb. Heilen über `healPlayer` (`game.js`), das begrenzt auf das Höchstmaß; im Netz zählt das Byte halbe Herzen.
 - **Waffe:** Eintrag in `WEAPONS`, dazu eine Kategorie fürs Lexikon (`MELEE`, `STRAIGHT`, `SPREAD` oder `TRICK` in `lexikon.js`). Eigene Geschoss-Optik bei Bedarf in `drawBullets`.

@@ -1,5 +1,5 @@
 // Abgeleitete Werte eines Spielers aus Figur, Verschlechterungen (Nachteile) und Verbesserungen (Vorteile).
-import { ARTIFACTS, UPGRADES, CHARACTERS, WEAPONS } from './data.js';
+import { ARTIFACTS, UPGRADES, CHARACTERS, WEAPONS, BURN } from './data.js';
 
 const MUL = ['speed', 'damage', 'fireRate', 'dashCd', 'sell', 'enemyBullet', 'priceMul', 'invuln', 'range', 'hitChance', 'enemySpeed'];
 const ADD = ['spread', 'maxHp', 'extraEnemies', 'extraShots', 'leech', 'shield', 'ram', 'pierce', 'bang', 'doorToll', 'coinWeight'];
@@ -36,6 +36,15 @@ export function weaponStats(p, id) {
     rate: 60 / Math.round(w.rate / st.fireRate),
     range: w.drag ? w.range : w.range * st.range,        // gebremste Geschosse kommen nicht weiter, sie liegen nur länger
   };
+}
+
+// Schaden pro Sekunde gegen EINEN Gegner aus der Nähe. Gezählt wird nur, was ihn dann auch trifft (der Test misst nach):
+// rundum und in feste Richtungen eine Kugel, Bumerang hin und zurück, kreisende Schlüssel je dreimal, vom Ei drei Splitter.
+export function weaponDps(p, id) {
+  const w = WEAPONS[id], st = playerStats(p), n = w.count + st.extraShots, pause = Math.round(w.rate / st.fireRate);
+  const hits = w.ring ? 1 : w.angles ? Math.ceil(n / w.angles.length) : w.orbit ? n * 3 : n * (w.burst || 1) * (w.boom ? 2 : 1);
+  const dmg = hits * (w.dmg + (w.split ? 3 * WEAPONS[w.split].dmg : 0)) * st.damage + Math.floor(Math.min(w.burn || 0, pause) / BURN.every) * BURN.dmg;
+  return dmg * 60 / pause;
 }
 
 // Was der Trödler jedem Spieler für die Verschlechterungen des Teams zahlt (ohne list: für alle getragenen).

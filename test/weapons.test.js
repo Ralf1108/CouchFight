@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createGame, step, enemyBullet, spawnEnemy } from '../src/sim/game.js';
 import { WEAPONS, UPGRADES, ENEMIES, T } from '../src/sim/data.js';
-import { playerStats, teamStats, openUpgrades } from '../src/sim/stats.js';
+import { playerStats, teamStats, openUpgrades, weaponDps } from '../src/sim/stats.js';
 import { createHost } from '../src/net/host.js';
 import { createReplica } from '../src/net/replica.js';
 
@@ -25,6 +25,24 @@ test('Auswahl: 39 Waffen, 14 Verbesserungen, alle beschrieben', () => {
   assert.equal(Object.keys(UPGRADES).length, 14);
   for (const w of found) assert.ok(w.desc && w.how, w.name);
   for (const w of Object.values(WEAPONS)) if (w.part) assert.equal(w.price, 0, 'Splitter dürfen nie in Laden oder Truhe liegen');
+});
+
+test('Schaden pro Sekunde: die angezeigte Zahl stimmt mit dem Spiel überein, auch mit Verbesserungen', () => {
+  const measure = (id, upgrades) => {
+    const d = id === 'keys' ? 32 : 18, { s, p } = arena(id, [{ x: 100 + d, y: 136, r: ENEMIES.crawler.r, hp: 1e6, maxHp: 1e6 }], upgrades), e = s.enemies[0];
+    let sum = 0;
+    for (let i = 0; i < 2100; i++) {
+      Object.assign(p, { x: 100, y: 136, invuln: 99 }); Object.assign(e, { x: 100 + d, y: 136, kx: 0, ky: 0 });
+      const hp = e.hp; step(s, [{ aim: 0, fire: true }]); if (i >= 300) sum += hp - e.hp;
+    }
+    return [sum / 30, weaponDps(p, id)];
+  };
+  for (const id of Object.keys(WEAPONS).filter(k => !WEAPONS[k].part)) for (const up of [[], ['sharp', 'rapid']]) {
+    const [real, shown] = measure(id, up);
+    assert.ok(Math.abs(real - shown) < Math.max(0.4, shown * 0.1), `${id} ${up}: gemessen ${real.toFixed(1)}, angezeigt ${shown.toFixed(1)}`);
+  }
+  const best = Object.keys(WEAPONS).filter(k => !WEAPONS[k].part).sort((a, b) => measure(b, [])[1] - measure(a, [])[1])[0];
+  assert.equal(best, 'swat');
 });
 
 test('Laden: zwei Spalten Waffen, zwei Verbesserungen, dann zwei Herzen und ein Schlüssel; Auswahl zufällig, nichts doppelt', () => {

@@ -73,6 +73,7 @@ export function createLexikon(root, onClose) {
         words.append(name, el('p', '', e.text));
         if (e.facts.length) {
           const dl = el('dl');
+          if (e.facts.length === 4) dl.className = 'four';        // zwei mal zwei statt drei und eins
           for (const [k, v] of e.facts) { const d = el('div'); d.append(el('dt', '', k), el('dd', '', v)); dl.append(d); }
           words.append(dl);
         }

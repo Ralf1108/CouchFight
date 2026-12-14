@@ -2,7 +2,7 @@
 //   createGame({seed, players})  -> state (reines JSON, serialisierbar)
 //   step(state, inputs)          -> ein fester Tick (1/60 s); inputs[i] gehört zu players[i]
 // state.events enthält die Ereignisse des letzten Ticks (für Partikel, Ton, Meldungen).
-import { TILE, COLS, ROWS, W, H, T, WEAPONS, SOUL, ARTIFACTS, UPGRADES, ENEMIES, CHARACTERS, MAZE, SWARM, TREASURE, BELT, isRun, themeFor, FLOORS, stageOf, rise, toughness, GEAR, MAGNET, PIGGY, LOOT_LIFE, HEARTS, GOLD_HEART, BLUE_HEART, AUTO_TAKE, REVIVE_SAFE, diffOf, NEST } from './data.js';
+import { TILE, COLS, ROWS, W, H, T, WEAPONS, SOUL, ARTIFACTS, UPGRADES, ENEMIES, CHARACTERS, MAZE, SWARM, TREASURE, BELT, isRun, themeFor, FLOORS, stageOf, rise, toughness, GEAR, MAGNET, PIGGY, LOOT_LIFE, HEARTS, GOLD_HEART, BLUE_HEART, BURN, AUTO_TAKE, REVIVE_SAFE, diffOf, NEST } from './data.js';
 import { findGear, gearSpot, startGear, tickGear } from './gear.js';
 import { playerStats, sellValue, priceFor, teamStats, maxedUpgrade, openUpgrades, canTake } from './stats.js';
 import { rand, randInt, pick } from './rng.js';
@@ -800,7 +800,7 @@ function updateEnemies(s) {
     if (e.flash > 0) e.flash--;
     if (e.spawnT > 0) { e.spawnT--; continue; }
     const def = ENEMIES[e.kind];
-    if (e.burnT > 0 && --e.burnT % 20 === 0) { damageEnemy(s, e, 0.6, e.burnPid); if (e.dead) continue; }
+    if (e.burnT > 0 && --e.burnT % BURN.every === 0) { damageEnemy(s, e, BURN.dmg, e.burnPid); if (e.dead) continue; }
     if (e.slowT > 0) e.slowT--;
     if (e.kx || e.ky) {
       moveCircle(s, e, e.kx, e.ky, !!def.flying);

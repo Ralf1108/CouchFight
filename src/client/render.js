@@ -3,7 +3,7 @@ import { FS_PAD } from './input.js';
 import { createIcons } from './icons.js';
 import { TILE, COLS, ROWS, W, H, T, GEAR, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, ROOMS_PER_FLOOR, CHARACTERS, THEMES, FLOORS, MAZE, FLICKER, DIFFS, AUTO_TAKE, roomClass } from '../sim/data.js';
 import { playerStats, findInteractable, sellValue, priceFor, atDoor } from '../sim/game.js';
-import { weaponStats, maxedUpgrade } from '../sim/stats.js';
+import { weaponStats, weaponDps, maxedUpgrade } from '../sim/stats.js';
 import { weaponScene } from './lexikon.js';
 import { doorPos, beltDir } from '../sim/level.js';
 import { THEME_GFX, createFurniture } from './furniture.js';
@@ -973,7 +973,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
 
   // Werte einer Waffe neben denen der eigenen: [Bezeichnung, neu, eigene, besser (1) / schlechter (-1) / gleich (0)]
   function weaponTable(p, id) {
-    const a = weaponStats(p, id), b = weaponStats(p, p.weapon);
+    const a = weaponStats(p, id), b = weaponStats(p, p.weapon), da = weaponDps(p, id), db = weaponDps(p, p.weapon);
     const num = v => String(Math.round(v * 10) / 10).replace('.', ',');
     const dmg = x => (x.count > 1 ? `${x.count} × ${num(x.dmg)}` : num(x.dmg));
     const range = x => `${Math.round(x.range)} (${x.range < 70 ? 'sehr kurz' : x.range < 130 ? 'kurz' : x.range < 220 ? 'mittel' : x.range < 350 ? 'weit' : 'sehr weit'})`;
@@ -983,6 +983,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       ['Schaden', dmg(a), dmg(b), cmp(a.count * a.dmg, b.count * b.dmg)],
       ['Schüsse/s', num(a.rate), num(b.rate), cmp(a.rate, b.rate)],
       ['Reichweite', range(a), range(b), cmp(a.range, b.range)],
+      ['Schaden/s', num(da), num(db), cmp(da, db)],          // gegen einen Gegner aus der Nähe
     ];
   }
 

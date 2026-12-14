@@ -177,6 +177,7 @@ export const CHARACTERS = {
 // desc: Kurzfassung für Meldungen, how: genaue Beschreibung für den Hinweis-Kasten.
 // part: nur Splitter einer anderen Waffe, nie zu finden. Neue Waffen ans Ende (Nummer im Netz, siehe NET_VERSION).
 export const SOUL = { heal: 0.5, wait: 180 };            // Seelenschussbogen: Herzen je Heilung, Pause je Spieler in Ticks
+export const BURN = { every: 20, dmg: 0.6 };              // brennende Gegner: so oft (Ticks) so viel Schaden
 export const WEAPONS = {
   pistol:  { name: 'Erbsenpistole',     dmg: 2,   rate: 15, speed: 4.2, range: 190, count: 1, spread: 0.05, size: 2,   color: '#fff3b0', desc: 'Einzelschuss, verlässlich',
     how: 'Eine Erbse pro Schuss, geradeaus und fast ohne Streuung. Verschwindet beim ersten Treffer.', price: 0 },
@@ -238,8 +239,8 @@ export const WEAPONS = {
   // Nahkampf: kurze, breite Schläge, die durch alle Gegner im Schwung gehen. knock < 0 zieht heran.
   broom:   { name: 'Besen',             dmg: 2.4, rate: 30, speed: 3.4, range: 38,  count: 5, spread: 1.5,  size: 5,   color: '#e0b46a', knock: 2.2, pierce: 99, desc: 'Breiter Schwung, fegt Gegner weg',
     how: 'Ein weiter Schwung im Halbkreis vor dir. Trifft alles davor und fegt es ein Stück weg.', price: 35 },
-  swat:    { name: 'Fliegenklatsche',   dmg: 1.7, rate: 8,  speed: 3.6, range: 30,  count: 1, spread: 0.15, size: 6,   color: '#9be564', pierce: 99, desc: 'Sehr schnelle Schläge aus nächster Nähe',
-    how: 'Viele flinke Schläge direkt vor dir. Jeder einzelne ist schwach, zusammen wird es viel.', price: 35 },
+  swat:    { name: 'Fliegenklatsche',   dmg: 3.4, rate: 8,  speed: 3.6, range: 30,  count: 1, spread: 0.15, size: 6,   color: '#9be564', pierce: 99, desc: 'Sehr schnelle Schläge aus nächster Nähe',
+    how: 'Viele flinke Schläge direkt vor dir. Kaum Reichweite, dafür macht keine andere Waffe einem einzelnen Gegner so viel Schaden pro Sekunde.', price: 35 },
   pin:     { name: 'Nudelholz',         dmg: 9,   rate: 46, speed: 3,   range: 30,  count: 1, spread: 0,    size: 9,   color: '#d9a066', knock: 6, slow: 100, pierce: 99, desc: 'Wuchtiger Hieb, Gegner fliegen weit und taumeln',
     how: 'Ein langsamer, schwerer Hieb. Getroffene fliegen weit weg und taumeln danach gut anderthalb Sekunden.', price: 45 },
   mop:     { name: 'Wischmopp',         dmg: 2.6, rate: 34, speed: 3.2, range: 36,  count: 8, spread: 0,    size: 5,   color: '#b9f6ff', ring: true, knock: 1.5, slow: 60, pierce: 99, desc: 'Wirbel rundum, macht Gegner nass und langsam',
