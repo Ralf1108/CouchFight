@@ -568,7 +568,7 @@ Endgegner; am Handy im Hochformat zweizeilig), im Netzspiel darunter die Datenme
 sitzt in Auswahl und Spiel der Vollbild-Knopf; ein zweiter Klick (oder Esc) verlässt das Vollbild. Auf Geräten
 ohne Vollbild-Unterstützung (iPhone) fehlt der Knopf. Die Taste V schaltet ebenfalls um. In der Bereit-Runde steht zusätzlich ein
 großer Knopf „Vollbild einschalten" im Kasten, solange das Vollbild aus ist (auch F11 zählt als an); er zählt nicht als „Bereit". Direkt darunter schaltet ein Knopf mit Note die Musik aus und an
-(der Browser merkt sich die Wahl, Geräusche bleiben), und während des Spiels einer zum Verlassen. Vor dem Verlassen (Tür-Knopf, Esc oder Select am Gamepad) fragt ein Fenster „Zurück zum Hauptmenü?" mit
+(der Browser merkt sich die Wahl, Geräusche bleiben), im Hauptmenü führt einer mit GitHub-Zeichen in einem neuen Tab zum Quellcode, und während des Spiels einer zum Verlassen. Vor dem Verlassen (Tür-Knopf, Esc oder Select am Gamepad) fragt ein Fenster „Zurück zum Hauptmenü?" mit
 „Weiterspielen" und „Zum Hauptmenü"; ein zweites Esc heißt weiterspielen. Im Vollbild beendet Esc auch das Vollbild. Ein lokales Spiel ist so lange
 angehalten, online läuft es weiter und die eigene Figur steht still. Nach dem Ende des Laufs kommt keine Abfrage. Steht man neben etwas, zeigt ein Kasten Name, Wirkung, Preis und die Taste.
 Bei Waffen beschreibt er genau, wie sie schießen, und stellt Schaden, Schüsse je Sekunde, Reichweite und Schaden je Sekunde den

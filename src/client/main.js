@@ -25,7 +25,7 @@ const crosshair = createCrosshair(canvas, document.getElementById('aimcol'), doc
 // Auswahl unter den Charakteren. Mit dem Finger gibt es keinen Mauszeiger, dort zeigt der Renderer das Fadenkreuz beim Zielen.
 const aims = () => ({ image: crosshair.images[crosshair.index], name: CROSSHAIRS[crosshair.index].name, at: crosshair.index + 1, of: CROSSHAIRS.length });
 const audio = createAudio(), music = createMusic(audio.context);
-const c64 = document.getElementById('c64');
+const c64 = document.getElementById('c64'), git = document.getElementById('git');
 music.bindButton(document.getElementById('snd'), c64);
 // Ton darf erst nach einer Bedienung starten, auf manchen Handys nur direkt aus dem Ereignis heraus.
 for (const ev of ['pointerdown', 'pointerup', 'touchend', 'keydown']) addEventListener(ev, audio.unlock, { capture: true, passive: true });
@@ -679,7 +679,7 @@ function frame(now) {
   placeAimColors(mode === 'lobby' || mode === 'online');
   placeFsReady(mode === 'game' && net.ready && canFullscreen());
   const menu = mode === 'lobby' || mode === 'online';
-  if (c64.hidden === menu) c64.hidden = !menu;
+  if (c64.hidden === menu) c64.hidden = git.hidden = !menu;
   const c64Y = renderer.view.c64Y, c64Top = c64Y == null ? '' : c64Y + 'px';
   if (menu && c64.style.top !== c64Top) { c64.style.top = c64Top; c64.classList.toggle('mid', !!c64Top); }
   if (quit.hidden !== (mode !== 'game')) quit.hidden = mode !== 'game';

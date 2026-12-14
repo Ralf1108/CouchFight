@@ -343,7 +343,7 @@ so lassen sich Audiodateien rechnen.
 
 ### Vollbild (in `input.js`)
 
-Vollbild, Musik und Verlassen sind neben dem Lexikon die einzigen HTML-Bedienelemente (`<button>` `fs`, `fsready`, `snd` und `quit` in `index.html`).
+Vollbild, Musik und Verlassen sind neben dem Lexikon die einzigen HTML-Bedienelemente (`fs`, `fsready`, `snd`, `quit`, `c64` und der Link `git` in `index.html`).
 Browser erlauben Vollbild nur direkt aus einem Klick, Tipp oder Tastendruck heraus (deshalb hört die Taste V hier selbst auf `keydown`); Eingaben auf dem Canvas werden aber erst im nächsten
 Bild ausgewertet, ein gezeichneter Knopf käme zu spät. Ins Vollbild geht die ganze Seite, damit der Knopf
 sichtbar bleibt. Esc im Vollbild meldet der Browser der Seite nicht als Taste; endet das
