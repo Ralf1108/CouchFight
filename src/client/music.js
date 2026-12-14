@@ -7,6 +7,7 @@
 // Jede Stimme wiederholt sich für sich, darf also kürzer sein als die anderen. rage: spielt nur, wenn es eng wird.
 // hot: schweigt, solange es ruhig ist (Raum geschafft, Laden); das Schlagzeug wechselt dann zu `calm`.
 import { isRun, ENEMIES, FLICKER } from '../sim/data.js';
+import { createSidPlayer, SID_TRACKS } from './sid.js';
 
 const bars = (...a) => a.join(' | ');
 const rep = (s, n) => new Array(n).fill(s).join(' | ');
@@ -432,21 +433,43 @@ export const stepLength = (track, fast) => 60 / (track.bpm * (fast ? 1.12 : 1)) 
 
 // ---------------------------------------------------------------- Abspielen
 
-const KEY = 'couchfight-musik', LOUD = 0.3, AHEAD = 0.25;
+const KEY = 'couchfight-musik', LOUD = 0.3, AHEAD = 0.25, SID_VOL = 0.4;
 
 // getCtx: liefert den AudioContext der Soundeffekte (null, solange der Browser keinen Ton erlaubt)
 export function createMusic(getCtx) {
-  let on = true, cur = null, master = null;
+  let on = true, cur = null, master = null, retro = false, sidCode = null;
   try { on = localStorage.getItem(KEY) !== 'aus'; } catch { /* kein Speicher */ }
   const parsed = {};
 
   function stop(ctx) {
     if (!cur) return;
     const g = cur.gain;
+    cur.sid?.stop();
     g.gain.setTargetAtTime(0, ctx.currentTime, 0.12);      // kurz ausblenden
     setTimeout(() => g.disconnect(), 1200);
     cur = null;
   }
+
+  // C64-Fassung: rechnet im AudioWorklet. Den gibt es nur über https und auf localhost, sonst (Handy im Heimnetz) rechnet die Seite selbst.
+  function playSid(ctx, out, id) {
+    let node = null, dead = false;
+    const here = () => {
+      if (dead) return;
+      const player = createSidPlayer(SID_TRACKS[id], ctx.sampleRate);
+      node = ctx.createScriptProcessor(4096, 0, 1);
+      node.onaudioprocess = e => player.render(e.outputBuffer.getChannelData(0));
+      node.connect(out);
+    };
+    if (ctx.audioWorklet) (sidCode ||= ctx.audioWorklet.addModule(new URL('./sid.js', import.meta.url))).then(() => {
+      if (dead) return;
+      node = new AudioWorkletNode(ctx, 'couch-sid', { numberOfInputs: 0, outputChannelCount: [1], processorOptions: { id } });
+      node.connect(out);
+    }).catch(here);
+    else here();
+    return { stop: () => { dead = true; setTimeout(() => { node?.port?.postMessage?.({ stop: true }); node?.disconnect(); }, 800); } };
+  }
+  // Im Hintergrund bekommt update() keine Aufrufe mehr, der Worklet liefe aber weiter
+  document.addEventListener('visibilitychange', () => { if (document.hidden && cur && cur.sid) stop(getCtx()); });
 
   // Einmal je Bild aufrufen. Plant die Noten der nächsten Viertelsekunde. Im Hintergrund ruft der Browser
   // keine Bilder auf, dann verstummt die Musik von selbst.
@@ -454,7 +477,8 @@ export function createMusic(getCtx) {
     const ctx = getCtx();
     if (!ctx || ctx.state !== 'running') return;
     const want = musicFor(on ? state : null);
-    if (cur && cur.id !== want.id) stop(ctx);
+    const sid = retro && !!SID_TRACKS[want.id] && want.id === 'menu';   // vorerst nur im Hauptmenü
+    if (cur && (cur.id !== want.id || !!cur.sid !== sid)) stop(ctx);
     if (!want.id) return;
     if (!master) {
       master = ctx.createDynamicsCompressor();
@@ -466,7 +490,9 @@ export function createMusic(getCtx) {
       lp.type = 'lowpass'; lp.frequency.value = 16000;
       lp.connect(gain).connect(master);
       cur = { id: want.id, gain, lp, step: 0, at: ctx.currentTime + 0.08, dull: false };
+      if (sid) { gain.gain.value = SID_VOL; cur.sid = playSid(ctx, lp, want.id); }
     }
+    if (cur.sid) return;
     if (want.dull !== cur.dull) {                          // Licht aus: Musik klingt dumpf
       cur.dull = want.dull;
       cur.lp.frequency.setTargetAtTime(want.dull ? 380 : 16000, ctx.currentTime, 0.04);
@@ -480,16 +506,20 @@ export function createMusic(getCtx) {
   }
 
   // Knopf Musik an/aus. Die Wahl merkt sich der Browser.
-  function bindButton(btn) {
+  // sidBtn: Probe des C64-Klangs; Einschalten macht auch stumme Musik wieder an. Gilt bis zum Neuladen.
+  function bindButton(btn, sidBtn) {
     const show = () => {
+      sidBtn.setAttribute('aria-pressed', on && retro);
+      sidBtn.title = on && retro ? 'Zurück zur normalen Musik' : 'Menümusik im Klang des C64 anhören';
       btn.classList.toggle('off', !on);
       btn.title = on ? 'Musik ausschalten' : 'Musik einschalten';
       btn.setAttribute('aria-label', btn.title);
     };
+    const save = () => { try { localStorage.setItem(KEY, on ? 'an' : 'aus'); } catch { /* kein Speicher */ } show(); };
+    sidBtn.addEventListener('click', () => { retro = !(on && retro); if (retro) on = true; save(); sidBtn.blur(); });
     btn.addEventListener('click', () => {
       on = !on;
-      try { localStorage.setItem(KEY, on ? 'an' : 'aus'); } catch { /* kein Speicher */ }
-      show();
+      save();
       btn.blur();                                          // sonst löst die Leertaste (Sprint) den Knopf erneut aus
     });
     show();

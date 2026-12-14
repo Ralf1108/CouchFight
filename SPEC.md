@@ -609,7 +609,8 @@ oben links oder (X) geht zurück. Im Online-Raum gibt es den Knopf nicht.
 Hauptmenü (auch Lexikon, Warteraum und Bereit-Runde) und normale Räume haben je ein eigenes Stück über 16 Takte, beide mit derselben Melodie: im Menü
 gemütlich in Dur, im Spiel flott in Moll. Das Raumstück läuft ohne Neuanfang von Raum zu Raum weiter. Ist ein Raum geschafft, und im Laden, bleiben davon
 nur Bass, Akkorde und ein leiser Takt. Spezialräume und Endgegner haben eigene Musik bis zum letzten Gegner, in Labyrinth und Lava bis zum Ausgang.
-Auf dem Endbildschirm ist Ruhe. Der Browser erlaubt Ton erst nach dem ersten Klick oder Tastendruck.
+Im Hauptmenü schaltet der Knopf „C64 Musik" (oben links) zur Probe auf eine C64-Fassung des Menüstücks um (32 Takte, gilt auch im Lexikon und bis zum Neuladen;
+stumme Musik geht dabei an). Auf dem Endbildschirm ist Ruhe. Der Browser erlaubt Ton erst nach dem ersten Klick oder Tastendruck.
 
 | Wo | Stück |
 |---|---|

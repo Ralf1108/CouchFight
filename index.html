@@ -40,6 +40,13 @@
   #aimcol button:disabled { opacity: .4; cursor: default; }
   #fps { position: fixed; top: calc(1px + env(safe-area-inset-top)); left: calc(6px + env(safe-area-inset-left)); pointer-events: none;
          color: #9be564; font: 700 10px/12px system-ui, sans-serif; text-shadow: 0 0 2px #000, 0 0 2px #000; font-variant-numeric: tabular-nums; }
+  /* Probe des C64-Klangs, nur im Hauptmenü */
+  #c64 { position: fixed; top: calc(16px + env(safe-area-inset-top)); left: calc(6px + env(safe-area-inset-left)); min-height: 34px; padding: 0 12px; border: 1.5px solid #8f86e8; border-radius: 9px;
+         background: #40318d; color: #cfc9ff; font: 700 13px/1.15 ui-monospace, Consolas, monospace; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  #c64[hidden] { display: none; }
+  #c64:hover { filter: brightness(1.2); }
+  #c64[aria-pressed="true"] { background: #b8b0ff; color: #2a1f6b; }
+  @media (max-width: 560px) { #c64 { top: calc(77px + env(safe-area-inset-top)); min-height: 30px; padding: 0 8px; font-size: 12px; } }   /* neben dem Titel ist dort kein Platz */
   /* Abfrage vor dem Verlassen: liegt über allem */
   #ask { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box;
          background: rgba(12,9,16,.66); color: #e6e0ee; font: 400 16px/1.4 system-ui, "Segoe UI", Roboto, sans-serif; touch-action: none; }
@@ -121,6 +128,7 @@
 <button type="button" tabindex="-1" title="Farben dieses Fadenkreuzes zurücksetzen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.6-5.9L4 8.5M4 3.5v5h5"/></svg>Vorgabe</button>
 </div>
 <div id="aimscale" hidden><div><b></b></div></div>
+<button id="c64" type="button" aria-pressed="false" hidden>C64 Musik</button>
 <button id="fsready" type="button" hidden>Vollbild</button>
 <button id="quit" type="button" title="Spiel verlassen" aria-label="Spiel verlassen" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4H5v16h9M10 12h11M17 8l4 4-4 4"/></svg></button>
 <div id="ask" role="dialog" aria-modal="true" aria-labelledby="ask-title" hidden><div><h2 id="ask-title">Zurück zum Hauptmenü?</h2><p></p>

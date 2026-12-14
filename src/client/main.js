@@ -25,7 +25,8 @@ const crosshair = createCrosshair(canvas, document.getElementById('aimcol'), doc
 // Auswahl unter den Charakteren. Mit dem Finger gibt es keinen Mauszeiger, dort zeigt der Renderer das Fadenkreuz beim Zielen.
 const aims = () => ({ image: crosshair.images[crosshair.index], name: CROSSHAIRS[crosshair.index].name, at: crosshair.index + 1, of: CROSSHAIRS.length });
 const audio = createAudio(), music = createMusic(audio.context);
-music.bindButton(document.getElementById('snd'));
+const c64 = document.getElementById('c64');
+music.bindButton(document.getElementById('snd'), c64);
 // Ton darf erst nach einer Bedienung starten, auf manchen Handys nur direkt aus dem Ereignis heraus.
 for (const ev of ['pointerdown', 'pointerup', 'touchend', 'keydown']) addEventListener(ev, audio.unlock, { capture: true, passive: true });
 const fsReady = document.getElementById('fsready');
@@ -677,6 +678,8 @@ function frame(now) {
   music.update(musicState());
   placeAimColors(mode === 'lobby' || mode === 'online');
   placeFsReady(mode === 'game' && net.ready && canFullscreen());
+  const menu = mode === 'lobby' || mode === 'online';
+  if (c64.hidden === menu) c64.hidden = !menu;
   if (quit.hidden !== (mode !== 'game')) quit.hidden = mode !== 'game';
   if (mode !== 'game' && asking()) closeAsk();              // die Runde endete, während die Abfrage offen war
   requestAnimationFrame(frame);

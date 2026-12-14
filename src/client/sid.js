@@ -117,7 +117,25 @@ const run = (a, b, c, d) => `p${a} p${b} p${c} p${d} p${c} p${b} p${a} p${b} p${
 const oom = (a, b) => `o${a} - h . s${b} - h . o${a} - h . s${b} - h h`;
 const pah = c => `. . ${c} - . . ${c} - . . ${c} - . . ${c} -`;
 
+// Menü: Bass mit Trommel und Snare, Akkorde, Melodie. A1/B1 wie in music.js, A2/B2 der zweite Durchgang
+const couch = (a, b, c) => `o${a} - h . s${a} - t${b} . o${a} - h t${c} s${a} - t${b} h`;
+const COUCH_A = ['F2 C3 A2', 'D2 A2 F2', 'G2 D3 Bb2', 'C2 G2 Bb2', 'F2 C3 A2', 'D2 A2 F2'], COUCH_B = ['Bb2 F2 D3', 'A2 E2 C3', 'G2 D3 Bb2', 'C2 G2 E2', 'Bb2 F2 D3', 'A2 E2 C3', 'G2 D3 A2'];
+const COUCH_BASS = bars(join(COUCH_A, couch), 'oBb2 - h . sBb2 - tF2 . oC2 - h tG2 sC2 - tE2 h', 'oF2 - h . sF2 - tC3 . oF2 - tC3 . sA2 - tF2 h', join(COUCH_B, couch), 'oC2 - h . sC2 - tG2 . oC2 - q . q . q q');
+const lounge = c => `. . . . ${c} - - . ${c} - . . . . ${c} -`;
+const LOUNGE_A = ['jF4', 'mD4', 'mG4', 'dC4', 'jF4', 'mD4'], LOUNGE_B = ['jBb3', 'mA3', 'mG4', 'dC4', 'jBb3', 'mA3', 'mG4'];
+const hook = i => bars('@C5 . @F5 . @A5 - - . @G5 . @F5 . @D5 - - .', '. . @F5 . @D5 . @C5 . @A4 - - - pE5 . pC5 .', '@Bb4 . @D5 . @G5 - - . @F5 . @D5 . @Bb4 - - .', '. . @C5 . @D5 . @E5 . @G5 - - - pBb5 . pG5 .',
+  '@C5 . @F5 . @A5 - - . @G5 . @F5 . @D5 - - .', '. . @A5 . @G5 . @F5 . @D5 - - - pA5 . pF5 .', '@Bb4 . @D5 . @F5 - @D5 . @E5 . @G5 . @Bb5 - @G5 .', '@F5 - - - - - . . pF5 pA5 pC6 pF6 pC6 pA5 pF5 .').replaceAll('@', i);
+const bridge = i => bars('@D5 - - - @F5 - @D5 . @Bb4 - - - - - . .', '@C5 - - - @E5 - @C5 . @A4 - - - - - . .', '@Bb4 . @A4 . @Bb4 . @D5 . @G5 - - - @F5 - . .', '@E5 - - - - . @D5 . @C5 - - - pG5 pE5 pC5 .',
+  '@D5 - - - @F5 - @D5 . @Bb4 - - - - - . .', '@C5 - - - @E5 - @G5 . @A5 - - - - - . .', '@G5 . @F5 . @D5 . @Bb4 . @A4 . @Bb4 . @D5 . @F5 .', '@E5 - - - - - pC5 pE5 pG5 pBb5 pC6 pBb5 pG5 pE5 pC5 .').replaceAll('@', i);
+
 export const SID_TRACKS = {
+  // Hauptmenü: das CouchFight-Thema aus music.js, zum Ausprobieren über den Knopf „C64-Musik“
+  menu: { tempo: [9, 6], fast: [7, 6], bar: 16, voices: [
+    bars(COUCH_BASS, COUCH_BASS),
+    bars(join(LOUNGE_A, lounge), '. . . . jBb3 - - . dC4 - - . dC4 - - .', lounge('jF4'), join(LOUNGE_B, lounge), '. . . . dC4 - - . dC4 - - . dC4 - dC4 -',
+      join(['F4 A4 C5 F5', 'D4 F4 A4 D5', 'G4 Bb4 D5 G5', 'C4 E4 G4 Bb4', 'F4 A4 C5 F5', 'D4 F4 A4 D5', 'D4 F4 Bb4 D5', 'F4 A4 C5 F5'], run), join(LOUNGE_B, lounge), '. . . . dC4 - - . dC4 - - . dC4 - dC4 -'),
+    bars(hook('l'), bridge('y'), hook('y'), bridge('l'))] },
+
   // Schleudergang: anlaufen, Schleudern, Vollgas
   washer: { tempo: [5, 4], fast: [4], bar: 16, voices: [
     bars(join(['F1 F2 Ab1', 'F1 F2 C2', 'F1 F2 Ab1', 'C2 C3 E2'], spin),

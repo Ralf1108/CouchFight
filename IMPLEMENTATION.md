@@ -332,7 +332,8 @@ Im Netzspiel nennt `ui.localPid` die eigene Figur für Kamera, Dunkelheit und Hi
 Eigener, vereinfachter Nachbau des SID ohne fremden Code: drei Stimmen, ADSR, Ringmodulation, ein gemeinsames Filter.
 Der Player ändert Klänge wie damals 50-mal je Sekunde (`INSTRUMENTS`: Wellenform- und Tonfolgen, daher die Arpeggios).
 Trommel und Bass teilen sich eine Stimme. Die Datei ist zugleich das AudioWorklet (`couch-sid`) und läuft auch in Node,
-so lassen sich Audiodateien rechnen. Das Spiel lädt sie noch nicht; bisher gibt es `washer` und `pillow`.
+so lassen sich Audiodateien rechnen. Stücke: `menu`, `washer` und `pillow`. Das Spiel nutzt nur `menu`, über den Knopf `#c64`: `playSid` (`music.js`) startet das AudioWorklet. Das gibt es nur über
+https und auf localhost; sonst rechnet dieselbe Datei in einem ScriptProcessor (rund 2 % Rechenlast). Ist die Seite verdeckt, hält `visibilitychange` den Klang an.
 
 ### Vollbild (in `input.js`)
 
