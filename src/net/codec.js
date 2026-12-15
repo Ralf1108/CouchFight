@@ -7,7 +7,7 @@ import { ENEMIES, WEAPONS, ARTIFACTS, UPGRADES } from '../sim/data.js';
 
 // Teil der Raumkennung: Stände mit unterschiedlichem Format treffen sich nicht im selben Raum.
 // Bei jeder Änderung an diesem Format oder an den Listen unten hochzählen.
-export const NET_VERSION = 20;
+export const NET_VERSION = 21;
 export const MSG_INPUT = 1, MSG_SNAP = 2;
 
 const KINDS = Object.keys(ENEMIES), WEAPON_IDS = Object.keys(WEAPONS);
@@ -62,9 +62,11 @@ export function quantInput(i) {
 }
 
 // list: [{ seq, inp }], aufeinanderfolgende Ticks
-export function encodeInputs(list) {
+// pid: für welche Figur (ein Browser kann mehrere spielen)
+export const inputPid = bytes => bytes[1];
+export function encodeInputs(list, pid = 0) {
   const w = new Writer();
-  w.u8(MSG_INPUT); w.u8(list.length); w.u16(list[0].seq);
+  w.u8(MSG_INPUT); w.u8(pid); w.u8(list.length); w.u16(list[0].seq);
   for (const { inp } of list) {
     w.i8(inp.mx * 127); w.i8(inp.my * 127); w.i16(Math.round(inp.aim * 10000));
     w.u8((inp.fire ? 1 : 0) | (inp.dash ? 2 : 0) | (inp.interact ? 4 : 0));
@@ -74,8 +76,9 @@ export function encodeInputs(list) {
 export function decodeInputs(bytes) {
   const r = new Reader(bytes);
   if (r.u8() !== MSG_INPUT) return [];
+  r.u8();                                                  // Platz, siehe inputPid
   const n = r.u8(), first = r.u16(), out = [];
-  if (bytes.length < 4 + n * 5) return [];
+  if (bytes.length < 5 + n * 5) return [];
   for (let k = 0; k < n; k++) {
     const mx = r.i8() / 127, my = r.i8() / 127, aim = r.i16() / 10000, b = r.u8();
     out.push({ seq: (first + k) & 65535, inp: { mx, my, aim, fire: !!(b & 1), dash: !!(b & 2), interact: !!(b & 4) } });

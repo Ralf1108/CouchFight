@@ -80,8 +80,8 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
 
   function updateCamera(state, ui) {
     const vw = view.w / view.scale, vh = view.h / view.scale;
-    const me = ui && ui.localPid != null ? state.players[ui.localPid] : null;
-    const alive = me && me.alive ? [me] : state.players.filter(p => p.alive);
+    const mine = ((ui && ui.locals) || []).map(i => state.players[i]).filter(p => p.alive);   // online zählen die Figuren an diesem Gerät
+    const alive = mine.length ? mine : state.players.filter(p => p.alive);
     const ps = alive.length ? alive : state.players;
     const cx = ps.reduce((a, p) => a + p.x, 0) / ps.length, cy = ps.reduce((a, p) => a + p.y, 0) / ps.length;
     view.camX = vw >= W ? -(vw - W) / 2 : Math.max(0, Math.min(W - vw, cx - vw / 2));
@@ -1142,7 +1142,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
   function drawTooltips(state, ui) {
     const seen = new Set(), u = Math.max(11, Math.min(15, view.w / 34));
     state.players.forEach((p, i) => {
-      if (!p.alive || (ui.localPid != null && i !== ui.localPid)) return;
+      if (!p.alive || (ui.locals && !ui.locals.includes(i))) return;
       const it = findInteractable(state, p);
       if (!it || seen.has(it.ref.id)) return;
       seen.add(it.ref.id);
@@ -1200,7 +1200,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       const st = playerStats(p), y = 8 + u + i * rowH;
       let x = 10;
       ctx.fillStyle = PCOL[p.id % 4]; rr(x, y - u * 0.7, u * 0.5, u * 1.4, u * 0.25); ctx.fill();
-      if (ui.localPid === p.id) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke(); }   // das bin ich
+      if (ui.locals?.includes(p.id)) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke(); }   // das bin ich
       x += u * 1.5;
       const gap = view.portrait && (p.blue || p.totem) ? u * 1.2 : u * 1.5;   // hochkant rückt alles etwas zusammen
       const past = w => { if (y < TILE * 1.1 * view.scale && hits(x - u * 0.7, x + w)) x = gx + gw + u * 0.7; };   // hinter der Tür weiter
@@ -1259,9 +1259,9 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       const { wave, waves, from } = state.room, y = worldToScreen(0, TILE * 2.6).y, wait = wave < waves && !state.enemies.length;
       text(wait ? (wave + 1 === waves ? 'Gleich: die letzte Welle' : `Gleich: Welle ${wave + 1} von ${waves}`) : `Welle ${wave}/${waves} · ${WAVE_FROM[from]}`, view.w / 2, y, u * 1.4, wait ? '#9be564' : '#ffffff', 'center', 800);
     }
-    const mine = ui.localPid != null && state.players[ui.localPid];
-    if (mine && mine.joining && !mine.alive && state.status === 'playing') {   // mitten im Lauf eingestiegen: noch Zuschauer
-      const line = 'Du bist dabei! Im nächsten Raum geht es los.', ty = view.portrait ? roomBottom - u * 2.6 : view.h - 46;
+    const fresh = (ui.locals || []).filter(i => state.players[i].joining && !state.players[i].alive).length;
+    if (fresh && state.status === 'playing') {   // mitten im Lauf eingestiegen: noch Zuschauer
+      const line = (fresh > 1 ? 'Ihr seid dabei!' : 'Du bist dabei!') + ' Im nächsten Raum geht es los.', ty = view.portrait ? roomBottom - u * 2.6 : view.h - 46;
       ctx.font = `700 ${u}px ${FONT}`; const tw = ctx.measureText(line).width + u * 2;
       ctx.fillStyle = 'rgba(22,18,28,.86)'; rr((view.w - tw) / 2, ty - u, tw, u * 2, u); ctx.fill();
       text(line, view.w / 2, ty, u, '#9be564', 'center', 700);
@@ -1363,7 +1363,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       ctx.fillStyle = `rgba(255,255,255,${s ? 0.4 : 0.14})`; circle(kx, ky, 22); ctx.fill();
       if (!s) text(side === 'left' ? 'Laufen' : 'Zielen', cx, cy, 11, 'rgba(255,255,255,.65)', 'center', 500);
     }
-    const p0 = state && state.players[ui.localPid ?? 0];
+    const p0 = state && state.players[Math.max(0, (ui.devices || []).findIndex(d => d && d.type === 'touch'))];
     const can = p0 && p0.alive && findInteractable(state, p0);
     const held = Object.values(tc.held);
     for (const b of tc.buttons) {
@@ -1383,7 +1383,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     const y = view.portrait ? Math.min(HUD_TOP + H * view.scale + 14, view.h - h - 10) : (view.h - h) / 2;
     ctx.fillStyle = 'rgba(22,18,28,.86)'; rr(x, y, w, h, 14); ctx.fill();
     ctx.strokeStyle = 'rgba(255,233,168,.5)'; ctx.lineWidth = 1.5; ctx.stroke();
-    text(r.sent ? 'Du bist bereit!' : 'Bereit?', cx, y + u * 1.4, u * 1.5, r.sent ? '#9be564' : '#ffe9a8', 'center', 800);
+    text(r.sent ? (ui.locals?.length > 1 ? 'Ihr seid bereit!' : 'Du bist bereit!') : 'Bereit?', cx, y + u * 1.4, u * 1.5, r.sent ? '#9be564' : '#ffe9a8', 'center', 800);
     if (tip.length) text('Gamepad: Autofeuer ist an,', cx, y + tall + u * 0.5, u * 1.2, '#ff4d5e', 'center', 800);
     tip.forEach((l, i) => text(l, cx, y + tall + u * 1.85 + i * u * 1.15, u * 0.85, '#fff', 'center', 600));
     view.fsReady = r.fs ? { x: cx, y: y + u * 12.2, h: u * 2.3 } : null;   // hier sitzt der HTML-Knopf „Vollbild“
@@ -1392,7 +1392,8 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       const px = cx + (i - (team.length - 1) / 2) * cw, ok = r.pids.includes(p.id);
       ctx.save(); ctx.translate(px, y + u * 4.1); ctx.scale(k, k); ctx.globalAlpha = ok ? 1 : 0.55;
       drawHero(0, 0, p.char, PCOL[p.id % 4], -0.4, now() / 16, { moving: ok }); ctx.restore();
-      text(p.id === ui.localPid ? 'Du' : CHARACTERS[p.char].name, px, y + u * 6, u * 0.85, '#fff', 'center');
+      const mine = ui.locals?.includes(p.id);
+      text(mine && ui.locals.length < 2 ? 'Du' : CHARACTERS[p.char].name, px, y + u * 6, u * 0.85, mine ? '#ffe9a8' : '#fff', 'center');
       text(ok ? '✓ bereit' : 'wartet …', px, y + u * 7.2, u * 0.8, ok ? '#9be564' : 'rgba(255,255,255,.6)', 'center');
     });
     if (r.sent) return text(`Warte auf die anderen (${team.filter(p => r.pids.includes(p.id)).length}/${team.length}) …`, cx, y + u * 10, u, '#ffe9a8', 'center');
@@ -1408,8 +1409,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
   // schwarz, nur der Ausgang und Herzen leuchten.
   // Wer sieht wie weit? null: alles hell
   function darkness(state, ui) {
-    const me = ui.localPid != null ? state.players[ui.localPid] : null;
-    const list = me ? (me.alive ? [me] : []) : state.players.filter(p => p.alive);
+    const list = state.players.filter((p, i) => p.alive && (!ui.locals || ui.locals.includes(i)));
     const maze = state.room.type === 'maze';
     let off = 0;                                            // Wackelkontakt: 0 = Licht an, 1 = aus
     if (state.room.type === 'flicker') {
@@ -1471,7 +1471,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     list.forEach((o, i) => {
       const cx = bx + labelW + colW * (i + 0.5), k = u / 9;
       ctx.save(); ctx.translate(cx, y + headH * 0.56); ctx.scale(k, k); drawHero(0, 0, o.p.char, PCOL[o.p.id % 4], 0.4, t / 16); ctx.restore();
-      if (ui.localPid === o.p.id) { ctx.fillStyle = '#fff'; rr(cx - colW * 0.3, y + headH - 2, colW * 0.6, 2, 1); ctx.fill(); }   // das bin ich
+      if (ui.locals?.includes(o.p.id)) { ctx.fillStyle = '#fff'; rr(cx - colW * 0.3, y + headH - 2, colW * 0.6, 2, 1); ctx.fill(); }   // das bin ich
     });
     y += headH + rowH * 0.6;
     const rows = [...STAT_ROWS, ['Verbesserungen', (q, p) => p.upgrades.length, 1]];
@@ -1561,7 +1561,8 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
   }
 
   // Auswahl. main.js gibt vor, was zu sehen ist:
-  //   ui.cards[4]:  null (frei) oder { char, label, me, host, editable }
+  //   ui.cards[4]:  null (frei) oder { char, label, me, tag, host, editable, drop, out, dev } (dev steht auch in den getroffenen Flächen)
+  //   ui.extra:     Spieler, die nicht mitspielen: in der Warteschlange oder herausgenommen (out), in derselben Form
   //   ui.buttons:   [{ id, label, primary, color }] (primary pulsiert, color färbt)   ui.status, ui.hint, ui.freeHint, ui.subtitle: Texte
   // Linke/rechte Hälfte einer eigenen Karte wechselt die Figur. lobbyHit(x, y) liefert die getroffene Fläche.
   let lobbyHits = [];
@@ -1574,6 +1575,13 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     ctx.fillStyle = '#16121c'; ctx.fillRect(-7.6, -1.9, 5.4, 1.8); ctx.fillRect(-5.8, -3.7, 1.8, 5.4);
     for (const [a, b] of [[5, -3], [5, 1], [3, -1], [7, -1]]) { circle(a, b, 1); ctx.fill(); }
     ctx.restore();
+  }
+
+  // Plus an einem Herausgenommenen: stellt ihn wieder hinten an
+  function plus(x, y, dev) {
+    ctx.fillStyle = '#9be564'; circle(x, y, 12); ctx.fill();
+    ctx.strokeStyle = '#16121c'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x - 6, y); ctx.lineTo(x + 6, y); ctx.moveTo(x, y - 6); ctx.lineTo(x, y + 6); ctx.stroke();
+    lobbyHits.push({ x: x - 19, y: y - 19, w: 37, h: 38, type: 'back', dev });
   }
 
   function pill(label, x, y, size, bg, fg, align) {
@@ -1604,8 +1612,10 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     // Fadenkreuz und Schwierigkeit: untereinander, bei wenig Höhe nebeneinander
     const ah = 50, side = !!ui.diff && h < 560 && w >= 640, aimW = 116 + 3 * Math.min(60, (w - 24 - 116 - 24) / 3) + 24;
     const info = ui.diff ? wrap(`${DIFFS[ui.diff.at].name}${ui.diff.host ? ' (bestimmt der Host)' : ''}: ${DIFFS[ui.diff.at].info}.${ui.diff.couch ? ` Ultra Couch Mode: ${COUCH.info}.` : ''}`, Math.min(w - 24, 640), s * 0.85) : [];
+    const extra = ui.extra || [], low = h < 430, eh = low ? 28 : 38, extraH = extra.length ? (low ? 0 : s * 1.5) + eh + 8 : 0;   // wer nicht mitspielt: eine Zeile unter den Karten, bei wenig Höhe neben ihrer Überschrift
     const aimTop = side ? s * 1.7 : 0;                        // nebeneinander: auf Höhe der Stufen, über denen „Schwierigkeit“ steht
-    const footer = ah + aimTop + 8 + (ui.diff ? (side ? 0 : 36 + s * 1.7 + 4) + info.length * s * 1.1 + 6 : 0) + statusLines.length * s * 1.3 + bh + hintLines.length * s * 1.1 + 38;
+    if (low && extra.length) info.length = hintLines.length = 0;
+    const footer = ah + aimTop + 8 + (ui.diff ? (side ? 0 : 36 + s * 1.7 + 4) + info.length * s * 1.1 + 6 : 0) + statusLines.length * s * 1.3 + bh + hintLines.length * s * 1.1 + 38 + extraH;
     const cw = Math.min((w - 16 - (cols - 1) * gap) / cols, 250);
     const ch = Math.max(90, Math.min((h - top - footer - (rows - 1) * gap) / rows, 220));
     const gx = (w - (cols * cw + (cols - 1) * gap)) / 2;
@@ -1617,6 +1627,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
         text('frei', x + cw / 2, y + ch * 0.42, s * 1.1, retro.on ? '#b2b2b2' : 'rgba(255,255,255,.35)', 'center', 600);
         if (firstFree && ui.freeHint) text(ui.freeHint, x + cw / 2, y + ch * 0.42 + s * 1.6, s * 0.85, 'rgba(255,233,168,.8)', 'center', 500);
         firstFree = false;
+        lobbyHits.push({ x, y, w: cw, h: ch, type: 'free' });
         continue;
       }
       ctx.strokeStyle = PCOL[i]; ctx.lineWidth = card.me === false ? 1.2 : 2.5; ctx.stroke();
@@ -1631,26 +1642,49 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
         ctx.fillStyle = 'rgba(91,192,255,.2)'; rr(x + 6, by, bw, bh, 7); ctx.fill(); ctx.strokeStyle = '#5bc0ff'; ctx.lineWidth = 1.2; ctx.stroke();
         padIcon(x + 22, by + bh / 2, Math.min(1, bh / 22));
         if (wide) text('Tasten', x + 36, by + bh / 2, s * 0.78, '#fff', 'left', 700);
-        lobbyHits.push({ x: x + 2, y: by - 4, w: bw + 8, h: bh + 8, type: 'keys', slot: i });   // vor den Kartenhälften, die darunter liegen
+        lobbyHits.push({ x: x + 2, y: by - 4, w: bw + 8, h: bh + 8, type: 'keys', dev: card.dev });   // vor den Kartenhälften, die darunter liegen
         ay = Math.max(hy, by + bh + s);
       }
+      const wide = cw >= 190 && ch >= 150, foot = card.drop && wide ? s * 2 : 0, small = card.drop && !wide ? 50 : 0;
+      if (card.drop) {                                      // unten rechts: diesen Spieler herausnehmen. Vor den Kartenhälften, die darunter liegen
+        const bw = wide ? s * 10.4 : 46, bh = wide ? s * 1.6 : 22, bx = x + cw - bw - 6, by = y + ch - bh - 6;
+        ctx.fillStyle = 'rgba(255,77,94,.2)'; rr(bx, by, bw, bh, 7); ctx.fill(); ctx.strokeStyle = '#ff4d5e'; ctx.lineWidth = 1.2; ctx.stroke();
+        text(wide ? 'Aus dem Spiel nehmen' : 'Raus', bx + bw / 2, by + bh / 2, wide ? s * 0.78 : 11, '#fff', 'center', 700);
+        lobbyHits.push({ x: bx - 6, y: by - 8, w: bw + 12, h: bh + 14, type: 'drop', dev: card.dev });
+      }
+      if (card.me) ay = Math.max(ay, y + s * 2.7);           // nicht unter dem Schild „DU“
       if (card.editable) {
         text('‹', x + 14, ay, s * 2.2, 'rgba(255,255,255,.7)', 'center', 700);
         text('›', x + cw - 14, ay, s * 2.2, 'rgba(255,255,255,.7)', 'center', 700);
-        lobbyHits.push({ x, y, w: cw / 2, h: ch, type: 'char', slot: i, dir: -1 }, { x: x + cw / 2, y, w: cw / 2, h: ch, type: 'char', slot: i, dir: 1 });
+        lobbyHits.push({ x, y, w: cw / 2, h: ch, type: 'char', dev: card.dev, dir: -1 }, { x: x + cw / 2, y, w: cw / 2, h: ch, type: 'char', dev: card.dev, dir: 1 });
       }
       if (card.host) pill('♛ HOST', x + 6, y + 6, s * 0.72, '#f7d154', '#16121c', 'left');   // der Host startet das Spiel
-      if (card.me) pill('DU', x + cw - 6, y + 6, s * 0.72, '#fff', '#16121c', 'right');
+      if (card.me) pill(card.tag || 'DU', x + cw - 6, y + 6, s * 0.72, '#fff', '#16121c', 'right');
       let ty = y + ch * 0.56;
       text(c.name, x + cw / 2, ty, s * 1.2, '#fff', 'center', 800); ty += s * 1.35;
       for (const l of wrap(c.desc, cw - 14, s * 0.8).slice(0, 3)) {
-        if (ty > y + ch - s * 1.7) break;
+        if (ty > y + ch - s * 1.7 - foot - (small ? 12 : 0)) break;
         text(l, x + cw / 2, ty, s * 0.8, '#d8d0e4', 'center', 500); ty += s * 1.0;
       }
-      if (card.label && ty < y + ch - s * 0.9) text(card.label, x + cw / 2, y + ch - s * 0.8, s * 0.72, PCOL[i], 'center', 600);
+      if (card.label && ty < y + ch - s * 0.9 - foot) text(card.label, x + (cw - small) / 2, y + ch - s * 0.8 - foot, s * 0.72, PCOL[i], 'center', 600);
     }
     filter(ctx, heroCell, { boost: 1, boxes: heroes });      // nur im C64-Modus gefüllt
     let by = top + rows * ch + (rows - 1) * gap + 12;
+    if (extra.length) {                                     // rot markiert: Sie kommen nicht mit ins Spiel
+      const shown = extra.slice(0, low ? 3 : 4), more = extra.length - shown.length, headW = low ? Math.min(330, w * 0.4) : 0;
+      const ew = Math.min(210, (w - 16 - headW - (shown.length - 1) * gap) / shown.length), all = headW + shown.length * ew + (shown.length - 1) * gap;
+      text(`${extra.some(o => !o.out) ? 'Zu viele Spieler – höchstens 4. ' : ''}Nicht dabei${more ? ` (und ${more} weitere)` : ''}:`, low ? cx - all / 2 + headW / 2 : cx, low ? by + eh / 2 : by + s * 0.5, s * (low ? 0.82 : 0.95), '#ff4d5e', 'center', 800);
+      shown.forEach((o, i) => {
+        const x = cx - all / 2 + headW + i * (ew + gap), y = low ? by : by + s * 1.5, wide = ew > 150;
+        ctx.fillStyle = 'rgba(255,77,94,.14)'; rr(x, y, ew, eh, 9); ctx.fill(); ctx.strokeStyle = '#ff4d5e'; ctx.lineWidth = o.me ? 2 : 1; ctx.stroke();
+        ctx.save(); ctx.clip(); ctx.globalAlpha = 0.5; ctx.translate(x + 21, y + eh / 2 + 1); ctx.scale(eh / 34, eh / 34); drawHero(0, 0, o.char, '#8a8494', 0.4, 0, {}); ctx.restore();
+        const name = CHARACTERS[o.char].name;
+        text(name, x + 42, y + eh * 0.33, Math.min(s * 0.85, (ew - (o.out && o.me ? 74 : 44)) / name.length * 1.9), '#fff', 'left', 700);
+        text(o.out ? (wide ? 'herausgenommen' : 'raus') : wide ? `${o.label} · wartet` : 'wartet', x + 42, y + eh * 0.7, s * (wide ? 0.68 : 0.75), '#ff8a94', 'left', 600);
+        if (o.out && o.me) plus(x + ew - 18, y + eh / 2, o.dev);
+      });
+      by += extraH;
+    }
     view.couch = null;
     const g = 8, diffW = side ? w - 24 - aimW - 20 : w - 24, dn = DIFFS.length, dw = Math.min(side ? 110 : 120, (diffW - (dn - 1) * g) / dn), dAll = dn * dw + (dn - 1) * g;
     const left = Math.round(side ? cx - (aimW + 20 + dAll) / 2 : cx - aimW / 2), head = s * 0.9;

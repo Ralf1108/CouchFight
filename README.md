@@ -1,7 +1,7 @@
 # CouchFight
 
 Ein Twin-Stick-Roguelite für den Browser: Sofakissen-Helden räumen Zimmer für Zimmer eine Wohnung auf –
-allein, mit bis zu vier Leuten an einem Gerät oder online.
+allein oder mit bis zu vier Leuten, an einem Gerät, online oder gemischt.
 
 **▶ Jetzt spielen: https://ralf1108.github.io/CouchFight/**
 
@@ -133,7 +133,9 @@ Im Menü bewegen beide Sticks einen Zeiger und jede Taste klickt, so geht es auc
 - Wer zuerst da ist, ist der **Host** – erkennbar an der gelben Marke auf seiner Karte. Der Host startet.
 - Dann seht ihr das erste Level. Es geht los, sobald jeder **Bereit** bestätigt hat: Finger auf dem Display halten,
   am PC Leertaste oder Maus, am Gamepad irgendeine Taste.
-- Bis zu vier Spieler, jeder an seinem eigenen Gerät. Es gibt einen gemeinsamen Raum für alle.
+- Bis zu vier Spieler, beliebig gemischt: jeder an seinem Gerät, zwei hier und zwei dort oder drei und einer. Weitere Gamepads treten auch im Raum mit einem Tastendruck bei.
+- Sind es mehr als vier, warten die Letzten, rot markiert. **Aus dem Spiel nehmen** auf deiner Karte macht Platz, dann rückt der Nächste nach.
+  Mit **+** stellst du dich wieder an. Es gibt einen gemeinsamen Raum für alle.
 - Läuft schon eine Runde und ist noch ein Platz frei, kommst du mit **Einsteigen** dazu. Ab dem nächsten Raum spielst du mit und
   bekommst ein paar Verbesserungen und Münzen als Starthilfe.
 - Geht der Host, übernimmt der nächste Spieler, und ihr spielt weiter.

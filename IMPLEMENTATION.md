@@ -29,6 +29,7 @@ src/sim/              Spiellogik – kein DOM, kein window, läuft auch in Node
 src/net/              Mehrspieler online – ebenfalls ohne DOM, siehe MULTIPLAYER.md
   relay.js            Verbindung zum Relay BlindSwitch
   codec.js            Binärformat für Eingaben und Schnappschüsse
+  seats.js            Warteschlange: wer von allen Spielern im Raum mitspielt
   host.js             Host-Seite: Ereignisse sammeln, Eingaben der Mitspieler
   replica.js          Mitspieler-Seite: Kopie des Zustands mit Vorhersage
 src/client/           Browser-Seite
@@ -300,13 +301,13 @@ Werden seine Herzen aufgefüllt, schafft er alle acht Ebenen. Bleibt er in einem
 
 `requestAnimationFrame` sammelt die vergangene Zeit und rechnet so viele feste Ticks, wie hineinpassen
 (höchstens 100 ms Rückstand). Gezeichnet wird einmal je Bild. Vier Zustände: `lobby` (Auswahl am Gerät), `online` (Auswahl im Netz-Raum), `book` (Lexikon) und `game`.
-`devices[i]` ist das Eingabegerät von `players[i]` und merkt sich den gewählten Charakter.
+`devices[i]` ist das Eingabegerät von `players[i]` und merkt sich den gewählten Charakter. Online sind es die Spieler dieses Browsers; welchen Platz sie haben, steht in `net.mine`.
 
 Ein Spiel läuft in einer von drei Rollen: lokal (`step()` mit den Eingaben aller Geräte), als Host (`step()`
 mit eigener Eingabe und den Eingaben aus dem Netz, dazu Schnappschüsse senden) oder als Mitspieler
 (`replica.tick()` statt `step()`, Eingaben senden). Die Auswahl-Ansicht bekommt von `main.js` fertige Karten,
 Knöpfe und Texte (`lobbyUi()`), der Renderer kennt den Unterschied zwischen lokal und online nicht.
-Im Netzspiel nennt `ui.localPid` die eigene Figur für Kamera, Dunkelheit und Hinweise.
+Im Netzspiel nennt `ui.locals` die Plätze der Figuren an diesem Gerät für Kamera, Dunkelheit und Hinweise.
 
 ### Themen
 
@@ -376,7 +377,7 @@ kein Vollbild, bleibt der Knopf versteckt und der Musik-Knopf rückt an seine St
 
 ### Eingabe (`input.js`)
 
-- `sample(device, player, screenToWorld)` liefert die neutrale Eingabe für ein Gerät. Die Maus braucht die
+- `sample(device, player, screenToWorld, enemies)` liefert die neutrale Eingabe für ein Gerät. Die Maus braucht die
   Umrechnung Bildschirm → Welt, weil der Zielwinkel von der Spielerposition abhängt.
 - `pollActs()` liefert Menü-Aktionen seit dem letzten Aufruf: `join`, `left`, `right`, `up`, `down`, `online`, `book`, `back`, `tap` (mit Position).
   Gamepads werden dabei abgefragt, Tastatur/Maus/Touch kommen aus Ereignissen.

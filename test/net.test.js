@@ -5,7 +5,8 @@ import { createGame, step, removePlayer, addPlayer, freeSlot, playerStats, freeC
 import { botInput } from '../src/sim/bot.js';
 import { createHost, packState, unpackState } from '../src/net/host.js';
 import { createReplica } from '../src/net/replica.js';
-import { encodeInputs, decodeInputs, encodeSnapshot, decodeSnapshot, quantInput } from '../src/net/codec.js';
+import { mergeSeats, playing, benched, cleanPlayers, cleanSeats } from '../src/net/seats.js';
+import { encodeInputs, inputPid, decodeInputs, encodeSnapshot, decodeSnapshot, quantInput } from '../src/net/codec.js';
 import { roomId, sha256, checkProof, solveProof } from '../src/net/relay.js';
 
 // Spielt eine Runde: Spieler 0 ist der Host, die übrigen sind Mitspieler mit eigener Kopie.
@@ -219,4 +220,53 @@ test('Jede Figur nur einmal: Blättern überspringt vergebene, gleiche Wünsche 
   assert.deepEqual(uniqueChars(['viv', 'viv', 'franz', 'viv']), ['viv', 'franz', 'polster', 'flitzi']);
   assert.deepEqual(uniqueChars(['funki', 'flora']), ['funki', 'flora']);
   assert.equal(new Set(uniqueChars(Array(8).fill('polster'))).size, 8);
+});
+
+test('Warteschlange: höchstens vier spielen, wer zuerst da war bleibt, wird einer frei rückt der Nächste nach', () => {
+  const roster = new Map(), set = (peer, ...list) => roster.set(peer, { players: list.map(([id, char, out]) => ({ id, char, out })) });
+  const names = list => list.map(s => `${s.peer}.${s.id}`).join(' ');
+  set(1, [1, 'polster'], [2, 'flitzi'], [3, 'viv']);
+  let seats = mergeSeats([], [1], roster, 1);
+  set(2, [1, 'polster'], [2, 'franz'], [3, 'flora']);       // 3 + 3
+  seats = mergeSeats(seats, [1, 2], roster, 1);
+  assert.equal(names(playing(seats)), '1.1 1.2 1.3 2.1');
+  assert.equal(names(benched(seats)), '2.2 2.3');
+  assert.equal(new Set(seats.map(s => s.char)).size, 6, 'jede Figur nur einmal');
+  set(1, [1, 'polster'], [2, 'flitzi', true], [3, 'viv']);  // einer geht heraus: der Nächste rückt nach
+  seats = mergeSeats(seats, [1, 2], roster, 1);
+  assert.equal(names(playing(seats)), '1.1 1.3 2.1 2.2');
+  assert.equal(names(benched(seats)), '2.3 1.2');
+  set(1, [1, 'polster'], [2, 'flitzi'], [3, 'viv']);        // und stellt sich wieder hinten an
+  seats = mergeSeats(seats, [1, 2], roster, 1);
+  assert.equal(names(benched(seats)), '2.3 1.2');
+  seats = mergeSeats(seats, [2], roster, 2);                // Browser 1 ist weg
+  assert.equal(names(playing(seats)), '2.1 2.2 2.3');
+  const full = [1, 2, 3, 4].map(id => ({ peer: 1, id, char: 'polster', out: false }));
+  set(1, [1, 'polster'], [2, 'polster'], [3, 'polster'], [4, 'polster']);
+  assert.ok(playing(mergeSeats(full, [2, 1], roster, 2)).some(s => s.peer === 2), 'der Host spielt immer mit');
+  assert.deepEqual(cleanPlayers([{ id: 1, char: 'gibtsnicht' }, { id: 1, char: 'viv' }, null, { id: 'x' }]), [{ id: 1, char: 'polster', out: false }]);
+  assert.deepEqual(cleanSeats('quatsch'), []);
+});
+
+test('Zwei Spieler an einem Browser: beide Figuren folgen ihren eigenen Eingaben', () => {
+  const chars = ['polster', 'flitzi', 'brummer'], state = createGame({ seed: 5, chars }), host = createHost(state);
+  host.collect();
+  const rep = createReplica({ chars, locals: [1, 2] });
+  rep.apply(host.snapshot());
+  const toHost = [], toClient = [];
+  let out = [], err = 0;
+  for (let t = 0; t < 1200 && state.status === 'playing'; t++) {
+    for (const p of state.players) p.hp = 4;
+    while (toHost.length && toHost[0].at <= t) { const b = toHost.shift().b; host.pushInputs(inputPid(b), b); }
+    while (toClient.length && toClient[0].at <= t) rep.apply(toClient.shift().b);
+    out.push(rep.tick([1, 2].map(i => botInput(rep.state, rep.state.players[i]))));
+    if (out.length >= 2) { [1, 2].forEach((pid, k) => toHost.push({ at: t + 3, b: encodeInputs(out.map(o => o[k]), pid) })); out = []; }
+    step(state, state.players.map((p, i) => (i ? host.inputFor(i) : botInput(state, p))));
+    host.collect();
+    if (t % 3 === 0) toClient.push({ at: t + 3, b: host.snapshot() });
+    if (t > 60 && rep.state.roomIndex === state.roomIndex) for (const i of [1, 2]) err = Math.max(err, Math.hypot(rep.state.players[i].x - state.players[i].x, rep.state.players[i].y - state.players[i].y));
+  }
+  assert.ok(Math.hypot(state.players[1].x - state.players[2].x, state.players[1].y - state.players[2].y) > 1);
+  assert.ok(err < 90, `beide nah am Host (${err.toFixed(1)})`);
+  assert.equal(rep.state.roomIndex, state.roomIndex);
 });

@@ -57,6 +57,7 @@ URL-Parameter zum Prüfen:
 | `?start=2` | startet sofort ein lokales Spiel mit so vielen Plätzen, ohne Bot – zeigt die Bereit-Runde |
 | `?lobby=3` | füllt so viele Plätze der Auswahl vor (nur zum Ansehen) |
 | `?mp=1` | geht sofort in den Mehrspieler-Raum |
+| `?hier=2` | mit `mp`: so viele Spieler an diesem Browser (Tastatur, dann Gamepads) |
 | `?room=test1` | anderer Raumname für den Mehrspieler – bei Tests immer setzen |
 | `?relay=ws://…` | andere Relay-Adresse (Vorgabe: lokal `ws://localhost:8090`, sonst Azure) |
 | `?autostart=2` | der Host startet, sobald so viele Spieler im Raum sind |
@@ -126,7 +127,7 @@ msedge --headless=new --window-size=1280,720 --virtual-time-budget=3000 \
   gemessen (mit aufgefüllten Herzen über alle acht Ebenen: rund 23 normale, 4 goldene, 7 blaue, 1 Totem je Lauf).
 - Verbesserungen summieren sich ohne Obergrenze (nur Turnschuhe höchstens zweimal). Wie stark das bis Ebene 8 macht, hat noch niemand beurteilt.
 - Möbel zum Benutzen: Wirkung und Abgleich sind getestet, Stärke und Nachladezeiten noch nicht von Menschen beurteilt.
-- Mehrspieler online: geprüft mit Bots über den lokalen Relay, noch nicht von Hand über das Internet.
+- Mehrspieler online: geprüft mit Bots über den lokalen Relay, auch 2 + 2 und 3 + 3 Spieler, noch nicht von Hand über das Internet.
   Weitere Grenzen in MULTIPLAYER.md.
 - Die vier neueren Themen (Kinderzimmer, Garten, Dachboden, Garage) haben eigene Möbel und Endgegner, aber keinen
   Teppich und je nur eine eigene Gegnerart (Garage keine). Auch die Schwierigkeitsstufen hat noch kein Mensch beurteilt. Stärke der neuen Endgegner, Waffen und Fähigkeiten ist von Menschen noch nicht beurteilt.

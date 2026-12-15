@@ -25,8 +25,9 @@ render.js / audio.js (unverändert)
 |---|---|
 | `src/net/relay.js` | Verbindung zum Relay: Raum betreten, Rechenaufgabe, Pakete und Nachrichten |
 | `src/net/codec.js` | Binärformat für Eingaben und Schnappschüsse, `NET_VERSION` |
+| `src/net/seats.js` | Warteschlange: wer spielt mit, wer wartet, wer hat welche Figur |
 | `src/net/host.js` | Host: sammelt Ereignisse, verwaltet die Eingaben der Mitspieler, baut Schnappschüsse |
-| `src/net/replica.js` | Mitspieler: Kopie des Zustands, Vorhersage der eigenen Figur, Glättung |
+| `src/net/replica.js` | Mitspieler: Kopie des Zustands, Vorhersage der eigenen Figuren, Glättung |
 | `src/client/main.js` | Raum, Auswahl, Rollen (lokal, Host, Mitspieler) |
 
 `src/net/` ist wie `src/sim/` frei von DOM und läuft in Node (nur `WebSocket` wird gebraucht, das Node kennt).
@@ -58,31 +59,38 @@ Nachrichten als JSON über den Relay:
 
 | Nachricht | Von | Inhalt |
 |---|---|---|
-| `hello` | jedem, nach jeder Änderung der Mitgliederliste und des Charakters | `{ char }` |
-| `start` | Host | `{ players: [Peer…], chars: [Charakter…] }` – Platz im Spiel = Stelle in der Liste |
+| `hello` | jedem, nach jeder Änderung der Mitgliederliste und der eigenen Spieler | `{ n, players: [{ id, char, out }] }` – `id`: Nummer des Geräts in diesem Browser, `out`: herausgenommen, `n` zählt hoch |
+| `seats` | Host, nach jeder Änderung | `{ list: [{ peer, id, char, out }], seen: [[Peer, n]…] }` – die gemeinsame Reihenfolge und welche Meldungen schon darin stecken |
+| `start` | Host | `{ players: [Peer…], ids: [Geräte-Nummer…], chars: [Charakter…] }` – Platz im Spiel = Stelle in der Liste |
 | `diff` | Host, bei jeder Änderung und als Antwort auf `hello` | `{ v, couch }` – Schwierigkeit (Platz in `DIFFS`) und Ultra Couch Mode; während einer Runde steht sie in `busy` |
-| `ready` | Mitspieler → Host | hat „Bereit“ bestätigt |
+| `ready` | Mitspieler → Host | `{ pids }` – welche seiner Figuren „Bereit“ bestätigt haben |
 | `ready` | Host → alle | `{ pids: [Platz…] }` – wer schon bereit ist |
 | `go` | Host | alle sind bereit, das Spiel läuft |
 | `backup` | Host → Nachfolger | `{ s }` – voller Spielstand als JSON-Text |
-| `busy` | Host, als Antwort auf `hello` während einer Runde | `{ open, diff, couch }` – ist noch ein Platz frei? |
-| `join` | Wartender → Host | `{ char }` – möchte einsteigen |
-| `joined` | Host → alle | `{ pid, peer, char, now }` – neuer Spieler auf diesem Platz |
+| `busy` | Host, als Antwort auf `hello` während einer Runde und wenn jemand eingestiegen ist | `{ open, seats, diff, couch }` – ist noch ein Platz frei, und wer spielt? |
+| `join` | Wartender → Host | `{ players }` wie in `hello` – möchte einsteigen |
+| `joined` | Host → alle | `{ pid, peer, id, char, now }` – neuer Spieler auf diesem Platz |
 | `lobby` | Host | Runde vorbei, alle zurück in die Auswahl |
 | `sync` | Mitspieler | Kopie passt nicht mehr: Raum und Inventare noch einmal schicken |
 
-Beim Start spielen die ersten vier Mitglieder in Beitrittsreihenfolge mit. Jeder Browser stellt genau einen Spieler.
+**Mehrere Spieler je Browser:** `devices` gilt lokal und online. Jeder Browser meldet alle seine Spieler, ein Spieler im Raum ist also das Paar aus Peer und
+Geräte-Nummer. Im Spiel stehen beide je Platz in `net.pids` und `net.ids`, die eigenen in `net.mine` (`seatMine()`).
 
-**Jeder Charakter nur einmal:** `cycleChar()` überspringt, was die anderen laut `hello` haben. Haben zwei trotzdem denselben, rückt der
-weiter, der später in der Mitgliederliste steht (`yieldChar()`). Verbindlich ist, was der Host in `start` und `joined` verteilt
-(`uniqueChars()`, `freeChar()`); das übernimmt jeder als seine Wahl (`takeChars()`).
+**Warteschlange** (`seats.js`): Nur der Host ordnet (`arrange()`). `mergeSeats()` behält die bisherige Reihenfolge, hängt Neue hinten an und stellt Herausgenommene
+(`out`) ganz nach hinten. `playing()` sind die ersten vier ohne `out`, `benched()` der Rest, den die Auswahl rot zeigt (`ui.extra`). So rückt von selbst nach, wer
+als Nächster wartet. Der Host steht immer unter den ersten vier. Die anderen zeigen die Liste des Hosts, ihre eigenen Spieler schon auf dem neuesten Stand (`roomSeats()`).
+Ein neuer Host macht mit der zuletzt verteilten Liste weiter.
+
+**Jeder Charakter nur einmal:** `cycleChar()` überspringt, was andere haben. Haben zwei trotzdem denselben, behält ihn, wer weiter vorn steht (`uniqueChars()` in
+`mergeSeats()`, `freeChar()` beim Einsteigen). Jeder übernimmt, was der Host verteilt (`adopt()`), aber erst, wenn darin seine letzte Meldung schon verrechnet ist (`seen`);
+sonst spränge die Karte beim schnellen Blättern zurück.
 
 ### Einsteigen in eine laufende Runde
 
 Wer während einer Runde in den Raum kommt, sieht bei freiem Platz (`freeSlot()`) den Knopf „Einsteigen" und schickt `join`. Der Host ruft
 `admit()` auf:
 
-1. `addPlayer()` setzt ihn auf den ersten verlassenen oder den nächsten neuen Platz, `host.addSlot()` stellt dessen Zähler auf null.
+1. Für jeden seiner Spieler, solange Plätze frei sind: `addPlayer()` setzt ihn auf den ersten verlassenen oder den nächsten neuen Platz, `host.addSlot()` stellt dessen Zähler auf null.
 2. `joined` geht an alle. Die Mitspieler ergänzen ihre Kopie (`replica.addPlayer()`).
 3. Der Neue bekommt `start` mit `join: true` und einen eigenen vollen Schnappschuss (`host.welcome()`). Was für die anderen noch
    aussteht, bleibt unberührt.
@@ -102,19 +110,19 @@ bisher mit einer Meldung ins Hauptmenü.
 ### Bereit-Runde
 
 Auch das lokale Spiel beginnt damit (`startLocal()` setzt `net.ready`, `tickLocalReady()` fragt je Platz
-`input.holding(Gerät)` ab). Ausnahme: Im Demo-Modus spielt der Bot sofort. Der Rest dieses Abschnitts beschreibt das Netzspiel.
+`input.holding(Gerät)` ab; beide Fälle teilen sich `holdReady()`). Ausnahme: Im Demo-Modus spielt der Bot sofort. Der Rest dieses Abschnitts beschreibt das Netzspiel.
 
 Nach `start` sehen alle das erste Level, aber es steht still: `net.ready` ist gesetzt, `tickGame()` ruft nur `tickReady()`
 auf. Wer etwa eine Dreiviertelsekunde (`HOLD_TICKS`) Finger, Maus, Leertaste, Enter oder (A) gedrückt hält, ist bereit und
 kann loslassen. Der Druck auf „Start“ zählt nicht mit, dazwischen muss man einmal loslassen. Sind alle bereit, schickt der
-Host `go`. Verlässt jemand den Raum, wird nicht mehr auf ihn gewartet. Solange jemand nicht bestätigt, beginnt das Spiel
+Host `go`. Sitzen mehrere an einem Browser, bestätigt jeder an seinem Gerät. Verlässt jemand den Raum, wird nicht mehr auf ihn gewartet. Solange jemand nicht bestätigt, beginnt das Spiel
 nicht. Bots (`?demo=1`) bestätigen von selbst.
 
 ## Datenformat
 
 Binärpakete, erstes Byte ist die Art. Orte in Achtel-Einheiten als 16 Bit.
 
-**Eingaben** (Mitspieler → Host, zwei Ticks je Paket, 30 Pakete je Sekunde): Nummer des ersten Ticks, dann je
+**Eingaben** (Mitspieler → Host, zwei Ticks je Paket, 30 Pakete je Sekunde und Figur): Platz der Figur, Nummer des ersten Ticks, dann je
 Tick 5 Bytes: Laufrichtung (2), Zielwinkel (2), Tasten (1).
 
 **Schnappschuss** (Host → alle, alle 3 Ticks):
@@ -144,7 +152,7 @@ zehn statt zwanzig Schnappschüsse je Sekunde und bleibt so unter 30 kB/s; sonst
 
 ## Kopie beim Mitspieler (`replica.js`)
 
-- **Eigene Figur:** bewegt sich sofort mit `movePlayer()` – derselben Funktion, die der Host benutzt. Jede
+- **Eigene Figuren** (`locals`, eine je Spieler an diesem Browser): jede bewegt sich sofort mit `movePlayer()` – derselben Funktion, die der Host benutzt. Jede
   Eingabe hat eine Nummer; der Schnappschuss nennt die zuletzt verrechnete. Die Kopie übernimmt dann den Ort
   des Hosts und wendet alle noch offenen Eingaben erneut an. Kleine Abweichungen werden ignoriert, mittlere
   weich nachgezogen, große (Raumwechsel) gesprungen.
@@ -191,10 +199,10 @@ nächste Spieler übernimmt.
 
 - `npm test` enthält `test/net.test.js`: Host und Kopie tauschen ihre Bytes direkt aus, ohne Relay.
   Geprüft werden Hin- und Rückweg des Formats, dass die Kopie dem Host folgt (Raum, Gegner, Inventar),
-  dass Schüsse auf beiden Seiten dieselben Geschosse ergeben, die Datenmenge, ein Spieler, der geht, und einer, der mitten im Lauf oder in der Bereit-Runde einsteigt.
+  die Warteschlange, zwei Figuren an einem Browser, dass Schüsse auf beiden Seiten dieselben Geschosse ergeben, die Datenmenge, ein Spieler, der geht, und einer, der mitten im Lauf oder in der Bereit-Runde einsteigt.
 - Im Browser mit lokalem Relay (`D:\Projects\Blindswitch`, Port 8090): mehrere Fenster mit
   `?mp=1&room=test1` öffnen. `&demo=1` lässt Bots spielen, `&autostart=2` beim ersten Fenster startet,
-  sobald zwei im Raum sind. Immer einen eigenen Raumnamen nehmen. Ein später geöffnetes Fenster mit
+  sobald zwei Spieler im Raum sind, `&hier=2` bringt zwei Spieler in einem Fenster mit. Immer einen eigenen Raumnamen nehmen. Ein später geöffnetes Fenster mit
   `&demo=1` steigt von selbst in die laufende Runde ein, ohne `demo` zeigt es den Knopf „Einsteigen".
 - Oben rechts zeigt das Netzspiel die gesendete und empfangene Datenmenge je Sekunde.
 
@@ -202,6 +210,7 @@ nächste Spieler übernimmt.
 
 - Bricht die Verbindung des Hosts ab, steht das Spiel, bis der Relay ihn trennt. Erst dann übernimmt der Nächste.
 - Mehr als vier spielen nie zugleich. Wer dann dazukommt, wartet, bis ein Platz frei wird oder die Runde endet.
-- Ein Spieler je Browser; lokale Mitspieler am selben Gerät gibt es online nicht.
+- Wer in der Warteschlange steht, während andere am selben Browser spielen, kann erst in der nächsten Auswahl nachrücken.
+- Herausnehmen kann jeder nur Spieler am eigenen Browser, der Host niemanden sonst.
 - Ein einziger öffentlicher Raum: Wer online geht, trifft alle anderen, die gerade online sind.
 - Von Hand über das Internet gespielt wurde noch nicht; geprüft ist mit Bots über den lokalen Relay.

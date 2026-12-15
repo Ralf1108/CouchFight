@@ -1,7 +1,7 @@
 // Mitspieler-Seite des Netz-Mehrspielers: hält eine Kopie des Spielzustands, die aus den Schnappschüssen
 // des Hosts entsteht. Die Kopie hat dieselbe Form wie der echte Zustand, deshalb zeichnet render.js sie
 // unverändert. Zwischen zwei Schnappschüssen läuft sie selbst weiter:
-//   - eigene Figur: sofort bewegen (Vorhersage) und später mit dem Stand des Hosts abgleichen
+//   - eigene Figuren (eine je Spieler an diesem Gerät): sofort bewegen (Vorhersage) und später mit dem Stand des Hosts abgleichen
 //   - andere Figuren, Gegner, Beute: weich auf den zuletzt gemeldeten Ort zugleiten
 //   - Geschosse: aus den Schuss-Ereignissen selbst fliegen lassen
 // Ohne DOM, läuft auch in Node.
@@ -14,14 +14,15 @@ import { decodeSnapshot, quantInput } from './codec.js';
 const SMOOTH = 0.35;
 const newer = (a, b) => { const d = (a - b) & 0xFFFF; return d > 0 && d < 0x8000; };   // 16-Bit-Zähler mit Überlauf
 
-export function createReplica({ chars, localPid }) {
+export function createReplica({ chars, localPid, locals = [localPid] }) {
   const s = {
     replica: true, tick: 0, seed: 0, rng: 1, nextId: 1, floor: 1, roomIndex: 0, status: 'playing', overTick: 0,
     room: { type: 'combat', theme: 'living', tiles: new Array(COLS * ROWS).fill(T.WALL), furni: [], gear: {}, cleared: false, guaranteed: [], nr: 1, next: 'combat', left: 0 },
     players: chars.map((c, i) => newPlayer(i, c)),
     enemies: [], bullets: [], pickups: [], props: [], hazards: [], events: [], stats: { kills: 0, rooms: 0, bosses: 0, ticks: 0, players: [] },
   };
-  let seq = 0, unacked = [], incoming = [], ackedDash = false;
+  const own = new Map(locals.map(pid => [pid, { unacked: [], ackedDash: false }]));   // eigene Figuren: Eingaben, die der Host noch nicht bestätigt hat
+  let seq = 0, incoming = [];
   let gotRoom = false, jump = true, mismatch = 0;
 
   function applyEvent(e) {
@@ -54,20 +55,20 @@ export function createReplica({ chars, localPid }) {
       return;
     } else if (e.t === 'gameover' || e.t === 'won') {
       s.status = e.t; s.stats = e.stats;
-    } else if (e.t === 'dash' && e.pid === localPid) return; // hat die Vorhersage schon gezeigt
+    } else if (e.t === 'dash' && own.has(e.pid)) return; // hat die Vorhersage schon gezeigt
     incoming.push(e);
   }
 
   // Eigene Figur: Stand des Hosts übernehmen und alle Eingaben, die der Host noch nicht verrechnet hat, erneut anwenden.
-  function reconcile(p, d) {
-    while (unacked.length && !newer(unacked[0].seq, d.ack)) ackedDash = unacked.shift().inp.dash;
+  function reconcile(p, d, o) {
+    while (o.unacked.length && !newer(o.unacked[0].seq, d.ack)) o.ackedDash = o.unacked.shift().inp.dash;
     const cx = p.x, cy = p.y;
     p.x = d.x; p.y = d.y; p.vx = d.vx; p.vy = d.vy;
     p.dashT = d.dashT; p.dashCd = d.dashCd; p.dashDx = Math.cos(d.dashAng); p.dashDy = Math.sin(d.dashAng);
-    p.prevDash = ackedDash;
+    p.prevDash = o.ackedDash;
     const keep = s.events;
     s.events = [];                                           // die Wiederholung soll keine Effekte auslösen
-    for (const u of unacked) movePlayer(s, p, u.inp);
+    for (const u of o.unacked) movePlayer(s, p, u.inp);
     s.events = keep;
     const dx = p.x - cx, dy = p.y - cy, dist = Math.hypot(dx, dy);
     if (jump || dist > 48) return;                           // weit daneben: springen
@@ -104,7 +105,7 @@ export function createReplica({ chars, localPid }) {
       if (d.alive) p.joining = false;
       p.hp = d.hp; p.alive = d.alive; p.gone = d.gone; p.coins = d.coins; p.keys = d.keys; p.weapon = d.weapon; p.shield = d.shield; p.blue = d.blue; p.totem = d.totem;
       p.invuln = d.invuln; p.cooldown = d.cooldown;
-      if (i === localPid) { if (d.alive) reconcile(p, d); return; }
+      if (own.has(i)) { if (d.alive) reconcile(p, d, own.get(i)); return; }
       p.tx = d.x; p.ty = d.y; p.aim = d.aim; p.moving = d.moving; p.dashT = d.dashT; p.dashCd = d.dashCd;
       if (jump || Math.hypot(d.x - p.x, d.y - p.y) > 60) { p.x = d.x; p.y = d.y; }
     });
@@ -131,22 +132,24 @@ export function createReplica({ chars, localPid }) {
     jump = false;
   }
 
-  // Ein Tick der Kopie. Liefert die Eingabe mit Nummer, die an den Host geht.
+  // Ein Tick der Kopie. Liefert die Eingabe mit Nummer, die an den Host geht. Bei mehreren eigenen Figuren sind beides Listen in der Folge von locals.
   function tick(raw) {
     s.events = incoming; incoming = [];
     s.tick++;
-    const inp = quantInput(raw || {});
     seq = (seq + 1) & 0xFFFF;
-    unacked.push({ seq, inp });
-    if (unacked.length > 120) unacked.shift();
-    const me = s.players[localPid];
-    if (me && me.alive && gotRoom && s.status === 'playing') movePlayer(s, me, inp);
+    const sent = locals.map((pid, i) => {
+      const inp = quantInput((Array.isArray(raw) ? raw[i] : raw) || {}), { unacked } = own.get(pid), me = s.players[pid];
+      unacked.push({ seq, inp });
+      if (unacked.length > 120) unacked.shift();
+      if (me && me.alive && gotRoom && s.status === 'playing') movePlayer(s, me, inp);
+      return { seq, inp };
+    });
 
     for (const p of s.players) {
       if (p.invuln > 0) p.invuln--;
       if (p.cooldown > 0) p.cooldown--;
       if (p.boost > 0) p.boost--;
-      if (p.id !== localPid && p.tx !== undefined) { p.x += (p.tx - p.x) * SMOOTH; p.y += (p.ty - p.y) * SMOOTH; }
+      if (!own.has(p.id) && p.tx !== undefined) { p.x += (p.tx - p.x) * SMOOTH; p.y += (p.ty - p.y) * SMOOTH; }
     }
     for (const e of s.enemies) {
       e.x += (e.tx - e.x) * SMOOTH; e.y += (e.ty - e.y) * SMOOTH;
@@ -160,7 +163,7 @@ export function createReplica({ chars, localPid }) {
     tickGear(s.room);
     updateBullets(s);
     s.bullets = s.bullets.filter(b => !b.dead);
-    return { seq, inp };
+    return Array.isArray(raw) ? sent : sent[0];
   }
 
   // Jemand ist dazugekommen (now: noch in der Bereit-Runde). Inventar und Ort kommen mit dem nächsten Schnappschuss.
@@ -171,7 +174,7 @@ export function createReplica({ chars, localPid }) {
   }
 
   // Ein anderer Mitspieler ist jetzt der Host: Er zählt die Eingaben von vorn und schickt den Raum neu.
-  function rehost() { seq = 0; unacked = []; mismatch = 0; }
+  function rehost() { seq = 0; for (const o of own.values()) o.unacked = []; mismatch = 0; }
 
   return {
     state: s, apply, tick, rehost, addPlayer,
