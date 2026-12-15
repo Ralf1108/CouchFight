@@ -2,7 +2,7 @@
 // Vier Zustände: 'lobby' (Auswahl am Gerät), 'online' (Auswahl im Netz-Raum), 'book' (Lexikon), 'game'.
 // Ein Spiel läuft lokal (alle Spieler an diesem Gerät), als Host (rechnet das Spiel, andere schicken Eingaben)
 // oder als Mitspieler (zeigt eine Kopie des Zustands, die der Host füttert).
-import { createGame, step, removePlayer, addPlayer, freeSlot, playerStats, freeChar } from '../sim/game.js';
+import { createGame, step, removePlayer, addPlayer, freeSlot, playerStats, freeChar, uniqueChars } from '../sim/game.js';
 import { botInput } from '../sim/bot.js';
 import { TICK_RATE, DIFFS, COUCH, SPECIALS, CHARACTERS, WEAPONS, UPGRADES, THEMES, altOf } from '../sim/data.js';
 import { altFor } from '../sim/level.js';
@@ -10,7 +10,7 @@ import { connect, roomId } from '../net/relay.js';
 import { createHost, packState, unpackState } from '../net/host.js';
 import { createReplica } from '../net/replica.js';
 import { encodeInputs, inputPid, NET_VERSION, MSG_INPUT, MSG_SNAP } from '../net/codec.js';
-import { MAX_SEATS, mergeSeats, playing, benched, queued, cleanPlayers, cleanSeats } from '../net/seats.js';
+import { MAX_SEATS, mergeSeats, playing, benched, queued, clashes, cleanPlayers, cleanSeats } from '../net/seats.js';
 import { createInput, initFullscreen } from './input.js';
 import { createRenderer } from './render.js';
 import { createAudio } from './audio.js';
@@ -228,12 +228,10 @@ function arrange() {
   if (devices.every(d => d.out)) devices[0].out = false;    // gerade Host geworden: Er rechnet das Spiel, also spielt er mit
   net.roster.set(net.me, { n: net.n, players: myPlayers() });
   net.seats = mergeSeats(net.seats, net.members.map(m => m.peer), net.roster, net.me);
-  // Zugeteilte Figuren gelten ab jetzt als Wunsch, sonst tauschen zwei beim nächsten Umstellen
-  for (const s of net.seats) net.roster.get(s.peer).players.find(p => p.id === s.id).char = s.char;
   adopt(net.seats);
   net.c.send({ t: 'seats', list: net.seats, seen: [...net.roster].map(([peer, r]) => [peer, r.n]) });
 }
-// Was der Host verteilt hat, gilt: Bei doppelter Wahl hat er mir eine andere Figur gegeben
+// Was der Host verteilt hat, gilt: Beim Start bekommt, wer eine vergebene Figur behalten hat, eine freie
 function adopt(seats) {
   for (const s of seats) { const d = s.peer === net.me && devices.find(d => d.id === s.id); if (d) d.char = s.char; }
 }
@@ -243,6 +241,8 @@ function roomSeats() {
   const mine = d => ({ peer: net.me, id: d.id, char: d.char, out: !!d.out });
   return queued([...net.seats.filter(s => s.peer !== net.me || own(s)).map(s => (own(s) ? mine(own(s)) : s)), ...devices.filter(d => !net.seats.some(s => own(s) === d)).map(mine)]);
 }
+// Hat einer meiner Spieler, die mitspielen wollen, eine Figur, die schon jemand vor ihm hat?
+const myClash = () => { const seats = roomSeats(), c = clashes(seats); return seats.some((s, i) => c[i] && s.peer === net.me && !s.out); };
 // Die Plätze der laufenden Runde in derselben Form
 const gameSeats = () => net.pids.map((peer, pid) => ({ peer, id: net.ids[pid], char: state.players[pid].char, out: false })).filter((s, pid) => s.peer && !state.players[pid].gone);
 
@@ -301,7 +301,7 @@ function admit(peer, players) {
   tellBusy(0);                                              // auch die übrigen Wartenden sehen, was noch frei ist
 }
 const tellBusy = to => net.c.send({ t: 'busy', open: freeSlot(state, MAX_PLAYERS) >= 0, seats: gameSeats(), diff: state.diff, couch: state.couch }, to);
-const askJoin = () => { if (net.c && net.busy && net.open) net.c.send({ t: 'join', players: myPlayers() }, net.busyPeer); };
+const askJoin = () => { if (net.c && net.busy && net.open && !myClash()) net.c.send({ t: 'join', players: myPlayers() }, net.busyPeer); };
 function sendBackup() {
   if (mode !== 'game' || net.role !== 'host' || !net.c) return;
   const next = nextHost();
@@ -350,8 +350,8 @@ function onMsg(from, d) {
   } else if (d.t === 'busy') {
     if (mode !== 'online') return;
     net.busy = true; net.open = !!d.open; net.busyPeer = from; net.seats = cleanSeats(d.seats); if (DIFFS[d.diff]) { net.diff = d.diff; net.couch = !!d.couch; }
-    for (const d of devices) d.char = freeChar(d.char, takenChars(d));   // vergebene Figuren gleich tauschen, nicht erst beim Einsteigen
-    if (demo) askJoin();                                    // Bots steigen von selbst ein
+    if (demo) { for (const d of devices) d.char = freeChar(d.char, takenChars(d)); askJoin(); }   // Bots nehmen einfach eine freie Figur
+                                   // Bots steigen von selbst ein
   } else if (d.t === 'join') {
     if (mode === 'game' && net.role === 'host') admit(from, cleanPlayers(d.players));
   } else if (d.t === 'joined') {
@@ -426,7 +426,7 @@ function seatMine(pids, ids) {
 function hostStart() {
   if (!isHost() || net.busy || mode !== 'online') return;
   arrange();
-  const seats = playing(net.seats), chars = seats.map(s => s.char);   // die übrigen bleiben in der Auswahl
+  const seats = playing(net.seats), chars = uniqueChars(seats.map(s => s.char));   // die übrigen bleiben in der Auswahl; doppelte Figuren: der Spätere bekommt eine freie
   if (!seats.some(s => s.peer === net.me)) return;
   seatMine(seats.map(s => s.peer), seats.map(s => s.id));
   net.c.send({ t: 'start', players: net.pids, ids: net.ids, chars });
@@ -536,7 +536,9 @@ function tickGame() {
 
 function handleActs() {
   const open = !demo && (mode === 'online' || mode === 'lobby') && (devices.length < MAX_PLAYERS || !!input.pads.setup);
-  for (const a of input.pollActs(open)) {
+  const acts = input.pollActs(open);
+  padSeat();
+  for (const a of acts) {
     audio.unlock();
     if (input.pads.setup) { if (a.act === 'back') input.pads.cancel(); continue; }   // solange wartet die Auswahl
     if (a.dev.type === 'pad' && pointing()) {
@@ -546,6 +548,16 @@ function handleActs() {
     }
     menuAct(a);
   }
+}
+// Ein neues Gamepad belegt seinen Platz schon, sobald die Einrichtung beginnt. Bricht man sie ab, ist er wieder frei.
+function padSeat() {
+  if (mode !== 'lobby' && mode !== 'online') return;
+  const s = input.pads.setup, before = devices.length;
+  if (s && !devices.some(d => d.type === 'pad' && d.index === s.index) && devices.length < MAX_PLAYERS)
+    addDevice({ type: 'pad', index: s.index, setting: true }, mode === 'online' ? roomSeats().map(o => o.char) : devices.map(d => d.char));
+  devices = devices.filter(d => !d.setting || (s && s.index === d.index) || input.pads.all().includes(d.index));
+  for (const d of devices) if (d.setting && !(s && s.index === d.index)) delete d.setting;   // fertig eingerichtet
+  if (devices.length !== before && mode === 'online') hello();
 }
 const pointing = () => !input.pads.setup && (mode !== 'game' || asking());   // die Gamepads haben gerade einen Zeiger
 function menuAct(a) {
@@ -634,7 +646,7 @@ const quit = document.getElementById('quit');
 quit.addEventListener('click', () => { quit.blur(); if (mode === 'game' && !asking()) askLeave(); });
 addEventListener('pagehide', sendBackup);                  // Host schließt den Tab: Stand noch schnell übergeben
 
-const deviceLabel = d => (d.type === 'kb' ? 'Tastatur + Maus' : d.type === 'pad' ? `Gamepad ${d.index + 1}` : 'Touch');
+const deviceLabel = d => (d.setting ? 'Tasten werden belegt …' : d.type === 'kb' ? 'Tastatur + Maus' : d.type === 'pad' ? `Gamepad ${d.index + 1}` : 'Touch');
 
 function lobbyUi() {
   const touch = input.touch;
@@ -652,9 +664,10 @@ function lobbyUi() {
   }
   const seats = net.me ? roomSeats() : [], players = playing(seats), several = devices.length > 1;
   const last = isHost() && players.filter(s => s.peer === net.me).length < 2;   // der Host muss mit einem Spieler dabei bleiben
+  const clash = clashes(seats), mineClash = net.me && myClash();
   const card = s => {
     const dev = s.peer === net.me ? devices.find(d => d.id === s.id) : null, me = !!dev;
-    return { char: s.char, me, tag: several ? 'HIER' : 'DU', host: s.peer === net.hostPeer && players.find(o => o.peer === s.peer) === s, editable: me, dev, drop: me && !last, out: s.out, pad: me && dev.type === 'pad', label: me ? deviceLabel(dev) : 'Mitspieler' };
+    return { char: s.char, me, tag: several ? 'HIER' : 'DU', host: s.peer === net.hostPeer && players.find(o => o.peer === s.peer) === s, editable: me, dev, drop: me && !last, out: s.out, clash: clash[seats.indexOf(s)], pad: me && dev.type === 'pad', label: me ? deviceLabel(dev) : 'Mitspieler' };
   };
   const cards = [0, 1, 2, 3].map(i => (players[i] ? card(players[i]) : null));
   const extra = benched(seats).map(card).sort((a, b) => b.me - a.me), active = devices.some(d => !d.out);   // nicht dabei: eigene zuerst
@@ -667,6 +680,8 @@ function lobbyUi() {
     : net.status === 'enter' ? 'Betrete den Raum …'
     : net.status === 'proof' ? 'Eröffne einen neuen Raum …'
     : !joined ? 'Betrete den Raum …'
+    : mineClash && !net.busy ? 'Charakter schon in Benutzung – wähl einen anderen. Wer zuerst da war, behält ihn.'
+    : net.busy && net.open && active && mineClash ? 'Charakter schon in Benutzung – wähl einen anderen, dann kannst du einsteigen.'
     : net.busy && net.open && active ? 'Es läuft gerade eine Runde. Steig ein: Im nächsten Raum bist du dabei.'
     : net.busy && !active ? 'Es läuft gerade eine Runde. Mit + meldest du dich wieder an.'
     : net.busy ? 'Es läuft gerade eine Runde mit 4 Spielern. Wird ein Platz frei, kannst du einsteigen.'
@@ -679,7 +694,7 @@ function lobbyUi() {
     touch, cards, extra, aims: aims(), diff: joined ? { at: isHost() && !net.busy ? diff : net.diff, couch: isHost() && !net.busy ? couch : net.couch, editable: isHost() && !net.busy, host: !isHost() || net.busy } : null, subtitle: 'Mehrspieler online: Wer zuerst im Raum ist, ist der Host und startet das Spiel.', status,
     freeHint: !joined ? '' : touch.enabled ? 'wartet auf Mitspieler' : 'online · Gamepad-Taste',
     buttons: [...(joined && isHost() && !net.busy ? [{ id: 'start', label: `Start (${players.length} Spieler)`, primary: true, color: '#9be564' }] : []),
-      ...(joined && net.busy && net.open && active ? [{ id: 'enter', label: 'Einsteigen', primary: true, color: '#9be564' }] : []),
+      ...(joined && net.busy && net.open && active && !mineClash ? [{ id: 'enter', label: 'Einsteigen', primary: true, color: '#9be564' }] : []),
       ...(net.status === 'failed' ? [{ id: 'retry', label: 'Erneut versuchen', primary: true }] : []),
       { id: 'leave', label: 'Zum Hauptmenü' }],
     hint: net.status === 'failed' ? (touch.enabled ? '' : 'Enter versucht es noch einmal · Esc führt zurück ins Hauptmenü')

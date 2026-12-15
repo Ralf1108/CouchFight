@@ -5,7 +5,7 @@ import { createGame, step, removePlayer, addPlayer, freeSlot, playerStats, freeC
 import { botInput } from '../src/sim/bot.js';
 import { createHost, packState, unpackState } from '../src/net/host.js';
 import { createReplica } from '../src/net/replica.js';
-import { mergeSeats, playing, benched, cleanPlayers, cleanSeats } from '../src/net/seats.js';
+import { mergeSeats, playing, benched, clashes, cleanPlayers, cleanSeats } from '../src/net/seats.js';
 import { encodeInputs, inputPid, decodeInputs, encodeSnapshot, decodeSnapshot, quantInput } from '../src/net/codec.js';
 import { roomId, sha256, checkProof, solveProof } from '../src/net/relay.js';
 
@@ -231,7 +231,7 @@ test('Warteschlange: höchstens vier spielen, wer zuerst da war bleibt, wird ein
   seats = mergeSeats(seats, [1, 2], roster, 1);
   assert.equal(names(playing(seats)), '1.1 1.2 1.3 2.1');
   assert.equal(names(benched(seats)), '2.2 2.3');
-  assert.equal(new Set(seats.map(s => s.char)).size, 6, 'jede Figur nur einmal');
+  assert.deepEqual(clashes(seats), [false, false, false, true, false, false], 'die zweite Polster ist schon in Benutzung, die erste behält sie');
   set(1, [1, 'polster'], [2, 'flitzi', true], [3, 'viv']);  // einer geht heraus: der Nächste rückt nach
   seats = mergeSeats(seats, [1, 2], roster, 1);
   assert.equal(names(playing(seats)), '1.1 1.3 2.1 2.2');

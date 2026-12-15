@@ -1561,7 +1561,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
   }
 
   // Auswahl. main.js gibt vor, was zu sehen ist:
-  //   ui.cards[4]:  null (frei) oder { char, label, me, tag, host, editable, drop, out, dev } (dev steht auch in den getroffenen Flächen)
+  //   ui.cards[4]:  null (frei) oder { char, label, me, tag, host, editable, drop, out, clash, dev } (dev; clash: Figur schon in Benutzung steht auch in den getroffenen Flächen)
   //   ui.extra:     Spieler, die nicht mitspielen: in der Warteschlange oder herausgenommen (out), in derselben Form
   //   ui.buttons:   [{ id, label, primary, color }] (primary pulsiert, color färbt)   ui.status, ui.hint, ui.freeHint, ui.subtitle: Texte
   // Linke/rechte Hälfte einer eigenen Karte wechselt die Figur. lobbyHit(x, y) liefert die getroffene Fläche.
@@ -1632,7 +1632,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       }
       ctx.strokeStyle = PCOL[i]; ctx.lineWidth = card.me === false ? 1.2 : 2.5; ctx.stroke();
       const c = CHARACTERS[card.char] || CHARACTERS.polster, k = Math.min(ch / 50, cw / 44, 4), hy = y + ch * 0.3;
-      ctx.save(); ctx.translate(x + cw / 2, hy); ctx.scale(k, k);
+      ctx.save(); ctx.translate(x + cw / 2, hy); ctx.scale(k, k); if (card.clash) ctx.globalAlpha = 0.4;
       drawHero(0, 0, card.char, PCOL[i], -0.4 + Math.sin(t / 900 + i) * 0.7, t / 16, { moving: true });
       ctx.restore();
       if (retro.on) { const bx = Math.min(16 * k, cw / 2 - 30); heroes.push([(x + cw / 2 - bx) * d, (y + 4) * d, bx * 2 * d, (ch * 0.56 - s - 6) * d]); heroCell = CELL * k * d; }
@@ -1666,7 +1666,8 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
         if (ty > y + ch - s * 1.7 - foot - (small ? 12 : 0)) break;
         text(l, x + cw / 2, ty, s * 0.8, '#d8d0e4', 'center', 500); ty += s * 1.0;
       }
-      if (card.label && ty < y + ch - s * 0.9 - foot) text(card.label, x + (cw - small) / 2, y + ch - s * 0.8 - foot, s * 0.72, PCOL[i], 'center', 600);
+      if (card.clash) text('Schon in Benutzung', x + (cw - small) / 2, y + ch - s * 0.8 - foot, s * 0.8, '#ff4d5e', 'center', 800);
+      else if (card.label && ty < y + ch - s * 0.9 - foot) text(card.label, x + (cw - small) / 2, y + ch - s * 0.8 - foot, s * 0.72, PCOL[i], 'center', 600);
     }
     filter(ctx, heroCell, { boost: 1, boxes: heroes });      // nur im C64-Modus gefüllt
     let by = top + rows * ch + (rows - 1) * gap + 12;

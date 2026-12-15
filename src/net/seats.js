@@ -2,7 +2,6 @@
 // Ein Platz: { peer, id, char, out } – id ist die Nummer des Geräts in seinem Browser, out: selbst aus dem Spiel genommen.
 // Es spielen die ersten vier, die nicht herausgenommen sind (playing). Wird einer frei, rückt der Nächste nach.
 import { CHARACTERS } from '../sim/data.js';
-import { uniqueChars } from '../sim/game.js';
 
 export const MAX_SEATS = 4;
 const same = (a, b) => a.peer === b.peer && a.id === b.id;
@@ -20,9 +19,11 @@ export function mergeSeats(prev, peers, roster, host) {
   const seats = queued([...kept.filter(k => !k.was).map(k => k.now), ...now.filter(n => !prev.some(s => same(n, s))), ...kept.filter(k => k.was).map(k => k.now)]);
   const at = seats.findIndex(s => s.peer === host && !s.out);
   if (at >= MAX_SEATS) seats.unshift(...seats.splice(at, 1));
-  const chars = uniqueChars(seats.map(s => s.char));        // jede Figur nur einmal: Es behält sie, wer weiter vorn steht
-  return seats.map((s, i) => ({ ...s, char: chars[i] }));
+  return seats;
 }
+
+// Jede Figur nur einmal: Wählen zwei dieselbe, gilt sie für den, der weiter vorn steht. Der andere sieht „schon in Benutzung“.
+export const clashes = seats => seats.map((s, i) => seats.findIndex(o => o.char === s.char) < i);
 
 // Meldungen aus dem Netz prüfen
 const clean = p => ({ id: p.id, char: CHARACTERS[p.char] ? p.char : 'polster', out: !!p.out });

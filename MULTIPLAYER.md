@@ -81,9 +81,9 @@ Geräte-Nummer. Im Spiel stehen beide je Platz in `net.pids` und `net.ids`, die 
 als Nächster wartet. Der Host steht immer unter den ersten vier. Die anderen zeigen die Liste des Hosts, ihre eigenen Spieler schon auf dem neuesten Stand (`roomSeats()`).
 Ein neuer Host macht mit der zuletzt verteilten Liste weiter.
 
-**Jeder Charakter nur einmal:** `cycleChar()` überspringt, was andere haben. Haben zwei trotzdem denselben, behält ihn, wer weiter vorn steht (`uniqueChars()` in
-`mergeSeats()`, `freeChar()` beim Einsteigen). Jeder übernimmt, was der Host verteilt (`adopt()`), aber erst, wenn darin seine letzte Meldung schon verrechnet ist (`seen`);
-sonst spränge die Karte beim schnellen Blättern zurück.
+**Jeder Charakter nur einmal:** `cycleChar()` überspringt, was andere haben. Haben zwei trotzdem denselben, behält ihn, wer weiter vorn steht; `clashes()` markiert
+den anderen, seine Karte zeigt „Schon in Benutzung". Getauscht wird erst beim Start (`uniqueChars()` in `hostStart()`). `askJoin()` schickt nichts, solange eine eigene
+Figur vergeben ist; trifft es sich trotzdem, gibt `admit()` eine freie (`freeChar()`). Was der Host beim Start verteilt, übernimmt jeder (`adopt()`).
 
 ### Einsteigen in eine laufende Runde
 
