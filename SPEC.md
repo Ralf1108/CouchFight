@@ -171,7 +171,7 @@ Waffe tauscht, bekommt sie nicht wieder – sie fällt nicht zu Boden, sondern i
 - **Mitspieler:** Höchstens vier Spieler, beliebig auf die Geräte verteilt: vier einzeln, 2 + 2, 3 + 1 und so weiter. Alle, die am Gerät schon beigetreten sind,
   kommen mit in den Raum; weitere treten auch dort noch bei, am Gamepad mit einer Taste. Jeder wählt auf seiner Karte den Charakter. Jeden Charakter gibt es nur einmal. Haben zwei denselben (gleichzeitig gewählt oder neu
   dazugekommen), behält ihn, wer zuerst da war. Beim anderen ist die Figur blass und die Karte sagt „Schon in Benutzung", die Statuszeile bittet, einen anderen zu wählen.
-  Startet der Host trotzdem, bekommt er die nächste freie Figur. Wer in eine laufende Runde einsteigen will, kann das erst, wenn seine Figur frei ist. Geht jemand, ist sein Charakter wieder frei.
+  Gesperrt ist der Start dadurch nicht: Startet der Host, bekommt er eine zufällige freie Figur. Wer in eine laufende Runde einsteigen will, kann das erst, wenn seine Figur frei ist. Geht jemand, ist sein Charakter wieder frei.
 - **Warteschlange:** Es spielen die ersten vier, wer zuerst da war, bleibt. Alle weiteren stehen rot markiert unter den Karten („Zu viele Spieler – höchstens 4") und kommen
   nicht mit ins Spiel. Auf jeder eigenen Karte sitzt unten rechts „Aus dem Spiel nehmen" (auf kleinen Karten „Raus"): Der Spieler wird rot markiert, und der Nächste
   aus der Warteschlange rückt nach, ebenso wenn jemand geht. Mit dem grünen Plus stellt er sich wieder hinten an. Herausnehmen kann man nur Spieler am eigenen Gerät. Der Host
@@ -226,7 +226,8 @@ wieder auf. Münzen, Schlüssel, Waffe und Verbesserungen hat jeder Spieler für
 
 **Gamepad einrichten:** Drückt in der Auswahl (am Gerät oder online) jemand eine Taste an einem neuen Gamepad, öffnet sich ein Kasten „Gamepad gefunden für
 Spieler N". Er fragt nacheinander die Tasten für Schießen, Sprint und Benutzen ab, jede darf nur einmal vorkommen. Kennt der Browser das Gamepad nicht genau, fragt
-er auch den rechten Stick ab (nach rechts, nach unten); wer keinen hat, hält eine Taste eine Sekunde lang und zielt dann in Laufrichtung. Seinen Platz belegt das Gamepad schon, sobald die Abfrage beginnt (die Karte zeigt „Tasten werden belegt …", online zählt es mit). Bricht man ab, ist der Platz wieder frei. Die Belegung gilt bis zum Neuladen der Seite, auch für weitere Spiele. Mehrere Gamepads werden nacheinander eingerichtet. Hat sich jemand vertan: Der Knopf „Tasten" oben links auf der Karte fragt die Belegung dieses Gamepads neu ab; bricht man ab, bleibt die alte. „Von vorn" beginnt
+er auch den rechten Stick ab (nach rechts, nach unten); wer keinen hat, hält eine Taste eine Sekunde lang und zielt dann in Laufrichtung. Danach ist
+der Spieler dabei, vorher belegt das Gamepad keinen Platz, auch online nicht: Startet der Host mitten in der Abfrage, spielt es nicht mit. Die Belegung gilt bis zum Neuladen der Seite, auch für weitere Spiele. Mehrere Gamepads werden nacheinander eingerichtet. Hat sich jemand vertan: Der Knopf „Tasten" oben links auf der Karte fragt die Belegung dieses Gamepads neu ab; bricht man ab, bleibt die alte. „Von vorn" beginnt
 neu, „Abbrechen" oder Esc schließt den Kasten.
 
 **Schießen am Gamepad:** Beide Daumen liegen auf den Sticks, darum schießt die Figur von selbst dorthin, wohin sie zielt, solange Gegner im Raum sind. Die Schuss-Taste kehrt

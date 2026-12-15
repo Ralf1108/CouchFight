@@ -82,7 +82,7 @@ als Nächster wartet. Der Host steht immer unter den ersten vier. Die anderen ze
 Ein neuer Host macht mit der zuletzt verteilten Liste weiter.
 
 **Jeder Charakter nur einmal:** `cycleChar()` überspringt, was andere haben. Haben zwei trotzdem denselben, behält ihn, wer weiter vorn steht; `clashes()` markiert
-den anderen, seine Karte zeigt „Schon in Benutzung". Getauscht wird erst beim Start (`uniqueChars()` in `hostStart()`). `askJoin()` schickt nichts, solange eine eigene
+den anderen, seine Karte zeigt „Schon in Benutzung". Getauscht wird erst beim Start: `hostStart()` gibt dem Späteren eine zufällige freie (`randomFree()`). `askJoin()` schickt nichts, solange eine eigene
 Figur vergeben ist; trifft es sich trotzdem, gibt `admit()` eine freie (`freeChar()`). Was der Host beim Start verteilt, übernimmt jeder (`adopt()`).
 
 ### Einsteigen in eine laufende Runde

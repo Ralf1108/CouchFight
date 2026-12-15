@@ -2,7 +2,7 @@
 // Vier Zustände: 'lobby' (Auswahl am Gerät), 'online' (Auswahl im Netz-Raum), 'book' (Lexikon), 'game'.
 // Ein Spiel läuft lokal (alle Spieler an diesem Gerät), als Host (rechnet das Spiel, andere schicken Eingaben)
 // oder als Mitspieler (zeigt eine Kopie des Zustands, die der Host füttert).
-import { createGame, step, removePlayer, addPlayer, freeSlot, playerStats, freeChar, uniqueChars } from '../sim/game.js';
+import { createGame, step, removePlayer, addPlayer, freeSlot, playerStats, freeChar } from '../sim/game.js';
 import { botInput } from '../sim/bot.js';
 import { TICK_RATE, DIFFS, COUCH, SPECIALS, CHARACTERS, WEAPONS, UPGRADES, THEMES, altOf } from '../sim/data.js';
 import { altFor } from '../sim/level.js';
@@ -423,10 +423,16 @@ function seatMine(pids, ids) {
   net.mine = pids.flatMap((peer, pid) => (peer === net.me ? [{ pid, dev: devices.find(d => d.id === ids[pid]) || devices[0] }] : []));
 }
 
+// Doppelte Figur beim Start: Wer später kam, bekommt eine zufällige freie
+function randomFree(taken) {
+  const free = CHAR_IDS.filter(c => !taken.includes(c));
+  return free[Math.floor(Math.random() * free.length)] || CHAR_IDS[0];
+}
+
 function hostStart() {
   if (!isHost() || net.busy || mode !== 'online') return;
   arrange();
-  const seats = playing(net.seats), chars = uniqueChars(seats.map(s => s.char));   // die übrigen bleiben in der Auswahl; doppelte Figuren: der Spätere bekommt eine freie
+  const seats = playing(net.seats), chars = seats.reduce((out, s) => [...out, out.includes(s.char) ? randomFree(out) : s.char], []);   // die übrigen bleiben in der Auswahl
   if (!seats.some(s => s.peer === net.me)) return;
   seatMine(seats.map(s => s.peer), seats.map(s => s.id));
   net.c.send({ t: 'start', players: net.pids, ids: net.ids, chars });
@@ -536,9 +542,7 @@ function tickGame() {
 
 function handleActs() {
   const open = !demo && (mode === 'online' || mode === 'lobby') && (devices.length < MAX_PLAYERS || !!input.pads.setup);
-  const acts = input.pollActs(open);
-  padSeat();
-  for (const a of acts) {
+  for (const a of input.pollActs(open)) {
     audio.unlock();
     if (input.pads.setup) { if (a.act === 'back') input.pads.cancel(); continue; }   // solange wartet die Auswahl
     if (a.dev.type === 'pad' && pointing()) {
@@ -548,16 +552,6 @@ function handleActs() {
     }
     menuAct(a);
   }
-}
-// Ein neues Gamepad belegt seinen Platz schon, sobald die Einrichtung beginnt. Bricht man sie ab, ist er wieder frei.
-function padSeat() {
-  if (mode !== 'lobby' && mode !== 'online') return;
-  const s = input.pads.setup, before = devices.length;
-  if (s && !devices.some(d => d.type === 'pad' && d.index === s.index) && devices.length < MAX_PLAYERS)
-    addDevice({ type: 'pad', index: s.index, setting: true }, mode === 'online' ? roomSeats().map(o => o.char) : devices.map(d => d.char));
-  devices = devices.filter(d => !d.setting || (s && s.index === d.index) || input.pads.all().includes(d.index));
-  for (const d of devices) if (d.setting && !(s && s.index === d.index)) delete d.setting;   // fertig eingerichtet
-  if (devices.length !== before && mode === 'online') hello();
 }
 const pointing = () => !input.pads.setup && (mode !== 'game' || asking());   // die Gamepads haben gerade einen Zeiger
 function menuAct(a) {
@@ -646,7 +640,7 @@ const quit = document.getElementById('quit');
 quit.addEventListener('click', () => { quit.blur(); if (mode === 'game' && !asking()) askLeave(); });
 addEventListener('pagehide', sendBackup);                  // Host schließt den Tab: Stand noch schnell übergeben
 
-const deviceLabel = d => (d.setting ? 'Tasten werden belegt …' : d.type === 'kb' ? 'Tastatur + Maus' : d.type === 'pad' ? `Gamepad ${d.index + 1}` : 'Touch');
+const deviceLabel = d => (d.type === 'kb' ? 'Tastatur + Maus' : d.type === 'pad' ? `Gamepad ${d.index + 1}` : 'Touch');
 
 function lobbyUi() {
   const touch = input.touch;
