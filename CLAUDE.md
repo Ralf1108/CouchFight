@@ -77,21 +77,21 @@ msedge --headless=new --window-size=1280,720 --virtual-time-budget=3000 \
   (lädt das Spiel in einem iframe fester Größe: `?w=390&h=844&u=<url-kodierte Parameter>`).
 - `shots/` ist Arbeitsordner und nicht im Repo. Die Bilder fürs README liegen in `docs/screenshots/`:
   Weil der Seed die Reihenfolge der Themen tauscht, gehört zu jedem Bild `&theme=…` (hier schon eingetragen), sonst wählt der Seed.
-  `auswahl` (`?lobby=4`, 1280×660), `lexikon` (`?lexikon=waffen&ff=100`), `faehigkeiten` (`?lexikon=faehigkeiten&cat=verschlechterungen&ff=100`), `wohnzimmer` (`?demo=1&seed=4&theme=living&ff=150`), `kueche` (Testseite `shots/gearlive.html?f=3&k=stove&n=40&seed=9`: benutzt das Möbel `k`),
-  `laden` (`?demo=1&seed=1&theme=living&char=kraemer&shop=1`), `bad-boss` (`?demo=1&seed=1&theme=bath&char=brummer&boss=1&ff=168`),
-  `labyrinth` (`?demo=1&seed=10&theme=living&maze=1&ff=330`), `lava` (`?demo=1&seed=8&theme=living&lava=1&ff=200`),
+  `auswahl` (`?lobby=4`, 1280×660), `lexikon` (`?lexikon=waffen&ff=100`), `faehigkeiten` (`?lexikon=faehigkeiten&cat=verschlechterungen&ff=100`), `wohnzimmer` (`?demo=1&seed=4&theme=living&ff=260`), `kueche` (Testseite `shots/gearlive.html?f=3&k=stove&n=40&seed=9`: benutzt das Möbel `k`),
+  `laden` (`?demo=1&seed=1&theme=living&char=kraemer&shop=1`), `bad-boss` (`?demo=1&seed=1&theme=bath&char=brummer&boss=1&ff=278`),
+  `labyrinth` (`?demo=1&seed=10&theme=living&maze=1&ff=550`), `lava` (`?demo=1&seed=8&theme=living&lava=1&ff=420`),
   `sieg` (Testseite `shots/end.html`: vier Bots spielen einen Lauf bis zum Sieg, zuletzt `?seed=1&t=90000&help=1` mit `--virtual-time-budget=20000`;
   `help=1` füllt ihre Herzen auf, ohne Hilfe schaffen sie die acht Ebenen nicht; der Seed dafür ändert sich mit der Spiellogik),
-  `online` (vier eigene Fenster über den lokalen Relay, `&demo=1`, siehe „Mehrspieler prüfen"; Seed 4, Thema `living`, `char` brummer, flitzi, plumeau, funki, kurz nach Beginn des zweiten Raums),
-  `meldungen` (dieselbe Runde, kurz nach dem ersten „Raum geschafft!"), `unmoeglich` (`?demo=1&seed=3&theme=garden&char=brummer&diff=unmoeglich&ff=100`),
+  `online` (vier eigene Fenster über den lokalen Relay, `&demo=1`, siehe „Mehrspieler prüfen"; Seed 4, Thema `living`, `char` brummer, flitzi, plumeau, funki, im zweiten Raum im Kampf, Bildreihe im Abstand von 1,5 s, das neunte Bild),
+  `meldungen` (dieselbe Runde, kurz nach dem ersten „Raum geschafft!", das dritte Bild), `unmoeglich` (`?demo=1&seed=3&theme=garden&char=brummer&diff=unmoeglich&ff=250`, Wackelkontakt: bei hellem Licht),
   `lexikon`, `faehigkeiten` und `monster` auch neu aufnehmen, wenn sich Lexikontexte ändern,
-  `kinderzimmer` (`?demo=1&seed=4&theme=kids&ff=250`), `dachboden` (`?demo=1&seed=7&theme=attic&ff=140`),
-  `garten-boss` und `garage-boss` (`?demo=1&seed=2&theme=garden&boss=1&char=brummer&ff=260`, ebenso `garage`),
-  `waschtag` (`?demo=1&seed=6&theme=bath&laundry=1&ff=220`), `schweinejagd` (`?demo=1&seed=6&theme=kids&piggy=1&ff=200`), `gaeste` (`?demo=1&seed=6&theme=garage&char=brummer&waves=1&ff=1300`), `tanzflaeche` (`?demo=1&seed=4&theme=kitchen&dance=1&ff=280`),
-  `c64` (`?demo=1&seed=4&theme=attic&ff=200&c64=1`; headless mit `--use-angle=swiftshader --enable-unsafe-swiftshader`, sonst fehlt WebGL),
+  `kinderzimmer` (`?demo=1&seed=4&theme=kids&ff=360`), `dachboden` (`?demo=1&seed=7&theme=attic&ff=250`),
+  `garten-boss` und `garage-boss` (`?demo=1&seed=2&theme=garden&boss=1&char=brummer&ff=370`, ebenso `garage`),
+  `waschtag` (`?demo=1&seed=6&theme=bath&laundry=1&ff=440`), `schweinejagd` (`?demo=1&seed=6&theme=kids&piggy=1&ff=420`), `gaeste` (`?demo=1&seed=6&theme=garage&char=brummer&waves=1&ff=1520`), `tanzflaeche` (`?demo=1&seed=4&theme=kitchen&dance=1&ff=500`),
+  `c64` (`?demo=1&seed=4&theme=attic&ff=240&c64=1`; headless mit `--use-angle=swiftshader --enable-unsafe-swiftshader`, sonst fehlt WebGL),
   `figuren` (Testseite `shots/heroes.html`, 1280×960), `monster` (`?lexikon=monster&ff=300`). Alle Spielbilder 1280×720.
-  Ändert sich die Spiellogik, verschieben sich diese Zeitpunkte (der Countdown am Raumanfang hat jeden Kampfraum um 110 Ticks verlängert;
-  die Werte oben stammen noch von davor).
+  Ändert sich die Spiellogik, verschieben sich diese Zeitpunkte. Der Countdown am Raumanfang ist schon eingerechnet
+  (110 Ticks je Kampfraum, 220 in Spezialräumen). Mit `ff` mitten im Countdown steht „2“/„1“ groß im Bild.
 
 ### Mehrspieler prüfen
 
