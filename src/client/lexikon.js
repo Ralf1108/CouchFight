@@ -413,7 +413,7 @@ export const PAGES = [
   { id: 'bosse', name: 'Endgegner', sub: 'Am Ende jeder Ebene', cover: 'duck', sections: [
     { intro: 'Jede Ebene endet mit einem Endgegner. In einem Lauf triffst du auf alle acht; sind sie besiegt, hast du gewonnen. Je zwei tauschen von Lauf zu Lauf die Reihenfolge.', entries: BY_FLOOR.map(bossEntry) }] },
   { id: 'level', name: 'Level', sub: 'Ebenen und Räume', cover: 'lava', sections: [
-    { title: 'Ebenen', intro: 'Ein Lauf führt durch alle acht Ebenen, jede mit drei Räumen, einem Laden und einem Endgegner. Je zwei benachbarte tauschen von Lauf zu Lauf die Reihenfolge. Das Schild über der Tür zeigt, was dahinter wartet.', entries: BY_FLOOR.map(themeEntry) },
+    { title: 'Ebenen', intro: 'Ein Lauf führt durch alle acht Ebenen, jede mit drei Räumen (auf Schwer vier, auf Unmöglich fünf), einem Laden und einem Endgegner. Je zwei benachbarte tauschen von Lauf zu Lauf die Reihenfolge. Das Schild über der Tür zeigt, was dahinter wartet.', entries: BY_FLOOR.map(themeEntry) },
     { title: 'Räume', entries: ['combat', 'shop'].map(t => roomEntry(t, 1)) },
     { title: 'Spezialräume', intro: 'Mindestens einer in jeder Ebene, in einem Lauf nie derselbe zweimal.',
       entries: SPECIALS.map((t, i) => roomEntry(t, 1 + i % 4)) },

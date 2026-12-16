@@ -22,9 +22,9 @@ Grafik und Räume sind eigene: Sofakissen-Helden räumen eine Wohnung auf.
    Tippen/Klicken auf die linke oder rechte Kartenhälfte. Ein Gamepad wird beim ersten Tastendruck eingerichtet (siehe „Steuerung"). Jeden Charakter gibt es nur einmal: Beim Blättern werden vergebene übersprungen. Start: Enter, eine Taste am Gamepad oder der Start-Knopf.
    Zu mehreren nimmt „Aus dem Spiel nehmen" unten rechts auf der Karte (auf kleinen Karten „Raus") einen Spieler wieder heraus.
    Darunter stehen Fadenkreuz (siehe „Steuerung"), Ultra Couch Mode und Schwierigkeit (siehe unten). Die Knöpfe haben feste Farben: Start grün, Mehrspieler online blau, Lexikon orange.
-2. **Ebene.** Eine Ebene besteht aus drei Räumen und dem Endgegner. Einer der drei ist ein **Spezialraum**
+2. **Ebene.** Eine Ebene besteht aus drei Räumen und dem Endgegner, auf „Schwer“ aus vier, auf „Unmöglich“ aus fünf. Einer davon ist ein **Spezialraum**
    (siehe unten), ab Ebene 2 mit 50 % Chance auch zwei; die übrigen sind normale Kampfräume. Der Laden liegt
-   zufällig nach dem ersten, zweiten oder dritten Raum, genau einmal je Ebene, und zählt nicht als Raum.
+   zufällig nach einem der Räume, genau einmal je Ebene, und zählt nicht als Raum.
    Der allererste Raum eines Laufs ist immer der Übungsraum (siehe Gegner).
 3. **Raum.** Gegner erscheinen mit knapp einer Sekunde Vorwarnung (roter Kreis). Die Tür sitzt in der oberen Wand,
    zufällig links, in der Mitte oder rechts, und
@@ -51,12 +51,14 @@ Grafik und Räume sind eigene: Sofakissen-Helden räumen eine Wohnung auf.
 In der Auswahl unter dem Fadenkreuz, per Klick, Tippen oder Pfeiltasten/Steuerkreuz hoch und runter. Vorgabe ist Leicht; der Browser merkt sich die Wahl.
 Unter den vier Knöpfen steht, was die gewählte Stufe ändert. Sie gilt für den ganzen Lauf und steht im Endbildschirm.
 
-| Stufe | Gegner je Raum | Herzen je Treffer | Leben der Endgegner |
-|---|---|---|---|
-| Leicht | × 1 | 1 | × 1 |
-| Mittel | × 1,5 | 1 | × 1,25 |
-| Schwer | × 2 | 2 | × 1,5 |
-| Unmöglich | × 3 | 3 | × 2 |
+| Stufe | Gegner je Raum | Herzen je Treffer | Leben der Endgegner | Räume je Ebene |
+|---|---|---|---|---|
+| Leicht | × 1 | 1 | × 1 | 3 |
+| Mittel | × 1,5 | 1 | × 1,25 | 3 |
+| Schwer | × 2 | 2 | × 1,5 | 4 |
+| Unmöglich | × 3 | 3 | × 2 | 5 |
+
+Die zusätzlichen Räume sind normale Kampfräume; der Laden bleibt einmal je Ebene.
 
 Die Belohnung bleibt auf jeder Stufe gleich: Nur so viele Gegner wie auf Leicht lassen etwas fallen, die zusätzlichen nie.
 Je Raum bleibt es bei einem Endgegner. Beim Raum „Ungebetene Gäste" wächst jede Welle, nicht ihre Zahl. In Labyrinth, Mottenalarm und Schatzkammer kommt auch der Nachschub entsprechend schneller und es dürfen mehr

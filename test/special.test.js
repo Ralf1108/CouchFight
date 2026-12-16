@@ -546,3 +546,14 @@ test('Beute: nur fallen gelassene Münzen verschwinden, ausgelegte Münzen, Vers
   const had = p.coins; run(30);
   assert.equal(p.coins, had + 1, 'Münze verschwindet im Magneten');
 });
+
+test('Schwer hat vier Räume je Ebene, Unmöglich fünf, Leicht und Mittel drei; die Anzeige zählt mit', () => {
+  for (const [diff, rooms] of [[0, 3], [1, 3], [2, 4], [3, 5]]) {
+    const s = createGame({ seed: 4, diff });
+    assert.equal(s.plan.filter(t => t !== 'shop' && t !== 'boss').length, rooms, 'Stufe ' + diff);
+    assert.equal(s.plan.filter(t => t === 'shop').length, 1);
+    assert.equal(s.plan.at(-1), 'boss');
+    assert.equal(roomNumber(s.plan, s.plan.length - 2), rooms);
+  }
+  assert.deepEqual(planFloor(9, 3), planFloor(9, 3, 3), 'drei Räume bleiben wie bisher');
+});

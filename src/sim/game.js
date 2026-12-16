@@ -32,7 +32,7 @@ export function createGame({ seed = 1, players = 1, chars = null, floor = 1, alt
       players: chars.map(() => ({ kills: 0, dmg: 0, shots: 0, hits: 0, downs: 0, coins: 0, arts: 0 })),
     },
   };
-  s.plan = planFloor(s.seed, s.floor);
+  s.plan = planFloor(s.seed, s.floor, diffOf(s).rooms);
   chars.forEach((c, i) => s.players.push(newPlayer(i, c)));
   enterRoom(s);
   return s;
@@ -131,7 +131,7 @@ function enterRoom(s) {
   const g = generateRoom(s);
   const run = isRun(g.type), at = g.spawn || SPAWN;
   s.room = { type: g.type, theme: g.theme, tiles: g.tiles, furni: g.furni, gear: {}, cleared: g.type === 'shop' || g.type === 'treasure' || run, guaranteed: g.guaranteed,
-    nr: roomNumber(s.plan, s.roomIndex), next: s.plan[s.roomIndex + 1] || (s.floor >= FLOORS ? 'win' : planFloor(s.seed, s.floor + 1)[0]), left: g.left || 0 };
+    nr: roomNumber(s.plan, s.roomIndex), next: s.plan[s.roomIndex + 1] || (s.floor >= FLOORS ? 'win' : planFloor(s.seed, s.floor + 1, diffOf(s).rooms)[0]), left: g.left || 0 };
   if (g.type === 'swarm') s.room.spawnT = 60;
   if (g.type === 'waves') Object.assign(s.room, { waves: g.waves, wave: 0, from: '', spawnT: WAVES.pause });
   if (g.type === 'belt') Object.assign(s.room, { belt: randInt(s, 0, 3), beltT: BELT.every });
@@ -1536,7 +1536,7 @@ export function step(s, inputs = []) {
     if (isRun(s.room.type) || (s.room.type === 'treasure' && s.room.left > 0)) s.stats.rooms++;
     if (s.room.next === 'win') { endRun(s, 'won'); return s; }
     s.roomIndex++;
-    if (s.roomIndex >= s.plan.length) { s.roomIndex = 0; s.floor++; s.plan = planFloor(s.seed, s.floor); }
+    if (s.roomIndex >= s.plan.length) { s.roomIndex = 0; s.floor++; s.plan = planFloor(s.seed, s.floor, diffOf(s).rooms); }
     enterRoom(s);
   }
   return s;

@@ -15,21 +15,21 @@ const idx = (c, r) => r * COLS + c;
 export const altFor = seed => randInt({ rng: (seed ^ 0x2545F491) | 0 }, 0, (1 << FLOORS / 2) - 1);
 
 // Raumfolge einer Ebene. Hängt nur von Seed und Ebene ab, damit die Boss-Tür schon die nächste Ebene kennt.
-export function planFloor(seed, floor) {
+export function planFloor(seed, floor, rooms = ROOMS_PER_FLOOR) {
   const order = { rng: seed | 0 }, rest = [...SPECIALS], perm = [];
   while (rest.length) perm.push(takeSpot(order, rest));  // je Lauf eine feste Reihenfolge: nie zweimal dasselbe hintereinander
   const r = { rng: (seed ^ Math.imul(floor, 0x9E3779B1)) | 0 };
-  const plan = new Array(ROOMS_PER_FLOOR).fill('combat');
-  const at = randInt(r, floor === 1 ? 1 : 0, ROOMS_PER_FLOOR - 1);   // der allererste Raum ist immer normal
+  const plan = new Array(rooms).fill('combat');
+  const at = randInt(r, floor === 1 ? 1 : 0, rooms - 1);   // der allererste Raum ist immer normal
   plan[at] = perm[(floor - 1) % perm.length];
-  if (floor > 1 && rand(r) < SECOND_SPECIAL) plan[(at + randInt(r, 1, ROOMS_PER_FLOOR - 1)) % ROOMS_PER_FLOOR] = perm[(FLOORS + floor - 2) % perm.length];
-  plan.splice(randInt(r, 1, ROOMS_PER_FLOOR), 0, 'shop');
+  if (floor > 1 && rand(r) < SECOND_SPECIAL) plan[(at + randInt(r, 1, rooms - 1)) % rooms] = perm[(FLOORS + floor - 2) % perm.length];
+  plan.splice(randInt(r, 1, rooms), 0, 'shop');
   plan.push('boss');
   return plan;
 }
 // Wie viele Gegner wegen der Schwierigkeit zu n dazukommen. Sie tragen `summoned`, lassen also nichts fallen.
 const more = (s, n) => Math.round(n * (diffOf(s).enemies - 1));
-// Wievielter der drei Räume ist das? (Laden und Boss zählen nicht mit)
+// Wievielter Raum der Ebene ist das? (Laden und Boss zählen nicht mit)
 export const roomNumber = (plan, index) => plan.slice(0, index + 1).filter(t => t !== 'shop' && t !== 'boss').length;
 
 // Wo die Tür in diesem Raum sitzt. Eigener Zufall aus Seed und Raum, damit die übrigen Würfe des Laufs gleich bleiben.

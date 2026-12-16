@@ -100,7 +100,7 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 3. Schwierigkeit wählen (**▲ ▼** oder antippen): Leicht, Mittel, Schwer oder Unmöglich. Je höher, desto mehr Gegner und härtere Treffer, aber gleiche Beute. Online bestimmt sie der Host.
 4. Starten mit **Enter**, dem Start-Knopf oder am Gamepad mit **einer Taste**.
 5. Alle Gegner im Raum besiegen, dann durch die Tür – zu mehreren erst, wenn alle dort stehen. In Spezialräumen gilt, was die Zeile am Anfang unten sagt.
-6. Nach drei Räumen kommt der Endgegner. Irgendwo dazwischen wartet der Trödler: Verschlechterungen verkaufen, Waffen,
+6. Nach drei Räumen kommt der Endgegner (auf Schwer nach vier, auf Unmöglich nach fünf). Irgendwo dazwischen wartet der Trödler: Verschlechterungen verkaufen, Waffen,
    Verbesserungen, Herzen und Schlüssel kaufen.
 7. Türschilder: Schwerter = normaler Raum, Stern = Spezialraum, Münze = Händler, Totenkopf = Endgegner.
 8. Nach dem Endgegner kommt die nächste Ebene mit neuem Thema. Nach allen acht Ebenen hast du gewonnen.

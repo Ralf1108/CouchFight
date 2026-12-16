@@ -5,7 +5,7 @@ export const TICK_RATE = 60;
 
 export const T = { FLOOR: 0, WALL: 1, ROCK: 2, CRATE: 3, DOOR: 4, DOOR_OPEN: 5, LAVA: 6 };
 
-// Eine Ebene: drei Räume (normal oder spezial), dann der Boss. Der Laden liegt zufällig dazwischen.
+// Eine Ebene: drei Räume (normal oder spezial; auf Schwer vier, auf Unmöglich fünf: `rooms` in DIFFS), dann der Boss. Der Laden liegt zufällig dazwischen.
 // Die Folge würfelt planFloor() in level.js.
 export const ROOMS_PER_FLOOR = 3;
 export const SPECIALS = ['maze', 'lava', 'ice', 'swarm', 'treasure', 'belt', 'pillow', 'flicker', 'double',
@@ -24,10 +24,10 @@ export const SWARM = { time: 1500, every: 48, everyMin: 26, maxAlive: 12, coins:
 // Schwierigkeit: Faktor für die Zahl der Gegner, Herzen je Treffer durch Gegner, Faktor fürs Leben der Endgegner.
 // Die Beute bleibt überall gleich: Zusätzliche Gegner lassen nichts fallen.
 export const DIFFS = [
-  { id: 'leicht', name: 'Leicht', enemies: 1, dmg: 1, boss: 1, info: 'normale Zahl an Gegnern, ein Treffer kostet ein Herz' },
-  { id: 'mittel', name: 'Mittel', enemies: 1.5, dmg: 1, boss: 1.25, info: '1,5-mal so viele Gegner, Endgegner halten ein Viertel mehr aus, gleiche Beute' },
-  { id: 'schwer', name: 'Schwer', enemies: 2, dmg: 2, boss: 1.5, info: 'doppelt so viele Gegner, ein Treffer kostet zwei Herzen, Endgegner halten die Hälfte mehr aus, gleiche Beute' },
-  { id: 'unmoeglich', name: 'Unmöglich', enemies: 3, dmg: 3, boss: 2, info: 'dreimal so viele Gegner, ein Treffer kostet drei Herzen, Endgegner halten doppelt so viel aus, gleiche Beute' },
+  { id: 'leicht', name: 'Leicht', enemies: 1, dmg: 1, boss: 1, rooms: 3, info: 'normale Zahl an Gegnern, ein Treffer kostet ein Herz' },
+  { id: 'mittel', name: 'Mittel', enemies: 1.5, dmg: 1, boss: 1.25, rooms: 3, info: '1,5-mal so viele Gegner, Endgegner halten ein Viertel mehr aus, gleiche Beute' },
+  { id: 'schwer', name: 'Schwer', enemies: 2, dmg: 2, boss: 1.5, rooms: 4, info: 'doppelt so viele Gegner, ein Treffer kostet zwei Herzen, Endgegner halten die Hälfte mehr aus, vier Räume je Ebene, gleiche Beute' },
+  { id: 'unmoeglich', name: 'Unmöglich', enemies: 3, dmg: 3, boss: 2, rooms: 5, info: 'dreimal so viele Gegner, ein Treffer kostet drei Herzen, Endgegner halten doppelt so viel aus, fünf Räume je Ebene, gleiche Beute' },
 ];
 // Ultra Couch Mode: Gegner handeln nur jeden zweiten Tick (also halb so schnell), ihre Geschosse fliegen mit `shot` des Tempos
 export const COUCH = { shot: 0.7, info: 'Alle Gegner sind halb so schnell und ihre Schüsse fliegen 30 % langsamer' };

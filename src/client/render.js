@@ -1,7 +1,7 @@
 // Darstellung: liest den Spielzustand nur, verändert ihn nie.
 import { FS_PAD } from './input.js';
 import { createIcons } from './icons.js';
-import { TILE, COLS, ROWS, W, H, T, GEAR, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, COUCH, ROOMS_PER_FLOOR, CHARACTERS, THEMES, FLOORS, MAZE, FLICKER, DIFFS, AUTO_TAKE, roomClass, coinOf, stageOf, COINS, COMBO } from '../sim/data.js';
+import { TILE, COLS, ROWS, W, H, T, GEAR, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, COUCH, CHARACTERS, THEMES, FLOORS, MAZE, FLICKER, DIFFS, AUTO_TAKE, roomClass, coinOf, stageOf, COINS, COMBO } from '../sim/data.js';
 import { playerStats, findInteractable, sellValue, priceFor, atDoor } from '../sim/game.js';
 import { weaponStats, weaponDps, maxedUpgrade, upgradeMax } from '../sim/stats.js';
 import { weaponScene } from './lexikon.js';
@@ -41,7 +41,7 @@ const DOOR_SIGN = {
   win: { name: 'dein Sieg', color: '#9be564' },
 };
 const DIFF_COL = ['#9be564', '#f7d154', '#ff9b42', '#ff5d73'];
-const roomLabel = r => (r.type === 'shop' ? 'Laden' : r.type === 'boss' ? 'Endgegner' : `Raum ${r.nr}/${ROOMS_PER_FLOOR}`);
+const roomLabel = (r, s) => (r.type === 'shop' ? 'Laden' : r.type === 'boss' ? 'Endgegner' : `Raum ${r.nr}/${(DIFFS[s.diff] || DIFFS[0]).rooms}`);
 const MSG = { nokey: 'Dir fehlt ein Schlüssel', noart: 'Du hast keine Verschlechterungen zum Verkaufen', hpfull: 'Deine Herzen sind voll', poor: 'Zu wenig Münzen', maxed: 'Mehr davon kannst du nicht tragen',
   youhost: 'Der Host ist weg – jetzt bist du der Host!', newhost: 'Der Host ist weg – ein Mitspieler übernimmt' };
 const CHEST_MSG = { weapon: 'Truhe: eine Waffe!', coins: 'Truhe: Münzregen!', upgrade: 'Truhe: eine Verbesserung!', swarm: 'Truhe: Knallmotten – aber mit Münzen!' };
@@ -1229,7 +1229,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
   function drawHud(state, ui) {
     const u = Math.max(11, Math.min(16, view.w / 26, view.h / 22));
     const rowH = u * 1.7, team = state.players.filter(p => !p.gone);
-    const place = themeName(state.room.theme), at = `Ebene ${state.floor}/${FLOORS} · ${roomLabel(state.room)}`;
+    const place = themeName(state.room.theme), at = `Ebene ${state.floor}/${FLOORS} · ${roomLabel(state.room, state)}`;
     ctx.font = `600 ${u * 0.9}px ${FONT}`;
     const wide = ctx.measureText(`${place} · ${at}`).width + 20 + FS_PAD;   // Platz der Ortsangabe oben rechts, einzeilig
     // Im Querformat liegt die Tür links oder rechts oben zwischen den Anzeigen: Was sie verdecken würde, weicht aus.
@@ -1509,7 +1509,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     let y = Math.max(u * 1.6, (vh - total) / 2 + u * 1.25);
     text(won ? 'Geschafft!' : 'Ausgeknockt!', vw / 2, y, u * 2.5, won ? '#f7d154' : '#ff5d73', 'center', 800);
     y += u * 2.2;
-    const sub = won ? 'Alle Endgegner besiegt – die Wohnung ist sauber!' : `${themeName(state.room.theme)}, Ebene ${state.floor} · ${roomLabel(state.room)}`;
+    const sub = won ? 'Alle Endgegner besiegt – die Wohnung ist sauber!' : `${themeName(state.room.theme)}, Ebene ${state.floor} · ${roomLabel(state.room, state)}`;
     text(sub, vw / 2, y, u * 0.95, '#ffffff', 'center');
     y += u * 1.6;
     const sec = Math.floor(st.ticks / 60), time = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
