@@ -230,7 +230,7 @@ test('Ungebetene Gäste: die Verbesserung fällt erst in der letzten Welle', () 
   const s = special('waves', 3), p = s.players[0]; p.weapon = 'laser'; let early = 0;
   for (let i = 0; i < 9000 && !s.room.cleared; i++) {
     p.invuln = 99; p.x = W / 2; p.y = 130;
-    for (const e of s.enemies) e.hp = Math.min(e.hp, 1);
+    for (const e of s.enemies) { e.hp = Math.min(e.hp, 1); if (Math.hypot(e.x - p.x, e.y - p.y) < 14) { e.x = 60; e.y = 60; } }   // wer auf der Figur sitzt, wird nicht getroffen
     const e = s.enemies.find(q => q.spawnT <= 0);
     step(s, [{ aim: e ? Math.atan2(e.y - p.y, e.x - p.x) : 0, fire: !!e }]);
     if (s.room.wave < s.room.waves && s.pickups.some(q => q.kind === 'upgrade')) early++;

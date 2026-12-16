@@ -2,7 +2,7 @@
 //   createGame({seed, players})  -> state (reines JSON, serialisierbar)
 //   step(state, inputs)          -> ein fester Tick (1/60 s); inputs[i] gehört zu players[i]
 // state.events enthält die Ereignisse des letzten Ticks (für Partikel, Ton, Meldungen).
-import { TILE, COLS, ROWS, W, H, T, WEAPONS, SOUL, ARTIFACTS, UPGRADES, ENEMIES, PRACTICE, COUCH, CHARACTERS, MAZE, SWARM, WAVES, TREASURE, DANCE, BELT, isRun, themeFor, FLOORS, stageOf, rise, toughness, GEAR, MAGNET, COMBO, COUNTDOWN, coinOf, PIGGY, LOOT_LIFE, HEARTS, GOLD_HEART, BLUE_HEART, BURN, AUTO_TAKE, REVIVE_SAFE, diffOf, NEST } from './data.js';
+import { TILE, COLS, ROWS, W, H, T, WEAPONS, SOUL, ARTIFACTS, UPGRADES, ENEMIES, PRACTICE, COUCH, CHARACTERS, MAZE, SWARM, WAVES, TREASURE, DANCE, BELT, isRun, themeFor, FLOORS, stageOf, rise, toughness, GEAR, MAGNET, COMBO, COUNTDOWN, FOE_APART, coinOf, PIGGY, LOOT_LIFE, HEARTS, GOLD_HEART, BLUE_HEART, BURN, AUTO_TAKE, REVIVE_SAFE, diffOf, NEST } from './data.js';
 import { findGear, gearSpot, startGear, tickGear } from './gear.js';
 import { playerStats, sellValue, priceFor, teamStats, maxedUpgrade, openUpgrades, canTake } from './stats.js';
 import { rand, randInt, pick } from './rng.js';
@@ -751,7 +751,7 @@ function updateSwarm(s) {
     const side = randInt(s, 0, 3), a = rand(s);
     const x = side === 0 ? TILE * 2 : side === 1 ? W - TILE * 2 : TILE * 2 + a * (W - TILE * 4);
     const y = side === 2 ? TILE * 3 : side === 3 ? H - TILE * 2 : TILE * 3 + a * (H - TILE * 5);   // oben stehen Möbel an der Wand
-    if (s.players.some(p => p.alive && Math.hypot(p.x - x, p.y - y) < 90)) continue;
+    if (s.players.some(p => p.alive && Math.hypot(p.x - x, p.y - y) < FOE_APART.swarm)) continue;
     spawnEnemy(s, pick(s, pool), x, y, { summoned: true });
     return;
   }
@@ -775,11 +775,12 @@ function updateWaves(s) {
   const few = WAVES.size + r.wave - 1 + Math.floor(s.floor / 3) + (alive.length - 1) + teamStats(s).extraEnemies;
   const n = Math.round(few * diffOf(s).enemies), near = playerField(s);
   const far = (i, d) => { const c = tileCenter(i); return alive.every(p => Math.hypot(p.x - c.x, p.y - c.y) > d); };
-  const spots = ok => r.tiles.flatMap((t, i) => (t === T.FLOOR && near[i] >= 0 && far(i, WAVES.apart) && ok(i % COLS, Math.floor(i / COLS)) ? [i] : []));
+  const spots = (ok, d = WAVES.apart) => r.tiles.flatMap((t, i) => (t === T.FLOOR && near[i] >= 0 && far(i, d) && ok(i % COLS, Math.floor(i / COLS)) ? [i] : []));
   let free = [];
   for (let k = 0; k < n; k++) {
     if (!free.length) free = spots(EDGES[r.from]);         // mehr Gegner als Plätze: von vorn
     if (!free.length) free = spots(() => true);
+    if (!free.length) free = spots(() => true, WAVES.apart * 0.6);   // alle stehen in der Mitte: lieber etwas näher als gar nicht
     if (!free.length) break;
     const c = tileCenter(free.splice(randInt(s, 0, free.length - 1), 1)[0]);
     spawnEnemy(s, pick(s, pool), c.x, c.y, { spawnT: 55 + randInt(s, 0, 40), summoned: k >= WAVES.loot });
@@ -803,7 +804,7 @@ function updateTreasure(s) {
   let n = Math.round((7 + s.floor + (alive.length - 1) * 2) * diffOf(s).enemies);
   for (let k = 0; k < 200 && n > 0; k++) {
     const x = TILE * (2 + rand(s) * (COLS - 4)), y = TILE * (3 + rand(s) * (ROWS - 5.5));
-    if (alive.some(p => Math.hypot(p.x - x, p.y - y) < 70)) continue;
+    if (alive.some(p => Math.hypot(p.x - x, p.y - y) < FOE_APART.treasure)) continue;
     spawnEnemy(s, pick(s, pool), x, y, { summoned: true });
     n--;
   }

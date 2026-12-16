@@ -1,6 +1,6 @@
 // Prozedurale Raum-Erzeugung. Liefert nur Beschreibungen (Kacheln + Spawn-Listen),
 // die game.js dann in den Spielzustand einbaut.
-import { TILE, COLS, ROWS, W, H, T, WEAPONS, UPGRADES, SHOP_PRICES, ENEMIES, PRACTICE, MAZE, SWARM, WAVES, TREASURE, DANCE, ROOMS_PER_FLOOR, SPECIALS, SECOND_SPECIAL, FLOORS, stageOf, FURNITURE, themeFor, diffOf } from './data.js';
+import { TILE, COLS, ROWS, W, H, T, FOE_APART, WEAPONS, UPGRADES, SHOP_PRICES, ENEMIES, PRACTICE, MAZE, SWARM, WAVES, TREASURE, DANCE, ROOMS_PER_FLOOR, SPECIALS, SECOND_SPECIAL, FLOORS, stageOf, FURNITURE, themeFor, diffOf } from './data.js';
 import { teamStats, openUpgrades } from './stats.js';
 import { rand, randInt, pick } from './rng.js';
 
@@ -225,10 +225,13 @@ function generateLava(s, room) {
   room.tiles = t; room.gap = 14;
   room.spawn = { x: (cx(0) + 1.5) * TILE, y: (cy(sr) + 1.5) * TILE };
   const isles = [];
-  for (let c = 1; c < nc; c++) for (let r = 0; r < nr; r++) isles.push({ x: (cx(c) + 1.5) * TILE, y: (cy(r) + 1.5) * TILE });
+  for (let c = 2; c < nc; c++) for (let r = 0; r < nr; r++) isles.push({ x: (cx(c) + 1.5) * TILE, y: (cy(r) + 1.5) * TILE });   // nicht auf den beiden Inselreihen am Start
   const few = 2 + stageOf(s.floor) + teamStats(s).extraEnemies;
-  for (let k = 0; k < few + more(s, few) && isles.length > 4; k++)
-    room.enemies.push({ kind: pick(s, runPool(s)), ...takeSpot(s, isles), extra: { summoned: k >= few } });
+  const far = [...isles];
+  for (let k = 0; k < few + more(s, few); k++) {         // sind die Inseln knapp (4 bleiben für Münzen), teilen sich Gegner eine
+    const at = isles.length > 4 ? takeSpot(s, isles) : pick(s, far);
+    room.enemies.push({ kind: pick(s, runPool(s)), x: at.x + (isles.length > 4 ? 0 : randInt(s, -8, 8)), y: at.y, extra: { summoned: k >= few } });
+  }
   for (let k = 0; k < 4; k++) {
     const p = takeSpot(s, isles);
     if (p) for (const o of [-5, 5]) room.pickups.push({ kind: 'coin', x: p.x + o, y: p.y });
@@ -246,7 +249,7 @@ function generateMaze(s, room) {
   }
   room.tiles = best.tiles; room.spawn = best.spawn;
   const spots = [], ends = [];
-  best.tiles.forEach((t, i) => { if (t === T.FLOOR && best.dist[i] >= 9) spots.push(tileCenter(i)); });
+  best.tiles.forEach((t, i) => { if (t === T.FLOOR && best.dist[i] >= 13) spots.push(tileCenter(i)); });   // mindestens 13 Kacheln Weg vom Start
   const pool = runPool(s);
   const few = MAZE.startEnemies + stageOf(s.floor) - 1 + teamStats(s).extraEnemies;
   for (let k = 0; k < few + more(s, few) && spots.length; k++)
@@ -342,7 +345,7 @@ export function generateRoom(s) {
     if (seen[idx(door, 1)] && ok >= floor * 0.9) break;
   }
   room.tiles = tiles;
-  const spots = freeSpots(tiles, seen, 100);
+  const spots = freeSpots(tiles, seen, FOE_APART.room);
 
   if (type === 'boss') {
     room.enemies.push({ kind: theme.boss, x: W / 2, y: 5 * TILE });

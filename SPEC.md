@@ -29,7 +29,9 @@ Grafik und Räume sind eigene: Sofakissen-Helden räumen eine Wohnung auf.
 3. **Raum.** Jeder Raum mit Gegnern (auch Endgegner und Spezialräume, nicht Laden und Schatzkammer) beginnt mit einem Countdown:
    groß „2“, „1“ (je 55 Ticks, knapp eine Sekunde, mit Piepton), dann kurz „Los geht's!“. So lange warten Gegner und Zeitgeber;
    die Spieler können schon laufen und sprinten, aber nicht schießen und nichts benutzen. Online zählen die Mitspieler mit (Ereignis `count`).
-   Gegner erscheinen mit knapp einer Sekunde Vorwarnung (roter Kreis). Die Tür sitzt in der oberen Wand,
+   Gegner erscheinen mit knapp einer Sekunde Vorwarnung (roter Kreis). Damit man sich orientieren kann, stehen sie beim Betreten mindestens
+   150 Einheiten (gut 9 Kacheln, der Raum ist 480 × 272) vom Startplatz entfernt; was später nachkommt, mindestens 130 (Mottenalarm,
+   Gästewellen, wenn nötig 78) bzw. 110 (Schatzkammer) von jedem Spieler. Im Labyrinth mindestens 13 Kacheln Weg, bei Lava nicht auf den beiden Inselreihen am Start. Die Tür sitzt in der oberen Wand,
    zufällig links, in der Mitte oder rechts, und
    öffnet sich, wenn kein Gegner mehr lebt (Ausnahmen: siehe Spezialräume). Das Schild auf der
    Tür zeigt schon vorher, was dahinter liegt. Weiter geht es erst, wenn alle lebenden Spieler in der Tür stehen; bis dahin zeigt ein

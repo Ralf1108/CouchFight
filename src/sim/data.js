@@ -17,7 +17,9 @@ export const roomClass = type => (type === 'combat' ? 'normal' : SPECIALS.includ
 
 // Ungebetene Gäste: Gegner kommen in Wellen. Anzahl der Wellen (min bis max, ab Ebene 5 eine mehr), Pause dazwischen (Ticks),
 // Gegner der ersten Welle (jede weitere hat einen mehr) und wie viele davon je Welle Beute tragen
-export const WAVES = { min: 3, max: 4, pause: 80, size: 4, loot: 3, apart: 90 };
+export const WAVES = { min: 3, max: 4, pause: 80, size: 4, loot: 3, apart: 130 };
+// Mindestabstand neuer Gegner zu den Spielern (zum Startplatz beim Betreten, sonst zu jedem lebenden Spieler), damit man sich orientieren kann
+export const FOE_APART = { room: 150, swarm: 130, treasure: 110 };
 // Mottenalarm: so lange überleben (Ticks)
 export const SWARM = { time: 1500, every: 48, everyMin: 26, maxAlive: 12, coins: 8 };
 // Tanzfläche: keine Gegner, nur Runden. Raster aus Farbfeldern (x, y, w, h: Fläche in Welt-Einheiten, unter den Möbeln an der Rückwand),
