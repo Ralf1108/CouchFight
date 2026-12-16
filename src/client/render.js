@@ -299,10 +299,19 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
 
   // Boden und Wände ändern sich im Raum nicht: einmal in eine eigene Leinwand malen und dann nur noch dieses Bild zeichnen.
   // Neu gemalt wird bei neuem Raum (anderes tiles-Feld), anderem Thema oder anderer Vergrößerung. Vorher kosteten die
-  // gut 500 Felder je Bild fast die Hälfte der Zeichenzeit. Nicht fürs Lexikon (offscreen): Dort malt ein Renderer viele Räume je Bild.
-  const tileCanvas = offscreen || typeof document === 'undefined' ? null : document.createElement('canvas');
-  const tileCtx = tileCanvas && tileCanvas.getContext('2d'), tileDeco = tileCtx && createFurniture(tileCtx);
-  let tileKey = '', tileRef = null;
+  // gut 500 Felder je Bild fast die Hälfte der Zeichenzeit. Im Lexikon (offscreen) malt ein Renderer viele Räume je Bild: Dort bekommt
+  // jeder Raum seine eigene Leinwand, höchstens GROUND_KEEP Stück (die zuletzt gezeigten), damit der Speicher nicht anwächst.
+  const GROUND_KEEP = 16;
+  const grounds = new Map();                                // state.room.tiles -> { canvas, ctx, deco, key }
+  function groundFor(t) {
+    let g = grounds.get(t);
+    if (g) { grounds.delete(t); grounds.set(t, g); return g; }   // nach hinten: zuletzt benutzt
+    if (grounds.size >= (offscreen ? GROUND_KEEP : 1)) { const [old, o] = grounds.entries().next().value; grounds.delete(old); g = o; }
+    else { const canvas = document.createElement('canvas'), c2 = canvas.getContext('2d'); g = { canvas, ctx: c2, deco: createFurniture(c2) }; }
+    g.key = ''; grounds.set(t, g);
+    return g;
+  }
+  const groundCache = typeof document !== 'undefined';
   function paintGround(state, c2, d2) {
     const t = state.room.tiles, theme = state.room.theme, g = THEME_GFX[theme] || THEME_GFX.living;
     for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
@@ -318,13 +327,13 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
   function drawTiles(state) {
     const sign = DOOR_SIGN[roomClass(state.room.next)];
     const t = state.room.tiles, theme = state.room.theme;
-    if (tileCanvas) {
-      const k = Math.min(4096 / W, Math.abs(ctx.getTransform().a)), key = `${theme}|${state.room.type}|${k.toFixed(3)}`;
-      if (key !== tileKey || t !== tileRef) {
-        tileCanvas.width = Math.ceil(W * k); tileCanvas.height = Math.ceil(H * k); tileCtx.setTransform(k, 0, 0, k, 0, 0);
-        paintGround(state, tileCtx, tileDeco); tileKey = key; tileRef = t;
+    if (groundCache) {
+      const k = Math.min(4096 / W, Math.abs(ctx.getTransform().a)), key = `${theme}|${state.room.type}|${k.toFixed(3)}`, g = groundFor(t);
+      if (key !== g.key) {
+        g.canvas.width = Math.ceil(W * k); g.canvas.height = Math.ceil(H * k); g.ctx.setTransform(k, 0, 0, k, 0, 0);
+        paintGround(state, g.ctx, g.deco); g.key = key;
       }
-      ctx.drawImage(tileCanvas, 0, 0, W, H);
+      ctx.drawImage(g.canvas, 0, 0, W, H);
     } else paintGround(state, ctx, deco);
     for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
       const x = c * TILE, y = r * TILE, v = t[r * COLS + c];

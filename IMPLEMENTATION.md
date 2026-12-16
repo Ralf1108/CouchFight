@@ -414,10 +414,12 @@ Die Wahl liegt im `localStorage` (`cf-fps`); `countFrame` schreibt die FPS nur, 
 - **Reihenfolge:** Kacheln, Gefahrenfelder, Beute, Gegner, Spieler, Geschosse, Partikel, Dunkelheit
   (Verschlechterung „Trübe Linse" und Labyrinth, über eine zweite Zeichenfläche als Maske), dann in Bildschirm-Pixeln:
   Hinweis-Kasten, Anzeige, Touch-Flächen.
-- **Boden und Wände** malt `drawTiles` einmal je Raum in eine eigene Leinwand (`tileCanvas`, in der aktuellen Vergrößerung) und legt danach
+- **Boden und Wände** malt `drawTiles` einmal je Raum in eine eigene Leinwand (`groundFor()`, in der aktuellen Vergrößerung) und legt danach
   nur noch dieses Bild hin. Neu gemalt wird bei neuem `tiles`-Feld, anderem Thema, Raumtyp oder Maßstab; Türen, Lava und Kisten kommen
   weiter jedes Bild darüber. Wer Felder während eines Raums ändert, muss ein neues `tiles`-Feld setzen (wie beim Öffnen der Türen) oder
-  darf nur Kisten zu Boden machen. Der Lexikon-Renderer (`offscreen`) malt ohne diese Ablage.
+  darf nur Kisten zu Boden machen. Das Spiel hält eine solche Leinwand, der Lexikon-Renderer (`offscreen`) bis zu 16, je Raum eine (die zuletzt
+  gezeigten). Ohne sie malte das Lexikon in jedem Bild jede sichtbare Szene Feld für Feld neu: gemessen 11 % eines Kerns auf der Monster-Seite
+  (1920×1080, doppelte Pixeldichte), mit Ablage 4 %.
 - **Messen:** `shots/stress.html` (nicht im Repo) lässt vier Bots mit Konfetti gegen viele schießende Gegner spielen und misst Logik und Zeichnen je Bild.
 - **Ereignisse:** `onEvents` macht aus `state.events` Partikel, Wackeln und Meldungen. Partikel gehören nur
   der Darstellung und nutzen `Math.random()`. Meldungen gibt es in zwei Arten: `say(e, Titel, Farbe, Text)` setzt eine Sprechblase an `e.x`/`e.y`
