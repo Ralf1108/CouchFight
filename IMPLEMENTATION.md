@@ -419,7 +419,7 @@ Die Wahl liegt im `localStorage` (`cf-fps`); `countFrame` schreibt die FPS nur, 
   weiter jedes Bild darüber. Wer Felder während eines Raums ändert, muss ein neues `tiles`-Feld setzen (wie beim Öffnen der Türen) oder
   darf nur Kisten zu Boden machen. Das Spiel hält eine solche Leinwand, der Lexikon-Renderer (`offscreen`) bis zu 16, je Raum eine (die zuletzt
   gezeigten). Ohne sie malte das Lexikon in jedem Bild jede sichtbare Szene Feld für Feld neu: gemessen 11 % eines Kerns auf der Monster-Seite
-  (1920×1080, doppelte Pixeldichte), mit Ablage 4 %.
+  (1920×1080, doppelte Pixeldichte), mit Ablage 4 %. Dieselbe Ablage hat der Zeichner der Waffenvorschau im Händler-Schild: 0,29 → 0,06 ms je Bild.
 - **Messen:** `shots/stress.html` (nicht im Repo) lässt vier Bots mit Konfetti gegen viele schießende Gegner spielen und misst Logik und Zeichnen je Bild.
 - **Ereignisse:** `onEvents` macht aus `state.events` Partikel, Wackeln und Meldungen. Partikel gehören nur
   der Darstellung und nutzen `Math.random()`. Meldungen gibt es in zwei Arten: `say(e, Titel, Farbe, Text)` setzt eine Sprechblase an `e.x`/`e.y`
