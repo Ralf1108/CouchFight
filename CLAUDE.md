@@ -67,6 +67,7 @@ URL-Parameter zum Prüfen:
 | `?relay=ws://…` | andere Relay-Adresse (Vorgabe: lokal `ws://localhost:8090`, sonst Azure) |
 | `?direct=0` | Mehrspieler ohne direkte Leitungen (WebRTC), alles über den Relay |
 | `?stun=0` | direkte Leitungen ohne öffentliche STUN-Server (nur im selben Netz) |
+| `?netinfo=1` | zeigt in der Online-Auswahl je Mitspieler den Weg der Leitung: Zustand, Adresstypen beider Seiten, Laufzeit, Grund für den Rückfall auf den Server |
 | `?autostart=2` | der Host startet, sobald so viele Spieler im Raum sind |
 
 ### Screenshots

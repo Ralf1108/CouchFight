@@ -1790,7 +1790,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     view.c64Y = view.portrait ? Math.round(top - s * 0.4) : null;   // Platz für den Knopf „C64 Modus“ (HTML); quer liegt er oben links
     if (view.portrait) top += 52;
     const statusLines = ui.status ? wrap(ui.status, Math.min(w - 28, 620), s, 700) : [];
-    const hintLines = [...(ui.conn ? [ui.conn] : []), ...(ui.hint ? wrap(ui.hint, w - 24, s * 0.85) : [])];   // conn: direkt oder über den Server
+    const hintLines = [...[].concat(ui.conn || []).flatMap(l => wrap(l, w - 24, s * 0.85)), ...(ui.hint ? wrap(ui.hint, w - 24, s * 0.85) : [])];   // conn: direkt oder über den Server (mit ?netinfo=1 mehrere Zeilen)
     const nc = ui.solo ? 1 : 4, cols = ui.solo ? 1 : view.portrait ? 2 : 4, rows = nc / cols, gap = 8, bh = 44;   // solo: nur der eigene Spieler, größer
     // Fadenkreuz und Schwierigkeit: untereinander, bei wenig Höhe nebeneinander
     const ah = 50, side = !!ui.diff && h < 560 && w >= 640, aimW = 116 + 3 * Math.min(60, (w - 24 - 116 - 24) / 3) + 24;

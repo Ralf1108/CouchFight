@@ -741,7 +741,25 @@ function connLabel() {
   if (parts.length > 1) return 'Verbindung: gemischt – ' + parts.map(p => `${p[0]} ${p[1]}`).join(', ');
   return lan ? 'Verbindung: WLAN (direkt)' : web ? 'Verbindung: Internet (direkt)' : 'Verbindung: Internet (über den Server)';
 }
+// ?netinfo=1: unter der Verbindung je Mitspieler, welchen Weg die Leitung nimmt und warum (zur Fehlersuche)
+const NETINFO = params.get('netinfo') === '1';
+let netDiag = [], netDiagAt = 0;
+const kinds = o => Object.entries(o || {}).filter(([k]) => k !== 'mdns').map(([k, n]) => `${k} ${n}${k === 'host' && o.mdns ? ` (.local ${o.mdns})` : ''}`).join(', ') || 'keine';
+const way = s => (s ? `${s.type}/${s.protocol}` : '?');
+function pollNetDiag() {
+  const now = performance.now();
+  if (!NETINFO || !net.c || !net.me || now - netDiagAt < 1000) return;
+  netDiagAt = now;
+  const peers = net.members.map(m => m.peer).filter(p => p && p !== net.me);
+  Promise.all(peers.map(p => net.c.info(p).then(i => [p, i]))).then(list => {
+    netDiag = list.flatMap(([p, i]) => [
+      `Partner ${p}: ${i.state}${i.lan ? ' (WLAN)' : ''} · ICE ${i.ice || '?'}${i.pair ? ` · Weg ${way(i.pair.local)} → ${way(i.pair.remote)}${i.pair.rtt != null ? ` · ${Math.round(i.pair.rtt * 1000)} ms` : ''}` : ''}${i.why ? ` · zurück auf Server: ${i.why}` : ''}`,
+      `eigene: ${kinds(i.mine)} · fremde: ${kinds(i.theirs)}`,
+    ]);
+  }, () => {});
+}
 function lobbyUi() {
+  pollNetDiag();
   const touch = input.touch;
   if (mode === 'lobby') {
     const cards = [0, 1, 2, 3].map(i => (devices[i] ? { char: devices[i].char, label: deviceLabel(devices[i]), pad: devices[i].type === 'pad', editable: true, dev: devices[i], drop: devices.length > 1 && devices[i].type !== 'touch' } : null));
@@ -798,7 +816,7 @@ function lobbyUi() {
       ...(joined && net.busy && net.open && active && !mineClash ? [{ id: 'enter', label: 'Einsteigen', primary: true, color: '#9be564' }] : []),
       ...(net.status === 'failed' ? [{ id: 'retry', label: 'Erneut versuchen', primary: true }] : []),
       { id: 'leave', label: 'Zum Hauptmenü' }],
-    conn: connLabel(),
+    conn: [connLabel(), ...(NETINFO ? netDiag : [])].filter(Boolean),
     hint: net.status === 'failed' ? (touch.enabled ? '' : 'Enter versucht es noch einmal · Esc führt zurück ins Hauptmenü')
       : !joined ? (touch.enabled ? '' : 'Esc führt zurück ins Hauptmenü')
       : touch.enabled ? 'Auf deine Karte tippen: Charakter wechseln' : (isHost() ? '◄ ► wechselt den Charakter · ▲ ▼ die Schwierigkeit · Esc führt zurück ins Hauptmenü' : '◄ ► wechselt den Charakter · Esc führt zurück ins Hauptmenü'),
