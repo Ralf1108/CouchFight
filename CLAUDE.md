@@ -127,7 +127,7 @@ msedge --headless=new --window-size=1280,720 --virtual-time-budget=3000 \
 - Balancing ist ungetestet durch Menschen. Der Test-Bot scheitert allein meist am ersten Endgegner, er sammelt allerdings
   jede Verschlechterung ein und weicht keinem Geschoss aus. Wie oft goldene und blaue Herzen und das Totem fallen, ist nur mit Bots
   gemessen (mit aufgefüllten Herzen über alle acht Ebenen: rund 23 normale, 4 goldene, 7 blaue, 1 Totem je Lauf).
-- Verbesserungen summieren sich ohne Obergrenze (nur Turnschuhe höchstens zweimal). Wie stark das bis Ebene 8 macht, hat noch niemand beurteilt.
+- Verbesserungen summieren sich, jede höchstens zweimal (Magnetgürtel einmal). Wie stark das bis Ebene 8 macht, hat noch niemand beurteilt.
 - Möbel zum Benutzen: Wirkung und Abgleich sind getestet, Stärke und Nachladezeiten noch nicht von Menschen beurteilt.
 - Mehrspieler online: geprüft mit Bots über den lokalen Relay, auch 2 + 2 und 3 + 3 Spieler, noch nicht von Hand über das Internet.
   Weitere Grenzen in MULTIPLAYER.md.

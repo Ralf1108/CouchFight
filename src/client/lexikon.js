@@ -1,7 +1,7 @@
 // Lexikon: Inhalte und kleine Spielszenen zu jedem Eintrag. Kein DOM (die Ansicht steht in lexikon-view.js).
 // Die Szenen rechnet die echte Spiellogik: Was im Lexikon zu sehen ist, verhält sich wie im Spiel.
 // Werte kommen aus data.js; nur Beschreibungen, die es dort nicht gibt, stehen hier.
-import { TILE, COLS, W, H, T, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, GEAR, FURNITURE, THEMES, altOf, CHARACTERS, MAZE, SWARM, WAVES, TREASURE, BELT, FLICKER, SHOP_PRICES, SPECIALS, PIGGY, LOOT_LIFE, HEARTS, COINS, toughness } from '../sim/data.js';
+import { TILE, COLS, W, H, T, WEAPONS, ARTIFACTS, UPGRADES, UPGRADE_MAX, ENEMIES, GEAR, FURNITURE, THEMES, altOf, CHARACTERS, MAZE, SWARM, WAVES, TREASURE, BELT, FLICKER, SHOP_PRICES, SPECIALS, PIGGY, LOOT_LIFE, HEARTS, COINS, toughness } from '../sim/data.js';
 import { createGame, step, spawnEnemy, newPlayer, DASH_TICKS, DASH_CD } from '../sim/game.js';
 import { weaponStats, weaponDps, playerStats } from '../sim/stats.js';
 import { botInput } from '../sim/bot.js';
@@ -402,7 +402,7 @@ export const PAGES = [
   { id: 'waffen', name: 'Waffen', sub: 'Womit du kämpfst', cover: 'rocket', filters: WEAPON_FILTERS, sections: [
     { intro: 'Du trägst immer eine Waffe. Neue gibt es beim Händler und in Truhen. Zur Reichweite: Ein Raum ist 480 breit. Schaden/s gilt für einen einzelnen Gegner aus der Nähe; wer rundum oder durch Gegner hindurch trifft, schafft gegen Gruppen mehr.', entries: of(WEAPONS, w => w.part).map(weaponEntry) }] },
   { id: 'faehigkeiten', name: 'Fähigkeiten', sub: 'Verbesserungen, Verschlechterungen und Fundstücke', cover: 'extra', sections: [
-    { title: 'Verbesserungen', intro: `Helfen dir bis zum Ende des Laufs. Jede kannst du mehrmals haben, dann summiert sich die Wirkung (${Object.values(UPGRADES).filter(u => u.max).map(u => u.name + ' höchstens ' + u.max + '×').join(', ')}). Es gibt sie beim Händler, in Truhen und vom Endgegner.`,
+    { title: 'Verbesserungen', intro: `Helfen dir bis zum Ende des Laufs. Jede kannst du bis zu ${UPGRADE_MAX}× haben, dann summiert sich die Wirkung (${Object.values(UPGRADES).filter(u => u.max).map(u => u.name + ' nur ' + u.max + '×').join(', ')}). Es gibt sie beim Händler, in Truhen und vom Endgegner.`,
       entries: of(UPGRADES).map(id => skillEntry(id, UPGRADES[id], { text: UPGRADES[id].price + ' Münzen', tone: 'green' })) },
     { title: 'Verschlechterungen', intro: `Schwächen das ganze Team, solange ihr sie tragt. Beim Händler werden sie zu Geld, und zwar für jeden Spieler. Liegt eine am Boden, verschwindet sie nach ${sec(LOOT_LIFE.artifact.time)} Sekunden.`,
       entries: of(ARTIFACTS).map(id => skillEntry(id, ARTIFACTS[id], { text: 'bringt ' + ARTIFACTS[id].value + ' Münzen', tone: 'purple' })) },

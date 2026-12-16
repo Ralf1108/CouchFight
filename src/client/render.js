@@ -3,7 +3,7 @@ import { FS_PAD } from './input.js';
 import { createIcons } from './icons.js';
 import { TILE, COLS, ROWS, W, H, T, GEAR, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, COUCH, ROOMS_PER_FLOOR, CHARACTERS, THEMES, FLOORS, MAZE, FLICKER, DIFFS, AUTO_TAKE, roomClass, coinOf, stageOf, COINS, COMBO } from '../sim/data.js';
 import { playerStats, findInteractable, sellValue, priceFor, atDoor } from '../sim/game.js';
-import { weaponStats, weaponDps, maxedUpgrade } from '../sim/stats.js';
+import { weaponStats, weaponDps, maxedUpgrade, upgradeMax } from '../sim/stats.js';
 import { weaponScene } from './lexikon.js';
 import { doorPos, beltDir } from '../sim/level.js';
 import { retro, filter, createLayers, snapper, scanlines, CELL, MONO } from './retro.js';
@@ -1121,7 +1121,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     const geared = p.upgrades.length || p.artifacts.length ? ' Werte mit deinen Verbesserungen und Verschlechterungen gerechnet.' : '';
     const lost = WEAPONS[p.weapon].own ? ` Achtung: Deine Startwaffe (${WEAPONS[p.weapon].name}) ist nach dem Tausch für immer weg!` : '';
     if (o.kind === 'weapon') return { title: WEAPONS[o.ref].name, desc: WEAPONS[o.ref].how + lost + geared, preview: o.ref, table: weaponTable(p, o.ref), act: buy('Tauschen'), col: '#ffe9a8' };
-    if (o.kind === 'upgrade' && maxedUpgrade(p, o.ref)) return { title: UPGRADES[o.ref].name, desc: UPGRADES[o.ref].desc, act: `✓ Hast du schon ${UPGRADES[o.ref].max}×, mehr geht nicht`, col: '#a8a2b4' };
+    if (o.kind === 'upgrade' && maxedUpgrade(p, o.ref)) return { title: UPGRADES[o.ref].name, desc: UPGRADES[o.ref].desc, act: `✓ Hast du schon ${upgradeMax(o.ref)}×, mehr geht nicht`, col: '#a8a2b4' };
     const have = o.kind === 'upgrade' ? p.upgrades.filter(u => u === o.ref).length : 0;
     if (o.kind === 'upgrade') return { title: UPGRADES[o.ref].name, desc: UPGRADES[o.ref].desc + (have ? `. Schon ${have}× dabei, die Wirkung summiert sich.` : ''), act: buy('Nehmen'), col: '#9be564' };
     if (o.kind === 'heart') return { title: 'Herz', desc: 'Heilt ein Herz', act: buy('Nehmen'), col: '#ff9aa8' };

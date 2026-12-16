@@ -1,5 +1,5 @@
 // Abgeleitete Werte eines Spielers aus Figur, Verschlechterungen (Nachteile) und Verbesserungen (Vorteile).
-import { ARTIFACTS, UPGRADES, CHARACTERS, WEAPONS, BURN } from './data.js';
+import { ARTIFACTS, UPGRADES, UPGRADE_MAX, CHARACTERS, WEAPONS, BURN } from './data.js';
 
 const MUL = ['speed', 'damage', 'fireRate', 'dashCd', 'sell', 'enemyBullet', 'priceMul', 'invuln', 'range', 'hitChance', 'enemySpeed'];
 const ADD = ['spread', 'maxHp', 'extraEnemies', 'extraShots', 'leech', 'shield', 'ram', 'pierce', 'bang', 'doorToll', 'coinWeight'];
@@ -57,7 +57,8 @@ export function sellValue(s, list = s.players[0].artifacts) {
 }
 
 // Hat der Spieler diese Verbesserung schon so oft, wie es geht?
-export const maxedUpgrade = (p, id) => p.upgrades.filter(u => u === id).length >= (UPGRADES[id].max || Infinity);
+export const upgradeMax = id => UPGRADES[id].max || UPGRADE_MAX;
+export const maxedUpgrade = (p, id) => p.upgrades.filter(u => u === id).length >= upgradeMax(id);
 // Verbesserungen, die noch jemand im Team brauchen kann
 export const openUpgrades = s => Object.keys(UPGRADES).filter(id => s.players.some(p => !p.gone && !maxedUpgrade(p, id)));
 

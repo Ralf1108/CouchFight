@@ -317,3 +317,14 @@ test('Münzsorten: Kupfer, Silber, Gold, Platin je zwei Ebenen zählen 1 bis 4',
     assert.equal(p.coins - before, want, 'Ebene ' + floor);
   }
 });
+
+test('Zweitlauf gibt es höchstens zweimal: aus einem Geschoss werden höchstens drei', async () => {
+  const { maxedUpgrade } = await import('../src/sim/stats.js');
+  const { weaponStats } = await import('../src/sim/stats.js');
+  const s = createGame({ seed: 3, players: 1 }), p = s.players[0];
+  p.upgrades = ['extra'];
+  assert.equal(maxedUpgrade(p, 'extra'), false);
+  p.upgrades = ['extra', 'extra'];
+  assert.equal(maxedUpgrade(p, 'extra'), true);
+  assert.equal(weaponStats(p, 'pistol').count, 3);
+});

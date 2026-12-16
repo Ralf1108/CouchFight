@@ -68,7 +68,7 @@ test('Laden: zwei Spalten Waffen, zwei Verbesserungen, dann zwei Herzen und ein 
   const ids = Object.keys(UPGRADES), first = new Set(), keyAt = new Set();
   for (let seed = 1; seed < 80; seed++) {
     const s = createGame({ seed });
-    if (seed % 2) s.players[0].upgrades = [...ids, ...ids];   // hat schon alles zweimal: trotzdem kein leerer Platz
+    if (seed % 2) s.players[0].upgrades = [...ids, 'shoes'];   // Turnschuhe zweimal, Magnetgürtel einmal: beide ausgereizt
     s.plan[1] = 'shop'; s.enemies = []; s.room.cleared = true; s.players.forEach(q => { q.y = 5; });
     step(s, [{}]);
     assert.equal(s.room.type, 'shop'); assert.equal(s.pickups.length, 15);
@@ -78,7 +78,7 @@ test('Laden: zwei Spalten Waffen, zwei Verbesserungen, dann zwei Herzen und ein 
     assert.deepEqual(cols.slice(0, 4).map(c => c.join()), ['weapon,weapon,weapon', 'weapon,weapon,weapon', 'upgrade,upgrade,upgrade', 'upgrade,upgrade,upgrade']);
     assert.deepEqual([...cols[4]].sort(), ['heart', 'heart', 'key']); keyAt.add(cols[4].indexOf('key'));
     for (const kind of ['weapon', 'upgrade']) { const refs = s.pickups.filter(p => p.kind === kind).map(p => p.ref); assert.equal(new Set(refs).size, refs.length); }
-    if (seed % 2) assert.ok(!s.pickups.some(p => p.ref === 'shoes'), 'Turnschuhe sind ausgereizt');
+    if (seed % 2) assert.ok(!s.pickups.some(p => p.ref === 'shoes' || p.ref === 'magnet'), 'Turnschuhe und Magnetgürtel sind ausgereizt');
     first.add(s.pickups[0].ref);
   }
   assert.ok(first.size > 15, 'immer andere Waffen'); assert.equal(keyAt.size, 3);
@@ -282,15 +282,19 @@ test('Neue Skills: Bohrspitze, Knallkissen, Turnschuhe, Volle Taschen, Türzoll,
   assert.equal(t.players[1].coins, 3);
 });
 
-test('Verbesserungen: jede wirkt mehrmals', () => {
-  const ids = Object.keys(UPGRADES), { s, p } = arena('pistol');
+test('Verbesserungen: jede wirkt zweimal (außer Magnetgürtel), ein drittes Mal gibt es nicht', () => {
+  const ids = Object.keys(UPGRADES).filter(id => !UPGRADES[id].max), { s, p } = arena('pistol');
   for (const id of ids) {
     p.upgrades = [id]; p.coins = 100; const one = JSON.stringify(playerStats(p));
     s.pickups = [{ id: 9000 + s.tick, kind: 'upgrade', ref: id, price: 30, x: p.x, y: p.y, vx: 0, vy: 0 }];
     step(s, [{ aim: 0 }]); step(s, [{ aim: 0, interact: true }]);
     assert.deepEqual(p.upgrades, [id, id]); assert.equal(p.coins, 70, id);
     assert.notEqual(JSON.stringify(playerStats(p)), one, id);
+    s.pickups = [{ id: 9500 + s.tick, kind: 'upgrade', ref: id, price: 30, x: p.x, y: p.y, vx: 0, vy: 0 }];
+    step(s, [{ aim: 0 }]); step(s, [{ aim: 0, interact: true }]);
+    assert.deepEqual(p.upgrades, [id, id], id + ': kein drittes Mal'); assert.equal(p.coins, 70, id);
   }
+  assert.equal(UPGRADES.magnet.max, 1);
 });
 
 test('Turnschuhe: höchstens zwei je Spieler, danach bietet sie niemand mehr an', () => {

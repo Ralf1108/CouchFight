@@ -410,7 +410,7 @@ wird ein Platz erst, wenn jemand etwas kauft. Ein Herz kostet 8, ein Schlüssel 
 | Scharfschliff | +25 % Schaden | 30 |
 | Schnellfinger | +20 % Feuerrate | 30 |
 | Zusatzherz | +1 maximales Herz, sofort gefüllt | 35 |
-| Zweitlauf | Jeder Schuss hat ein Geschoss mehr | 45 |
+| Zweitlauf | Jeder Schuss hat ein Geschoss mehr (zweimal: aus einem Geschoss werden drei) | 45 |
 | Herzdieb | Alle 15 Siege heilst du ein Herz | 40 |
 | Magnetgürtel | Beute fliegt aus der 2,5-fachen Entfernung zu dir | 20 |
 | Kissenpanzer | Fängt in jedem Raum einen Treffer ab | 40 |
@@ -420,8 +420,8 @@ wird ein Platz erst, wenn jemand etwas kauft. Ein Herz kostet 8, ein Schlüssel 
 | Knallkissen | Wirst du verletzt, knallt es im Umkreis von 36 Einheiten (6 Schaden mal Schadens-Faktor) | 35 |
 | Turnschuhe | Sprint lädt 40 % schneller | 25 |
 
-Verbesserungen gelten bis zum Ende des Laufs. Jede kann man mehrmals haben (Turnschuhe höchstens zweimal, sonst wäre man
-im Sprint fast dauernd unverwundbar; danach bieten Laden, Truhen und Gegner sie nur noch an, wenn sie einem anderen im Team fehlen), und die Wirkung summiert sich: Prozente werden malgenommen,
+Verbesserungen gelten bis zum Ende des Laufs. Jede kann man höchstens zweimal haben (`UPGRADE_MAX`), den Magnetgürtel nur einmal (zwei zögen Beute fast aus dem ganzen Raum;
+zwei Turnschuhe machen im Sprint schon fast dauernd unverwundbar; danach bieten Laden, Truhen und Gegner sie nur noch an, wenn sie einem anderen im Team fehlen), und die Wirkung summiert sich: Prozente werden malgenommen,
 der Magnet zählt zusammen, zwei Herzdiebe heilen alle 7,5 Siege, zwei Knallkissen machen 12 Schaden, zwei Rempler 10. Jeder weitere Rempler stößt
 außerdem die Hälfte weiter weg (höchstens dreimal so weit). Der Kissenpanzer lädt beim
 Betreten eines Raums neu; ein heller Ring zeigt, dass er bereit ist. Der Herzdieb zählt Siege auch weiter,
