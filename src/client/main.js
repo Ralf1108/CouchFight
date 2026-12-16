@@ -6,8 +6,7 @@ import { createGame, step, removePlayer, addPlayer, rejoinPlayer, freeSlot, play
 import { botInput } from '../sim/bot.js';
 import { TICK_RATE, DIFFS, COUCH, SPECIALS, CHARACTERS, WEAPONS, UPGRADES, ARTIFACTS, THEMES, altOf } from '../sim/data.js';
 import { altFor } from '../sim/level.js';
-import { connect, roomId } from '../net/relay.js';
-import { connectDirect, STUN } from '../net/direct.js';
+import { connect, roomId, STUN } from '../net/blindswitch/connect.js';   // Kopie der Bibliothek BlindSwitchClient
 import { createHost, packState, unpackState } from '../net/host.js';
 import { createReplica } from '../net/replica.js';
 import { encodeInputs, inputPid, NET_VERSION, MSG_INPUT, MSG_SNAP } from '../net/codec.js';
@@ -238,8 +237,8 @@ function goOnline(dev) {
 function enterRoom() {
   net.since = performance.now(); net.joinAt = 0;
   net.status = 'connect'; net.me = 0; net.hostPeer = 0; net.members = []; net.roster.clear(); net.seats = []; net.busy = false; net.role = null;
-  net.c = (DIRECT ? connectDirect : connect)({
-    connect, stun: params.get('stun') === '0' ? [] : STUN,   // direkte Leitungen (WebRTC), der Relay bleibt Treffpunkt und Rückfall
+  net.c = connect({                                         // wählt selbst: direkt im WLAN, direkt übers Internet oder über den Relay
+    direct: DIRECT, stun: params.get('stun') === '0' ? [] : STUN,
     url: RELAY_URL, room: ROOM, name: 'Player',
     status: code => { net.status = code; },
     joined: c => { net.me = c.peer; net.status = ''; },
@@ -768,7 +767,7 @@ function gameUi() {
   const t = renderer.now();
   if (net.c && t - net.infoAt > 1000) {                    // Datenmenge der letzten Sekunde
     const k = 1000 / (t - net.infoAt) / 1024;
-    const pa = net.c.paths ? net.c.paths() : null, way = !pa || !(pa.direct + pa.relay) ? '' : pa.relay ? (pa.direct ? ` · direkt ${pa.direct}/${pa.direct + pa.relay}` : ' · Relay') : ' · direkt';
+    const pa = net.c.paths(), way = !pa || !(pa.direct + pa.relay) ? '' : pa.relay ? (pa.direct ? ` · direkt ${pa.direct}/${pa.direct + pa.relay}` : ' · Relay') : ' · direkt';
     net.info = `Netz ↑ ${((net.c.sent - net.infoSent) * k).toFixed(1)} ↓ ${((net.c.received - net.infoRecv) * k).toFixed(1)} kB/s${way}`;
     net.infoAt = t; net.infoSent = net.c.sent; net.infoRecv = net.c.received;
   }

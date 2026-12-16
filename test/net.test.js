@@ -7,7 +7,7 @@ import { createHost, packState, unpackState } from '../src/net/host.js';
 import { createReplica } from '../src/net/replica.js';
 import { mergeSeats, playing, benched, clashes, cleanPlayers, cleanSeats } from '../src/net/seats.js';
 import { encodeInputs, inputPid, decodeInputs, encodeSnapshot, decodeSnapshot, quantInput } from '../src/net/codec.js';
-import { roomId, sha256, checkProof, solveProof } from '../src/net/relay.js';
+import { roomId, sha256, checkProof, solveProof } from '../src/net/blindswitch/connect.js';
 
 // Spielt eine Runde: Spieler 0 ist der Host, die übrigen sind Mitspieler mit eigener Kopie.
 // delay: Verzögerung je Richtung in Ticks (3 Ticks = 50 ms).

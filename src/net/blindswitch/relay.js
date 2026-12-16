@@ -1,10 +1,9 @@
-// Client für das Relay BlindSwitch (https://github.com/Ralf1108/Blindswitch).
-// Das Relay reicht Nachrichten zwischen den Mitgliedern eines Raums weiter und kennt weder Spiel noch Passwort:
-// Der Raum ist eine Kennung, die aus Raumname und Passwort gerechnet wird. Ohne DOM, läuft auch in Node.
-// Übernommen aus dem Schwesterprojekt Sandbox Wars (js/net.js), hier als ES-Modul und ohne Packen.
+// BlindSwitchClient – relay.js: connection to the BlindSwitch relay server (https://github.com/Ralf1108/Blindswitch).
+// The relay forwards messages between the members of a room and knows neither the game nor the password:
+// a room is an id derived from room name and password. No DOM, runs in Node as well.
 
-// ---------- SHA-256 (für Raumkennung und die Rechenaufgabe des Relays) ----------
-// Eigene Umsetzung: Die Rechenaufgabe braucht etwa 2^18 Hashes; crypto.subtle ist je Hash asynchron und dafür zu langsam.
+// ---------- SHA-256 (room id and the relay's proof of work) ----------
+// Own implementation: the proof of work takes about 2^18 hashes; crypto.subtle is asynchronous per hash and too slow for that.
 const K = new Uint32Array([
   0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
   0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
@@ -39,10 +38,10 @@ export function sha256(msg) { // Uint8Array -> Uint8Array(32)
 
 const hex = b => Array.from(b, v => v.toString(16).padStart(2, '0')).join('');
 
-// Raumkennung: 32 Hexziffern aus Raumname und Passwort (ein anderes Passwort ist einfach ein anderer Raum)
+// Room id: 32 hex digits from room name and password (another password is simply another room)
 export const roomId = (name, password) => hex(sha256(new TextEncoder().encode(name + '\n' + password))).slice(0, 32);
 
-// Rechenaufgabe für einen neuen Raum: n suchen, sodass SHA-256(challenge ‖ n als 8 Bytes) mit `bits` Nullbits beginnt.
+// Proof of work for a new room: find n so that SHA-256(challenge ‖ n as 8 bytes) starts with `bits` zero bits.
 const zeroBits = (h, bits) => { let i = 0; for (; bits >= 8; bits -= 8) if (h[i++]) return false; return !bits || (h[i] >> (8 - bits)) === 0; };
 function proofBuffer(challenge) {
   const buf = new Uint8Array(24);
@@ -54,7 +53,7 @@ export function checkProof(challenge, bits, n) {
   dv.setUint32(16, Math.floor(n / 4294967296)); dv.setUint32(20, n >>> 0);
   return zeroBits(sha256(buf), bits);
 }
-// In Häppchen, damit die Seite dabei nicht stehen bleibt. alive(): false bricht ab.
+// In small chunks so the page keeps running. alive(): returning false aborts.
 export function solveProof(challenge, bits, done, alive) {
   const buf = proofBuffer(challenge), dv = new DataView(buf.buffer);
   let n = 0;
@@ -69,17 +68,17 @@ export function solveProof(challenge, bits, done, alive) {
   run();
 }
 
-// ---------- Verbindung ----------
+// ---------- Connection ----------
 // o: { url, room, name, status(code), joined(c), members(list, host), msg(from, data), bin(from, Uint8Array), closed({ code, message }) }
-// Ergebnis c: { peer, host, members, sent, received, send(data, to), sendBin(bytes, to), close() }
-// to 0 oder weggelassen: an alle anderen im Raum.
+// Result c: { peer, host, members, sent, received, send(data, to), sendBin(bytes, to), close() }
+// to 0 or omitted: to everybody else in the room.
 export function connect(o) {
   let ws, closed = false, entered = false;
   const c = { peer: 0, host: 0, members: [], sent: 0, received: 0, send() {}, sendBin() {}, close() { closed = true; } };
   const end = why => {
     if (closed) return;
     closed = true;
-    try { ws.close(); } catch { /* schon zu */ }
+    try { ws.close(); } catch { /* already closed */ }
     if (o.closed) o.closed(why);
   };
   try { ws = new WebSocket(o.url.replace(/\/+$/, '') + '/v1'); }
@@ -91,7 +90,7 @@ export function connect(o) {
 
   ws.onmessage = ev => {
     if (closed) return;
-    if (typeof ev.data !== 'string') {           // Binärpaket: 4 Bytes Absender, dann die Nutzdaten
+    if (typeof ev.data !== 'string') {           // binary packet: 4 bytes sender, then the payload
       const b = new Uint8Array(ev.data);
       if (b.length < 5) return;
       c.received += b.length;
@@ -128,7 +127,7 @@ export function connect(o) {
   c.close = () => {
     if (closed) return;
     closed = true;
-    try { if (ws.readyState === 1) ws.send(JSON.stringify({ type: 'leave' })); ws.close(); } catch { /* schon zu */ }
+    try { if (ws.readyState === 1) ws.send(JSON.stringify({ type: 'leave' })); ws.close(); } catch { /* already closed */ }
   };
   return c;
 }

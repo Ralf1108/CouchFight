@@ -23,21 +23,22 @@ render.js / audio.js (unverändert)
 
 | Datei | Aufgabe |
 |---|---|
-| `src/net/relay.js` | Verbindung zum Relay: Raum betreten, Rechenaufgabe, Pakete und Nachrichten |
-| `src/net/direct.js` | Direkte Leitungen (WebRTC) zwischen den Geräten, der Relay bleibt Treffpunkt und Rückfall; eigenständig, auch für andere Spiele |
+| `src/net/blindswitch/` | Kopie der Bibliothek BlindSwitchClient: `connect.js` (wählt den besten Weg), `relay.js` (Relay, Raumkennung, Rechenaufgabe), `direct.js` (WebRTC). Nicht hier ändern, siehe unten |
 | `src/net/codec.js` | Binärformat für Eingaben und Schnappschüsse, `NET_VERSION` |
 | `src/net/seats.js` | Warteschlange: wer spielt mit, wer wartet, wer hat welche Figur |
 | `src/net/host.js` | Host: sammelt Ereignisse, verwaltet die Eingaben der Mitspieler, baut Schnappschüsse |
 | `src/net/replica.js` | Mitspieler: Kopie des Zustands, Vorhersage der eigenen Figuren, Glättung |
 | `src/client/main.js` | Raum, Auswahl, Rollen (lokal, Host, Mitspieler) |
 
-`src/net/` ist wie `src/sim/` frei von DOM und läuft in Node (nur `WebSocket` wird gebraucht, das Node kennt; `direct.js` nimmt
+`src/net/` ist wie `src/sim/` frei von DOM und läuft in Node (nur `WebSocket` wird gebraucht, das Node kennt; `blindswitch/direct.js` nimmt
 `RTCPeerConnection` aus dem Browser, im Test eine Nachbildung).
 
 ## Relay und Raum
 
 [BlindSwitch](https://github.com/Ralf1108/Blindswitch) reicht Nachrichten zwischen den Mitgliedern eines
-Raums weiter und kennt das Spiel nicht. `relay.js` ist aus dem Schwesterprojekt Sandbox Wars übernommen.
+Raums weiter und kennt das Spiel nicht. Der Client dazu ist die Bibliothek BlindSwitchClient (`D:\Projects\BlindSwitchClient`,
+https://github.com/Ralf1108/BlindSwitchClient). CouchFight hat eine Kopie in `src/net/blindswitch/`: Änderungen dort machen,
+testen, committen und die drei Dateien herüberkopieren (Stand: `VERSION` in `connect.js`).
 
 - **Adresse:** von `localhost` aus `ws://localhost:8090`, sonst der Relay auf Azure
   (`wss://blindswitch.calmbush-df741883.swedencentral.azurecontainerapps.io`). `?relay=` überschreibt beides.
@@ -55,11 +56,11 @@ Raums weiter und kennt das Spiel nicht. `relay.js` ist aus dem Schwesterprojekt 
 - **Grenzen des Relays:** 8 Mitglieder je Raum, 16 kB je Nachricht, 600 Nachrichten und 64 kB je Sekunde
   und Mitglied (gezählt je Empfänger), ein leerer Raum schließt nach 15 Minuten Stille.
 
-## Direkte Leitungen (`direct.js`)
+## Direkte Leitungen (BlindSwitchClient)
 
-Ohne sie läuft jedes Paket über den Relay in Schweden, auch zwischen zwei Handys im selben WLAN. `connectDirect()` legt sich
-um `connect()` aus `relay.js` und hat dieselbe Schnittstelle; `main.js` ruft es statt `connect()` auf. Der Baustein kennt das
-Spiel nicht und lässt sich so in andere Spiele mit demselben Relay übernehmen (er braucht nur `relay.js`).
+Ohne sie läuft jedes Paket über den Relay in Schweden, auch zwischen zwei Handys im selben WLAN. `connect()` aus der
+Bibliothek nimmt selbst den besten Weg; `main.js` ruft nur das auf. Die Bibliothek kennt das Spiel nicht, ihr README beschreibt
+Benutzung und Optionen. Hier kurz, was davon für CouchFight gilt:
 
 - **Aufbau:** Sobald zwei Geräte im selben Raum sind, ruft das mit der kleineren Nummer das andere an (WebRTC, ein Datenkanal
   je Paar, zuverlässig und in Reihenfolge). Angebot, Antwort und Adressen gehen als Nachricht `{ $rtc: … }` über den Relay;
@@ -251,8 +252,8 @@ nächste Spieler übernimmt.
   sobald zwei Spieler im Raum sind, `&hier=2` bringt zwei Spieler in einem Fenster mit. Immer einen eigenen Raumnamen nehmen. Ein später geöffnetes Fenster mit
   `&demo=1` steigt von selbst in die laufende Runde ein, ohne `demo` zeigt es den Knopf „Einsteigen".
 - Oben rechts zeigt das Netzspiel die gesendete und empfangene Datenmenge je Sekunde und ob die Leitungen direkt laufen.
-- `test/direct.test.js` prüft `direct.js` mit nachgebautem Relay und WebRTC: kein Überholen beim Wechsel, kein Relay-Verkehr danach,
-  Rückfall ohne WebRTC, wenn die Leitung nie steht und wenn sie abreißt.
+- Die direkten Leitungen testet die Bibliothek selbst (`npm test` in BlindSwitchClient, nachgebauter Relay und WebRTC: kein Überholen
+  beim Wechsel, kein Relay-Verkehr danach, Rückfall).
 - Fenster im Hintergrund: Headless-Edge bremst sie stark. Beim Verbinden jedes Fenster nach vorn holen (die Rechenaufgabe des
   Relays dauert sonst zu lange, das Fenster meldet „nicht erreichbar“), und der Host muss vorn sein, damit das Spiel läuft.
 
