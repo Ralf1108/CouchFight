@@ -1324,7 +1324,6 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       if (p.totem) { past(u * 0.7); totem(x, y, u * 0.7); x += gap; }
       x += u * 0.2;
       free = Math.min(free, view.w - x);
-      if (view.w - x > wide + u * 10 && !(y < TILE * 1.1 * view.scale && hits(x, x + ctx.measureText(WEAPONS[p.weapon].name).width))) text(WEAPONS[p.weapon].name, x, y, u * 0.9, '#fff');
     });
     // Hochkant mit vollen Reihen: Ortsangabe rutscht als eine kurze Zeile unter die Anzeigen
     const px = view.w - 10 - FS_PAD, two = free < wide || hits(view.w - wide, px);      // schmal (Handy hochkant): Name und Ebene untereinander
