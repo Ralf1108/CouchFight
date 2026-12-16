@@ -62,6 +62,8 @@ URL-Parameter zum Prüfen:
 | `?hier=2` | mit `mp`: so viele Spieler an diesem Browser (Tastatur, dann Gamepads) |
 | `?room=test1` | anderer Raumname für den Mehrspieler – bei Tests immer setzen |
 | `?relay=ws://…` | andere Relay-Adresse (Vorgabe: lokal `ws://localhost:8090`, sonst Azure) |
+| `?direct=0` | Mehrspieler ohne direkte Leitungen (WebRTC), alles über den Relay |
+| `?stun=0` | direkte Leitungen ohne öffentliche STUN-Server (nur im selben Netz) |
 | `?autostart=2` | der Host startet, sobald so viele Spieler im Raum sind |
 
 ### Screenshots
@@ -118,6 +120,7 @@ msedge --headless=new --window-size=1280,720 --virtual-time-budget=3000 \
   `fullscreen.js` gesperrt, und ohne ein Modul startet das ganze Spiel nicht.
 - Alle Pfade im Spiel sind relativ, damit es unter `/CouchFight/` läuft. Keine externen Dateien oder Schriften.
   Einzige Ausnahme ist die Besucherzählung (GoatCounter, `index.html`, Konto `ralf1108`): ein eigenes `async`-Skript, von dem nichts im Spiel abhängt.
+  Online fragt der Browser außerdem öffentliche STUN-Server (Google, Cloudflare) nach seiner Adresse für die direkten Leitungen; ohne sie geht es über den Relay.
 
 ## Bekannte Grenzen
 
@@ -133,6 +136,7 @@ msedge --headless=new --window-size=1280,720 --virtual-time-budget=3000 \
 - Verbesserungen summieren sich, jede höchstens zweimal (Magnetgürtel einmal). Wie stark das bis Ebene 8 macht, hat noch niemand beurteilt.
 - Möbel zum Benutzen: Wirkung und Abgleich sind getestet, Stärke und Nachladezeiten noch nicht von Menschen beurteilt.
 - Mehrspieler online: geprüft mit Bots über den lokalen Relay, auch 2 + 2 und 3 + 3 Spieler, noch nicht von Hand über das Internet.
+  Direkte Leitungen (WebRTC) nur zwischen Fenstern eines Rechners geprüft, nicht zwischen echten Geräten.
   Weitere Grenzen in MULTIPLAYER.md.
 - Die vier neueren Themen (Kinderzimmer, Garten, Dachboden, Garage) haben eigene Möbel und Endgegner, aber keinen
   Teppich und je nur eine eigene Gegnerart (Garage keine). Auch die Schwierigkeitsstufen hat noch kein Mensch beurteilt. Stärke der neuen Endgegner, Waffen und Fähigkeiten ist von Menschen noch nicht beurteilt.

@@ -141,14 +141,15 @@ Im Menü bewegen beide Sticks einen Zeiger und jede Taste klickt, so geht es auc
 
 - In der Auswahl auf **Mehrspieler online** klicken (Taste **M**).
 - Wer zuerst da ist, ist der **Host** – erkennbar an der gelben Marke auf seiner Karte. Der Host startet.
-- Dann seht ihr das erste Level. Es geht los, sobald jeder **Bereit** bestätigt hat: Finger auf dem Display halten,
-  am PC Leertaste oder Maus, am Gamepad irgendeine Taste.
+- Jeder Mitspieler wählt seinen Charakter und drückt **Bereit**. Erst dann kann der Host starten, und es geht gleich mit dem Countdown los.
 - Bis zu vier Spieler, beliebig gemischt: jeder an seinem Gerät, zwei hier und zwei dort oder drei und einer. Weitere Gamepads treten auch im Raum mit einem Tastendruck bei.
 - Sind es mehr als vier, warten die Letzten, rot markiert. **Aus dem Spiel nehmen** auf deiner Karte macht Platz, dann rückt der Nächste nach.
   Mit **+** stellst du dich wieder an. Es gibt einen gemeinsamen Raum für alle.
 - Läuft schon eine Runde und ist noch ein Platz frei, kommst du mit **Einsteigen** dazu. Ab dem nächsten Raum spielst du mit und
   bekommst ein paar Verbesserungen und Münzen als Starthilfe.
 - Geht der Host, übernimmt der nächste Spieler, und ihr spielt weiter.
+- Seid ihr im selben WLAN, laufen die Daten direkt von Gerät zu Gerät statt über den Server im Internet. Oben rechts steht dann
+  „direkt“. Klappt das nicht, läuft es wie bisher über den Server.
 
 ### Tipps
 
@@ -184,7 +185,8 @@ Praktisch zum Ausprobieren: `?theme=garden` startet im Garten (`living`, `kids`,
 - [CLAUDE.md](CLAUDE.md) – Arbeitsregeln für die Entwicklung mit Claude Code
 
 Die Spiellogik ist von der Darstellung getrennt und rechnet reproduzierbar. Im Mehrspieler rechnet der Host
-das Spiel; die Verbindung läuft über das Relay [BlindSwitch](https://github.com/Ralf1108/Blindswitch).
+das Spiel; die Geräte finden sich über das Relay [BlindSwitch](https://github.com/Ralf1108/Blindswitch) und verbinden sich dann
+möglichst direkt (WebRTC), sonst bleibt es beim Relay.
 
 ## Hinweise
 

@@ -7,6 +7,7 @@ import { botInput } from '../sim/bot.js';
 import { TICK_RATE, DIFFS, COUCH, SPECIALS, CHARACTERS, WEAPONS, UPGRADES, ARTIFACTS, THEMES, altOf } from '../sim/data.js';
 import { altFor } from '../sim/level.js';
 import { connect, roomId } from '../net/relay.js';
+import { connectDirect, STUN } from '../net/direct.js';
 import { createHost, packState, unpackState } from '../net/host.js';
 import { createReplica } from '../net/replica.js';
 import { encodeInputs, inputPid, NET_VERSION, MSG_INPUT, MSG_SNAP } from '../net/codec.js';
@@ -92,6 +93,7 @@ const RELAY_URL = params.get('relay') || (isLocal ? 'ws://localhost:8090' : RELA
 // Feste Kennung dieses Tabs: übersteht Neuladen und den Wechsel aus der App, ein neuer Tab oder Browser ist ein neuer Spieler
 const WHO = (() => { try { return sessionStorage.getItem('couchfight.who') || (sessionStorage.setItem('couchfight.who', Math.random().toString(36).slice(2, 12)), sessionStorage.getItem('couchfight.who')) || ''; } catch { return ''; } })();
 const keyFor = id => (WHO ? `${WHO}:${id}` : '');
+const DIRECT = params.get('direct') !== '0';               // ?direct=0: alles über den Relay wie früher
 const ROOM = roomId((params.get('room') || 'CouchFight') + ' v' + NET_VERSION, 'bestGameEver!');
 const SNAP_EVERY = 3;        // Schnappschuss alle 3 Ticks (20 je Sekunde)
 const CROWD = 28;            // bei mehr Gegnern nur halb so oft, sonst wird es für den Relay zu viel
@@ -236,7 +238,8 @@ function goOnline(dev) {
 function enterRoom() {
   net.since = performance.now(); net.joinAt = 0;
   net.status = 'connect'; net.me = 0; net.hostPeer = 0; net.members = []; net.roster.clear(); net.seats = []; net.busy = false; net.role = null;
-  net.c = connect({
+  net.c = (DIRECT ? connectDirect : connect)({
+    connect, stun: params.get('stun') === '0' ? [] : STUN,   // direkte Leitungen (WebRTC), der Relay bleibt Treffpunkt und Rückfall
     url: RELAY_URL, room: ROOM, name: 'Player',
     status: code => { net.status = code; },
     joined: c => { net.me = c.peer; net.status = ''; },
@@ -765,7 +768,8 @@ function gameUi() {
   const t = renderer.now();
   if (net.c && t - net.infoAt > 1000) {                    // Datenmenge der letzten Sekunde
     const k = 1000 / (t - net.infoAt) / 1024;
-    net.info = `Netz ↑ ${((net.c.sent - net.infoSent) * k).toFixed(1)} ↓ ${((net.c.received - net.infoRecv) * k).toFixed(1)} kB/s`;
+    const pa = net.c.paths ? net.c.paths() : null, way = !pa || !(pa.direct + pa.relay) ? '' : pa.relay ? (pa.direct ? ` · direkt ${pa.direct}/${pa.direct + pa.relay}` : ' · Relay') : ' · direkt';
+    net.info = `Netz ↑ ${((net.c.sent - net.infoSent) * k).toFixed(1)} ↓ ${((net.c.received - net.infoRecv) * k).toFixed(1)} kB/s${way}`;
     net.infoAt = t; net.infoSent = net.c.sent; net.infoRecv = net.c.received;
   }
   return {

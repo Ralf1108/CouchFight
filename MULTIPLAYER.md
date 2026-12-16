@@ -24,13 +24,15 @@ render.js / audio.js (unverändert)
 | Datei | Aufgabe |
 |---|---|
 | `src/net/relay.js` | Verbindung zum Relay: Raum betreten, Rechenaufgabe, Pakete und Nachrichten |
+| `src/net/direct.js` | Direkte Leitungen (WebRTC) zwischen den Geräten, der Relay bleibt Treffpunkt und Rückfall; eigenständig, auch für andere Spiele |
 | `src/net/codec.js` | Binärformat für Eingaben und Schnappschüsse, `NET_VERSION` |
 | `src/net/seats.js` | Warteschlange: wer spielt mit, wer wartet, wer hat welche Figur |
 | `src/net/host.js` | Host: sammelt Ereignisse, verwaltet die Eingaben der Mitspieler, baut Schnappschüsse |
 | `src/net/replica.js` | Mitspieler: Kopie des Zustands, Vorhersage der eigenen Figuren, Glättung |
 | `src/client/main.js` | Raum, Auswahl, Rollen (lokal, Host, Mitspieler) |
 
-`src/net/` ist wie `src/sim/` frei von DOM und läuft in Node (nur `WebSocket` wird gebraucht, das Node kennt).
+`src/net/` ist wie `src/sim/` frei von DOM und läuft in Node (nur `WebSocket` wird gebraucht, das Node kennt; `direct.js` nimmt
+`RTCPeerConnection` aus dem Browser, im Test eine Nachbildung).
 
 ## Relay und Raum
 
@@ -52,6 +54,32 @@ Raums weiter und kennt das Spiel nicht. `relay.js` ist aus dem Schwesterprojekt 
 - **Host:** Der Relay nennt den Host: das Mitglied, das am längsten im Raum ist. Geht es, rückt das nächste nach.
 - **Grenzen des Relays:** 8 Mitglieder je Raum, 16 kB je Nachricht, 600 Nachrichten und 64 kB je Sekunde
   und Mitglied (gezählt je Empfänger), ein leerer Raum schließt nach 15 Minuten Stille.
+
+## Direkte Leitungen (`direct.js`)
+
+Ohne sie läuft jedes Paket über den Relay in Schweden, auch zwischen zwei Handys im selben WLAN. `connectDirect()` legt sich
+um `connect()` aus `relay.js` und hat dieselbe Schnittstelle; `main.js` ruft es statt `connect()` auf. Der Baustein kennt das
+Spiel nicht und lässt sich so in andere Spiele mit demselben Relay übernehmen (er braucht nur `relay.js`).
+
+- **Aufbau:** Sobald zwei Geräte im selben Raum sind, ruft das mit der kleineren Nummer das andere an (WebRTC, ein Datenkanal
+  je Paar, zuverlässig und in Reihenfolge). Angebot, Antwort und Adressen gehen als Nachricht `{ $rtc: … }` über den Relay;
+  beim Spiel kommen sie nicht an. Jedes Paar im Raum verbindet sich, nicht nur mit dem Host: Fällt der Host weg, steht die
+  Leitung zum Nachfolger schon.
+- **Adressen:** Im selben WLAN genügt die eigene Adresse im Heimnetz. Für den Weg übers Internet fragt der Browser zwei
+  öffentliche STUN-Server (Google `stun.l.google.com:19302`, Cloudflare `stun.cloudflare.com:3478`; Liste `STUN`), unter welcher
+  Adresse er von außen zu sehen ist. Sie sehen dabei nur die öffentliche IP-Adresse, durch sie laufen keine Spieldaten.
+  `?stun=0` lässt sie weg (dann direkt nur im selben Netz).
+- **Wechsel ohne Überholen:** Steht der Kanal, schickt jede Seite „go“ über den Relay und hält ihre weiteren Nachrichten an
+  diesen Partner zurück. Der Partner hat beim Eintreffen von „go“ alles verarbeitet, was vorher über den Relay kam, und
+  antwortet „ok“ über den neuen Kanal; erst dann geht der Rückstau direkt hinaus. Kommt „ok“ nicht binnen 4 s, bleibt es beim Relay.
+- **An alle:** Ist kein Partner direkt verbunden, geht eine Nachricht wie bisher einmal an den Relay. Sonst bekommt jeder Partner
+  seine eigene, direkt oder über den Relay.
+- **Rückfall:** Klappt die Leitung nicht (manche Firmen- und Mobilfunknetze sperren das) oder reißt sie ab, läuft es zu diesem
+  Partner über den Relay weiter, ohne neuen Versuch. Ohne WebRTC im Browser läuft alles über den Relay. `?direct=0` schaltet den
+  Baustein ab.
+- **Anzeige:** Die Netz-Zeile oben rechts endet auf „· direkt“ (alle Partner direkt), „· direkt 1/2“ oder „· Relay“.
+- **Gemessen** mit drei Fenstern über den lokalen Relay (Bots, Lobby und erster Raum): über den Relay liefen 7,7 kB statt 162 kB
+  ohne direkte Leitungen. Echte Geräte im WLAN und übers Internet sind noch nicht geprüft.
 
 ## Auswahl im Raum
 
@@ -222,7 +250,11 @@ nächste Spieler übernimmt.
   `?mp=1&room=test1` öffnen. `&demo=1` lässt Bots spielen, `&autostart=2` beim ersten Fenster startet,
   sobald zwei Spieler im Raum sind, `&hier=2` bringt zwei Spieler in einem Fenster mit. Immer einen eigenen Raumnamen nehmen. Ein später geöffnetes Fenster mit
   `&demo=1` steigt von selbst in die laufende Runde ein, ohne `demo` zeigt es den Knopf „Einsteigen".
-- Oben rechts zeigt das Netzspiel die gesendete und empfangene Datenmenge je Sekunde.
+- Oben rechts zeigt das Netzspiel die gesendete und empfangene Datenmenge je Sekunde und ob die Leitungen direkt laufen.
+- `test/direct.test.js` prüft `direct.js` mit nachgebautem Relay und WebRTC: kein Überholen beim Wechsel, kein Relay-Verkehr danach,
+  Rückfall ohne WebRTC, wenn die Leitung nie steht und wenn sie abreißt.
+- Fenster im Hintergrund: Headless-Edge bremst sie stark. Beim Verbinden jedes Fenster nach vorn holen (die Rechenaufgabe des
+  Relays dauert sonst zu lange, das Fenster meldet „nicht erreichbar“), und der Host muss vorn sein, damit das Spiel läuft.
 
 ## Grenzen
 
@@ -232,3 +264,4 @@ nächste Spieler übernimmt.
 - Herausnehmen kann jeder nur Spieler am eigenen Browser, der Host niemanden sonst.
 - Ein einziger öffentlicher Raum: Wer online geht, trifft alle anderen, die gerade online sind.
 - Von Hand über das Internet gespielt wurde noch nicht; geprüft ist mit Bots über den lokalen Relay.
+- Direkte Leitungen sind nur zwischen Fenstern eines Browsers auf einem Rechner geprüft, nicht zwischen echten Geräten im WLAN.
