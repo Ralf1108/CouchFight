@@ -737,7 +737,9 @@ const deviceLabel = d => (d.type === 'kb' ? 'Tastatur + Maus' : d.type === 'pad'
 function connLabel() {
   const pa = net.c && net.me && net.c.paths(), n = pa ? pa.direct + pa.relay : 0;
   if (!n) return '';
-  return !pa.relay ? 'Verbindung: direkt' : !pa.direct ? 'Verbindung: über den Server' : `Verbindung: ${pa.direct} von ${n} direkt, der Rest über den Server`;
+  const lan = pa.lan || 0, web = pa.direct - lan, parts = [[lan, 'WLAN'], [web, 'Internet direkt'], [pa.relay, 'über den Server']].filter(p => p[0]);
+  if (parts.length > 1) return 'Verbindung: gemischt – ' + parts.map(p => `${p[0]} ${p[1]}`).join(', ');
+  return lan ? 'Verbindung: WLAN (direkt)' : web ? 'Verbindung: Internet (direkt)' : 'Verbindung: Internet (über den Server)';
 }
 function lobbyUi() {
   const touch = input.touch;

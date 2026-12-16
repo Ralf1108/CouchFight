@@ -78,7 +78,7 @@ Benutzung und Optionen. Hier kurz, was davon für CouchFight gilt:
 - **Rückfall:** Klappt die Leitung nicht (manche Firmen- und Mobilfunknetze sperren das) oder reißt sie ab, läuft es zu diesem
   Partner über den Relay weiter, ohne neuen Versuch. Ohne WebRTC im Browser läuft alles über den Relay. `?direct=0` schaltet den
   Baustein ab.
-- **Anzeige:** In der Online-Auswahl steht unter den Knöpfen „Verbindung: direkt“, „Verbindung: 1 von 2 direkt, der Rest über den Server“ oder „Verbindung: über den Server“ (`connLabel()` in `main.js`). Im Spiel selbst steht nichts davon.
+- **Anzeige:** In der Online-Auswahl steht unter den Knöpfen „Verbindung: WLAN (direkt)“, „Verbindung: Internet (direkt)“, „Verbindung: Internet (über den Server)“ oder „Verbindung: gemischt – 1 WLAN, 1 über den Server“ (`connLabel()` in `main.js`, aus `paths()` der Bibliothek: `lan` zählt die direkten Leitungen im eigenen Netz). Im Spiel selbst steht nichts davon.
 - **Gemessen** mit drei Fenstern über den lokalen Relay (Bots, Lobby und erster Raum): über den Relay liefen 7,7 kB statt 162 kB
   ohne direkte Leitungen. Echte Geräte im WLAN und übers Internet sind noch nicht geprüft.
 
