@@ -59,7 +59,7 @@ Nachrichten als JSON über den Relay:
 
 | Nachricht | Von | Inhalt |
 |---|---|---|
-| `hello` | jedem, nach jeder Änderung der Mitgliederliste und der eigenen Spieler | `{ n, players: [{ id, char, out }] }` – `id`: Nummer des Geräts in diesem Browser, `out`: herausgenommen, `n` zählt hoch |
+| `hello` | jedem, nach jeder Änderung der Mitgliederliste und der eigenen Spieler | `{ n, players: [{ id, char, out, ready, key }] }` – `id`: Nummer des Geräts in diesem Browser, `out`: herausgenommen, `ready`: „Bereit“ gedrückt (Host startet erst, wenn alle Mitspieler bereit sind), `key`: feste Kennung zum Wiedereinsteigen, `n` zählt hoch |
 | `seats` | Host, nach jeder Änderung | `{ list: [{ peer, id, char, out }], seen: [[Peer, n]…] }` – die gemeinsame Reihenfolge und welche Meldungen schon darin stecken |
 | `start` | Host | `{ players: [Peer…], ids: [Geräte-Nummer…], chars: [Charakter…] }` – Platz im Spiel = Stelle in der Liste |
 | `diff` | Host, bei jeder Änderung und als Antwort auf `hello` | `{ v, couch }` – Schwierigkeit (Platz in `DIFFS`) und Ultra Couch Mode; während einer Runde steht sie in `busy` |

@@ -173,6 +173,16 @@ function diffAct(a, hit) {
 // Blättern überspringt Figuren, die ein anderer schon hat. Die eigene zählt mit, damit es immer weitergeht.
 function cycleChar(dev, dir) {
   dev.char = freeChar(dev.char, [dev.char, ...takenChars(dev)], dir);
+  dev.ready = false;                                       // anderer Charakter: noch einmal „Bereit“
+}
+// Online-Auswahl: Mitspieler melden „Bereit“, erst dann kann der Host starten. Der Host selbst ist mit „Start“ bereit.
+const othersReady = players => players.filter(s => s.peer !== net.me).filter(s => s.ready).length;
+const allReady = players => othersReady(players) === players.filter(s => s.peer !== net.me).length;
+function toggleReady() {
+  if (isHost() || net.busy || mode !== 'online') return;
+  const on = !devices.filter(d => !d.out).every(d => d.ready);
+  for (const d of devices) d.ready = on && !d.out;
+  hello();
 }
 const takenChars = dev => (mode === 'online' ? roomSeats().filter(s => s.peer !== net.me || s.id !== dev.id) : devices.filter(d => d !== dev)).map(d => d.char);
 // Knopf „Aus dem Spiel nehmen“: Am Gerät ist die Karte wieder frei, online rückt der Nächste aus der Warteschlange nach.
@@ -245,7 +255,7 @@ function leaveOnline(text) {
 
 // Jeder meldet seine Spieler an alle, der Host macht daraus die gemeinsame Reihenfolge und schickt sie zurück (`seats`).
 // Mehr als vier: Wer zuletzt kam, steht in der Warteschlange und spielt nicht mit.
-const myPlayers = () => devices.map(d => ({ id: d.id, char: d.char, out: !!d.out, key: keyFor(d.id) }));
+const myPlayers = () => devices.map(d => ({ id: d.id, char: d.char, out: !!d.out, key: keyFor(d.id), ready: !!(d.ready || demo) }));   // Bots sind immer bereit
 function hello() {
   if (!net.c || !net.me) return;
   net.c.send({ t: 'hello', n: ++net.n, players: myPlayers() });
@@ -266,7 +276,7 @@ function adopt(seats) {
 // Reihenfolge, wie ich sie anzeige: die des Hosts, die eigenen Spieler schon auf dem neuesten Stand
 function roomSeats() {
   const own = s => devices.find(d => s.peer === net.me && d.id === s.id);
-  const mine = d => ({ peer: net.me, id: d.id, char: d.char, out: !!d.out });
+  const mine = d => ({ peer: net.me, id: d.id, char: d.char, out: !!d.out, ...(d.ready || demo ? { ready: true } : {}) });
   return queued([...net.seats.filter(s => s.peer !== net.me || own(s)).map(s => (own(s) ? mine(own(s)) : s)), ...devices.filter(d => !net.seats.some(s => own(s) === d)).map(mine)]);
 }
 // Hat einer meiner Spieler, die mitspielen wollen, eine Figur, die schon jemand vor ihm hat?
@@ -463,6 +473,7 @@ function randomFree(taken) {
 function hostStart() {
   if (!isHost() || net.busy || mode !== 'online') return;
   arrange();
+  if (!demo && !allReady(playing(roomSeats()))) return;     // erst wenn alle Mitspieler bereit sind
   const seats = playing(net.seats), chars = seats.reduce((out, s) => [...out, out.includes(s.char) ? randomFree(out) : s.char], []);   // die übrigen bleiben in der Auswahl
   if (!seats.some(s => s.peer === net.me)) return;
   seatMine(seats.map(s => s.peer), seats.map(s => s.id));
@@ -533,6 +544,7 @@ function endNetGame(text, quit) {
   net.seats = gameSeats();                                  // wer gespielt hat, behält seinen Platz
   net.role = null; state = null; net.note = text || '';
   mode = 'online';
+  for (const d of devices) d.ready = false;                // für die nächste Runde wieder „Bereit“ drücken
   hello();
 }
 
@@ -625,12 +637,13 @@ function onlineAct(a) {
     return;
   }
   if (a.act === 'left' || a.act === 'right') { if (dev) { cycleChar(dev, a.act === 'left' ? -1 : 1); hello(); } }
-  else if (a.act === 'join') { if (net.status === 'failed') enterRoom(); else if (net.busy) askJoin(); else hostStart(); }
+  else if (a.act === 'join') { if (net.status === 'failed') enterRoom(); else if (net.busy) askJoin(); else if (isHost()) hostStart(); else toggleReady(); }
   else if (a.act === 'tap') {
     if (!hit) return;
     if (hit.type === 'aim') crosshair.turn(hit.dir);
     else if (hit.type === 'diff') diffAct(a, hit);
     else if (hit.type === 'start') hostStart();
+    else if (hit.type === 'ready') toggleReady();
     else if (hit.type === 'retry') enterRoom();
     else if (hit.type === 'enter') askJoin();
     else if (hit.type === 'leave') leaveOnline();
@@ -699,12 +712,13 @@ function lobbyUi() {
   const clash = clashes(seats), mineClash = net.me && myClash();
   const card = s => {
     const dev = s.peer === net.me ? devices.find(d => d.id === s.id) : null, me = !!dev;
-    return { char: s.char, me, tag: several ? 'HIER' : 'DU', host: s.peer === net.hostPeer && players.find(o => o.peer === s.peer) === s, editable: me, dev, drop: me && !last, out: s.out, clash: clash[seats.indexOf(s)], pad: me && dev.type === 'pad', label: me ? deviceLabel(dev) : 'Mitspieler' };
+    return { char: s.char, me, ready: s.peer === net.hostPeer || !net.me || !net.members.length || net.busy ? undefined : !!s.ready, tag: several ? 'HIER' : 'DU', host: s.peer === net.hostPeer && players.find(o => o.peer === s.peer) === s, editable: me, dev, drop: me && !last, out: s.out, clash: clash[seats.indexOf(s)], pad: me && dev.type === 'pad', label: me ? deviceLabel(dev) : 'Mitspieler' };
   };
   const cards = [0, 1, 2, 3].map(i => (players[i] ? card(players[i]) : null));
   const extra = benched(seats).map(card).sort((a, b) => b.me - a.me), active = devices.some(d => !d.out);   // nicht dabei: eigene zuerst
   const joined = !!net.me && net.members.length > 0;
   const inRoom = players.some(s => s.peer === net.me);
+  const myReady = devices.filter(d => !d.out).every(d => d.ready);
   const waited = performance.now() - net.since;
   const status = net.status === 'failed' ? 'Der Mehrspieler-Server ist nicht erreichbar.'
     : !net.me && waited > CONNECT_SLOW ? 'Der Server wacht wohl gerade erst auf … Du kannst weiter warten oder zurück ins Hauptmenü.'
@@ -721,14 +735,16 @@ function lobbyUi() {
     : !active ? 'Du spielst gerade nicht mit. Mit + stellst du dich wieder an.'
     : !inRoom ? 'Alle 4 Plätze sind besetzt. Du rückst nach, sobald einer frei wird.'
     : net.note ? net.note
-    : isHost() ? (players.length < 2 ? 'Du bist der Host. Warte auf Mitspieler – oder starte allein.' : 'Du bist der Host: Du startest das Spiel.')
-    : 'Warte, bis der Host startet …';
+    : isHost() ? (players.length < 2 ? 'Du bist der Host. Warte auf Mitspieler – oder starte allein.' : allReady(players) ? 'Alle sind bereit: Du startest das Spiel.' : `Warte, bis alle bereit sind (${othersReady(players)}/${players.filter(s => s.peer !== net.me).length}) …`)
+    : inRoom && !myReady ? 'Wähl deinen Charakter und drück „Bereit“.'
+    : 'Du bist bereit. Warte, bis der Host startet …';
   const wait = net.status !== 'failed' && !joined ? net.since : net.joinAt && net.busy && net.open ? net.joinAt : null;
   return {
     progress: wait ? { sec: (performance.now() - wait) / 1000, max: JOIN_MAX / 1000 } : null,
     touch, cards, extra, aims: aims(), diff: joined ? { at: isHost() && !net.busy ? diff : net.diff, couch: isHost() && !net.busy ? couch : net.couch, editable: isHost() && !net.busy, host: !isHost() || net.busy } : null, subtitle: 'Mehrspieler online: Wer zuerst im Raum ist, ist der Host und startet das Spiel.', status,
     freeHint: !joined ? '' : touch.enabled ? 'wartet auf Mitspieler' : 'online · Gamepad-Taste',
-    buttons: [...(joined && isHost() && !net.busy ? [{ id: 'start', label: `Start (${players.length} Spieler)`, primary: true, color: '#9be564' }] : []),
+    buttons: [...(joined && isHost() && !net.busy && allReady(players) ? [{ id: 'start', label: `Start (${players.length} Spieler)`, primary: true, color: '#9be564' }] : []),
+      ...(joined && !isHost() && !net.busy && inRoom ? [{ id: 'ready', label: myReady ? 'Doch nicht bereit' : 'Bereit', primary: !myReady, color: '#9be564' }] : []),
       ...(joined && net.busy && net.open && active && !mineClash ? [{ id: 'enter', label: 'Einsteigen', primary: true, color: '#9be564' }] : []),
       ...(net.status === 'failed' ? [{ id: 'retry', label: 'Erneut versuchen', primary: true }] : []),
       { id: 'leave', label: 'Zum Hauptmenü' }],

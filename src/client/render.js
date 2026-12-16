@@ -1841,6 +1841,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
         lobbyHits.push({ x, y, w: cw / 2, h: ch, type: 'char', dev: card.dev, dir: -1 }, { x: x + cw / 2, y, w: cw / 2, h: ch, type: 'char', dev: card.dev, dir: 1 });
       }
       if (card.host) pill('♛ HOST', x + 6, y + 6, s * 0.72, '#f7d154', '#16121c', 'left');   // der Host startet das Spiel
+      else if (card.ready !== undefined) pill(card.ready ? '✓ BEREIT' : 'NICHT BEREIT', x + 6, y + 6, s * 0.72, card.ready ? '#9be564' : 'rgba(255,255,255,.25)', card.ready ? '#16121c' : '#fff', 'left');
       if (card.me) pill(card.tag || 'DU', x + cw - 6, y + 6, s * 0.72, '#fff', '#16121c', 'right');
       let ty = y + ch * 0.56;
       text(c.name, x + cw / 2, ty, s * 1.2, '#fff', 'center', 800); ty += s * 1.35;

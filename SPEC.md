@@ -178,6 +178,10 @@ Waffe tauscht, bekommt sie nicht wieder – sie fällt nicht zu Boden, sondern i
   gemeinsamen Raum. Es gibt genau einen Raum; wer online geht, trifft alle, die gerade online sind.
 - **Host:** Wer zuerst im Raum ist, ist der Host. Seine Karte trägt die gelbe Marke „♛ HOST", die eigene
   Karte die Marke „DU" (bei mehreren an einem Gerät „HIER"). Nur der Host sieht den Start-Knopf und startet die Runde – auch allein.
+- **Bereit:** Jeder Mitspieler wählt seinen Charakter und drückt dann „Bereit“ (Knopf oder Enter); auf seiner Karte steht „✓ BEREIT“
+  oder „NICHT BEREIT“, die Statuszeile fordert ihn dazu auf. Wechselt er danach den Charakter, ist er wieder nicht bereit, „Doch nicht bereit“
+  nimmt es zurück. Der Start-Knopf des Hosts erscheint erst, wenn alle Mitspieler bereit sind; bis dahin steht „Warte, bis alle bereit sind (1/2)“
+  da. Der Host selbst ist mit „Start“ bereit. Nach jeder Runde muss jeder wieder „Bereit“ drücken.
 - **Mitspieler:** Höchstens vier Spieler, beliebig auf die Geräte verteilt: vier einzeln, 2 + 2, 3 + 1 und so weiter. Alle, die am Gerät schon beigetreten sind,
   kommen mit in den Raum; weitere treten auch dort noch bei, am Gamepad mit einer Taste. Jeder wählt auf seiner Karte den Charakter. Jeden Charakter gibt es nur einmal. Haben zwei denselben (gleichzeitig gewählt oder neu
   dazugekommen), behält ihn, wer zuerst da war. Beim anderen ist die Figur blass und die Karte sagt „Schon in Benutzung", die Statuszeile bittet, einen anderen zu wählen.
