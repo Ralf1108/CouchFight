@@ -62,6 +62,10 @@ Ohne sie läuft jedes Paket über den Relay in Schweden, auch zwischen zwei Hand
 Bibliothek nimmt selbst den besten Weg; `main.js` ruft nur das auf. Die Bibliothek kennt das Spiel nicht, ihr README beschreibt
 Benutzung und Optionen. Hier kurz, was davon für CouchFight gilt:
 
+- **Packen auf dem Relay (ab BlindSwitchClient 1.4.0):** Was über den Relay geht, packt die Bibliothek mit Deflate, wenn es dadurch
+  kleiner wird (ab 90 Zeichen oder Bytes; Schnappschüsse 15–25 % kleiner, die Sicherung für den nächsten Host etwa 75 %). Über 15 kB
+  wird geteilt. Text und Binärpakete bleiben in ihrer Reihenfolge (eine Warteschlange je Richtung). Über direkte Leitungen wird nicht gepackt.
+  Das Format auf dem Relay hat sich damit geändert, deshalb `NET_VERSION` 27.
 - **Aufbau:** Sobald zwei Geräte im selben Raum sind, ruft das mit der kleineren Nummer das andere an (WebRTC, ein Datenkanal
   je Paar, zuverlässig und in Reihenfolge). Angebot, Antwort und Adressen gehen als Nachricht `{ $rtc: … }` über den Relay;
   beim Spiel kommen sie nicht an. Jedes Paar im Raum verbindet sich, nicht nur mit dem Host: Fällt der Host weg, steht die
