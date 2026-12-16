@@ -20,7 +20,7 @@ Grafik und Räume sind eigene: Sofakissen-Helden räumen eine Wohnung auf.
 1. **Auswahl.** Jedes Eingabegerät tritt mit einem Tastendruck bei, bis zu vier Spieler. Jeder Platz ist eine
    Karte mit dem gewählten Charakter. Charakter wechseln: A/D oder Pfeiltasten, Steuerkreuz oder Stick am Gamepad,
    Tippen/Klicken auf die linke oder rechte Kartenhälfte. Ein Gamepad wird beim ersten Tastendruck eingerichtet (siehe „Steuerung"). Jeden Charakter gibt es nur einmal: Beim Blättern werden vergebene übersprungen. Start: Enter, eine Taste am Gamepad oder der Start-Knopf.
-   Zu mehreren nimmt „Aus dem Spiel nehmen" unten rechts auf der Karte (auf kleinen Karten „Raus") einen Spieler wieder heraus.
+   Zu mehreren nimmt „Aus dem Spiel nehmen" unten rechts auf der Karte (auf kleinen Karten „Raus"; beim Touch-Spieler fehlt er, am Handy spielt ohnehin nur einer) einen Spieler wieder heraus.
    Darunter stehen Fadenkreuz (siehe „Steuerung"), Ultra Couch Mode und Schwierigkeit (siehe unten). Die Knöpfe haben feste Farben: Start grün, Mehrspieler online blau, Lexikon orange.
 2. **Ebene.** Eine Ebene besteht aus drei Räumen und dem Endgegner, auf „Schwer“ aus vier, auf „Unmöglich“ aus fünf. Einer davon ist ein **Spezialraum**
    (siehe unten), ab Ebene 2 mit 50 % Chance auch zwei; die übrigen sind normale Kampfräume. Der Laden liegt
@@ -187,7 +187,7 @@ Waffe tauscht, bekommt sie nicht wieder – sie fällt nicht zu Boden, sondern i
   Wählen zwei gleichzeitig denselben, behält ihn, wer zuerst da war. Beim anderen ist die Figur blass und die Karte sagt „Schon in Benutzung", die Statuszeile bittet, einen anderen zu wählen.
   Gesperrt ist der Start dadurch nicht: Startet der Host, bekommt er eine zufällige freie Figur. Wer in eine laufende Runde einsteigen will, kann das erst, wenn seine Figur frei ist. Geht jemand, ist sein Charakter wieder frei.
 - **Warteschlange:** Es spielen die ersten vier, wer zuerst da war, bleibt. Alle weiteren stehen rot markiert unter den Karten („Zu viele Spieler – höchstens 4") und kommen
-  nicht mit ins Spiel. Auf jeder eigenen Karte sitzt unten rechts „Aus dem Spiel nehmen" (auf kleinen Karten „Raus"): Der Spieler wird rot markiert, und der Nächste
+  nicht mit ins Spiel. Auf jeder eigenen Karte sitzt unten rechts „Aus dem Spiel nehmen" (auf kleinen Karten „Raus"; beim Touch-Spieler fehlt er, am Handy spielt ohnehin nur einer): Der Spieler wird rot markiert, und der Nächste
   aus der Warteschlange rückt nach, ebenso wenn jemand geht. Mit dem grünen Plus stellt er sich wieder hinten an. Herausnehmen kann man nur Spieler am eigenen Gerät. Der Host
   rechnet das Spiel, deshalb bleibt immer mindestens einer seiner Spieler dabei. In einer laufenden Runde rückt niemand von selbst nach, dort gilt „Einsteigen".
 - **Schwierigkeit:** bestimmt der Host, die anderen sehen sie in der Auswahl. Wird ein anderer Host, gilt in der Auswahl dessen Wahl; ein laufendes Spiel behält seine Stufe.

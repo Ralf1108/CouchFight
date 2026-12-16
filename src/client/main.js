@@ -187,7 +187,7 @@ function toggleReady() {
   hello();
 }
 const takenChars = dev => (mode === 'online' ? roomSeats().filter(s => s.peer !== net.me || s.id !== dev.id) : devices.filter(d => d !== dev)).map(d => d.char);
-// Knopf „Aus dem Spiel nehmen“: Am Gerät ist die Karte wieder frei, online rückt der Nächste aus der Warteschlange nach.
+// Knopf „Aus dem Spiel nehmen“ (nicht beim Touch-Spieler: am Handy spielt ohnehin nur einer): Am Gerät ist die Karte wieder frei, online rückt der Nächste aus der Warteschlange nach.
 function benchDevice(dev, out) {
   if (mode === 'online') { dev.out = out; hello(); } else devices = devices.filter(d => d !== dev);
 }
@@ -713,7 +713,7 @@ const deviceLabel = d => (d.type === 'kb' ? 'Tastatur + Maus' : d.type === 'pad'
 function lobbyUi() {
   const touch = input.touch;
   if (mode === 'lobby') {
-    const cards = [0, 1, 2, 3].map(i => (devices[i] ? { char: devices[i].char, label: deviceLabel(devices[i]), pad: devices[i].type === 'pad', editable: true, dev: devices[i], drop: devices.length > 1 } : null));
+    const cards = [0, 1, 2, 3].map(i => (devices[i] ? { char: devices[i].char, label: deviceLabel(devices[i]), pad: devices[i].type === 'pad', editable: true, dev: devices[i], drop: devices.length > 1 && devices[i].type !== 'touch' } : null));
     return {
       touch, cards, subtitle: SUBTITLE, status: notice, aims: aims(), diff: { at: diff, couch, editable: true },
       freeHint: touch.enabled ? 'Tippen zum Mitspielen' : 'Enter · Klick · Gamepad-Taste',
@@ -729,7 +729,7 @@ function lobbyUi() {
   const clash = clashes(seats), mineClash = net.me && myClash();
   const card = s => {
     const dev = s.peer === net.me ? devices.find(d => d.id === s.id) : null, me = !!dev;
-    return { char: s.char, me, ready: s.peer === net.hostPeer || !net.me || !net.members.length || net.busy ? undefined : !!s.ready, tag: several ? 'HIER' : 'DU', host: s.peer === net.hostPeer && players.find(o => o.peer === s.peer) === s, editable: me, dev, drop: me && !last, out: s.out, clash: clash[seats.indexOf(s)], pad: me && dev.type === 'pad', label: me ? deviceLabel(dev) : 'Mitspieler' };
+    return { char: s.char, me, ready: s.peer === net.hostPeer || !net.me || !net.members.length || net.busy ? undefined : !!s.ready, tag: several ? 'HIER' : 'DU', host: s.peer === net.hostPeer && players.find(o => o.peer === s.peer) === s, editable: me, dev, drop: me && !last && dev.type !== 'touch', out: s.out, clash: clash[seats.indexOf(s)], pad: me && dev.type === 'pad', label: me ? deviceLabel(dev) : 'Mitspieler' };
   };
   const cards = [0, 1, 2, 3].map(i => (players[i] ? card(players[i]) : null));
   const extra = benched(seats).map(card).sort((a, b) => b.me - a.me), active = devices.some(d => !d.out);   // nicht dabei: eigene zuerst
