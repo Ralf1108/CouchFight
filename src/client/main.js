@@ -131,7 +131,6 @@ const net = {
   host: null, replica: null, outbox: [], frame: 0,
   backup: '',                                            // letzter voller Stand vom Host, falls ich übernehmen muss
   ready: null,                                           // Bereit-Runde vor dem ersten Raum, siehe newReady()
-  info: '', infoAt: 0, infoSent: 0, infoRecv: 0,
 };
 const lexikon = createLexikon(document.getElementById('book'), () => { mode = 'lobby'; }, input.pads);
 // Ein gemeinsamer Zeiger für alle Gamepads
@@ -734,6 +733,12 @@ addEventListener('pagehide', sendBackup);                  // Host schließt den
 
 const deviceLabel = d => (d.type === 'kb' ? 'Tastatur + Maus' : d.type === 'pad' ? `Gamepad ${d.index + 1}` : 'Touch');
 
+// Wie die Leitungen zu den Mitspielern laufen – nur in der Online-Auswahl, im Spiel stört es
+function connLabel() {
+  const pa = net.c && net.me && net.c.paths(), n = pa ? pa.direct + pa.relay : 0;
+  if (!n) return '';
+  return !pa.relay ? 'Verbindung: direkt' : !pa.direct ? 'Verbindung: über den Server' : `Verbindung: ${pa.direct} von ${n} direkt, der Rest über den Server`;
+}
 function lobbyUi() {
   const touch = input.touch;
   if (mode === 'lobby') {
@@ -791,6 +796,7 @@ function lobbyUi() {
       ...(joined && net.busy && net.open && active && !mineClash ? [{ id: 'enter', label: 'Einsteigen', primary: true, color: '#9be564' }] : []),
       ...(net.status === 'failed' ? [{ id: 'retry', label: 'Erneut versuchen', primary: true }] : []),
       { id: 'leave', label: 'Zum Hauptmenü' }],
+    conn: connLabel(),
     hint: net.status === 'failed' ? (touch.enabled ? '' : 'Enter versucht es noch einmal · Esc führt zurück ins Hauptmenü')
       : !joined ? (touch.enabled ? '' : 'Esc führt zurück ins Hauptmenü')
       : touch.enabled ? 'Auf deine Karte tippen: Charakter wechseln' : (isHost() ? '◄ ► wechselt den Charakter · ▲ ▼ die Schwierigkeit · Esc führt zurück ins Hauptmenü' : '◄ ► wechselt den Charakter · Esc führt zurück ins Hauptmenü'),
@@ -804,15 +810,8 @@ function gameUi() {
   }
   const map = [], r = net.ready, kinds = new Set(net.mine.map(m => m.dev.type));
   for (const m of net.mine) map[m.pid] = m.dev;
-  const t = renderer.now();
-  if (net.c && t - net.infoAt > 1000) {                    // Datenmenge der letzten Sekunde
-    const k = 1000 / (t - net.infoAt) / 1024;
-    const pa = net.c.paths(), way = !pa || !(pa.direct + pa.relay) ? '' : pa.relay ? (pa.direct ? ` · direkt ${pa.direct}/${pa.direct + pa.relay}` : ' · Relay') : ' · direkt';
-    net.info = `Netz ↑ ${((net.c.sent - net.infoSent) * k).toFixed(1)} ↓ ${((net.c.received - net.infoRecv) * k).toFixed(1)} kB/s${way}`;
-    net.infoAt = t; net.infoSent = net.c.sent; net.infoRecv = net.c.received;
-  }
   return {
-    devices: map, touch: input.touch, locals: net.mine.map(m => m.pid), netInfo: net.info,
+    devices: map, touch: input.touch, locals: net.mine.map(m => m.pid),
     ready: r && { pids: [...new Set([...r.pids, ...r.done])], hold: r.hold / HOLD_TICKS, sent: net.mine.every(m => r.done.includes(m.pid)), fs: canFullscreen(), device: kinds.size > 1 ? 'mix' : net.mine[0].dev.type },
     over: net.role === 'host' ? { ready: overReady() } : { wait: 'Warte auf den Host …' },
   };

@@ -673,7 +673,7 @@ kommen die Zeilen der Mitspieler oben links dazu (hochkant unter der Ortsangabe)
 im Kampf verdecken sie sonst zu viel, und unten liegen am Handy die Steuerkreise. Je Zeile: besiegte Gegner (Totenkopf, zählt den ganzen Lauf), Münzen und Schlüssel (feste Spalten), dahinter Herzen, blaue Herzen (ab 4, hochkant ab 2, als eines mit Anzahl), Totem und am Ende der Name der Waffe. Die Verschlechterungen des Teams stehen einmal gesammelt als lila Marken (je mit ihrem Sinnbild wie am Boden und dem Namen) auf der unteren Wand des Raums, in einer Reihe ab der Mitte
 nach rechts (hochkant ab links; bei mehreren Spielern mit „Für alle:“ davor). Was nicht passt, wird zu „+3“; beim Endgegner beginnen sie rechts von seinem Lebensbalken.
 Oben rechts: Name der Ebene, ihre Nummer und der Raum, zum Beispiel „Garage · Ebene 7/8 · Raum 1/3" (statt des Raums auch Laden oder
-Endgegner; am Handy im Hochformat zweizeilig), im Netzspiel darunter die Datenmenge je Sekunde. Ganz in der Ecke oben rechts
+Endgegner; am Handy im Hochformat zweizeilig). Ganz in der Ecke oben rechts
 sitzt in Auswahl und Spiel der Vollbild-Knopf; ein zweiter Klick (oder Esc) verlässt das Vollbild. Auf Geräten
 ohne Vollbild-Unterstützung (iPhone) fehlt der Knopf. Die Taste V schaltet ebenfalls um. In der Bereit-Runde steht zusätzlich ein
 großer Knopf „Vollbild einschalten" im Kasten, solange das Vollbild aus ist (auch F11 zählt als an); er zählt nicht als „Bereit". Direkt darunter schaltet ein Knopf mit Note die Musik aus und an

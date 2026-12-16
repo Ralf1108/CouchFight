@@ -78,7 +78,7 @@ Benutzung und Optionen. Hier kurz, was davon für CouchFight gilt:
 - **Rückfall:** Klappt die Leitung nicht (manche Firmen- und Mobilfunknetze sperren das) oder reißt sie ab, läuft es zu diesem
   Partner über den Relay weiter, ohne neuen Versuch. Ohne WebRTC im Browser läuft alles über den Relay. `?direct=0` schaltet den
   Baustein ab.
-- **Anzeige:** Die Netz-Zeile oben rechts endet auf „· direkt“ (alle Partner direkt), „· direkt 1/2“ oder „· Relay“.
+- **Anzeige:** In der Online-Auswahl steht unter den Knöpfen „Verbindung: direkt“, „Verbindung: 1 von 2 direkt, der Rest über den Server“ oder „Verbindung: über den Server“ (`connLabel()` in `main.js`). Im Spiel selbst steht nichts davon.
 - **Gemessen** mit drei Fenstern über den lokalen Relay (Bots, Lobby und erster Raum): über den Relay liefen 7,7 kB statt 162 kB
   ohne direkte Leitungen. Echte Geräte im WLAN und übers Internet sind noch nicht geprüft.
 
@@ -254,7 +254,7 @@ nächste Spieler übernimmt.
   `?mp=1&room=test1` öffnen. `&demo=1` lässt Bots spielen, `&autostart=2` beim ersten Fenster startet,
   sobald zwei Spieler im Raum sind, `&hier=2` bringt zwei Spieler in einem Fenster mit. Immer einen eigenen Raumnamen nehmen. Ein später geöffnetes Fenster mit
   `&demo=1` steigt von selbst in die laufende Runde ein, ohne `demo` zeigt es den Knopf „Einsteigen".
-- Oben rechts zeigt das Netzspiel die gesendete und empfangene Datenmenge je Sekunde und ob die Leitungen direkt laufen.
+- Die Online-Auswahl zeigt unter den Knöpfen, ob die Leitungen direkt oder über den Server laufen. Die Datenmenge des Relays zeigt `/healthz` (`trafficToday`).
 - Die direkten Leitungen testet die Bibliothek selbst (`npm test` in BlindSwitchClient, nachgebauter Relay und WebRTC: kein Überholen
   beim Wechsel, kein Relay-Verkehr danach, Rückfall).
 - Fenster im Hintergrund: Headless-Edge bremst sie stark. Beim Verbinden jedes Fenster nach vorn holen (die Rechenaufgabe des

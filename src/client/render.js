@@ -1341,7 +1341,6 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     const px = view.w - 10 - FS_PAD, two = view.w < wide + 20, low = false;
     if (two) { text(place, px, 8 + u * 0.5, u * 0.9, '#ffe9a8', 'right'); text(at, px, 8 + u * 1.6, u * 0.8, '#ffe9a8', 'right'); }
     else text(`${place} · ${at}`, px, 8 + u, u * 0.9, '#ffe9a8', 'right');
-    if (ui.netInfo) text(ui.netInfo, px, 8 + u * (low ? 0.4 : two ? 2.5 : 2.2), u * 0.65, 'rgba(255,255,255,.6)', 'right', 500);
 
     const roomBottom = view.portrait ? HUD_TOP + H * view.scale : view.h;
     if (state.room.left > 0) {                               // Restzeit: Mottenalarm und Schatzkammer
@@ -1791,7 +1790,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     view.c64Y = view.portrait ? Math.round(top - s * 0.4) : null;   // Platz für den Knopf „C64 Modus“ (HTML); quer liegt er oben links
     if (view.portrait) top += 52;
     const statusLines = ui.status ? wrap(ui.status, Math.min(w - 28, 620), s, 700) : [];
-    const hintLines = ui.hint ? wrap(ui.hint, w - 24, s * 0.85) : [];
+    const hintLines = [...(ui.conn ? [ui.conn] : []), ...(ui.hint ? wrap(ui.hint, w - 24, s * 0.85) : [])];   // conn: direkt oder über den Server
     const nc = ui.solo ? 1 : 4, cols = ui.solo ? 1 : view.portrait ? 2 : 4, rows = nc / cols, gap = 8, bh = 44;   // solo: nur der eigene Spieler, größer
     // Fadenkreuz und Schwierigkeit: untereinander, bei wenig Höhe nebeneinander
     const ah = 50, side = !!ui.diff && h < 560 && w >= 640, aimW = 116 + 3 * Math.min(60, (w - 24 - 116 - 24) / 3) + 24;
