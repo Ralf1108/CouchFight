@@ -387,7 +387,7 @@ Die kleinen Sachen zerbrechen bei einem Treffer (Kartons und Bücherstapel, Mehl
 Klopapier, Holzkisten und Farbeimer) und enthalten in 35 % der Fälle eine Münze.
 Ein Boss hinterlässt viele Münzen, eine Verbesserung, eine Verschlechterung und zwei Herzen.
 
-**Zeitdruck:** Fallen gelassene Münzen verschwinden nach 7 Sekunden, Verschlechterungen nach 13; die letzten 2 bzw. 3 Sekunden blinken sie.
+**Zeitdruck:** Fallen gelassene Münzen verschwinden nach 7 Sekunden, die letzten 2 Sekunden blinken sie. Verbesserungen, Verschlechterungen und alles andere bleiben liegen.
 Das gilt auch für Münzen aus Truhen, Möbeln und dem Münzregen der Schatzkammer. Eine Münze, die der Magnet gerade heranzieht, verschwindet nicht.
 Liegen bleiben Herzen, Schlüssel, Waffen und Verbesserungen sowie Münzen, die schon beim Betreten ausliegen (Labyrinth, Lava, Schatzkammer).
 

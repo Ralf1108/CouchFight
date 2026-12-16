@@ -350,7 +350,7 @@ Object.assign(THEME_TEXT, {
   garage: 'Werkbank, Kompressor, eine alte Rostlaube und Benzinkanister. Gehört zu den beiden letzten Ebenen mit den zähesten Gegnern.',
 });
 const ROOM_TEXT = {
-  combat: ['Kampfraum', `Besiege alle Gegner, dann öffnet sich die Tür. Weiter geht es, wenn alle Spieler darin stehen. Kleine Sachen wie Kartons, Mehlsäcke oder Klopapier kannst du zerschießen, Truhen brauchen einen Schlüssel. Heb Beute schnell auf: Münzen verschwinden nach ${sec(LOOT_LIFE.coin.time)} Sekunden, Verschlechterungen nach ${sec(LOOT_LIFE.artifact.time)}.`],
+  combat: ['Kampfraum', `Besiege alle Gegner, dann öffnet sich die Tür. Weiter geht es, wenn alle Spieler darin stehen. Kleine Sachen wie Kartons, Mehlsäcke oder Klopapier kannst du zerschießen, Truhen brauchen einen Schlüssel. Heb Münzen schnell auf: Sie verschwinden nach ${sec(LOOT_LIFE.coin.time)} Sekunden.`],
   shop: ['Trödelladen', `Einmal je Ebene. Links liegen sechs Waffen, in der Mitte sechs Verbesserungen, jedes Mal andere. Rechts gibt es zwei Herzen (je ${SHOP_PRICES.heart} Münzen) und einen Schlüssel (${SHOP_PRICES.key}). Der Händler kauft dem Team alle Verschlechterungen ab: Jeder bekommt den vollen Betrag.`],
   maze: ['Labyrinth', `Im Dunkeln siehst du nur dein Umfeld. Finde den Ausgang auf der rechten Seite. Jeder Gegner bewacht sein Revier und lässt dich in Ruhe, wenn du Abstand hältst. Höchstens ${MAZE.maxHearts} Herzen tauchen unterwegs auf.`],
   lava: ['Der Boden ist Lava', 'Bleib auf den Inseln und Stegen. Mit dem Sprint kommst du über die Lava, wer darin steht, verliert ein Herz. Der Ausgang rechts ist offen.'],
@@ -405,7 +405,7 @@ export const PAGES = [
   { id: 'faehigkeiten', name: 'Fähigkeiten', sub: 'Verbesserungen, Verschlechterungen und Fundstücke', cover: 'extra', sections: [
     { title: 'Verbesserungen', intro: `Helfen dir bis zum Ende des Laufs. Jede kannst du bis zu ${UPGRADE_MAX}× haben, dann summiert sich die Wirkung (${Object.values(UPGRADES).filter(u => u.max).map(u => u.name + ' nur ' + u.max + '×').join(', ')}). Es gibt sie beim Händler, in Truhen und vom Endgegner.`,
       entries: of(UPGRADES).map(id => skillEntry(id, UPGRADES[id], { text: UPGRADES[id].price + ' Münzen', tone: 'green' })) },
-    { title: 'Verschlechterungen', intro: `Schwächen das ganze Team, solange ihr sie tragt. Beim Händler werden sie zu Geld, und zwar für jeden Spieler. Liegt eine am Boden, verschwindet sie nach ${sec(LOOT_LIFE.artifact.time)} Sekunden.`,
+    { title: 'Verschlechterungen', intro: `Schwächen das ganze Team, solange ihr sie tragt. Beim Händler werden sie zu Geld, und zwar für jeden Spieler. Liegt eine am Boden, bleibt sie dort, bis jemand sie aufhebt.`,
       entries: of(ARTIFACTS).map(id => skillEntry(id, ARTIFACTS[id], { text: 'bringt ' + ARTIFACTS[id].value + ' Münzen', tone: 'purple' })) },
     { title: 'Fundstücke', intro: 'Meist lassen Gegner sie fallen. Du hebst sie im Vorbeigehen auf, und sie gehören nur dir.', entries: FINDS }] },
   { id: 'monster', name: 'Monster', sub: 'Wer dir im Weg steht', cover: 'crawler', sections: [

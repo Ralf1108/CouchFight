@@ -530,18 +530,17 @@ test('Gegner schlüpfen nie in der Außenwand', () => {
   }
 });
 
-test('Beute: Münzen und Verschlechterungen verschwinden, ausgelegte Münzen und alles andere bleiben', () => {
+test('Beute: nur fallen gelassene Münzen verschwinden, ausgelegte Münzen, Verschlechterungen und alles andere bleiben', () => {
   const s = createGame({ seed: 3 }), p = s.players[0];
   s.room.left = Infinity; s.room.guaranteed = []; s.enemies = []; s.pickups = []; p.x = 40; p.y = 240;
   const put = (kind, x, extra = {}) => { const k = { id: s.nextId++, kind, x, y: 60, vx: 0, vy: 0, ...extra }; s.pickups.push(k); return k; };
-  const coin = put('coin', 300, { life: LOOT_LIFE.coin.time }), art = put('artifact', 320, { ref: 'lead', life: LOOT_LIFE.artifact.time });
+  const coin = put('coin', 300, { life: LOOT_LIFE.coin.time }), art = put('artifact', 320, { ref: 'lead' });
   const laid = put('coin', 340), key = put('key', 360);
   const run = n => { for (let i = 0; i < n; i++) step(s, []); };
   run(LOOT_LIFE.coin.time - LOOT_LIFE.coin.fade); assert.ok(!coin.fade);
   run(1); assert.ok(coin.fade, 'Münze blinkt nicht'); assert.ok(!art.fade);
   run(LOOT_LIFE.coin.fade - 1); assert.ok(!s.pickups.includes(coin), 'Münze noch da'); assert.ok(s.pickups.includes(art));
-  run(LOOT_LIFE.artifact.time - LOOT_LIFE.coin.time - 1); assert.ok(s.pickups.includes(art) && art.fade);
-  run(1); assert.ok(!s.pickups.includes(art), 'Verschlechterung noch da');
+  run(2000); assert.ok(s.pickups.includes(art) && !art.fade, 'Verschlechterung bleibt liegen');
   assert.ok(s.pickups.includes(laid) && s.pickups.includes(key));
   const near = put('coin', p.x + 35, { life: 2 }); near.y = p.y;
   const had = p.coins; run(30);

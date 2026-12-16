@@ -32,8 +32,8 @@ export const DIFFS = [
 // Ultra Couch Mode: Gegner handeln nur jeden zweiten Tick (also halb so schnell), ihre Geschosse fliegen mit `shot` des Tempos
 export const COUCH = { shot: 0.7, info: 'Alle Gegner sind halb so schnell und ihre Schüsse fliegen 30 % langsamer' };
 export const diffOf = s => DIFFS[s.diff] || DIFFS[0];
-// Fallen gelassene Beute verschwindet nach so vielen Ticks; die letzten `fade` Ticks blinkt sie. Anderes bleibt liegen.
-export const LOOT_LIFE = { coin: { time: 420, fade: 120 }, artifact: { time: 780, fade: 180 } };
+// Fallen gelassene Münzen verschwinden nach so vielen Ticks; die letzten `fade` Ticks blinken sie. Alles andere bleibt liegen.
+export const LOOT_LIFE = { coin: { time: 420, fade: 120 } };
 // Herzen: so viel heilt ein Stück. Ein Teil der Herzen, die irgendwo herausfallen, ist golden oder blau (nie im Laden).
 export const HEARTS = { heart: 1, goldheart: 3 };
 export const GOLD_HEART = 1 / 8, BLUE_HEART = 1 / 6;
