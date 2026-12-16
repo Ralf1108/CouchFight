@@ -1772,7 +1772,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, 'rgba(255,255,255,.45)'); g.addColorStop(1, 'rgba(255,255,255,0)');
     ctx.fillStyle = g; ctx.fillRect(sx, y, 80, bh);
     ctx.restore();
-    text(`${k < 1 ? `Das kann bis zu ${p.max} Sekunden dauern` : 'Dauert länger als üblich'} · ${Math.floor(p.sec)} s`, cx, y + bh + s * 1.1, s * 0.85, '#ffe9a8', 'center', 600);
+    text(`${k < 1 ? `Das kann bis zu ${p.max} Sekunden dauern` : 'Dauert länger als üblich, wir versuchen es weiter'} · ${Math.floor(p.sec)} s`, cx, y + bh + s * 1.1, s * 0.85, '#ffe9a8', 'center', 600);
   }
 
   function drawLobby(ui) {

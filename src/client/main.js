@@ -98,7 +98,8 @@ const SNAP_EVERY = 3;        // Schnappschuss alle 3 Ticks (20 je Sekunde)
 const CROWD = 28;            // bei mehr Gegnern nur halb so oft, sonst wird es für den Relay zu viel
 const JOIN_MAX = 60000;      // so lange kann Verbinden oder Einsteigen dauern, wenn der Server erst aufwacht (ms); der Wartebalken zeigt es
 const CONNECT_SLOW = 12000;  // ab hier sagt die Auswahl, dass der Server auf sich warten lässt (ms)
-const CONNECT_GIVE_UP = 90000;   // ab hier gilt der Server als nicht erreichbar
+const CONNECT_GIVE_UP = 120000;  // so lange wird neu versucht, dann gilt der Server als nicht erreichbar (Azure braucht beim Aufwachen meist bis 60 s)
+const RETRY_AFTER = 3000;       // Pause vor dem nächsten Versuch
 const HOLD_TICKS = 45;       // so lange gedrückt halten heißt „Bereit“
 const CLOSED_TEXT = {
   connect: 'Der Mehrspieler-Server ist nicht erreichbar.',
@@ -241,6 +242,10 @@ function goOnline(dev) {
 
 function enterRoom() {
   net.since = performance.now(); net.joinAt = 0;
+  openRoom();
+}
+// Ein Versuch, den Raum zu betreten. Scheitert er, versucht es onClosed() bis CONNECT_GIVE_UP nach Beginn von selbst noch einmal.
+function openRoom() {
   net.status = 'connect'; net.me = 0; net.hostPeer = 0; net.members = []; net.roster.clear(); net.seats = []; net.busy = false; net.role = null;
   net.c = connect({                                         // wählt selbst: direkt im WLAN, direkt übers Internet oder über den Relay
     direct: DIRECT, stun: params.get('stun') === '0' ? [] : STUN,
@@ -467,7 +472,12 @@ function connectFailed() {
 function onClosed(why) {
   net.c = null;
   if (mode === 'lobby') return;
-  if (why.code === 'connect' && mode === 'online') return connectFailed();
+  if (why.code === 'connect' && mode === 'online') {
+    if (performance.now() - net.since + RETRY_AFTER > CONNECT_GIVE_UP) return connectFailed();
+    const since = net.since;                                // Server wacht vielleicht noch auf: gleich noch einmal, der Balken läuft weiter
+    setTimeout(() => { if (mode === 'online' && !net.c && net.status !== 'failed' && net.since === since) openRoom(); }, RETRY_AFTER);
+    return;
+  }
   if (why.code === 'idle' || why.code === 'expired') {     // Raum wegen Stille geschlossen: einfach wieder hinein
     net.role = null; state = null; mode = 'online';
     enterRoom();
@@ -843,7 +853,7 @@ function advance(now) {
   acc += Math.min(now - last, net.role ? 1000 : 100);
   last = now;
   handleActs();
-  if (mode === 'online' && net.c && !net.me && now - net.since > CONNECT_GIVE_UP) connectFailed();   // hängt: aufgeben
+  if (mode === 'online' && !net.me && net.status !== 'failed' && performance.now() - net.since > CONNECT_GIVE_UP) connectFailed();   // auch zwischen zwei Versuchen: aufgeben
   if (autostart && mode === 'online' && isHost() && playing(net.seats).length >= autostart) hostStart();
   while (acc >= STEP) {
     acc -= STEP;

@@ -132,7 +132,8 @@ hinausfällt, kommt auf demselben Weg zurück, aber als neuer Charakter. Bots (`
 
 ### Keine Verbindung
 
-Meldet der Relay beim Aufbau `closed` mit dem Grund `connect`, oder ist nach `CONNECT_GIVE_UP` (90 s) noch niemand
+Meldet der Relay beim Aufbau `closed` mit dem Grund `connect`, versucht `openRoom()` es nach `RETRY_AFTER` (3 s) noch einmal; `net.since`
+bleibt, der Balken läuft weiter. Ist nach `CONNECT_GIVE_UP` (120 s, gemessen mit `performance.now()`, auch zwischen zwei Versuchen) noch niemand
 beigetreten, ruft `main.js` `connectFailed()` auf: `net.status = 'failed'`, die Online-Auswahl bleibt stehen und zeigt
 „Erneut versuchen" (`enterRoom()`) und „Zum Hauptmenü" (`leaveOnline()`). Andere Gründe (`lost`, `full` …) führen wie
 bisher mit einer Meldung ins Hauptmenü.

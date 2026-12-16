@@ -212,8 +212,9 @@ Waffe tauscht, bekommt sie nicht wieder – sie fällt nicht zu Boden, sondern i
 - **Wartebalken:** Beim Verbinden und nach „Einsteigen“ läuft unter der Statuszeile ein Balken, der sich in 60 Sekunden füllt,
   mit dem Hinweis „Das kann bis zu 60 Sekunden dauern“ und der vergangenen Zeit (so lange braucht der Server, wenn er erst aufwacht).
   Danach steht dort „Dauert länger als üblich“.
-- **Keine Verbindung:** Ist der Server nicht erreichbar oder antwortet er 90 Sekunden lang nicht, bleibt die
-  Online-Auswahl stehen und zeigt die Knöpfe „Erneut versuchen" (auch Enter) und „Zum Hauptmenü" (auch Esc). Schon
+- **Keine Verbindung:** Scheitert ein Verbindungsversuch, versucht das Spiel es nach 3 Sekunden von selbst noch einmal, der Wartebalken
+  läuft weiter („Dauert länger als üblich, wir versuchen es weiter“). Der Server in Azure braucht beim Aufwachen meist bis 60 Sekunden.
+  Erst wenn nach 120 Sekunden keine Verbindung steht, bleibt die Online-Auswahl stehen und zeigt die Knöpfe „Erneut versuchen" (auch Enter) und „Zum Hauptmenü" (auch Esc). Schon
   während des Verbindens gibt es „Zum Hauptmenü"; nach 12 Sekunden sagt die Statuszeile, dass der Server auf sich
   warten lässt.
 - **Verlassen:** Der Knopf mit der Tür oben rechts (oder Esc, am Gamepad Select) führt zurück ins Hauptmenü, nach einer
