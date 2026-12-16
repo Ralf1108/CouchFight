@@ -174,7 +174,11 @@ zehn statt zwanzig Schnappschüsse je Sekunde und bleibt so unter 30 kB/s; sonst
 - Je Tick wird pro Mitspieler eine Eingabe aus dessen Warteschlange verbraucht; kommt nichts, gilt die
   letzte weiter. Läuft die Schlange über, wird der Rückstand verworfen.
 - Verlässt ein Mitspieler den Raum, ruft der Host `removePlayer()`: Die Figur verschwindet und steht im
-  nächsten Raum nicht wieder auf. Ihr Platz ist frei für den Nächsten, der einsteigt.
+  nächsten Raum nicht wieder auf. Sie bleibt aber im Zustand (`gone`), mit `key` und `backHp`.
+- Jeder Spieler meldet in `hello` und `join` eine feste Kennung `key` (Kennung des Tabs aus `sessionStorage` plus Gerätenummer).
+  Der Host schreibt sie beim Start und beim Einsteigen an die Figur (`players[pid].key`, reist so auch im Stand für den Nachfolger mit).
+  Bittet jemand mit derselben Kennung um Einsteigen, ruft der Host `rejoinPlayer()` statt `addPlayer()`: Er bekommt seinen alten Platz
+  mit allem zurück. Neue bekommen zuerst einen noch nie belegten Platz, den eines Gegangenen erst, wenn keiner mehr frei ist.
 
 ## Der Host geht
 

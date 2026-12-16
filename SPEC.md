@@ -194,7 +194,10 @@ Waffe tauscht, bekommt sie nicht wieder – sie fällt nicht zu Boden, sondern i
   mitspielen. Sind es mehrere an einem Gerät, kommen so viele mit, wie Plätze frei sind. Bis zum nächsten Raum schaut er zu, dann steht er mit vollen Herzen dabei. Als Starthilfe bekommt er so viele zufällige
   Verbesserungen, wie das Team im Schnitt hat, und 10 Münzen plus 5 je Ebene. Die Verschlechterungen des Teams gelten auch für ihn. Ist das ganze
   Team vorher ausgeknockt, endet die Runde auch für ihn. In der Bereit-Runde steht er sofort neben den anderen, ohne Starthilfe. Wer
-  hinausfällt, kann genauso zurückkommen, aber als neuer Charakter ohne alte Ausrüstung.
+  hinausfällt (Verbindung weg, App verlassen, Seite neu geladen) und im selben Browser-Tab wieder einsteigt, bekommt seine alte Figur
+  zurück, mit Waffe, Verbesserungen, Münzen, Schlüsseln, Kills und den Herzen, die er beim Gehen hatte (keine Starthilfe; die
+  Verschlechterungen sind die aktuellen des Teams). Wer aus einem anderen Tab oder Browser kommt, fängt als Neuer an. Freie Plätze werden
+  dabei zuerst vergeben, der Platz eines Gegangenen erst, wenn sonst keiner frei ist; dann ist seine Figur weg.
 - **Wartebalken:** Beim Verbinden und nach „Einsteigen“ läuft unter der Statuszeile ein Balken, der sich in 60 Sekunden füllt,
   mit dem Hinweis „Das kann bis zu 60 Sekunden dauern“ und der vergangenen Zeit (so lange braucht der Server, wenn er erst aufwacht).
   Danach steht dort „Dauert länger als üblich“.

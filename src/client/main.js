@@ -2,7 +2,7 @@
 // Vier Zustände: 'lobby' (Auswahl am Gerät), 'online' (Auswahl im Netz-Raum), 'book' (Lexikon), 'game'.
 // Ein Spiel läuft lokal (alle Spieler an diesem Gerät), als Host (rechnet das Spiel, andere schicken Eingaben)
 // oder als Mitspieler (zeigt eine Kopie des Zustands, die der Host füttert).
-import { createGame, step, removePlayer, addPlayer, freeSlot, playerStats, freeChar } from '../sim/game.js';
+import { createGame, step, removePlayer, addPlayer, rejoinPlayer, freeSlot, playerStats, freeChar } from '../sim/game.js';
 import { botInput } from '../sim/bot.js';
 import { TICK_RATE, DIFFS, COUCH, SPECIALS, CHARACTERS, WEAPONS, UPGRADES, ARTIFACTS, THEMES, altOf } from '../sim/data.js';
 import { altFor } from '../sim/level.js';
@@ -89,6 +89,9 @@ const SUBTITLE = 'Räum Zimmer für Zimmer auf.';
 const RELAY_PROD = 'wss://blindswitch.calmbush-df741883.swedencentral.azurecontainerapps.io';
 const isLocal = ['localhost', '127.0.0.1', ''].includes(location.hostname);
 const RELAY_URL = params.get('relay') || (isLocal ? 'ws://localhost:8090' : RELAY_PROD);
+// Feste Kennung dieses Tabs: übersteht Neuladen und den Wechsel aus der App, ein neuer Tab oder Browser ist ein neuer Spieler
+const WHO = (() => { try { return sessionStorage.getItem('couchfight.who') || (sessionStorage.setItem('couchfight.who', Math.random().toString(36).slice(2, 12)), sessionStorage.getItem('couchfight.who')) || ''; } catch { return ''; } })();
+const keyFor = id => (WHO ? `${WHO}:${id}` : '');
 const ROOM = roomId((params.get('room') || 'CouchFight') + ' v' + NET_VERSION, 'bestGameEver!');
 const SNAP_EVERY = 3;        // Schnappschuss alle 3 Ticks (20 je Sekunde)
 const CROWD = 28;            // bei mehr Gegnern nur halb so oft, sonst wird es für den Relay zu viel
@@ -242,7 +245,7 @@ function leaveOnline(text) {
 
 // Jeder meldet seine Spieler an alle, der Host macht daraus die gemeinsame Reihenfolge und schickt sie zurück (`seats`).
 // Mehr als vier: Wer zuletzt kam, steht in der Warteschlange und spielt nicht mit.
-const myPlayers = () => devices.map(d => ({ id: d.id, char: d.char, out: !!d.out }));
+const myPlayers = () => devices.map(d => ({ id: d.id, char: d.char, out: !!d.out, key: keyFor(d.id) }));
 function hello() {
   if (!net.c || !net.me) return;
   net.c.send({ t: 'hello', n: ++net.n, players: myPlayers() });
@@ -306,11 +309,14 @@ const nextHost = () => (net.members.find(m => m.peer !== net.gameHost && net.pid
 function admit(peer, players) {
   if (net.pids.includes(peer) || !present(peer)) return;
   const now = !!net.ready, came = [];
-  for (const { id, char, out } of players) {
+  for (const { id, char, out, key } of players) {
     if (out) continue;
-    const pid = freeSlot(state, MAX_PLAYERS);
+    // Kurz rausgeflogen: zurück auf den alten Platz, mit allem. Sonst lieber ein neuer Platz als einer, auf den noch jemand zurückkommen könnte
+    const back = key ? state.players.findIndex(q => q.gone && q.key === key) : -1;
+    const pid = back >= 0 ? back : state.status === 'playing' && state.players.length < MAX_PLAYERS ? state.players.length : freeSlot(state, MAX_PLAYERS);
     if (pid < 0) break;
-    const p = addPlayer(state, freeChar(char, state.players.filter(q => !q.gone).map(q => q.char)), pid, now);   // falls die Wahl inzwischen vergeben ist
+    const p = back >= 0 ? rejoinPlayer(state, pid, now) : addPlayer(state, freeChar(char, state.players.filter(q => !q.gone).map(q => q.char)), pid, now);   // falls die Wahl inzwischen vergeben ist
+    p.key = key;
     net.pids[pid] = peer; net.ids[pid] = id;
     if (now) net.ready.pids = net.ready.pids.filter(i => i !== pid);   // der Vorgänger auf diesem Platz war vielleicht schon bereit
     net.host.addSlot(pid);
@@ -462,6 +468,7 @@ function hostStart() {
   seatMine(seats.map(s => s.peer), seats.map(s => s.id));
   net.c.send({ t: 'start', players: net.pids, ids: net.ids, chars });
   state = newGame(chars);
+  seats.forEach((s, i) => { state.players[i].key = s.peer === net.me ? keyFor(s.id) : (net.roster.get(s.peer)?.players.find(p => p.id === s.id) || {}).key || ''; });
   net.host = createHost(state);
   net.host.collect();
   net.role = 'host'; net.gameHost = net.me; net.frame = 0; net.note = '';

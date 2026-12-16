@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createGame, step, playerStats, findInteractable } from '../src/sim/game.js';
-import { removePlayer } from '../src/sim/game.js';
+import { removePlayer, rejoinPlayer, addPlayer } from '../src/sim/game.js';
 import { teamStats } from '../src/sim/stats.js';
 import { botInput } from '../src/sim/bot.js';
 import { ARTIFACTS, T } from '../src/sim/data.js';
@@ -356,4 +356,27 @@ test('Countdown am Raumanfang: Gegner warten, Spieler laufen, schießen aber nic
   assert.ok(s.bullets.length > 0, 'danach wird geschossen');
   const plain = createGame({ seed: 3 });
   assert.ok(!plain.room.count, 'ohne Option kein Countdown');
+});
+
+test('Wieder einsteigen: wer rausfliegt und zurückkommt, hat alles wieder, ein Neuer fängt frisch an', () => {
+  const s = createGame({ seed: 5, chars: ['polster', 'flitzi', 'brummer'] });
+  const p = s.players[1];
+  Object.assign(p, { weapon: 'rocket', coins: 77, keys: 2, kills: 13, hp: 2, upgrades: ['extra', 'ram'] });
+  removePlayer(s, 1);
+  assert.equal(p.gone, true);
+  s.players[0].artifacts.push('usury'); s.players[2].artifacts.push('usury');   // das Team hat inzwischen etwas Neues
+  const back = rejoinPlayer(s, 1, false);
+  assert.equal(back, p);
+  assert.equal(p.gone, false); assert.equal(p.alive, false); assert.equal(p.joining, true);
+  assert.deepEqual([p.weapon, p.coins, p.keys, p.kills, p.upgrades], ['rocket', 77, 2, 13, ['extra', 'ram']]);
+  assert.deepEqual(p.artifacts, ['usury']);
+  for (const e of s.enemies) e.dead = true;
+  s.enemies = [];
+  for (let i = 0; i < 2000 && s.roomIndex === 0; i++) step(s, s.players.map(q => (q.alive ? botInput(s, q) : {})));
+  assert.ok(s.roomIndex > 0 && p.alive, 'im nächsten Raum wieder dabei');
+  assert.equal(p.hp, 2, 'mit den Herzen von vorher');
+  assert.equal(rejoinPlayer(s, 1), null, 'wer da ist, steigt nicht noch einmal ein');
+  removePlayer(s, 2);
+  const fresh = addPlayer(s, 'brummer', 2, true);
+  assert.equal(fresh.kills, 0); assert.deepEqual(fresh.upgrades, []);
 });

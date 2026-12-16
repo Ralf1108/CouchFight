@@ -54,8 +54,25 @@ export function removePlayer(s, pid) {
   const p = s.players[pid];
   if (!p || p.gone) return;
   p.gone = true;
+  p.backHp = p.alive ? p.hp : 1;                          // falls er gleich wieder einsteigt (rejoinPlayer)
   if (p.alive) { p.alive = false; p.hp = 0; s.events.push({ t: 'pdie', pid: p.id, x: p.x, y: p.y }); }
   if (s.status === 'playing' && !s.players.some(q => q.alive)) endRun(s, 'gameover');
+}
+
+// Wer kurz rausgeflogen ist und wieder einsteigt, bekommt seine alte Figur mit allem zurück: Waffe, Verbesserungen, Münzen,
+// Schlüssel, Kills und die Herzen, die er beim Gehen hatte. Die Verschlechterungen sind die aktuellen des Teams.
+// now: in der Bereit-Runde gleich neben den anderen, sonst ab dem nächsten Raum (wie ein Neuer).
+export function rejoinPlayer(s, pid, now = false) {
+  const p = s.players[pid], mate = s.players.find(q => q !== p && !q.gone);
+  if (!p || !p.gone) return null;
+  p.gone = false;
+  if (mate) p.artifacts = [...mate.artifacts];
+  if (now && mate) {
+    const x = mate.x + 18;
+    p.y = mate.y; p.x = solid(tileAt(s, x + p.r, p.y), false) ? mate.x : x;
+    p.alive = true; p.hp = Math.max(1, p.backHp || 1); p.invuln = INVULN; p.backHp = 0;
+  } else { p.alive = false; p.hp = 0; p.joining = true; }
+  return p;
 }
 
 // Platz für jemanden, der mitten im Lauf dazukommt: zuerst einer, den ein anderer verlassen hat. -1: alles besetzt.
@@ -151,7 +168,7 @@ function enterRoom(s) {
   s.players.forEach((p, i) => {
     const off = (i - (n - 1) / 2) * (g.gap || 18);            // nebeneinander, bei Start am linken Rand untereinander
     p.x = at.x + (run ? 0 : off); p.y = at.y + (run ? off : 0);
-    if (!p.alive && !p.gone) { p.alive = true; p.hp = p.joining ? playerStats(p).maxHp : 1; p.joining = false; }   // Koop: Gefallene kommen im nächsten Raum zurück, Neue steigen ein
+    if (!p.alive && !p.gone) { p.alive = true; p.hp = p.joining ? (p.backHp || playerStats(p).maxHp) : 1; p.joining = false; p.backHp = 0; }   // Koop: Gefallene kommen im nächsten Raum zurück, Neue steigen ein
     if (run) Object.assign(p, freeSpot(s, p, s.players.slice(0, i)));
     p.invuln = INVULN; p.dashT = 0; p.cooldown = 0; p.burstLeft = 0; p.vx = 0; p.vy = 0;
     p.shield = playerStats(p).shield; p.ramHit = [];          // Kissenpanzer lädt je Raum neu

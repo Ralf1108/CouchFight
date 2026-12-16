@@ -26,7 +26,8 @@ export function mergeSeats(prev, peers, roster, host) {
 export const clashes = seats => seats.map((s, i) => seats.findIndex(o => o.char === s.char) < i);
 
 // Meldungen aus dem Netz prüfen
-const clean = p => ({ id: p.id, char: CHARACTERS[p.char] ? p.char : 'polster', out: !!p.out });
+// key: feste Kennung des Spielers (Tab und Gerät), damit er nach einem Rausfliegen seine Figur zurückbekommt
+const clean = p => ({ id: p.id, char: CHARACTERS[p.char] ? p.char : 'polster', out: !!p.out, ...(typeof p.key === 'string' && p.key ? { key: p.key.slice(0, 40) } : {}) });
 const listOf = (list, max) => (Array.isArray(list) ? list : []).slice(0, max).filter(p => p && Number.isInteger(p.id));
 export const cleanPlayers = list => listOf(list, MAX_SEATS).filter((p, i, all) => all.findIndex(q => q.id === p.id) === i).map(clean);
 export const cleanSeats = list => listOf(list, 32).filter(s => Number.isInteger(s.peer)).map(s => ({ peer: s.peer, ...clean(s) }));
