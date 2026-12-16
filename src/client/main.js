@@ -408,7 +408,7 @@ function onMsg(from, d) {
     net.replica = createReplica({ chars: d.chars, locals: net.mine.map(m => m.pid) });
     state = net.replica.state;
     net.role = 'client'; net.gameHost = from; adopt(gameSeats()); net.outbox = []; net.note = ''; net.backup = '';
-    net.ready = d.join && !d.now ? null : newReady();
+    net.ready = d.go || (d.join && !d.now) ? null : newReady();
     if (net.ready && Array.isArray(d.ready)) net.ready.pids = d.ready;
     if (d.join && !d.now) for (const { pid } of net.mine) Object.assign(state.players[pid], { alive: false, hp: 0, joining: true });
     renderer.reset();
@@ -477,15 +477,16 @@ function hostStart() {
   const seats = playing(net.seats), chars = seats.reduce((out, s) => [...out, out.includes(s.char) ? randomFree(out) : s.char], []);   // die übrigen bleiben in der Auswahl
   if (!seats.some(s => s.peer === net.me)) return;
   seatMine(seats.map(s => s.peer), seats.map(s => s.id));
-  net.c.send({ t: 'start', players: net.pids, ids: net.ids, chars });
+  net.c.send({ t: 'start', players: net.pids, ids: net.ids, chars, go: true });   // go: in der Auswahl waren alle bereit, keine zweite Bereit-Runde
   state = newGame(chars);
   seats.forEach((s, i) => { state.players[i].key = s.peer === net.me ? keyFor(s.id) : (net.roster.get(s.peer)?.players.find(p => p.id === s.id) || {}).key || ''; });
   net.host = createHost(state);
   net.host.collect();
   net.role = 'host'; net.gameHost = net.me; net.frame = 0; net.note = '';
-  net.ready = newReady();
-  net.c.sendBin(net.host.snapshot(), 0);                    // alle sehen das Level, gespielt wird erst nach „Bereit“
+  net.ready = null;                                         // es geht sofort los, mit dem Countdown des ersten Raums
+  net.c.sendBin(net.host.snapshot(), 0);
   renderer.reset();
+  renderer.onEvents(state.events);
   mode = 'game';
   sendBackup();
 }

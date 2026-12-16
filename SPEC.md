@@ -191,10 +191,10 @@ Waffe tauscht, bekommt sie nicht wieder – sie fällt nicht zu Boden, sondern i
   aus der Warteschlange rückt nach, ebenso wenn jemand geht. Mit dem grünen Plus stellt er sich wieder hinten an. Herausnehmen kann man nur Spieler am eigenen Gerät. Der Host
   rechnet das Spiel, deshalb bleibt immer mindestens einer seiner Spieler dabei. In einer laufenden Runde rückt niemand von selbst nach, dort gilt „Einsteigen".
 - **Schwierigkeit:** bestimmt der Host, die anderen sehen sie in der Auswahl. Wird ein anderer Host, gilt in der Auswahl dessen Wahl; ein laufendes Spiel behält seine Stufe.
-- **Bereit-Runde:** Nach dem Start sehen alle das erste Level, es steht aber noch still. Jeder bestätigt „Bereit", indem er
-  etwa eine Dreiviertelsekunde den Finger auf dem Display, die Maus, die Leertaste oder (A) gedrückt hält. Ein Kasten
-  zeigt, auf wen noch gewartet wird. Sind alle bereit, geht es sofort los. Dieselbe Bereit-Runde gibt es im lokalen
-  Spiel, auch allein: Dort bestätigt jeder Spieler an seinem eigenen Gerät (Tastatur und Maus, sein Gamepad oder Touch).
+- **Bereit-Runde:** Online gibt es sie beim Start nicht mehr, weil in der Auswahl schon alle „Bereit“ gedrückt haben: Es geht gleich mit dem
+  Countdown des ersten Raums los. Sie kommt online nur noch für einen, der in eine laufende Runde einsteigt (siehe unten). Dann steht das Level still,
+  bis jeder etwa eine Dreiviertelsekunde den Finger auf dem Display, die Maus, die Leertaste oder (A) gedrückt hält; ein Kasten
+  zeigt, auf wen noch gewartet wird. Im lokalen Spiel beginnt jeder Lauf damit, auch allein: Dort bestätigt jeder Spieler an seinem eigenen Gerät (Tastatur und Maus, sein Gamepad oder Touch).
 - **Runde:** Alle spielen denselben Lauf gemeinsam, mit den Regeln des lokalen Koop. Die Kamera, die
   Dunkelheit der Trüben Linse und die Hinweis-Kästen richten sich nach den Figuren am eigenen Gerät.
 - **Keine Pause:** Eine Online-Runde läuft immer weiter, auch wenn jemand das Fenster wechselt oder
@@ -663,9 +663,9 @@ Einstellungen eingeschaltet ist (Vorgabe aus, der Browser merkt sich die Wahl).
 „Einstellungen“. Bisher steht dort ein Schalter: „Bilder je Sekunde (FPS) oben links anzeigen“ (an/aus). „Fertig“, Esc oder ein Tipp
 daneben schließt es. Mit Tastatur oder Gamepad: hoch/runter wählt, Enter bzw. die Taste drückt; der Zeiger der Gamepads klickt die Knöpfe direkt.
 Unten links je Spieler eine Zeile auf dunklem Grund, am PC und im Querformat auf der unteren Wand, hochkant ganz unten unter den
-Steuerkreisen (oben links steht nichts mehr, dort ist der Hintergrund oft zu hell). Die eigene Zeile liegt unten; online stehen,
-solange im Raum Gegner leben, nur die Spieler an diesem Gerät da, sind alle besiegt, schieben sich die der anderen darüber.
-Spielen mehrere an einem Gerät, stehen sie immer alle da. Je Zeile: besiegte Gegner (Totenkopf, zählt den ganzen Lauf), Münzen und Schlüssel (feste Spalten), dahinter Herzen, blaue Herzen (ab 4, hochkant ab 2, als eines mit Anzahl), Totem und am Ende der Name der Waffe. Die Verschlechterungen des Teams stehen einmal gesammelt als lila Marken (je mit ihrem Sinnbild wie am Boden und dem Namen) auf der unteren Wand des Raums, in einer Reihe ab der Mitte
+Steuerkreisen (oben links steht nichts mehr, dort ist der Hintergrund oft zu hell). Dort stehen immer die Spieler an diesem Gerät. Online
+kommen die Zeilen der Mitspieler oben links dazu (hochkant unter der Ortsangabe), aber nur, wenn im Raum keine Gegner mehr leben;
+im Kampf verdecken sie sonst zu viel, und unten liegen am Handy die Steuerkreise. Je Zeile: besiegte Gegner (Totenkopf, zählt den ganzen Lauf), Münzen und Schlüssel (feste Spalten), dahinter Herzen, blaue Herzen (ab 4, hochkant ab 2, als eines mit Anzahl), Totem und am Ende der Name der Waffe. Die Verschlechterungen des Teams stehen einmal gesammelt als lila Marken (je mit ihrem Sinnbild wie am Boden und dem Namen) auf der unteren Wand des Raums, in einer Reihe ab der Mitte
 nach rechts (hochkant ab links; bei mehreren Spielern mit „Für alle:“ davor). Was nicht passt, wird zu „+3“; beim Endgegner beginnen sie rechts von seinem Lebensbalken.
 Oben rechts: Name der Ebene, ihre Nummer und der Raum, zum Beispiel „Garage · Ebene 7/8 · Raum 1/3" (statt des Raums auch Laden oder
 Endgegner; am Handy im Hochformat zweizeilig), im Netzspiel darunter die Datenmenge je Sekunde. Ganz in der Ecke oben rechts
