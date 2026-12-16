@@ -314,8 +314,6 @@ export const ARTIFACTS = {
 // Jede ist mehrmals zu haben, die Wirkung summiert sich (stats.js). max: so oft höchstens je Spieler.
 // Jede Verbesserung höchstens UPGRADE_MAX-mal je Spieler, außer sie hat ein eigenes max
 export const UPGRADE_MAX = 2;
-// Glück des Teams: jeder Vierblättrige Klee irgendeines Spielers gibt +20 %, zusammen höchstens so viel (Faktor)
-export const LUCK_MAX = 2;
 export const UPGRADES = {
   swift:  { name: 'Flinkfuß',     desc: '+15 % Lauftempo',  price: 25, mods: { speed: 1.15 } },
   sharp:  { name: 'Scharfschliff', desc: '+25 % Schaden',   price: 30, mods: { damage: 1.25 } },
@@ -331,7 +329,7 @@ export const UPGRADES = {
   drill:  { name: 'Bohrspitze',   desc: 'Deine Geschosse durchschlagen einen Gegner mehr', price: 40, mods: { pierce: 1 } },
   bang:   { name: 'Knallkissen',  desc: 'Wirst du verletzt, knallt es rings um dich und trifft alle Gegner dort', price: 35, mods: { bang: 6 } },
   shoes:  { name: 'Turnschuhe',   desc: 'Dein Sprint lädt 40 % schneller', price: 25, mods: { dashCd: 0.6 } },
-  clover: { name: 'Vierblättriger Klee', desc: 'Glück fürs ganze Team: Gegner, Kisten und Truhen geben 20 % mehr, und öfter Gutes', price: 35, mods: { luck: 1.2 } },
+  clover: { name: 'Vierblättriger Klee', desc: 'Glück: Was du besiegst oder öffnest, gibt 20 % mehr, und öfter Gutes', price: 35, mods: { luck: 1.2 } },
 };
 
 export const ENEMIES = {

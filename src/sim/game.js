@@ -368,7 +368,7 @@ function interact(s, p, it) {
     if (pr.kind === 'chest') {
       if (p.keys <= 0) return msg('nokey');
       p.keys--; pr.open = true;
-      openChest(s, pr, luckOf(s));
+      openChest(s, pr, luckOf(s, p.id));
     } else if (pr.kind === 'merchant') {
       if (!p.artifacts.length) return msg('noart');
       const sum = sellValue(s), team = s.players.filter(q => !q.gone);
@@ -435,7 +435,7 @@ function useGear(s, p, g) {
   else if (fx === 'fridge') for (const e of inReach(s, g, def.range)) { e.slowT = Math.max(e.slowT || 0, 360); damageEnemy(s, e, gearDmg(s, def), p.id); }
   else if (fx === 'boiler') for (const e of inReach(s, g, def.range)) { const d = away(g, e); pushEnemy(e, d.x, d.y, 9); damageEnemy(s, e, gearDmg(s, def), p.id); }
   else if (fx === 'sofa' || fx === 'loveseat') {
-    const l = luckOf(s);
+    const l = luckOf(s, p.id);
     for (let k = lucky(s, randInt(s, 3, 6), l); k > 0; k--) drop(s, 'coin', g.x, g.y + g.h / 2 + 5);
     if (rand(s) < 0.2 * l && !teamStats(s).noHearts) drop(s, 'heart', g.x, g.y + g.h / 2 + 5, {}, false, l);
   }
@@ -529,8 +529,15 @@ function nearestPlayer(s, x, y) {
 
 // ---------------------------------------------------------------- Beute
 
-// Glück des Teams aus den Kleeblättern (teamStats)
-const luckOf = s => teamStats(s).luck;
+// Glück (Kleeblätter) des Spielers, der die Beute herausholt: Der vierblättrige gehört ihm allein, der dreiblättrige (Verschlechterung)
+// trägt jeder. Ohne Verursacher zählt nur die Verschlechterung.
+function luckOf(s, pid) {
+  const p = s.players.find(q => q.id === pid);
+  if (p) return playerStats(p).luck;
+  let l = 1;
+  for (const a of s.players[0]?.artifacts || []) l *= ARTIFACTS[a].mods.luck || 1;
+  return l;
+}
 // n Stück Beute werden n * l, der Bruchteil wird ausgewürfelt (ohne Kleeblatt kein Würfel mehr als sonst)
 function lucky(s, n, l) {
   const x = n * l, whole = Math.floor(x);
@@ -571,7 +578,7 @@ function damageEnemy(s, e, dmg, pid) {
   e.hp -= dmg; e.flash = 6;
   if (e.hp > 0) return;
   if (own) own.kills++;
-  killEnemy(s, e, false);
+  killEnemy(s, e, false, pid);
   const p = s.players[pid];
   if (p) p.kills = (p.kills || 0) + 1;                     // für die Anzeige oben links (stats gibt es online erst am Ende)
   if (p) combo(s, p);
@@ -600,7 +607,8 @@ function healPlayer(s, p, n) {
   s.events.push({ t: 'heal', pid: p.id, x: p.x, y: p.y, n: got });
 }
 
-function killEnemy(s, e, noLoot) {
+// pid: wer ihn besiegt hat (für das Glück der Kleeblätter)
+function killEnemy(s, e, noLoot, pid) {
   e.dead = true;
   s.stats.kills++;
   s.events.push({ t: 'die', kind: e.kind, x: e.x, y: e.y });
@@ -626,7 +634,7 @@ function killEnemy(s, e, noLoot) {
     else drop(s, kind, e.x, e.y, kind === 'artifact' ? { ref: randomArtifact(s) } : {});
   }
   if (noLoot || e.summoned) return;
-  const l = luckOf(s);
+  const l = luckOf(s, pid);
   for (let i = lucky(s, randInt(s, def.coins[0], def.coins[1]), l); i > 0; i--) drop(s, 'coin', e.x, e.y);
   if (def.boss) {
     s.stats.bosses++;
@@ -1409,7 +1417,7 @@ export function updateBullets(s) {
           const c = Math.floor(nx / TILE), r = Math.floor(ny / TILE);
           s.room.tiles[r * COLS + c] = T.FLOOR;
           s.events.push({ t: 'crate', x: (c + 0.5) * TILE, y: (r + 0.5) * TILE });
-          if (rand(s) < 0.35 * luckOf(s)) drop(s, 'coin', (c + 0.5) * TILE, (r + 0.5) * TILE);
+          if (rand(s) < 0.35 * luckOf(s, b.pid)) drop(s, 'coin', (c + 0.5) * TILE, (r + 0.5) * TILE);
         }
         if (b.boom && !b.back) { b.back = true; b.hit = []; b.life = Math.max(b.life, b.half); continue; }
         if (b.bounce > 0) {

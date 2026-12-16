@@ -179,7 +179,7 @@ Dazu `vision` und `coinDrain` (kleinster Wert gewinnt) sowie `magnet`: Dort zäh
 Jede Verbesserung darf mehrmals in `p.upgrades` stehen und wirkt dann mehrmals; `max` in `UPGRADES` setzt eine Grenze (`maxedUpgrade`, `openUpgrades`). Nichts davon steht im Zustand. Weil die Werte sehr oft gefragt werden (jede Münze prüft jeden Spieler auf den Magneten,
 jeder Gegnerschuss das Team), merkt sich `playerStats` das Ergebnis je Spieler in einer `WeakMap` außerhalb des Zustands, bis sich Figur,
 Verschlechterungen, Verbesserungen oder Münzen ändern. Das Ergebnis ist eingefroren (`Object.freeze`) und darf nicht verändert werden. Wirkungen, die alle betreffen (keine Herzen, Racheschüsse, schnellere
-Gegnerkugeln, mehr Gegner), fasst `teamStats(state)` zusammen, ebenso das Glück (`luck`): die Kleeblätter aller Spieler addiert, gedeckelt bei `LUCK_MAX`, dann mal dem Pech.
+Gegnerkugeln, mehr Gegner), fasst `teamStats(state)` zusammen. Das Glück (`luck`, Kleeblätter) ist ein Wert je Spieler: `luckOf(s, pid)` in `game.js` nimmt den, der die Beute herausholt.
 
 ### Waffen und Geschosse
 

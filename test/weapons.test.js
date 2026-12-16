@@ -427,7 +427,7 @@ test('Seelenschussbogen: beim Mitspieler fliegt kein Pfeil weiter, der beim Host
   assert.ok(max < 8, `Geisterpfeil ${max} Ticks lang`);
 });
 
-test('Kleeblätter: vierblättrige aller Spieler bringen dem Team mehr Münzen und Herzen, der dreiblättrige weniger', () => {
+test('Kleeblätter: der vierblättrige bringt dem, der ihn hat, mehr Münzen und Herzen, der dreiblättrige allen weniger', () => {
   const loot = (up, art, other = []) => {
     const s = createGame({ seed: 5, chars: ['polster', 'flitzi'] }), p = s.players[0];
     p.upgrades = up; s.players[1].upgrades = other; s.players.forEach(q => { q.artifacts = art; }); p.hp = 1;          // nicht voll, damit Herzen liegen bleiben
@@ -443,15 +443,9 @@ test('Kleeblätter: vierblättrige aller Spieler bringen dem Team mehr Münzen u
     return { coins, good };
   };
   const none = loot([], []), one = loot(['clover'], []), two = loot(['clover', 'clover'], []), bad = loot([], ['trefoil']), mate = loot([], [], ['clover', 'clover']);
-  assert.deepEqual(mate, two, 'der Klee des Mitspielers zählt genauso');
+  assert.deepEqual(mate, none, 'der Klee des Mitspielers hilft nicht, wenn ich treffe');
   assert.ok(one.coins > none.coins * 1.1 && two.coins > one.coins * 1.1, `${none.coins} ${one.coins} ${two.coins}`);
   assert.ok(bad.coins < none.coins * 0.6, `${bad.coins} gegen ${none.coins}`);
   assert.ok(two.good > none.good && bad.good < none.good, `${bad.good} ${none.good} ${two.good}`);
-  const t = createGame({ seed: 1, chars: ['polster', 'flitzi', 'brummer', 'knopf'] }), near = (a, b) => Math.abs(a - b) < 1e-9;
-  t.players[0].upgrades = ['clover']; t.players[1].upgrades = ['clover'];
-  assert.ok(near(teamStats(t).luck, 1.4), 'zwei Spieler je ein Klee: +40 %');
-  t.players.forEach(q => { q.upgrades = ['clover', 'clover']; });
-  assert.ok(near(teamStats(t).luck, 2), 'acht Kleeblätter: gedeckelt bei 2');
-  t.players.forEach(q => { q.artifacts = ['trefoil']; });
-  assert.ok(near(teamStats(t).luck, 1), 'Pech halbiert danach');
+  assert.ok(Math.abs(playerStats({ char: 'polster', artifacts: ['trefoil'], upgrades: ['clover'], coins: 0 }).luck - 0.6) < 1e-9, 'Klee und Pech zusammen');
 });

@@ -1,5 +1,5 @@
 // Abgeleitete Werte eines Spielers aus Figur, Verschlechterungen (Nachteile) und Verbesserungen (Vorteile).
-import { ARTIFACTS, UPGRADES, UPGRADE_MAX, LUCK_MAX, CHARACTERS, WEAPONS, BURN } from './data.js';
+import { ARTIFACTS, UPGRADES, UPGRADE_MAX, CHARACTERS, WEAPONS, BURN } from './data.js';
 
 const MUL = ['speed', 'damage', 'fireRate', 'dashCd', 'sell', 'enemyBullet', 'priceMul', 'invuln', 'range', 'hitChance', 'enemySpeed', 'luck'];
 const ADD = ['spread', 'maxHp', 'extraEnemies', 'extraShots', 'leech', 'shield', 'ram', 'pierce', 'bang', 'doorToll', 'coinWeight'];
@@ -80,12 +80,7 @@ export function priceFor(p, pk) {
 
 // Verschlechterung-Wirkungen, die den ganzen Raum betreffen
 export function teamStats(s) {
-  // luck: Kleeblätter aller Spieler zählen zusammen (+20 % je Stück, höchstens LUCK_MAX), dann das Pech des Dreiblättrigen (trägt jeder)
-  const t = { noHearts: false, revenge: false, enemyBullet: 1, extraEnemies: 0, enemySpeed: 1, luck: 1 };
-  let bonus = 0;
-  for (const p of s.players) if (!p.gone) for (const u of p.upgrades) bonus += (UPGRADES[u].mods.luck || 1) - 1;
-  t.luck = Math.min(LUCK_MAX, 1 + bonus);
-  for (const a of s.players[0]?.artifacts || []) t.luck *= ARTIFACTS[a].mods.luck || 1;
+  const t = { noHearts: false, revenge: false, enemyBullet: 1, extraEnemies: 0, enemySpeed: 1 };
   for (const p of s.players) {
     const st = playerStats(p);
     if (st.noHearts) t.noHearts = true;
