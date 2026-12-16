@@ -147,7 +147,7 @@ Im Menü bewegen beide Sticks einen Zeiger und jede Taste klickt, so geht es auc
 - **Kombo:** Besiegst du 10 Gegner in 2 Sekunden, leuchtest du golden und läufst 5 Sekunden lang schneller.
 - Steht ein Kasten über einem Gegenstand, lies ihn: Dort steht, was eine Verschlechterung kostet und was sie bringt.
 - Halte Ausschau nach dem seltenen goldenen Herz: Es heilt drei Herzen auf einmal. Blaue Herzen fangen je einen Treffer ab, und ein gelbes Totem belebt dich einmal wieder.
-- Beeil dich mit der Beute: Münzen verschwinden nach 5 Sekunden, Verschlechterungen nach 10. Vorher blinken sie.
+- Beeil dich mit der Beute: Münzen verschwinden nach 7 Sekunden, Verschlechterungen nach 13. Vorher blinken sie.
 - Schlüssel öffnen Truhen. Es lohnt sich fast immer: Münzen sind stets dabei, meist auch eine Waffe oder Verbesserung. Fliegen Knallmotten heraus, hast du eine gute Sekunde zum Weglaufen.
 - Eine Waffe am Boden nimmst du erst, wenn du darauf stehst und „Benutzen" drückst.
 - Die Reichweite der Waffe entscheidet, wie nah du ran musst. Der Glutpuster trifft nur aus nächster Nähe.
