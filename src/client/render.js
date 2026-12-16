@@ -1,7 +1,8 @@
 // Darstellung: liest den Spielzustand nur, verändert ihn nie.
 import { FS_PAD } from './input.js';
 import { createIcons } from './icons.js';
-import { TILE, COLS, ROWS, W, H, T, GEAR, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, COUCH, CHARACTERS, THEMES, FLOORS, MAZE, FLICKER, DIFFS, AUTO_TAKE, roomClass, coinOf, stageOf, COINS, COMBO } from '../sim/data.js';
+import { TILE, COLS, ROWS, W, H, T, GEAR, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, COUCH, CHARACTERS, THEMES, FLOORS, MAZE, FLICKER, DIFFS, AUTO_TAKE, roomClass, coinOf, stageOf, COINS, COMBO, DANCE } from '../sim/data.js';
+import { DANCE_CELL, wallNormal, wallLines, cellCenter, safeAt } from '../sim/dance.js';
 import { playerStats, findInteractable, sellValue, priceFor, atDoor } from '../sim/game.js';
 import { weaponStats, weaponDps, maxedUpgrade, upgradeMax } from '../sim/stats.js';
 import { weaponScene } from './lexikon.js';
@@ -14,7 +15,7 @@ const PAD_TIP = 'solange Gegner im Raum sind. Du musst nur zielen, die Taste hä
 const PCOL = ['#ff8a5b', '#5bc0ff', '#9be564', '#f7d154'];
 const ROOM_NAME = { combat: 'Kampfraum', shop: 'Trödelladen', boss: 'Endgegner', maze: 'Labyrinth', lava: 'Der Boden ist Lava', ice: 'Rutschpartie', swarm: 'Mottenalarm',
   treasure: 'Schatzkammer', belt: 'Fließband', pillow: 'Kissenschlacht', flicker: 'Wackelkontakt', double: 'Doppelgänger',
-  nest: 'Mottennester', haunt: 'Geisterstunde', bubble: 'Schaumparty', pepper: 'Pfefferregen', laundry: 'Waschtag', piggy: 'Schweinejagd', waves: 'Ungebetene Gäste' };
+  nest: 'Mottennester', haunt: 'Geisterstunde', bubble: 'Schaumparty', pepper: 'Pfefferregen', laundry: 'Waschtag', piggy: 'Schweinejagd', waves: 'Ungebetene Gäste', dance: 'Tanzfläche' };
 // Eine kurze Zeile je Raum: Titel und Hinweis müssen zusammen auf 390 px Breite passen (etwa 55 Zeichen)
 const ROOM_HINT = {
   maze: 'Such den Ausgang rechts!',
@@ -32,7 +33,10 @@ const ROOM_HINT = {
   laundry: 'Weich den Sockenknäueln aus!',
   piggy: 'Fang das Sparschwein, bevor es flieht!',
   waves: 'Sie kommen in Wellen!',
+  dance: 'Aufs richtige Feld, über Wände sprinten!',
 };
+// Tanzfläche: Farben der Felder und ihre Namen (Reihenfolge wie im Spielstand)
+const DANCE_COL = ['#ff4d6d', '#ffd23f', '#3ddc6b', '#3fa3ff'], DANCE_NAME = ['Rot', 'Gelb', 'Grün', 'Blau'];
 const WAVE_FROM = { left: 'von links', right: 'von rechts', top: 'von oben', bottom: 'von unten', sides: 'von links und rechts', all: 'von allen Seiten' };
 // Türschild: was hinter der Tür wartet
 const DOOR_SIGN = {
@@ -45,7 +49,7 @@ const roomLabel = (r, s) => (r.type === 'shop' ? 'Laden' : r.type === 'boss' ? '
 const MSG = { nokey: 'Dir fehlt ein Schlüssel', noart: 'Du hast keine Verschlechterungen zum Verkaufen', hpfull: 'Deine Herzen sind voll', poor: 'Zu wenig Münzen', maxed: 'Mehr davon kannst du nicht tragen',
   youhost: 'Der Host ist weg – jetzt bist du der Host!', newhost: 'Der Host ist weg – ein Mitspieler übernimmt' };
 const CHEST_MSG = { weapon: 'Truhe: eine Waffe!', coins: 'Truhe: Münzregen!', upgrade: 'Truhe: eine Verbesserung!', swarm: 'Truhe: Knallmotten – aber mit Münzen!' };
-const NO_RUG = ['maze', 'lava', 'ice', 'belt', 'shop'];    // hier liegt kein Teppich
+const NO_RUG = ['maze', 'lava', 'ice', 'belt', 'shop', 'dance'];    // hier liegt kein Teppich
 const DIE_COLOR = { buzzer: '#f7d154', splitter: '#e8d9b5', crumb: '#e8d9b5', popper: '#fff3b0', toaster: '#b9c4cf', duck: '#ffd93b', washer: '#e6ebf0', double: '#7d6a96', teddy: '#b98558', gnome: '#e0483e', ghost: '#f1f1fa', magnet: '#d9453a',
   nest: '#b08a5a', spook: '#cfc8dc', bubble: '#aee1ff', shaker: '#c9ced6', sock: '#7fb36a', pile: '#f0e9d8', piggy: '#f29bb4' };
 const themeName = id => (THEMES.find(t => t.id === id) || THEMES[0]).name;
@@ -146,7 +150,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
         case 'pdie': burst(e.x, e.y, 30, PCOL[e.pid % 4], 2.2, 3, 40); break;
         case 'dash': burst(e.x, e.y, 6, '#ffffff', 0.8, 1.5, 14); break;
         case 'combo': burst(e.x, e.y, 26, '#ffd65a', 2, 2.6, 34); say(e, 'Kombo!', '#ffd65a', `${COMBO.kills} Gegner in ${COMBO.window / 60} Sekunden: ${COMBO.time / 60} Sekunden schneller`); break;
-        case 'clear': banner(e.type === 'boss' ? 'Boss besiegt!' : e.type === 'swarm' ? 'Durchgehalten!' : e.type === 'waves' ? 'Alle Wellen besiegt!' : 'Raum geschafft!', `Tür offen, dahinter: ${DOOR_SIGN[roomClass(e.next)].name}`); break;
+        case 'clear': banner(e.type === 'boss' ? 'Boss besiegt!' : e.type === 'swarm' ? 'Durchgehalten!' : e.type === 'waves' ? 'Alle Wellen besiegt!' : e.type === 'dance' ? 'Alle Runden überstanden!' : 'Raum geschafft!', `Tür offen, dahinter: ${DOOR_SIGN[roomClass(e.next)].name}`); break;
         case 'room': bubbles = []; banners = [];             // was im alten Raum war, interessiert nicht mehr
           if (ROOM_HINT[e.type] || e.weapon) banner(ROOM_NAME[e.type], ROOM_HINT[e.type] || `Alle kämpfen mit: ${WEAPONS[e.weapon].name}`);
           else if (e.type === 'combat' && e.floor === 1 && e.nr === 1) banner('Übungsraum', 'Die Kakteen bleiben stehen – weich den Stacheln aus!');
@@ -156,6 +160,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
         case 'lock': banner('Zu gierig!', 'Tür zu – besiege alle Gegner!'); shake = 10; break;
         case 'wave': banner(`Welle ${e.n}`, `Sie kommen ${WAVE_FROM[e.from]}!`); shake = Math.max(shake, 5); break;
         case 'belt': banner('Das Fließband dreht um'); break;
+        case 'dance': if (e.d.phase === 'fire' && e.d.kind !== 'wall') shake = Math.max(shake, 4); break;
         case 'newheart': banner('Irgendwo ist ein Herz aufgetaucht'); break;
         case 'drain': burst(e.x, e.y - 6, 5, '#d9a8ff', 1, 1.5, 18); break;
         case 'msg': if (e.x === undefined) banner(MSG[e.code] || e.code); else say(e, MSG[e.code] || e.code, '#ffb3a8'); break;
@@ -350,6 +355,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
         ctx.lineTo(x - b.x * 2 - b.y * 4, y - b.y * 2 - b.x * 4); ctx.stroke();
       }
     }
+    if (state.room.dance) drawDance(state.room.dance, state.tick, state.players);
     deco.decor(theme, t, state.room.furni);
     for (let r = 1; r < ROWS - 1; r++) for (let c = 1; c < COLS - 1; c++) if (t[r * COLS + c] === T.CRATE) deco.crate(theme, c, r);
     fx.under(state);
@@ -1085,6 +1091,60 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
   }
 
   // ------------------------------------------------------------ Oberfläche (Bildschirm-Pixel)
+  // Tanzfläche: Felder, Feuer und Feuerwand (Welt-Einheiten, unter Möbeln und Figuren)
+  function fire(x, y, w, h, tk, seed) {
+    ctx.globalAlpha = 0.72; ctx.fillStyle = '#c92f18'; ctx.fillRect(x, y, w, h);
+    ctx.globalAlpha = 0.9; ctx.fillStyle = '#ff9b2f';
+    for (let k = 0, n = Math.ceil(w * h / 520); k < n; k++) {   // züngelnde Flammen, je Feld fest verteilt
+      const fx = x + 3 + ((k * 37 + seed * 13) % 97) / 97 * (w - 6), fy = y + 5 + ((k * 53 + seed * 29) % 89) / 89 * (h - 8);
+      const fh = 5 + 3 * Math.sin(tk / 4 + k * 1.3 + seed);
+      ctx.beginPath(); ctx.moveTo(fx - 3, fy + 2); ctx.lineTo(fx, fy - fh); ctx.lineTo(fx + 3, fy + 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+  function drawDance(d, tk, players) {
+    const { w: cw, h: ch } = DANCE_CELL, burn = d.phase === 'fire' && d.kind !== 'wall', pulse = 0.5 + 0.5 * Math.sin(tk / 5);
+    const ask = (d.kind === 'color' || d.kind === 'spot') && (d.phase === 'warn' || d.phase === 'fire');
+    for (let i = 0; i < d.cells.length; i++) {
+      const x = DANCE.x + (i % DANCE.cols) * cw, y = DANCE.y + Math.floor(i / DANCE.cols) * ch, c = Number(d.cells[i]);
+      const safe = d.kind === 'color' ? c === d.target : i === d.target;
+      if (burn && !safe) { fire(x, y, cw, ch, tk, i); continue; }
+      ctx.globalAlpha = d.phase === 'done' ? 0.14 : !ask ? 0.2 + 0.08 * Math.sin(tk / 9 + i * 1.7) : safe ? 0.5 + 0.3 * pulse : d.kind === 'spot' ? 0.08 : 0.17;
+      ctx.fillStyle = ask && d.kind === 'spot' && safe ? '#fff4c2' : DANCE_COL[c];
+      ctx.fillRect(x + 1, y + 1, cw - 2, ch - 2);
+      if (ask && safe) { ctx.globalAlpha = 0.95; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.strokeRect(x + 2.5, y + 2.5, cw - 5, ch - 5); }
+      else if (ask && d.phase === 'warn' && d.t < 40 && tk & 4) { ctx.globalAlpha = 0.3; ctx.fillStyle = '#ff3b1f'; ctx.fillRect(x + 1, y + 1, cw - 2, ch - 2); }   // gleich brennt es hier
+    }
+    ctx.globalAlpha = 1;
+    if (ask && d.kind === 'spot') for (const p of players) {   // Pfeil von der Figur zum Zielfeld (im Hochformat liegt es oft außerhalb des Bildes)
+      const c = cellCenter(d.target), dist = Math.hypot(c.x - p.x, c.y - p.y);
+      if (!p.alive || dist < 40 || safeAt(d, p.x, p.y)) continue;
+      const a = Math.atan2(c.y - p.y, c.x - p.x), x = p.x + Math.cos(a) * 17, y = p.y + Math.sin(a) * 17;
+      ctx.fillStyle = `rgba(255,244,194,${0.6 + 0.4 * pulse})`; ctx.beginPath();
+      ctx.moveTo(x + Math.cos(a) * 6, y + Math.sin(a) * 6); ctx.lineTo(x + Math.cos(a + 2.4) * 5, y + Math.sin(a + 2.4) * 5); ctx.lineTo(x + Math.cos(a - 2.4) * 5, y + Math.sin(a - 2.4) * 5); ctx.fill();
+    }
+    if (burn) fire(TILE, TILE, W - 2 * TILE, DANCE.y - TILE, tk, 99);   // oben an den Möbeln ist es auch nicht sicher
+    if (d.kind !== 'wall' || !d.wall || (d.phase !== 'warn' && d.phase !== 'fire')) return;
+    const n = wallNormal(d.wall.a), along = { x: -n.y, y: n.x };
+    ctx.save(); ctx.beginPath(); ctx.rect(TILE, TILE, W - 2 * TILE, H - 2 * TILE); ctx.clip(); ctx.lineCap = 'butt';
+    const line = (l, width, color) => { ctx.lineWidth = width; ctx.strokeStyle = color; ctx.beginPath();
+      ctx.moveTo(n.x * l - along.x * 700, n.y * l - along.y * 700); ctx.lineTo(n.x * l + along.x * 700, n.y * l + along.y * 700); ctx.stroke(); };
+    if (d.phase === 'warn') {                               // wartet am Rand, Pfeile zeigen, wohin sie läuft
+      const l = d.wall.d0 + DANCE.wallHalf * 3;
+      ctx.setLineDash([8, 6]); line(l, 3, `rgba(255,93,60,${0.5 + 0.5 * pulse})`); ctx.setLineDash([]);
+      ctx.fillStyle = `rgba(255,155,66,${0.4 + 0.5 * pulse})`;
+      for (let k = -6; k <= 6; k++) {
+        const bx = n.x * (l + 10) + along.x * k * 40, by = n.y * (l + 10) + along.y * k * 40;
+        ctx.beginPath(); ctx.moveTo(bx + n.x * 8, by + n.y * 8); ctx.lineTo(bx + along.x * 5, by + along.y * 5); ctx.lineTo(bx - along.x * 5, by - along.y * 5); ctx.fill();
+      }
+    } else for (const l of wallLines(d)) {                  // Feuerwand: glühender Kern, flackernder Rand
+      line(l - n.x * 0, DANCE.wallHalf * 2 + 5 + Math.sin(tk / 3) * 1.5, 'rgba(201,47,24,.75)');
+      line(l, DANCE.wallHalf * 2, '#ff9b2f');
+      line(l, 2.5, '#fff3b0');
+    }
+    ctx.restore();
+  }
+
   function text(str, x, y, size, color, align = 'left', weight = 600) {
     ctx.font = `${weight} ${size}px ${FONT}`; ctx.textAlign = align; ctx.textBaseline = 'middle';
     ctx.lineWidth = Math.max(2, size / 5); ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.lineJoin = 'round';
@@ -1283,6 +1343,16 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     if (state.room.type === 'waves' && !state.room.cleared) {   // Ungebetene Gäste: welche Welle, und woher sie kommt
       const { wave, waves, from } = state.room, y = worldToScreen(0, TILE * 2.6).y, wait = wave < waves && !state.enemies.length;
       text(wait ? (wave + 1 === waves ? 'Gleich: die letzte Welle' : `Gleich: Welle ${wave + 1} von ${waves}`) : `Welle ${wave}/${waves} · ${WAVE_FROM[from]}`, view.w / 2, y, u * 1.4, wait ? '#9be564' : '#ffffff', 'center', 800);
+    }
+    const dd = state.room.dance;
+    if (dd && dd.phase !== 'done' && state.status === 'playing') {   // Tanzfläche: was zu tun ist, mit Countdown
+      const y = worldToScreen(0, TILE * 2.6).y, sec = Math.ceil(dd.t / 60), act = dd.phase === 'warn' || dd.phase === 'fire';
+      let line = dd.round ? `Geschafft! Gleich Runde ${dd.round + 1} von ${dd.rounds}` : `Gleich geht's los: ${dd.rounds} Runden`, col = '#9be564';
+      if (act && dd.kind === 'color') { line = dd.phase === 'warn' ? `Auf ${DANCE_NAME[dd.target]}!  ${sec}` : `Nur ${DANCE_NAME[dd.target]} ist sicher!`; col = DANCE_COL[dd.target]; }
+      else if (act && dd.kind === 'spot') { line = dd.phase === 'warn' ? `Aufs leuchtende Feld!  ${sec}` : 'Nur das Feld ist sicher!'; col = '#fff4c2'; }
+      else if (act && dd.kind === 'wall') { line = dd.wall.n > 1 ? 'Zwei Feuerwände: drüber sprinten!' : 'Feuerwand: drüber sprinten!'; col = '#ff9b42'; }
+      text(line, view.w / 2, y, u * 1.4, col, 'center', 800);
+      if (act) text(`Runde ${dd.round} von ${dd.rounds}`, view.w / 2, y + u * 1.4, u * 0.8, 'rgba(255,255,255,.75)', 'center', 700);
     }
     const fresh = (ui.locals || []).filter(i => state.players[i].joining && !state.players[i].alive).length;
     if (fresh && state.status === 'playing') {   // mitten im Lauf eingestiegen: noch Zuschauer

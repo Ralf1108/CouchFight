@@ -23,9 +23,9 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 - **8 Ebenen, 8 Endgegner:** Ein Lauf führt durch Wohnzimmer, Kinderzimmer, Küche, Garten, Badezimmer, Dachboden, Keller und
   Garage; benachbarte Ebenen tauschen von Lauf zu Lauf die Reihenfolge. Jede hat eigene Möbel und einen eigenen Endgegner,
   vom Wollmaus-König bis zu Magnet-Magnus – am Ende wartet der Siegbildschirm mit Statistik
-- **16 Spezialräume**: dunkles Labyrinth, Der Boden ist Lava, Rutschpartie, Mottenalarm, Schatzkammer, Fließband,
-  Kissenschlacht, Wackelkontakt, Doppelgänger, Mottennester, Geisterstunde, Schaumparty, Pfefferregen, Waschtag, Schweinejagd und
-  Ungebetene Gäste, die in Wellen von allen Seiten kommen
+- **17 Spezialräume**: dunkles Labyrinth, Der Boden ist Lava, Rutschpartie, Mottenalarm, Schatzkammer, Fließband,
+  Kissenschlacht, Wackelkontakt, Doppelgänger, Mottennester, Geisterstunde, Schaumparty, Pfefferregen, Waschtag, Schweinejagd,
+  Ungebetene Gäste, die in Wellen von allen Seiten kommen, und die Tanzfläche ohne Gegner: aufs richtige Farbfeld laufen und über Feuerwände sprinten
 - **Sanfter Einstieg:** Im ersten Raum bleiben alle Gegner stehen und schießen nur langsam, zum Reinkommen
 - **Ultra Couch Mode:** Auf Wunsch sind alle Gegner halb so schnell und ihre Schüsse 30 % langsamer, für gemütliche Runden ohne schnelle Reaktionen
 - **Vier Schwierigkeiten** von Leicht bis Unmöglich: bis zu dreimal so viele Gegner, härtere Treffer und bis zu fünf Räume je Ebene, die Beute bleibt gleich
@@ -71,7 +71,7 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 |---|---|---|
 | ![Quietsche-Admiral](docs/screenshots/bad-boss.png) | ![Zwergenkönig Zipfel](docs/screenshots/garten-boss.png) | ![Magnet-Magnus](docs/screenshots/garage-boss.png) |
 
-### Sechzehn Spezialräume
+### Siebzehn Spezialräume
 
 | Im Labyrinth | Der Boden ist Lava |
 |---|---|
@@ -80,6 +80,10 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 | Waschtag | Schweinejagd | Ungebetene Gäste |
 |---|---|---|
 | ![Waschtag](docs/screenshots/waschtag.png) | ![Schweinejagd](docs/screenshots/schweinejagd.png) | ![Ungebetene Gäste](docs/screenshots/gaeste.png) |
+
+| Tanzfläche: „Nur Grün ist sicher!“ |
+|---|
+| ![Tanzfläche](docs/screenshots/tanzflaeche.png) |
 
 ### Zu viert online
 

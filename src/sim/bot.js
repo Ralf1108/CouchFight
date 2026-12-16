@@ -3,6 +3,27 @@ import { TILE, COLS, ROWS, T, isRun, HEARTS } from './data.js';
 import { findInteractable, playerStats } from './game.js';
 import { doorPos } from './level.js';
 import { maxedUpgrade, canTake, weaponStats } from './stats.js';
+import { danceCell, cellCenter, safeAt, wallGap, wallNormal } from './dance.js';
+
+// Tanzfläche: aufs sichere Feld laufen, vor der Feuerwand ihr entgegen sprinten
+function danceInput(s, p, inp) {
+  const d = s.room.dance;
+  if (d.kind === 'wall' && d.wall) {
+    const gap = wallGap(d, p.x, p.y), n = wallNormal(d.wall.a);
+    if (d.phase === 'fire' && gap > 0 && gap < 16 + d.wall.v * 2) { inp.mx = -n.x; inp.my = -n.y; inp.dash = !p.prevDash; }
+    return inp;
+  }
+  if (d.phase !== 'warn' && d.phase !== 'fire') return inp;
+  let best = null, bd = Infinity;
+  for (let i = 0; i < d.cells.length; i++) {
+    const c = cellCenter(i);
+    if (!safeAt(d, c.x, c.y)) continue;
+    const dist = Math.hypot(c.x - p.x, c.y - p.y);
+    if (dist < bd) { bd = dist; best = c; }
+  }
+  if (best && (bd > 6 || !safeAt(d, p.x, p.y))) { inp.mx = (best.x - p.x) / (bd || 1); inp.my = (best.y - p.y) / (bd || 1); }
+  return inp;
+}
 
 // Breitensuche auf dem Kachelraster: liefert die Richtung zum nächsten Wegpunkt Richtung Ziel.
 function pathDir(s, p, tx, ty) {
@@ -42,6 +63,7 @@ export function botInput(s, p) {
     if (d < ed) { ed = d; e = x; }
   }
   const wob = Math.sin(s.tick / 40);
+  if (s.room.dance && s.room.dance.phase !== 'done') return danceInput(s, p, inp);
   if (isRun(s.room.type)) {                              // zum Ausgang durchschlagen, bei Bedarf über ein Herz
     const door = doorPos(s.room.tiles), low = p.hp < playerStats(p).maxHp && s.pickups.find(k => HEARTS[k.kind]);
     const d = low ? pathDir(s, p, low.x, low.y) : pathDir(s, p, door.x, door.y);

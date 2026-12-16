@@ -441,7 +441,7 @@ man so lange geschützt wie nach einem echten Treffer, und ein geladener Kissenp
 
 ## Spezialräume
 
-Sechzehn Arten. Jeder Lauf hat eine eigene zufällige Reihenfolge, in einem Lauf kommt keine doppelt vor.
+Siebzehn Arten. Jeder Lauf hat eine eigene zufällige Reihenfolge, in einem Lauf kommt keine doppelt vor.
 Im Labyrinth und bei Lava ist der Ausgang rechts von Anfang an offen. Auch dort geht es erst weiter, wenn alle lebenden Spieler darin stehen.
 
 ### Der Boden ist Lava
@@ -472,6 +472,23 @@ zugleich, nie zweimal hintereinander dieselbe. Nur die letzte kommt von allen Se
 Anfangs sind es leichte Gegner des Themas, ab der zweiten Welle auch mittlere, in der letzten (ab Ebene 5 ab der dritten) auch schwere.
 Ist eine Welle besiegt, folgt nach 1,3 Sekunden die nächste. Oben steht „Welle 2/4 · von links". Beute tragen höchstens drei Gegner je Welle;
 in der letzten fällt sicher eine Verbesserung.
+
+### Tanzfläche
+
+Keine Gegner, dafür Runden: sechs auf Ebene 1, je zwei Ebenen eine mehr (Ebene 8: zehn). Über dem Boden liegt ein Raster aus 7 × 4 Feldern
+in Rot, Gelb, Grün und Blau, darüber nur die Möbel an der Rückwand. Es gibt drei Arten von Runden, die ersten drei kommen in dieser
+Reihenfolge, danach zufällig, nie zweimal dieselbe hintereinander:
+
+- **Farbe:** „Auf Grün!“ mit Countdown. Danach brennt 0,75 Sekunden lang alles außer den Feldern dieser Farbe (3 bis 10 davon).
+- **Zielfeld:** Ein einzelnes Feld leuchtet, danach brennt alles andere. Es liegt nie unter einem Spieler.
+- **Feuerwand:** Eine Wand wartet eine Sekunde am Rand (Pfeile zeigen die Richtung) und saust dann quer, längs oder schräg durch den Raum,
+  2,4 Einheiten je Tick, mit Ebene und Schwierigkeit schneller (höchstens 3,4). Ab Ebene 3 kommen zwei hintereinander.
+  Wer sie berührt, ohne zu sprinten, verliert ein Herz; im Sprint kommt man unbeschadet hindurch.
+
+Die Zeit bis zum Feuer beträgt knapp 3 Sekunden und sinkt mit Ebene, Schwierigkeit und Runde, nie unter 1,75 Sekunden. Farbe und Zielfeld liegen immer so,
+dass jeder Lebende sie zu Fuß rechtzeitig erreicht. Wer im Feuer steht oder an den Möbeln oben, verliert ein Herz
+(ohne Schwierigkeitsfaktor, wie bei Lava) und hat danach die übliche Sekunde Schutz. Zwischen den Runden sind 0,75 Sekunden Pause.
+Oben steht, was zu tun ist, mit Countdown und „Runde 3 von 7“. Am Ende gibt es acht Münzen (plus zwei je Spieler) und sicher eine Verbesserung.
 
 ### Schatzkammer
 
@@ -654,7 +671,7 @@ Der Knopf „Lexikon" im Hauptmenü (Taste L) öffnet ein Nachschlagewerk mit se
 | Fähigkeiten | 15 Verbesserungen und 22 Verschlechterungen, mit Preis bzw. Verkaufswert, dazu 5 Fundstücke (Herzen, Totem und Münzen) |
 | Monster | 15 Gegner mit Leben, Tempo, Fundort und Münzen |
 | Endgegner | die 8 Endgegner mit Angriffen und dem Leben auf ihrer Ebene |
-| Level | die 8 Ebenen, 23 Möbel zum Benutzen, Kampfraum, Trödelladen und 16 Spezialräume |
+| Level | die 8 Ebenen, 23 Möbel zum Benutzen, Kampfraum, Trödelladen und 17 Spezialräume |
 
 Links neben jedem Eintrag läuft eine kleine Spielszene: Die Waffe schießt auf Staubmäuse, der Gegner jagt eine Figur,
 im Raum spielt ein Bot. Die meisten Fähigkeiten zeigen zwei Spieler, oben ohne, unten mit der Wirkung (beim Sprint mit Ladebalken und Zähler, der alle 10 Sekunden neu beginnt); wo es nichts
@@ -705,6 +722,7 @@ Auf dem Endbildschirm ist Ruhe. Der Browser erlaubt Ton erst nach dem ersten Kli
 | Waschtag | gemütliche Tuba mit Schwung |
 | Schweinejagd | Hetzjagd mit Marimba |
 | Ungebetene Gäste | Marsch mit Türklingel, in der letzten Welle schneller |
+| Tanzfläche | Disco mit Oktavbass |
 | Wollmaus-König | schwerer, bedrohlicher Marsch |
 | Toaster-Tyrann | harte Maschinenmusik |
 | Quietsche-Admiral | Seemannslied bei Sturm, mit Quietschen |

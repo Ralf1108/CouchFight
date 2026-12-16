@@ -239,6 +239,11 @@ Welche Gegner und welcher Boss erscheinen, bestimmt das Thema der Ebene (`themeF
 - **Mottenalarm** zählt `room.left` herunter (`updateSwarm`). Die Kopie beim Mitspieler zählt selbst mit.
 - **Ungebetene Gäste** (`waves`): `updateWaves` schickt die nächste Welle, sobald kein Gegner mehr lebt; `moreWaves` hält die Tür bis zur letzten zu.
   Plätze am Rand stehen in `EDGES`. `room.wave`, `waves` und `from` gehen mit dem Raum ins Netz, ein Wechsel als Ereignis `wave`. `guaranteed` wird erst bei der letzten Welle gesetzt.
+- **Tanzfläche** (`dance`): Der ganze Ablauf steht in `room.dance` (Runde, Art, Abschnitt `pause`/`warn`/`fire`/`done`, Uhr `t`, Farben als Ziffernkette `cells`,
+  Ziel, Feuerwand). `updateDance` (`game.js`) schaltet die Abschnitte weiter und verbrennt im Abschnitt `fire`; `moreDance` hält die Tür zu.
+  Raster und Wandlage rechnet `src/sim/dance.js` (`danceCell`, `safeAt`, `wallLines`, `wallGap`) für Spiellogik, Bot und Renderer gleich.
+  Die Wand ist nur Richtung (Achteldrehung), Startabstand und Tempo: Ihre Lage folgt aus der Uhr. Jeder Abschnittswechsel geht als Ereignis
+  `dance` mit dem ganzen Stand ins Netz, dazwischen zählt die Kopie die Uhr selbst herunter. Schaden über `hurtPlayer` ohne Angreifer, Sprint schützt wie sonst.
 - **Schatzkammer** ist wie der Mottenalarm eine Uhr (`updateTreasure`), beginnt aber mit offener Tür. Das Ereignis `lock`
   schließt sie auch beim Mitspieler.
 - **Fließband:** `beltDir(room, x, y)` liefert die Schubrichtung aus `room.belt`; `movePlayer` und Renderer nutzen dieselbe
@@ -317,7 +322,7 @@ Im Netzspiel nennt `ui.locals` die Plätze der Figuren an diesem Gerät für Kam
   ihrer beiden Ebenen (1, 3, 5, 7), `alt` (0/1) unterscheidet sie. `themeFor(floor, alt)` wählt; `state.alt` ist eine Bitmaske mit einem
   Bit je Stufe und tauscht die Reihenfolge. `createGame({ alt })` nimmt ohne Angabe 0; so bleiben Tests und Lexikon-Szenen fest.
   Das Spiel übergibt `altFor(seed)` (`level.js`), `main.js` → `newGame()`. Die Schwierigkeit hängt an `rise`, `stageOf` und `toughness`.
-- 16 Spezialräume; mindestens 15 sind nötig, damit sich in acht Ebenen keiner wiederholt (8 feste, 7 mögliche zweite).
+- 17 Spezialräume; mindestens 15 sind nötig, damit sich in acht Ebenen keiner wiederholt (8 feste, 7 mögliche zweite).
 - Die Themenwahl verbraucht keinen Zufall aus `state.rng`: Gleicher Seed mit gleichem Thema ergibt dieselben Räume wie vorher.
 - Neues Thema: Eintrag in `THEMES`, Möbel in `FURNITURE` und `DRAW` (`furniture.js`), Farben in `THEME_GFX`, Boden und Wand
   in `floor()` / `wall()`, Wandschmuck in `DECOR`, Kisten in `CRATES`, Text in `THEME_TEXT` (`lexikon.js`).

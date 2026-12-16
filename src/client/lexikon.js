@@ -368,6 +368,7 @@ const ROOM_TEXT = {
   laundry: ['Waschtag', 'Wäscheberge werfen Sockenknäuel, Stinkesocken springen dich an. Aus jedem besiegten Wäscheberg hüpfen zwei weitere Socken. Am Ende gibt es sicher eine Verschlechterung.'],
   piggy: ['Schweinejagd', `Ein Sparschwein flieht vor dir. Jeder Treffer schüttelt Münzen heraus, besiegt lässt es eine Verbesserung fallen. Nach ${sec(PIGGY.time)} Sekunden türmt es. Der Raum ist geschafft, wenn die übrigen Gegner besiegt sind.`],
   waves: ['Ungebetene Gäste', `Gegner kommen in ${WAVES.min} bis ${WAVES.max + 1} Wellen, jede größer und von einer anderen Seite, die letzte von allen Seiten. Oben steht, welche gerade läuft. Ist eine besiegt, bleibt kurz Zeit zum Einsammeln. Am Ende gibt es sicher eine Verbesserung.`],
+  dance: ['Tanzfläche', 'Keine Gegner, dafür Runden auf bunten Feldern. Mal heißt es „Auf Grün!“, mal leuchtet ein einzelnes Feld: Steh nach zwei, drei Sekunden darauf, sonst brennt es unter dir. Dazwischen saust eine Feuerwand durch den Raum, über die du sprintest. Jeder Treffer kostet ein Herz. Am Ende gibt es Münzen und sicher eine Verbesserung.'],
 };
 const roomEntry = (type, floor) => ({ id: type, name: ROOM_TEXT[type][0], text: ROOM_TEXT[type][1], scene: () => roomScene(type, floor, type === 'shop' || type === 'lava' ? 'all' : 'follow'), facts: [], tags: [] });
 const BY_FLOOR = [...THEMES].sort((a, b) => a.floor - b.floor || a.alt - b.alt);

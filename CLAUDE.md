@@ -46,7 +46,7 @@ URL-Parameter zum Prüfen:
 | `?bad=usury,moth` | Verschlechterungen zum Start (Kennungen in `ARTIFACTS`) |
 | `?combo=1` | die Kombo (Leuchten, schneller) läuft im lokalen Spiel die ganze Zeit |
 | `?shop=1` | startet das lokale Spiel beim Händler, mit 200 Münzen |
-| `?maze=1`, `lava`, `ice`, `swarm`, `treasure`, `belt`, `pillow`, `flicker`, `double`, `nest`, `haunt`, `bubble`, `pepper`, `laundry`, `piggy`, `waves` | startet das lokale Spiel in diesem Spezialraum (auch mit `demo`, `floor`) |
+| `?maze=1`, `lava`, `ice`, `swarm`, `treasure`, `belt`, `pillow`, `flicker`, `double`, `nest`, `haunt`, `bubble`, `pepper`, `laundry`, `piggy`, `waves`, `dance` | startet das lokale Spiel in diesem Spezialraum (auch mit `demo`, `floor`) |
 | `?boss=1` | startet beim Endgegner der Ebene (mit `floor`) |
 | `?win=1` | geht (nach `ff`) durch die letzte Tür und zeigt den Siegbildschirm |
 | `?diff=schwer` | Schwierigkeit: `leicht`, `mittel`, `schwer`, `unmoeglich` (sonst gilt die gespeicherte) |
@@ -87,7 +87,7 @@ msedge --headless=new --window-size=1280,720 --virtual-time-budget=3000 \
   `lexikon`, `faehigkeiten` und `monster` auch neu aufnehmen, wenn sich Lexikontexte ändern,
   `kinderzimmer` (`?demo=1&seed=4&theme=kids&ff=250`), `dachboden` (`?demo=1&seed=7&theme=attic&ff=140`),
   `garten-boss` und `garage-boss` (`?demo=1&seed=2&theme=garden&boss=1&char=brummer&ff=260`, ebenso `garage`),
-  `waschtag` (`?demo=1&seed=6&theme=bath&laundry=1&ff=220`), `schweinejagd` (`?demo=1&seed=6&theme=kids&piggy=1&ff=200`), `gaeste` (`?demo=1&seed=6&theme=garage&char=brummer&waves=1&ff=1300`),
+  `waschtag` (`?demo=1&seed=6&theme=bath&laundry=1&ff=220`), `schweinejagd` (`?demo=1&seed=6&theme=kids&piggy=1&ff=200`), `gaeste` (`?demo=1&seed=6&theme=garage&char=brummer&waves=1&ff=1300`), `tanzflaeche` (`?demo=1&seed=4&theme=kitchen&dance=1&ff=280`),
   `c64` (`?demo=1&seed=4&theme=attic&ff=200&c64=1`; headless mit `--use-angle=swiftshader --enable-unsafe-swiftshader`, sonst fehlt WebGL),
   `figuren` (Testseite `shots/heroes.html`, 1280×960), `monster` (`?lexikon=monster&ff=300`). Alle Spielbilder 1280×720.
   Ändert sich die Spiellogik, verschieben sich diese Zeitpunkte.
@@ -138,6 +138,7 @@ msedge --headless=new --window-size=1280,720 --virtual-time-budget=3000 \
 - Die Charaktere unterscheiden sich nur in Startwerten, eine eigene Sonderfähigkeit haben sie noch nicht.
 - C64-Modus: Tempo nur am PC gemessen, auf echten Handys noch nicht.
 - Musik: Lautheit, Takt und Umschalten sind gemessen, der Klang ist noch nicht von einem Menschen beurteilt (auch der Kampfruf vor dem Endgegner nicht).
+- Tanzfläche: Zeiten und Tempo der Feuerwand sind nur mit dem Bot geprüft (er kommt mit wenigen Treffern durch, wer stehen bleibt, verliert fast jede Runde ein Herz). Ob das für Menschen zu leicht oder zu schwer ist, ist offen.
 - Kleeblätter (Glück ×1,2 je vierblättrigem, ×0,5 beim dreiblättrigen) und die zusätzlichen Räume auf Schwer und Unmöglich sind getestet, aber noch nicht von Menschen beurteilt.
 - Leistung: gemessen nur am PC (`shots/stress.html`, nicht im Repo, mit dem DevTools-Protokoll ausgewertet); Boden und Wände liegen je Raum in einer eigenen Leinwand.
 - Gamepads: Einrichtung, Zeiger in den Menüs und Spiel mit zwei nachgebildeten USB-Gamepads geprüft (`navigator.getGamepads` ersetzt), mit echten noch nicht. Schultertasten,

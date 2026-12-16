@@ -1,6 +1,6 @@
 // Prozedurale Raum-Erzeugung. Liefert nur Beschreibungen (Kacheln + Spawn-Listen),
 // die game.js dann in den Spielzustand einbaut.
-import { TILE, COLS, ROWS, W, H, T, WEAPONS, UPGRADES, SHOP_PRICES, ENEMIES, PRACTICE, MAZE, SWARM, WAVES, TREASURE, ROOMS_PER_FLOOR, SPECIALS, SECOND_SPECIAL, FLOORS, stageOf, FURNITURE, themeFor, diffOf } from './data.js';
+import { TILE, COLS, ROWS, W, H, T, WEAPONS, UPGRADES, SHOP_PRICES, ENEMIES, PRACTICE, MAZE, SWARM, WAVES, TREASURE, DANCE, ROOMS_PER_FLOOR, SPECIALS, SECOND_SPECIAL, FLOORS, stageOf, FURNITURE, themeFor, diffOf } from './data.js';
 import { teamStats, openUpgrades } from './stats.js';
 import { rand, randInt, pick } from './rng.js';
 
@@ -305,6 +305,15 @@ export function generateRoom(s) {
     for (const piece of theme.bossSet) put(room.tiles, room.furni, ...piece);
     if (type === 'swarm') room.left = SWARM.time;
     else room.waves = randInt(s, WAVES.min, WAVES.max) + (s.floor > 4 ? 1 : 0);
+    return room;
+  }
+
+  if (type === 'dance') {                                // Tanzfläche: frei, nur die Möbel an der Rückwand
+    room.tiles = baseTiles(door);
+    furnishWall(s, room.tiles, room.furni, theme, type, door);
+    let cells = '';
+    for (let i = 0; i < DANCE.cols * DANCE.rows; i++) cells += randInt(s, 0, DANCE.colors - 1);
+    room.dance = { round: 0, rounds: DANCE.rounds + Math.floor(s.floor / 2), kind: '', phase: 'pause', t: DANCE.start, max: DANCE.start, cells, target: -1, wall: null };
     return room;
   }
 

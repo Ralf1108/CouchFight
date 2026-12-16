@@ -9,7 +9,7 @@ export const T = { FLOOR: 0, WALL: 1, ROCK: 2, CRATE: 3, DOOR: 4, DOOR_OPEN: 5, 
 // Die Folge würfelt planFloor() in level.js.
 export const ROOMS_PER_FLOOR = 3;
 export const SPECIALS = ['maze', 'lava', 'ice', 'swarm', 'treasure', 'belt', 'pillow', 'flicker', 'double',
-  'nest', 'haunt', 'bubble', 'pepper', 'laundry', 'piggy', 'waves'];
+  'nest', 'haunt', 'bubble', 'pepper', 'laundry', 'piggy', 'waves', 'dance'];
 export const SECOND_SPECIAL = 0.5;                       // Chance auf einen zweiten Spezialraum ab Ebene 2
 export const isRun = type => type === 'maze' || type === 'lava';   // Ausgang offen, Gegner kommen laufend nach
 // Was die Tür anzeigt: normal, special, shop, boss oder win (nach dem letzten Endgegner)
@@ -20,6 +20,13 @@ export const roomClass = type => (type === 'combat' ? 'normal' : SPECIALS.includ
 export const WAVES = { min: 3, max: 4, pause: 80, size: 4, loot: 3, apart: 90 };
 // Mottenalarm: so lange überleben (Ticks)
 export const SWARM = { time: 1500, every: 48, everyMin: 26, maxAlive: 12, coins: 8 };
+// Tanzfläche: keine Gegner, nur Runden. Raster aus Farbfeldern (x, y, w, h: Fläche in Welt-Einheiten, unter den Möbeln an der Rückwand),
+// rounds: Runden auf Ebene 1 (je zwei Ebenen eine mehr). warn: Ticks bis zum Feuer (sinkt mit Ebene, Stufe und Runde, nie unter warnMin),
+// fire: so lange brennen die falschen Felder, pause: Ruhe dazwischen. Die Feuerwand wartet wallWarn Ticks am Rand und läuft dann
+// mit wallSpeed (bis wallMax) Einheiten je Tick; wer sie berührt (halbe Dicke wallHalf), ohne zu sprinten, verliert ein Herz.
+// Ab Ebene twoFrom kommen zwei Wände im Abstand gap. Am Ende: coins Münzen (zwei mehr je Spieler) und eine Verbesserung.
+export const DANCE = { x: TILE, y: 3 * TILE, w: W - 2 * TILE, h: H - 4 * TILE, cols: 7, rows: 4, colors: 4, rounds: 6,
+  warn: 170, warnMin: 105, fire: 45, pause: 45, start: 110, wallWarn: 60, wallSpeed: 2.4, wallMax: 3.4, wallHalf: 4, twoFrom: 3, gap: 190, coins: 8 };
 // Schatzkammer: so lange regnet es Münzen und die Tür ist offen. Danach sitzt man mit Gegnern fest.
 // Schwierigkeit: Faktor für die Zahl der Gegner, Herzen je Treffer durch Gegner, Faktor fürs Leben der Endgegner.
 // Die Beute bleibt überall gleich: Zusätzliche Gegner lassen nichts fallen.

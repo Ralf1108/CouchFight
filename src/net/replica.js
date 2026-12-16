@@ -28,7 +28,7 @@ export function createReplica({ chars, localPid, locals = [localPid] }) {
   function applyEvent(e) {
     if (e.t === 'room') {
       s.floor = e.floor; s.diff = e.diff; s.couch = !!e.couch; s.roomIndex = e.index;
-      s.room = { type: e.type, theme: e.theme, tiles: Array.from(e.tiles, Number), furni: e.furni || [], gear: e.gear || {}, cleared: !!e.cleared, guaranteed: [], nr: e.nr, next: e.next, left: e.left, wave: e.wave, waves: e.waves, from: e.from, belt: e.belt, weapon: e.weapon, doubles: e.doubles };
+      s.room = { type: e.type, theme: e.theme, tiles: Array.from(e.tiles, Number), furni: e.furni || [], gear: e.gear || {}, cleared: !!e.cleared, guaranteed: [], nr: e.nr, next: e.next, left: e.left, wave: e.wave, waves: e.waves, from: e.from, belt: e.belt, dance: e.dance, weapon: e.weapon, doubles: e.doubles };
       s.props = e.props.map(p => ({ ...p }));
       s.enemies = []; s.bullets = []; s.pickups = []; s.hazards = [];
       gotRoom = true; jump = true;                          // neue Startplätze: nicht hingleiten, sondern springen
@@ -47,6 +47,8 @@ export function createReplica({ chars, localPid, locals = [localPid] }) {
       if (s.players[e.pid]) s.players[e.pid].rush = COMBO.time;
     } else if (e.t === 'belt') {
       s.room.belt = e.v;
+    } else if (e.t === 'dance') {                          // Tanzfläche: neue Runde oder neuer Abschnitt
+      s.room.dance = e.d;
     } else if (e.t === 'wave') {
       s.room.wave = e.n; s.room.from = e.from;
     } else if (e.t === 'chest') {
@@ -163,6 +165,8 @@ export function createReplica({ chars, localPid, locals = [localPid] }) {
     for (const p of s.pickups) if (p.tx !== undefined) { p.x += (p.tx - p.x) * SMOOTH; p.y += (p.ty - p.y) * SMOOTH; }
     for (const h of s.hazards) if (h.t > 1 && !(s.couch && s.tick & 1)) h.t--;
     if (s.room.left > 0 && s.status === 'playing') s.room.left--;   // Uhr des Mottenalarms
+    const d = s.room.dance;                                  // Uhr der Tanzfläche: läuft mit, bis der Host den nächsten Abschnitt meldet
+    if (d && d.t > 1 && s.status === 'playing' && !(s.couch && s.tick & 1)) d.t--;
     tickGear(s.room);
     updateBullets(s);
     s.bullets = s.bullets.filter(b => !b.dead);

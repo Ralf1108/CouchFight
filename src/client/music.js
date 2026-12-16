@@ -175,6 +175,14 @@ export const TRACKS = {
     ],
     drums: 'k . . h s . . h k . h . s . h .' },
 
+  // Tanzfläche: Disco mit Oktavbass
+  dance: { bpm: 124, bar: 16, vol: 1.1,
+    voices: [
+      { i: 'bass', v: 0.46, n: bars('A2 A3 A2 A3 A2 A3 A2 A3 F2 F3 F2 F3 F2 F3 F2 F3', 'G2 G3 G2 G3 G2 G3 G2 G3 E2 E3 E2 E3 E2 E3 E2 E3') },
+      { i: 'square', v: 0.16, n: bars('. . E5 . . . E5 . . . C5 . . . C5 .', '. . D5 . . . D5 . . . B4 . E5 . G#5 .') },
+    ],
+    drums: 'k . h . k s h . k . h . k s h h' },
+
   // Schweinejagd: Hetzjagd mit klimpernden Münzen
   piggy: { bpm: 160, bar: 16, vol: 1.05,
     voices: [

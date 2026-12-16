@@ -41,6 +41,7 @@ export function createAudio() {
     won: () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, 0.4, 'triangle', 0.08), i * 170)),
     msg: () => beep(140, 0.1, 'square', 0.04),
     dash: () => beep(700, 0.08, 'sine', 0.03, -400),
+    dance: e => (e.d.phase === 'warn' ? beep(880, 0.14, 'square', 0.045, 220) : e.d.phase === 'fire' && e.d.kind !== 'wall' ? beep(110, 0.5, 'sawtooth', 0.08, -40) : e.d.phase === 'fire' ? beep(160, 0.6, 'sawtooth', 0.06, 120) : null),
   };
   function onEvents(events) {
     const done = new Set();

@@ -557,3 +557,60 @@ test('Schwer hat vier Räume je Ebene, Unmöglich fünf, Leicht und Mittel drei;
   }
   assert.deepEqual(planFloor(9, 3), planFloor(9, 3, 3), 'drei Räume bleiben wie bisher');
 });
+
+import { DANCE } from '../src/sim/data.js';
+import { cellCenter, safeAt, wallNormal } from '../src/sim/dance.js';
+const toPhase = (s, phase, kind) => { for (let i = 0; i < 3000 && !(s.room.dance.phase === phase && s.room.dance.kind === kind); i++) step(s, s.players.map(() => ({}))); return s.room.dance; };
+
+test('Tanzfläche: keine Gegner, Farbe, Zielfeld und Feuerwand, am Ende Münzen und Verbesserung', () => {
+  const s = special('dance', 4, { players: 2, floor: 3 });
+  assert.equal(s.enemies.length, 0);
+  assert.equal(s.room.cleared, false);
+  s.players.forEach(p => { p.hp = 99; });
+  // Farbe: Wer auf einem Feld der Farbe steht, bleibt heil, wer daneben steht, verbrennt
+  let d = toPhase(s, 'fire', 'color'), [a, b] = s.players;
+  const good = [...d.cells].findIndex(c => Number(c) === d.target), bad = [...d.cells].findIndex(c => Number(c) !== d.target);
+  Object.assign(a, cellCenter(good), { invuln: 0, dashT: 0 }); Object.assign(b, cellCenter(bad), { invuln: 0, dashT: 0 });
+  let ha = a.hp, hb = b.hp;
+  step(s, [{}, {}]);
+  assert.equal(a.hp, ha, 'auf der Farbe sicher'); assert.equal(b.hp, hb - 1, 'daneben brennt es');
+  // Zielfeld: nur das eine Feld ist sicher
+  d = toPhase(s, 'fire', 'spot');
+  assert.ok(safeAt(d, cellCenter(d.target).x, cellCenter(d.target).y));
+  assert.ok(!safeAt(d, cellCenter((d.target + 1) % d.cells.length).x, cellCenter((d.target + 1) % d.cells.length).y));
+  // Feuerwand: trifft, wer stehen bleibt, nicht aber, wer gerade sprintet; ab Ebene 3 sind es zwei
+  d = toPhase(s, 'fire', 'wall');
+  assert.equal(d.wall.n, 2);
+  const n = wallNormal(d.wall.a), at = d.wall.d0 + (d.max - d.t + 1) * d.wall.v;   // dort steht die Wand im nächsten Tick
+  const spot = { x: W / 2 + n.x * (at - (n.x * W / 2 + n.y * 150)), y: 150 + n.y * (at - (n.x * W / 2 + n.y * 150)) };
+  Object.assign(a, spot, { invuln: 0, dashT: 0 }); Object.assign(b, spot, { invuln: 0, dashT: 5 });
+  ha = a.hp; hb = b.hp;
+  step(s, [{}, {}]);
+  assert.equal(a.hp, ha - 1, 'Wand trifft'); assert.equal(b.hp, hb, 'im Sprint drüber');
+  // bis zum Ende: Tür offen, Münzen und eine Verbesserung liegen da
+  for (let i = 0; i < 6000 && !s.room.cleared; i++) step(s, [{}, {}]);
+  assert.ok(s.room.cleared);
+  assert.equal(s.room.dance.round, DANCE.rounds + 1);
+  assert.ok(s.pickups.some(k => k.kind === 'upgrade'));
+  assert.ok(s.pickups.filter(k => k.kind === 'coin').length >= DANCE.coins);
+});
+
+test('Tanzfläche: Bots kommen durch, der Mitspieler sieht dieselben Runden', () => {
+  for (let seed = 1; seed <= 6; seed++) {
+    const s = special('dance', seed, { players: 2, floor: 1 + seed });
+    let hurt = 0;
+    for (let i = 0; i < 4000 && !s.room.cleared && s.status === 'playing'; i++) { step(s, s.players.map(p => botInput(s, p))); hurt += s.events.filter(e => e.t === 'hurt').length; }
+    assert.ok(s.room.cleared, 'Seed ' + seed);
+    assert.ok(hurt <= 6, `Seed ${seed}: ${hurt} Treffer`);
+  }
+  const s = special('dance', 2, { players: 2, chars: ['polster', 'flitzi'] }), host = createHost(s), rep = createReplica({ chars: ['polster', 'flitzi'], localPid: 1 });
+  host.resync(); host.collect(); rep.apply(host.snapshot());
+  for (let i = 0; i < 400; i++) {
+    step(s, s.players.map(() => ({})));
+    host.collect(); rep.tick({});
+    if (i % 3 === 0) rep.apply(host.snapshot());
+  }
+  rep.apply(host.snapshot());
+  const rd = rep.state.room.dance;
+  assert.deepEqual([rd.round, rd.kind, rd.phase, rd.cells, rd.target], [s.room.dance.round, s.room.dance.kind, s.room.dance.phase, s.room.dance.cells, s.room.dance.target]);
+});

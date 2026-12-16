@@ -2,10 +2,11 @@
 //   createGame({seed, players})  -> state (reines JSON, serialisierbar)
 //   step(state, inputs)          -> ein fester Tick (1/60 s); inputs[i] gehört zu players[i]
 // state.events enthält die Ereignisse des letzten Ticks (für Partikel, Ton, Meldungen).
-import { TILE, COLS, ROWS, W, H, T, WEAPONS, SOUL, ARTIFACTS, UPGRADES, ENEMIES, PRACTICE, COUCH, CHARACTERS, MAZE, SWARM, WAVES, TREASURE, BELT, isRun, themeFor, FLOORS, stageOf, rise, toughness, GEAR, MAGNET, COMBO, coinOf, PIGGY, LOOT_LIFE, HEARTS, GOLD_HEART, BLUE_HEART, BURN, AUTO_TAKE, REVIVE_SAFE, diffOf, NEST } from './data.js';
+import { TILE, COLS, ROWS, W, H, T, WEAPONS, SOUL, ARTIFACTS, UPGRADES, ENEMIES, PRACTICE, COUCH, CHARACTERS, MAZE, SWARM, WAVES, TREASURE, DANCE, BELT, isRun, themeFor, FLOORS, stageOf, rise, toughness, GEAR, MAGNET, COMBO, coinOf, PIGGY, LOOT_LIFE, HEARTS, GOLD_HEART, BLUE_HEART, BURN, AUTO_TAKE, REVIVE_SAFE, diffOf, NEST } from './data.js';
 import { findGear, gearSpot, startGear, tickGear } from './gear.js';
 import { playerStats, sellValue, priceFor, teamStats, maxedUpgrade, openUpgrades, canTake } from './stats.js';
 import { rand, randInt, pick } from './rng.js';
+import { danceCell, cellCenter, safeAt, wallNormal, wallSpan, wallLines } from './dance.js';
 import { generateRoom, SPAWN, distField, tileIndex, tileCenter, doorPos, runPool, planFloor, roomNumber, beltDir } from './level.js';
 
 const CHEST_SWARM_WAIT = 80;                             // Ticks, bis die Knallmotten aus der Truhe losfliegen
@@ -135,6 +136,7 @@ function enterRoom(s) {
   if (g.type === 'swarm') s.room.spawnT = 60;
   if (g.type === 'waves') Object.assign(s.room, { waves: g.waves, wave: 0, from: '', spawnT: WAVES.pause });
   if (g.type === 'belt') Object.assign(s.room, { belt: randInt(s, 0, 3), beltT: BELT.every });
+  if (g.dance) s.room.dance = g.dance;
   if (g.weapon) { s.room.weapon = g.weapon; for (const p of s.players) { p.kept = p.weapon; p.weapon = g.weapon; } }
   if (run) Object.assign(s.room, { spawnT: MAZE.spawnEvery, heartT: MAZE.heartEvery, hearts: 0, spawned: 0 });
   s.enemies = []; s.bullets = []; s.pickups = []; s.props = []; s.hazards = [];
@@ -786,6 +788,60 @@ function updateTreasure(s) {
     if (alive.some(p => Math.hypot(p.x - x, p.y - y) < 70)) continue;
     spawnEnemy(s, pick(s, pool), x, y, { summoned: true });
     n--;
+  }
+}
+
+// Tanzfläche: Runde um Runde Farbe, Zielfeld oder Feuerwand. Wer im Feuer steht, verliert ein Herz (Sprint schützt wie sonst auch).
+const moreDance = r => !!r.dance && r.dance.phase !== 'done';
+function danceHits(d, p) {
+  if (d.kind !== 'wall') return !safeAt(d, p.x, p.y);
+  const n = wallNormal(d.wall.a), at = n.x * p.x + n.y * p.y;
+  return wallLines(d).some(l => Math.abs(at - l) < DANCE.wallHalf + p.r * 0.5);
+}
+function updateDance(s) {
+  const r = s.room, d = r.dance;
+  if (!moreDance(r)) return;
+  if (d.phase === 'fire') for (const p of s.players) if (p.alive && danceHits(d, p)) hurtPlayer(s, p, 1);   // ohne Angreifer: wie Lava
+  if (s.status !== 'playing' || (s.couch && s.tick & 1) || --d.t > 0) return;   // Ultra Couch Mode: alles halb so schnell
+  if (d.phase === 'warn') {
+    d.phase = 'fire';
+    d.t = d.max = d.kind === 'wall' ? Math.ceil((wallSpan(d.wall.a).to - d.wall.d0 + DANCE.wallHalf * 3 + (d.wall.n - 1) * d.wall.gap) / d.wall.v) : DANCE.fire;
+  } else if (d.phase === 'fire' && d.round >= d.rounds) {
+    d.phase = 'done'; d.t = 0;
+    const x = W / 2, y = DANCE.y + DANCE.h / 2;
+    for (let k = DANCE.coins + 2 * s.players.length; k > 0; k--) drop(s, 'coin', x, y);
+    dropUpgrade(s, x, y + 12, true);
+  } else if (d.phase === 'fire') { d.phase = 'pause'; d.t = d.max = DANCE.pause; }
+  else nextDance(s, d);
+  s.events.push({ t: 'dance', d: { ...d, wall: d.wall && { ...d.wall } } });
+}
+// Nächste Runde würfeln. Jedes Ziel liegt so, dass jeder Lebende es in der Zeit zu Fuß schafft (mit Luft).
+function nextDance(s, d) {
+  d.round++; d.phase = 'warn'; d.wall = null; d.target = -1;
+  const kinds = ['color', 'spot', 'wall'];
+  d.kind = d.round <= 3 ? kinds[d.round - 1] : pick(s, kinds.filter(k => k !== d.kind));
+  const warn = Math.max(DANCE.warnMin, DANCE.warn - (s.floor - 1) * 7 - s.diff * 10 - d.round * 3);
+  const alive = s.players.filter(p => p.alive), reach = warn * 1.7 * 0.6, all = DANCE.cols * DANCE.rows;
+  const far = i => { const c = cellCenter(i); return Math.max(0, ...alive.map(p => Math.hypot(p.x - c.x, p.y - c.y))); };
+  const paint = () => { let c = ''; for (let i = 0; i < all; i++) c += randInt(s, 0, DANCE.colors - 1); return c; };
+  d.t = d.max = warn;
+  if (d.kind === 'color') {
+    for (let k = 0; k < 30; k++) {
+      d.cells = paint(); d.target = randInt(s, 0, DANCE.colors - 1);
+      const mine = [...d.cells].flatMap((c, i) => (Number(c) === d.target ? [i] : []));
+      const near = p => mine.some(i => { const c = cellCenter(i); return Math.hypot(p.x - c.x, p.y - c.y) < reach; });
+      if (mine.length >= 3 && mine.length <= 10 && alive.every(near)) break;
+    }
+  } else if (d.kind === 'spot') {
+    d.cells = paint();
+    const under = new Set(alive.map(p => danceCell(p.x, p.y)));
+    const ok = Array.from({ length: all }, (_, i) => i).filter(i => !under.has(i) && far(i) < reach);
+    d.target = ok.length ? pick(s, ok) : Array.from({ length: all }, (_, i) => i).sort((a, b) => far(a) - far(b))[0];
+  } else {
+    const a = randInt(s, 0, 7), n = s.floor >= DANCE.twoFrom ? 2 : 1;
+    const v = Math.min(DANCE.wallMax, DANCE.wallSpeed + (s.floor - 1) * 0.13 + s.diff * 0.12);
+    d.wall = { a, d0: Math.round(wallSpan(a).from - DANCE.wallHalf * 2), v: Math.round(v * 100) / 100, n, gap: DANCE.gap };
+    d.t = d.max = DANCE.wallWarn;
   }
 }
 
@@ -1530,6 +1586,7 @@ export function step(s, inputs = []) {
   updateWaves(s);
   updateTreasure(s);
   updateBelt(s);
+  updateDance(s);
   updateEnemies(s);
   updateBullets(s);
   updateHazards(s);
@@ -1539,7 +1596,7 @@ export function step(s, inputs = []) {
   s.bullets = s.bullets.filter(b => !b.dead);
   s.pickups = s.pickups.filter(p => !p.dead);
 
-  if (!s.room.cleared && s.enemies.length === 0 && s.room.left <= 0 && !moreWaves(s.room)) {
+  if (!s.room.cleared && s.enemies.length === 0 && s.room.left <= 0 && !moreWaves(s.room) && !moreDance(s.room)) {
     s.room.cleared = true; s.stats.rooms++;
     openDoor(s);
     s.events.push({ t: 'clear', type: s.room.type, next: s.room.next });
