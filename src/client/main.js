@@ -405,7 +405,7 @@ function onMsg(from, d) {
     if (mode === 'game' && net.role === 'client' && from === net.gameHost) net.ready = null;
   } else if (d.t === 'lobby') {
     net.busy = false;
-    if (mode === 'game' && net.role === 'client' && from === net.gameHost) endNetGame('');
+    if (mode === 'game' && net.role === 'client' && from === net.gameHost) endNetGame(d.quit ? 'Der Host hat die Runde beendet. Ihr seid wieder im Raum und könnt neu starten.' : '');
   } else if (d.t === 'backup') {
     if (mode === 'game' && net.role === 'client' && from === net.gameHost && typeof d.s === 'string') net.backup = d.s;
   } else if (d.t === 'sync') {
@@ -521,8 +521,8 @@ function tickLocalReady() {
 }
 
 // Runde im Netz ist vorbei: zurück in die Online-Auswahl
-function endNetGame(text) {
-  if (net.role === 'host' && net.c) net.c.send({ t: 'lobby' });
+function endNetGame(text, quit) {
+  if (net.role === 'host' && net.c) net.c.send({ t: 'lobby', quit: !!quit });
   net.seats = gameSeats();                                  // wer gespielt hat, behält seinen Platz
   net.role = null; state = null; net.note = text || '';
   mode = 'online';
@@ -643,11 +643,16 @@ function gameAct(a) {
 
 // Zurück zum Hauptmenü (Esc, Select am Gamepad, Knopf oben rechts): erst nachfragen. Ein lokales Spiel steht so lange still,
 // online geht es weiter und die eigene Figur bleibt stehen. HTML statt Canvas, damit die Knöpfe auch ohne Mauszeiger-Umrechnung gehen.
-const toMenu = () => { if (net.role) leaveOnline(); else { net.ready = null; mode = 'lobby'; } };
+// Der Host beendet die laufende Runde für alle: Alle landen wieder in der Auswahl desselben Raums und können neu starten
+const toMenu = () => {
+  if (net.role === 'host' && state.status === 'playing' && net.members.length > 1) endNetGame('Runde beendet. Alle sind wieder im Raum und können neu starten.', true);
+  else if (net.role) leaveOnline(); else { net.ready = null; mode = 'lobby'; }
+};
 function askLeave() {
   if (state.status !== 'playing') return toMenu();          // nach dem Ende gibt es nichts zu verlieren
   const others = net.role && net.members.length > 1;
-  askBox.querySelector('p').textContent = others ? 'Das Spiel läuft weiter. Gehst du, spielen die anderen ohne dich.'
+  askBox.querySelector('p').textContent = others && net.role === 'host' ? 'Du bist Host. Gehst du, endet die Runde für alle, und alle kommen zurück in die Auswahl dieses Raums.'
+    : others ? 'Das Spiel läuft weiter. Gehst du, spielen die anderen ohne dich.'
     : net.role ? 'Das Spiel läuft weiter. Gehst du, ist dieser Lauf vorbei.' : 'Das Spiel ist angehalten. Gehst du, ist dieser Lauf vorbei.';
   askBox.hidden = false; askAt = performance.now();
   stayBtn.focus();

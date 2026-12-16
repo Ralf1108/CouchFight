@@ -70,7 +70,7 @@ Nachrichten als JSON über den Relay:
 | `busy` | Host, als Antwort auf `hello` während einer Runde und wenn jemand eingestiegen ist | `{ open, seats, diff, couch }` – ist noch ein Platz frei, und wer spielt? |
 | `join` | Wartender → Host | `{ players }` wie in `hello` – möchte einsteigen |
 | `joined` | Host → alle | `{ pid, peer, id, char, now }` – neuer Spieler auf diesem Platz |
-| `lobby` | Host | Runde vorbei, alle zurück in die Auswahl |
+| `lobby` | Host | `{ quit }` – Runde vorbei, alle zurück in die Auswahl; `quit`: der Host hat sie über „Zum Hauptmenü“ beendet |
 | `sync` | Mitspieler | Kopie passt nicht mehr: Raum und Inventare noch einmal schicken |
 
 **Mehrere Spieler je Browser:** `devices` gilt lokal und online. Jeder Browser meldet alle seine Spieler, ein Spieler im Raum ist also das Paar aus Peer und
@@ -176,6 +176,10 @@ zehn statt zwanzig Schnappschüsse je Sekunde und bleibt so unter 30 kB/s; sonst
   nächsten Raum nicht wieder auf. Ihr Platz ist frei für den Nächsten, der einsteigt.
 
 ## Der Host geht
+
+Geht der Host über „Zum Hauptmenü“, während Mitspieler im Raum sind, gibt es keinen Wechsel: Er beendet die Runde mit
+`lobby` (`quit: true`) für alle und bleibt selbst Host in der Auswahl (`endNetGame`), so kann gleich eine neue Runde beginnen.
+Der Wechsel unten gilt, wenn er den Tab schließt oder die Verbindung verliert.
 
 Mitspieler kennen nur eine Kopie ohne Innenleben (Zufall, Zeitgeber, Raumfolge). Deshalb schickt der Host seinem
 Nachfolger den vollen Stand (`packState`, im Mittel 4 kB, immer unter 15 kB; Felder der Gegner, die auf ihrem Ruhewert stehen, bleiben weg, siehe `REST`): jede Sekunde, bei jedem Raumwechsel und noch
