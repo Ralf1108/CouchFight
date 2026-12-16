@@ -116,6 +116,7 @@ msedge --headless=new --window-size=1280,720 --virtual-time-budget=3000 \
 - Dateinamen unter `src/` unverfänglich halten (nichts mit Werbung, Tracking, Vollbild): uBlock Origin hat
   `fullscreen.js` gesperrt, und ohne ein Modul startet das ganze Spiel nicht.
 - Alle Pfade im Spiel sind relativ, damit es unter `/CouchFight/` läuft. Keine externen Dateien oder Schriften.
+  Einzige Ausnahme ist die Besucherzählung (GoatCounter, `index.html`, Konto `ralf1108`): ein eigenes `async`-Skript, von dem nichts im Spiel abhängt.
 
 ## Bekannte Grenzen
 

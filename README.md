@@ -179,3 +179,6 @@ das Spiel; die Verbindung läuft über das Relay [BlindSwitch](https://github.co
 
 Die Risiko-Mechanik mit den Verschlechterungen ist vom Spiel „Blazing Beaks" inspiriert. Charaktere, Grafik, Namen und
 Räume sind eigene. Lizenz: [MIT](LICENSE).
+
+Die Seite zählt Besuche anonym und ohne Cookies mit [GoatCounter](https://www.goatcounter.com). Das Spiel selbst lädt nichts von fremden Servern und
+läuft auch, wenn ein Werbeblocker den Zähler sperrt.
