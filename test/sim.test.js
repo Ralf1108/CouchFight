@@ -286,14 +286,14 @@ test('Truhe: immer Münzen, dazu Waffe, Verbesserung, Münzregen mit Herz oder M
   assert.ok(seen.weapon > seen.swarm);
 });
 
-test('Kombo: 5 Gegner in 2 Sekunden machen 5 Sekunden schneller, langsamer gesammelt zählt nicht', async () => {
+test('Kombo: 10 Gegner in 2 Sekunden machen 5 Sekunden schneller, langsamer gesammelt zählt nicht', async () => {
   const { combo, movePlayer } = await import('../src/sim/game.js');
   const { COMBO } = await import('../src/sim/data.js');
   const s = createGame({ seed: 3, players: 1 }), p = s.players[0];
-  for (let i = 0; i < 5; i++) { s.tick += 40; combo(s, p); }     // 40 Ticks Abstand: 160 Ticks für alle fünf, zu langsam
+  for (let i = 0; i < COMBO.kills; i++) { s.tick += 20; combo(s, p); }   // 20 Ticks Abstand: zu langsam für alle zehn
   assert.equal(p.rush, 0);
   s.events = []; s.tick += 600;                                  // lange Pause: die alten Kills verfallen
-  for (let i = 0; i < 5; i++) { s.tick += 20; combo(s, p); }
+  for (let i = 0; i < COMBO.kills; i++) { s.tick += 10; combo(s, p); }
   assert.equal(p.rush, COMBO.time);
   assert.equal(s.events.filter(e => e.t === 'combo').length, 1);
   assert.deepEqual(p.combo, []);                                 // danach zählt es von vorn

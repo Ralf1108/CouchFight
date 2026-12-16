@@ -144,7 +144,7 @@ Im Menü bewegen beide Sticks einen Zeiger und jede Taste klickt, so geht es auc
 
 - Im **Lexikon** (Knopf im Hauptmenü oder Taste **L**) siehst du vorab, was jede Waffe, jede Verschlechterung und jeder Gegner tut.
 - Der Sprint macht kurz unverwundbar – damit kommst du durch Kugelkränze.
-- **Kombo:** Besiegst du 5 Gegner in 2 Sekunden, leuchtest du golden und läufst 5 Sekunden lang schneller.
+- **Kombo:** Besiegst du 10 Gegner in 2 Sekunden, leuchtest du golden und läufst 5 Sekunden lang schneller.
 - Steht ein Kasten über einem Gegenstand, lies ihn: Dort steht, was eine Verschlechterung kostet und was sie bringt.
 - Halte Ausschau nach dem seltenen goldenen Herz: Es heilt drei Herzen auf einmal. Blaue Herzen fangen je einen Treffer ab, und ein gelbes Totem belebt dich einmal wieder.
 - Beeil dich mit der Beute: Münzen verschwinden nach 5 Sekunden, Verschlechterungen nach 10. Vorher blinken sie.

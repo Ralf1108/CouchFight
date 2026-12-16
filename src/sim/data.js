@@ -164,7 +164,7 @@ export const altOf = theme => theme.alt << ((theme.floor - 1) / 2);
 // Magnet-Magnus zieht beim Aufladen alle Spieler heran (Einheiten je Tick, zum Vergleich: Lauftempo 1,7)
 export const MAGNET = { pull: 0.85, rage: 1.1 };
 // Kombo: so viele Gegner in so vielen Ticks besiegt, dann leuchtet die Figur und läuft time Ticks lang um speed schneller
-export const COMBO = { kills: 5, window: 120, time: 300, speed: 1.35 };
+export const COMBO = { kills: 10, window: 120, time: 300, speed: 1.35 };
 
 // Spielfiguren. hp, weapon, keys, coins: Ausstattung beim Start. mods wie bei den Verbesserungen.
 export const CHARACTERS = {
