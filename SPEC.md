@@ -605,7 +605,7 @@ Die Leben gelten für Ebene 1; mit 17,5 % mehr je Ebene hat der Schleudergang in
 wegschieben und stehen mindestens 170 Einheiten vom Start entfernt. Jeder schießt nur alle 3–4,5 s, und die Stacheln fliegen mit 0,8 statt 1,8 Einheiten je Tick.
 Die Beute ist wie sonst im ersten Raum: sicher eine Verschlechterung und ein Schlüssel. Ab dem zweiten Raum geht es normal los.
 
-Ein Kampfraum hat 5 Gegner im ersten, 6 im zweiten und 8 im dritten Raum, dazu einer je weiterer Ebene.
+Ein Kampfraum hat 5 Gegner im ersten, 6 im zweiten und 8 ab dem dritten Raum (auf Schwer und Unmöglich auch im vierten und fünften), dazu einer je weiterer Ebene.
 
 ## Räume
 
@@ -651,7 +651,7 @@ Der Knopf „Lexikon" im Hauptmenü (Taste L) öffnet ein Nachschlagewerk mit se
 |---|---|
 | Charaktere | alle 14 mit Herzen, Tempo, Schaden, Startwaffe und Besonderheit |
 | Waffen | alle 41 mit Wirkung, Schaden, Schüssen je Sekunde, Reichweite (als Zahl), Schaden je Sekunde und Preis |
-| Fähigkeiten | 14 Verbesserungen und 21 Verschlechterungen, mit Preis bzw. Verkaufswert, dazu 4 Fundstücke (Herzen und Totem) |
+| Fähigkeiten | 15 Verbesserungen und 22 Verschlechterungen, mit Preis bzw. Verkaufswert, dazu 5 Fundstücke (Herzen, Totem und Münzen) |
 | Monster | 15 Gegner mit Leben, Tempo, Fundort und Münzen |
 | Endgegner | die 8 Endgegner mit Angriffen und dem Leben auf ihrer Ebene |
 | Level | die 8 Ebenen, 23 Möbel zum Benutzen, Kampfraum, Trödelladen und 16 Spezialräume |

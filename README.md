@@ -17,7 +17,7 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 - **14 Charaktere** mit eigenen Startwerten, vom ausgewogenen Polster über die winzige Knöpfchen bis zum Smutje mit der Bratpfanne
 - **41 Waffen** mit eigener Reichweite und Schussart – Bumerang, Flammenstrahl, Blitzketten, Minen, kreisende
   Schlüssel, Kleber, Bratpfanne …
-- **21 Verschlechterungen**, 14 Verbesserungen (mehrmals zu haben), jede mit eigenem Sinnbild, Truhen mit Glück oder Pech
+- **22 Verschlechterungen**, 15 Verbesserungen (je bis zu zweimal), jede mit eigenem Sinnbild, Truhen mit Glück oder Pech, Kleeblätter für mehr oder weniger Beute
 - **Seltene Funde:** goldene Herzen heilen drei auf einmal (der Überschuss wird blau), blaue fangen je einen Treffer ab, und ein gelbes Totem belebt dich einmal wieder
 - **15 Gegnerarten**, vom Stachelkaktus über das Staubgespenst bis zum fliehenden Sparschwein
 - **8 Ebenen, 8 Endgegner:** Ein Lauf führt durch Wohnzimmer, Kinderzimmer, Küche, Garten, Badezimmer, Dachboden, Keller und
@@ -28,8 +28,10 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
   Ungebetene Gäste, die in Wellen von allen Seiten kommen
 - **Sanfter Einstieg:** Im ersten Raum bleiben alle Gegner stehen und schießen nur langsam, zum Reinkommen
 - **Ultra Couch Mode:** Auf Wunsch sind alle Gegner halb so schnell und ihre Schüsse 30 % langsamer, für gemütliche Runden ohne schnelle Reaktionen
-- **Vier Schwierigkeiten** von Leicht bis Unmöglich: bis zu dreimal so viele Gegner und härtere Treffer, die Beute bleibt gleich
-- **Eigene Musik** für Hauptmenü, normale Räume, jeden Spezialraum und jeden Endgegner, live im Browser erzeugt
+- **Vier Schwierigkeiten** von Leicht bis Unmöglich: bis zu dreimal so viele Gegner, härtere Treffer und bis zu fünf Räume je Ebene, die Beute bleibt gleich
+- **Eigene Musik** für Hauptmenü, normale Räume, jeden Spezialraum und jeden Endgegner, live im Browser erzeugt; vor jedem Endgegner ein Kampfruf mit Tuba und Pauken
+- **Münzen werden edler:** Kupfer, Silber, Gold und Rubin, je zwei Ebenen eine Sorte, die mehr zählt
+- **Kombo und Siege:** Oben links zählt jeder Spieler seine besiegten Gegner; zehn in zwei Sekunden lassen dich golden leuchten und schneller laufen
 - **C64-Modus** auf Knopfdruck: grobe Bildpunkte in den 16 Farben des C64, dazu jedes Musikstück in einer eigenen C64-Fassung
 - Die Tür sitzt mal links, mal in der Mitte, mal rechts. Ihr Schild verrät, was dahinter wartet: normaler Raum, Spezialraum, Händler oder Endgegner
 - Räume werden zufällig erzeugt, jede Runde ist anders
@@ -97,7 +99,7 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 
 1. Seite öffnen und beitreten: **Enter** oder Klick, am Gamepad **eine Taste**, am Handy tippen.
 2. Charakter wählen: **◄ ►** oder A/D, Steuerkreuz, oder auf die Karte tippen.
-3. Schwierigkeit wählen (**▲ ▼** oder antippen): Leicht, Mittel, Schwer oder Unmöglich. Je höher, desto mehr Gegner und härtere Treffer, aber gleiche Beute. Online bestimmt sie der Host.
+3. Schwierigkeit wählen (**▲ ▼** oder antippen): Leicht, Mittel, Schwer oder Unmöglich. Je höher, desto mehr Gegner, härtere Treffer und mehr Räume, aber gleiche Beute. Online bestimmt sie der Host.
 4. Starten mit **Enter**, dem Start-Knopf oder am Gamepad mit **einer Taste**.
 5. Alle Gegner im Raum besiegen, dann durch die Tür – zu mehreren erst, wenn alle dort stehen. In Spezialräumen gilt, was die Zeile am Anfang unten sagt.
 6. Nach drei Räumen kommt der Endgegner (auf Schwer nach vier, auf Unmöglich nach fünf). Irgendwo dazwischen wartet der Trödler: Verschlechterungen verkaufen, Waffen,
@@ -118,6 +120,8 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 - **Vollbild:** Knopf oben rechts, Taste **V** oder direkt vor dem Start im Bereit-Kasten (nicht auf dem iPhone).
 - **Musik:** Der Knopf mit der Note schaltet sie aus und an. 
 - **C64-Modus:** Der Knopf im Hauptmenü stellt Grafik und Musik auf C64 um und wieder zurück.
+- **Einstellungen:** Das Zahnrad im Hauptmenü öffnet sie; dort lässt sich die Anzeige der Bilder je Sekunde (FPS) einschalten.
+- **Neue Version:** Gibt es auf der Seite eine neuere Fassung, lädt das Spiel im Hauptmenü von selbst neu.
 - **Verlassen:** Der Knopf mit der Tür oder **Esc** bringt dich nach einer Abfrage zurück ins Hauptmenü. Allein oder zu mehreren an einem Gerät ist **Esc** zugleich die Pause.
 
 Für mehrere Spieler an einem Gerät: Jedes weitere Gamepad tritt in der Auswahl mit einem Tastendruck bei.
@@ -146,6 +150,7 @@ Im Menü bewegen beide Sticks einen Zeiger und jede Taste klickt, so geht es auc
 - Der Sprint macht kurz unverwundbar – damit kommst du durch Kugelkränze.
 - **Kombo:** Besiegst du 10 Gegner in 2 Sekunden, leuchtest du golden und läufst 5 Sekunden lang schneller.
 - Steht ein Kasten über einem Gegenstand, lies ihn: Dort steht, was eine Verschlechterung kostet und was sie bringt.
+- Der **Vierblättrige Klee** bringt dir mehr und bessere Beute von allem, was du besiegst oder öffnest; der dreiblättrige halbiert sie fürs ganze Team.
 - Halte Ausschau nach dem seltenen goldenen Herz: Es heilt drei Herzen auf einmal. Blaue Herzen fangen je einen Treffer ab, und ein gelbes Totem belebt dich einmal wieder.
 - Beeil dich mit den Münzen: Sie verschwinden nach 7 Sekunden, vorher blinken sie. Alles andere bleibt liegen.
 - Schlüssel öffnen Truhen. Es lohnt sich fast immer: Münzen sind stets dabei, meist auch eine Waffe oder Verbesserung. Fliegen Knallmotten heraus, hast du eine gute Sekunde zum Weglaufen.
