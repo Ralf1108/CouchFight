@@ -174,7 +174,7 @@ Waffe tauscht, bekommt sie nicht wieder – sie fällt nicht zu Boden, sondern i
 
 ## Mehrspieler online
 
-- **Beitreten:** In der Auswahl führt der Knopf „Mehrspieler online" (Taste M) in den
+- **Beitreten:** In der Auswahl führt der Knopf „Mehrspieler" (Taste M) in den
   gemeinsamen Raum. Es gibt genau einen Raum; wer online geht, trifft alle, die gerade online sind.
 - **Host:** Wer zuerst im Raum ist, ist der Host. Seine Karte trägt die gelbe Marke „♛ HOST", die eigene
   Karte die Marke „DU" (bei mehreren an einem Gerät „HIER"). Nur der Host sieht den Start-Knopf und startet die Runde – auch allein.
@@ -260,7 +260,7 @@ das um, solange man sie hält: Mit Gegnern hört die Figur auf, ohne Gegner (bei
 
 **Gamepad im Menü:** In Auswahl, Lexikon und der Abfrage vor dem Verlassen gibt es einen gemeinsamen Zeiger in Form des gewählten Fadenkreuzes. Jeder Spieler bewegt ihn mit
 beiden Sticks, jede Taste klickt, auch auf die Karten der anderen. Auf den Lexikonseiten scrollt der Ziel-Stick. Das Steuerkreuz wechselt den eigenen Charakter und die Schwierigkeit.
-Der Zeiger erscheint auf „Start", in der Abfrage auf „Weiterspielen". Bewegt jemand die Maus, verschwindet er bis zum nächsten Tastendruck oder bis ein Stick ihn bewegt.
+Der Zeiger erscheint auf „Einzelspieler", in der Abfrage auf „Weiterspielen". Bewegt jemand die Maus, verschwindet er bis zum nächsten Tastendruck oder bis ein Stick ihn bewegt.
 „Bereit" bestätigt man mit irgendeiner Taste. Im laufenden Spiel öffnet Select die Abfrage, falls die Taste nicht selbst belegt ist.
 
 Der Mauszeiger ist ein eigenes grünes Fadenkreuz mit dunklem Rand (48 Pixel). Unter den Charakteren blättert man mit ‹ und › durch zehn

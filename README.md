@@ -104,7 +104,7 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 1. Seite öffnen und beitreten: **Enter** oder Klick, am Gamepad **eine Taste**, am Handy tippen.
 2. Charakter wählen: **◄ ►** oder A/D, Steuerkreuz, oder auf die Karte tippen.
 3. Schwierigkeit wählen (**▲ ▼** oder antippen): Leicht, Mittel, Schwer oder Unmöglich. Je höher, desto mehr Gegner, härtere Treffer und mehr Räume, aber gleiche Beute. Online bestimmt sie der Host.
-4. Starten mit **Enter**, dem Start-Knopf oder am Gamepad mit **einer Taste**.
+4. Starten mit **Enter**, dem Knopf **Einzelspieler** (auch wenn ihr zu mehreren an einem Gerät spielt) oder am Gamepad mit **einer Taste**.
 5. Alle Gegner im Raum besiegen, dann durch die Tür – zu mehreren erst, wenn alle dort stehen. In Spezialräumen gilt, was die Zeile am Anfang unten sagt.
 6. Nach drei Räumen kommt der Endgegner (auf Schwer nach vier, auf Unmöglich nach fünf). Irgendwo dazwischen wartet der Trödler: Verschlechterungen verkaufen, Waffen,
    Verbesserungen, Herzen und Schlüssel kaufen.
@@ -139,7 +139,7 @@ Im Menü bewegen beide Sticks einen Zeiger und jede Taste klickt, so geht es auc
 
 ### Mehrspieler online
 
-- In der Auswahl auf **Mehrspieler online** klicken (Taste **M**).
+- In der Auswahl auf **Mehrspieler** klicken (Taste **M**).
 - Wer zuerst da ist, ist der **Host** – erkennbar an der gelben Marke auf seiner Karte. Der Host startet.
 - Jeder Mitspieler wählt seinen Charakter und drückt **Bereit**. Erst dann kann der Host starten, und es geht gleich mit dem Countdown los.
 - Bis zu vier Spieler, beliebig gemischt: jeder an seinem Gerät, zwei hier und zwei dort oder drei und einer. Weitere Gamepads treten auch im Raum mit einem Tastendruck bei.
