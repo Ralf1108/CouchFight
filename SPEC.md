@@ -257,7 +257,8 @@ Bei Touch-Bedienung gibt es keinen Mauszeiger; dort schwebt das gewählte Fadenk
 
 Munition ist unbegrenzt. Man trägt eine Waffe. Verbesserungen hängen am Charakter und bleiben beim Waffenwechsel erhalten; das Schild an
 einer Waffe vergleicht sie mit der eigenen, beide mit allen Verbesserungen und Verschlechterungen gerechnet. Darin läuft
-eine kleine Vorschau: die Szene aus dem Lexikon, in der die Figur mit dieser Waffe und den eigenen Verbesserungen schießt. Getauscht wird nie von selbst: erst auf die Waffe am Boden stellen, dann „Benutzen" drücken. Die alte landet ein Stück hinter dem Spieler (20 Einheiten, entgegen der Zielrichtung), damit ein zweiter Druck nicht zurücktauscht. Zwei Sonderfälle bei Verbesserungen: Beim Eierwerfer bringt jedes zusätzliche Geschoss
+eine kleine Vorschau: die Szene aus dem Lexikon, in der die Figur mit dieser Waffe und den eigenen Verbesserungen schießt. Das Schild steht über der Ware;
+ist dort kein Platz (am Handy oft), weicht es neben die eigene Figur aus, sonst darunter, und verdeckt sie nie. Am Handy ist die Vorschau kleiner. Getauscht wird nie von selbst: erst auf die Waffe am Boden stellen, dann „Benutzen" drücken. Die alte landet ein Stück hinter dem Spieler (20 Einheiten, entgegen der Zielrichtung), damit ein zweiter Druck nicht zurücktauscht. Zwei Sonderfälle bei Verbesserungen: Beim Eierwerfer bringt jedes zusätzliche Geschoss
 auch zwei Splitter mehr je Ei, und bei der Reißzweckenmine vergrößert mehr Reichweite den Umkreis der Explosion
 (die Mine selbst rutscht nicht weiter). Jede Waffe hat ihre
 eigene Reichweite (der Raum ist 480 Einheiten breit); am Ende der Reichweite verblasst das Geschoss.

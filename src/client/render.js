@@ -1251,13 +1251,19 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       const { title, desc, act, col, table = [], preview } = tooltipContent(state, p, it, ui.devices[i]);
       const maxW = Math.min(view.w - 24, table.length ? 340 : 300), pad = 8, th = table.length ? table.length * u * 1.15 + u * 0.4 : 0;
       const lines = wrap(desc, maxW - pad * 2, u * 0.9);
-      const pvW = preview ? Math.min(maxW - pad * 2, view.h < 430 ? 150 : 200) : 0, pvH = pvW * 0.6, more = preview ? pvH + 6 : 0;
+      const pvW = preview ? Math.min(maxW - pad * 2, view.h < 430 || view.w < 500 ? 150 : 200) : 0, pvH = pvW * 0.6, more = preview ? pvH + 6 : 0;
       const bh = pad * 2 + u * 1.3 + lines.length * u * 1.15 + more + th + u * 1.3;
-      const sp = worldToScreen(it.ref.x, it.ref.y);
-      const bx = Math.max(8, Math.min(view.w - maxW - 8, sp.x - maxW / 2));
-      let by = sp.y - 20 * view.scale - bh;
-      if (by < HUD_TOP) by = sp.y + 22 * view.scale;
-      by = Math.max(4, Math.min(by, view.h - bh - 4));
+      // Über der Ware, sonst neben oder unter der eigenen Figur: Das Fenster darf sie nie verdecken (am Handy war sie sonst darunter)
+      const sp = worldToScreen(it.ref.x, it.ref.y), me = worldToScreen(p.x, p.y), r = 22 * view.scale;
+      const place = (x, y) => [Math.max(8, Math.min(view.w - maxW - 8, x)), Math.max(Math.min(HUD_TOP, view.h - bh - 4), Math.min(y, view.h - bh - 4))];   // nicht über die Anzeige oben
+      const free = ([x, y]) => x > me.x + r || x + maxW < me.x - r || y > me.y + r || y + bh < me.y - r;
+      const spots = [
+        place(sp.x - maxW / 2, sp.y - 20 * view.scale - bh),
+        ...(sp.y - 20 * view.scale - bh >= HUD_TOP ? [] : [place(sp.x - maxW / 2, sp.y + 22 * view.scale)]),
+        place(me.x + r + 6, me.y - bh / 2), place(me.x - r - 6 - maxW, me.y - bh / 2),
+        place(me.x - maxW / 2, me.y + r + 6), place(me.x - maxW / 2, me.y - r - 6 - bh),
+      ].filter((s, k) => k || sp.y - 20 * view.scale - bh >= HUD_TOP);
+      const [bx, by] = spots.find(free) || spots[0];
       ctx.fillStyle = 'rgba(22,18,28,.92)'; rr(bx, by, maxW, bh, 8); ctx.fill();
       ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.stroke();
       ctx.textAlign = 'left'; ctx.textBaseline = 'top';
