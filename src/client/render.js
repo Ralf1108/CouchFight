@@ -1294,7 +1294,9 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
 
   function drawHud(state, ui) {
     const u = Math.max(11, Math.min(16, view.w / 26, view.h / 22));
-    const rowH = u * 1.7, team = state.players.filter(p => !p.gone);
+    // Online, solange im Raum gekämpft wird: nur die eigenen Zeilen (am Handy sonst zu voll); alle, sobald die Gegner besiegt sind
+    const all = state.players.filter(p => !p.gone), own = ui.locals && state.enemies.length ? all.filter(p => ui.locals.includes(p.id)) : all;
+    const rowH = u * 1.7, team = own.length ? own : all;
     const place = themeName(state.room.theme), at = `Ebene ${state.floor}/${FLOORS} · ${roomLabel(state.room, state)}`;
     ctx.font = `600 ${u * 0.9}px ${FONT}`;
     const wide = ctx.measureText(`${place} · ${at}`).width + 20 + FS_PAD;   // Platz der Ortsangabe oben rechts, einzeilig
@@ -1367,7 +1369,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       text(line, view.w / 2, ty, u, '#9be564', 'center', 700);
     }
     const boss = state.enemies.find(e => ENEMIES[e.kind].boss);
-    drawArts(state, u, team.length > 1, boss);
+    drawArts(state, u, all.length > 1, boss);
     if (boss && (view.portrait || !banners.length)) {        // im Querformat liegt die Meldung an derselben Stelle
       const bw = Math.min(view.w * 0.6, 360), bx = (view.w - bw) / 2, by = view.portrait ? roomBottom + 22 : view.h - 20;
       ctx.fillStyle = 'rgba(0,0,0,.6)'; rr(bx, by, bw, 10, 5); ctx.fill();
