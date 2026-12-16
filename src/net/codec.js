@@ -7,7 +7,7 @@ import { ENEMIES, WEAPONS, ARTIFACTS, UPGRADES } from '../sim/data.js';
 
 // Teil der Raumkennung: Stände mit unterschiedlichem Format treffen sich nicht im selben Raum.
 // Bei jeder Änderung an diesem Format oder an den Listen unten hochzählen.
-export const NET_VERSION = 21;
+export const NET_VERSION = 22;
 export const MSG_INPUT = 1, MSG_SNAP = 2;
 
 const KINDS = Object.keys(ENEMIES), WEAPON_IDS = Object.keys(WEAPONS);
@@ -96,14 +96,14 @@ export function encodeSnapshot(s, net) {
   w.u8(s.floor); w.u8(s.roomIndex);
 
   w.u8(s.players.length);
-  s.players.forEach((p, i) => {                                  // 21 Bytes je Spieler
+  s.players.forEach((p, i) => {                                  // 23 Bytes je Spieler
     w.u16(pos(p.x)); w.u16(pos(p.y)); w.u8(ang8(p.aim)); w.u8(clamp(p.hp * 2, 0, 255));   // halbe Herzen
     w.u8((p.alive ? 1 : 0) | (p.moving ? 2 : 0) | (p.gone ? 4 : 0) | (p.shield > 0 ? 8 : 0) | (p.totem ? 16 : 0));
     w.u8(clamp(p.blue, 0, 255));
     w.i8(p.vx * 40); w.i8(p.vy * 40);
     w.u8(clamp(p.dashT, 0, 255)); w.u8(clamp(p.dashCd, 0, 255)); w.u8(ang8(Math.atan2(p.dashDy, p.dashDx)));
     w.u8(clamp(p.invuln, 0, 255)); w.u8(clamp(p.cooldown, 0, 255));
-    w.u16(clamp(p.coins, 0, 65535)); w.u8(clamp(p.keys, 0, 255)); w.u8(WEAPON_IDS.indexOf(p.weapon));
+    w.u16(clamp(p.kills || 0, 0, 65535)); w.u16(clamp(p.coins, 0, 65535)); w.u8(clamp(p.keys, 0, 255)); w.u8(WEAPON_IDS.indexOf(p.weapon));
     w.u16(net.acks[i] || 0);
   });
 
@@ -165,7 +165,7 @@ export function decodeSnapshot(bytes) {
     p.vx = r.i8() / 40; p.vy = r.i8() / 40;
     p.dashT = r.u8(); p.dashCd = r.u8(); p.dashAng = unang8(r.u8());
     p.invuln = r.u8(); p.cooldown = r.u8();
-    p.coins = r.u16(); p.keys = r.u8(); p.weapon = WEAPON_IDS[r.u8()] || 'pistol';
+    p.kills = r.u16(); p.coins = r.u16(); p.keys = r.u8(); p.weapon = WEAPON_IDS[r.u8()] || 'pistol';
     p.ack = r.u16();
     m.players.push(p);
   }

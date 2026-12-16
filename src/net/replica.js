@@ -103,7 +103,7 @@ export function createReplica({ chars, localPid, locals = [localPid] }) {
       const p = s.players[i];
       if (!p) return;
       if (d.alive) p.joining = false;
-      p.hp = d.hp; p.alive = d.alive; p.gone = d.gone; p.coins = d.coins; p.keys = d.keys; p.weapon = d.weapon; p.shield = d.shield; p.blue = d.blue; p.totem = d.totem;
+      p.hp = d.hp; p.alive = d.alive; p.gone = d.gone; p.kills = d.kills; p.coins = d.coins; p.keys = d.keys; p.weapon = d.weapon; p.shield = d.shield; p.blue = d.blue; p.totem = d.totem;
       p.invuln = d.invuln; p.cooldown = d.cooldown;
       if (own.has(i)) { if (d.alive) reconcile(p, d, own.get(i)); return; }
       p.tx = d.x; p.ty = d.y; p.aim = d.aim; p.moving = d.moving; p.dashT = d.dashT; p.dashCd = d.dashCd;

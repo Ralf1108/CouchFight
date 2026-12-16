@@ -605,7 +605,7 @@ Gleicher Seed ergibt die gleiche Raumfolge.
 ## Anzeige
 
 Ganz oben links steht klein die Zahl der Bilder je Sekunde (FPS), zweimal je Sekunde aktualisiert; im Lexikon fehlt sie.
-Oben links je Spieler: Münzen und Schlüssel (feste Spalten), dahinter Herzen, blaue Herzen (ab 4, hochkant ab 2, als eines mit Anzahl), Totem, Waffe. Unter allen Spielern stehen einmal gesammelt die Verschlechterungen des
+Oben links je Spieler: besiegte Gegner (Totenkopf, zählt den ganzen Lauf), Münzen und Schlüssel (feste Spalten), dahinter Herzen, blaue Herzen (ab 4, hochkant ab 2, als eines mit Anzahl), Totem, Waffe. Unter allen Spielern stehen einmal gesammelt die Verschlechterungen des
 Teams als lila Marken (höchstens drei Zeilen, dann „+3“).
 Oben rechts: Name der Ebene, ihre Nummer und der Raum, zum Beispiel „Garage · Ebene 7/8 · Raum 1/3" (statt des Raums auch Laden oder
 Endgegner; am Handy im Hochformat zweizeilig), im Netzspiel darunter die Datenmenge je Sekunde. Ganz in der Ecke oben rechts

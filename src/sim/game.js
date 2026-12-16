@@ -44,7 +44,7 @@ export function newPlayer(i, c) {
   return {
     id: i, char, x: 0, y: 0, vx: 0, vy: 0, r: 6, hp: def.hp, alive: true, gone: false, aim: -Math.PI / 2, moving: false,
     weapon: def.weapon, cooldown: 0, burstLeft: 0, burstT: 0, dashT: 0, dashCd: 0, dashDx: 0, dashDy: 0, invuln: 0,
-    coins: def.coins || 0, keys: def.keys || 0, artifacts: [], upgrades: [], shield: 0, blue: 0, totem: 0, leechN: 0, ramHit: [], soulT: 0, prevDash: false, prevInteract: false, kept: null, boost: 0,
+    coins: def.coins || 0, keys: def.keys || 0, artifacts: [], upgrades: [], shield: 0, blue: 0, totem: 0, kills: 0, leechN: 0, ramHit: [], soulT: 0, prevDash: false, prevInteract: false, kept: null, boost: 0,
   };
 }
 
@@ -561,6 +561,7 @@ function damageEnemy(s, e, dmg, pid) {
   if (own) own.kills++;
   killEnemy(s, e, false);
   const p = s.players[pid];
+  if (p) p.kills = (p.kills || 0) + 1;                     // für die Anzeige oben links (stats gibt es online erst am Ende)
   if (!p || !p.alive) return;
   const st = playerStats(p);
   if (st.leech && ++p.leechN >= 15 / st.leech && p.hp < st.maxHp) {

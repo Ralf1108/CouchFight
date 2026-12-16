@@ -228,6 +228,12 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     ctx.strokeStyle = '#fff'; ctx.lineWidth = 0.8; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(sx - r, sy); ctx.lineTo(sx + r, sy); ctx.moveTo(sx, sy - r); ctx.lineTo(sx, sy + r); ctx.stroke();
   }
+  // Kleiner Totenkopf vor der Zahl der besiegten Gegner
+  function skull(x, y, r) {
+    ctx.fillStyle = '#e6e0ee'; circle(x, y - r * 0.15, r); ctx.fill(); rr(x - r * 0.55, y + r * 0.35, r * 1.1, r * 0.65, r * 0.2); ctx.fill();
+    ctx.fillStyle = '#16121c'; circle(x - r * 0.38, y - r * 0.1, r * 0.27); ctx.fill(); circle(x + r * 0.38, y - r * 0.1, r * 0.27); ctx.fill();
+    ctx.fillRect(x - r * 0.08, y + r * 0.45, r * 0.16, r * 0.45);
+  }
   function coin(x, y, r) {
     ctx.fillStyle = '#b8860b'; circle(x, y + r * 0.2, r); ctx.fill();
     ctx.fillStyle = '#f7d154'; circle(x, y, r); ctx.fill();
@@ -1194,7 +1200,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     // Im Querformat liegt die Tür links oder rechts oben zwischen den Anzeigen: Was sie verdecken würde, weicht aus.
     const gate = doorPos(state.room.tiles), gx = view.portrait || gate.side ? null : worldToScreen(gate.x, 0).x, gw = TILE * 1.2 * view.scale;
     const hits = (a, b) => gx !== null && a < gx + gw && b > gx - gw;
-    const digits = Math.max(3, ...team.map(p => String(p.coins).length));   // feste Spalten: Münzen, Schlüssel, dahinter wachsen die Herzen nach rechts
+    const digits = Math.max(3, ...team.map(p => String(p.coins).length)), kd = Math.max(2, ...team.map(p => String(p.kills || 0).length));   // Kills davor, ebenfalls feste Spalte   // feste Spalten: Münzen, Schlüssel, dahinter wachsen die Herzen nach rechts
     let free = view.w;
     team.forEach((p, i) => {
       const st = playerStats(p), y = 8 + u + i * rowH;
@@ -1204,6 +1210,8 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       x += u * 1.5;
       const gap = view.portrait && (p.blue || p.totem) ? u * 1.2 : u * 1.5;   // hochkant rückt alles etwas zusammen
       const past = w => { if (y < TILE * 1.1 * view.scale && hits(x - u * 0.7, x + w)) x = gx + gw + u * 0.7; };   // hinter der Tür weiter
+      skull(x, y, u * 0.5); text(String(p.kills || 0), x + u * 0.8, y, u, '#e6e0ee');
+      x += u * (2.1 + kd * 0.62);
       coin(x, y, u * 0.5); text(String(p.coins), x + u * 0.8, y, u, st.noCoins ? '#ff8a8a' : '#f7d154');
       x += u * (1.85 + digits * 0.62);
       key(x, y, u * 0.5); text(String(p.keys), x + u * 0.9, y, u, '#ffe9a8'); x += u * (2.4 + String(p.keys).length * 0.62);
