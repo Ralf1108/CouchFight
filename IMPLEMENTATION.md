@@ -376,6 +376,11 @@ Vollbild ohne unsere Knöpfe, öffnet `onEsc` deshalb die Abfrage vor dem Verlas
 seinen Platz gibt `drawReady` in `view.fsReady` vor, `main.js` setzt ihn je Bild. `FS_PAD` ist der Platz, den `render.js` oben rechts dafür frei lässt. Kann der Browser
 kein Vollbild, bleibt der Knopf versteckt und der Musik-Knopf rückt an seine Stelle.
 
+Die Einstellungen sind ebenfalls HTML (`#cfg` öffnet `#cfgbox`), damit der Zeiger der Gamepads sie direkt klickt: Er klickt nur
+`button` und `a`, deshalb sind die Schalter Knöpfe mit `aria-pressed`. Solange das Fenster offen ist, leitet `menuAct` alle
+Menü-Aktionen an `cfgAct` (Esc schließt, hoch/runter wählt, Enter drückt), und `handleActs` richtet keine neuen Gamepads ein.
+Die Wahl liegt im `localStorage` (`cf-fps`); `countFrame` schreibt die FPS nur, wenn sie an ist.
+
 ### Eingabe (`input.js`)
 
 - `sample(device, player, screenToWorld, enemies)` liefert die neutrale Eingabe für ein Gerät. Die Maus braucht die

@@ -605,7 +605,12 @@ Gleicher Seed ergibt die gleiche Raumfolge.
 
 ## Anzeige
 
-Ganz oben links steht klein die Zahl der Bilder je Sekunde (FPS), zweimal je Sekunde aktualisiert; im Lexikon fehlt sie.
+Ganz oben links steht klein die Zahl der Bilder je Sekunde (FPS), zweimal je Sekunde aktualisiert; im Lexikon fehlt sie. Sie erscheint nur, wenn sie in den
+Einstellungen eingeschaltet ist (Vorgabe aus, der Browser merkt sich die Wahl).
+
+**Einstellungen:** Das Zahnrad im Hauptmenü (in der zweiten Knopfreihe oben rechts, hochkant unter GitHub) öffnet das Fenster
+„Einstellungen“. Bisher steht dort ein Schalter: „Bilder je Sekunde (FPS) oben links anzeigen“ (an/aus). „Fertig“, Esc oder ein Tipp
+daneben schließt es. Mit Tastatur oder Gamepad: hoch/runter wählt, Enter bzw. die Taste drückt; der Zeiger der Gamepads klickt die Knöpfe direkt.
 Oben links je Spieler: besiegte Gegner (Totenkopf, zählt den ganzen Lauf), Münzen und Schlüssel (feste Spalten), dahinter Herzen, blaue Herzen (ab 4, hochkant ab 2, als eines mit Anzahl), Totem, Waffe. Unter allen Spielern stehen einmal gesammelt die Verschlechterungen des
 Teams als lila Marken (höchstens drei Zeilen, dann „+3“).
 Oben rechts: Name der Ebene, ihre Nummer und der Raum, zum Beispiel „Garage · Ebene 7/8 · Raum 1/3" (statt des Raums auch Laden oder

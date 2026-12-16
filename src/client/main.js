@@ -30,6 +30,27 @@ const crosshair = createCrosshair(canvas);
 const aims = () => ({ image: crosshair.images[crosshair.index] });
 const audio = createAudio(), music = createMusic(audio.context);
 const c64 = document.getElementById('c64'), git = document.getElementById('git');
+// Einstellungen (Zahnrad im Hauptmenü). Bisher: FPS oben links anzeigen, Vorgabe aus, der Browser merkt sich die Wahl
+const cfgBtn = document.getElementById('cfg'), cfgBox = document.getElementById('cfgbox'), fpsOn = document.getElementById('fpson'), cfgDone = cfgBox.querySelector('nav button');
+let showFps = false;
+try { showFps = localStorage.getItem('cf-fps') === '1'; } catch { /* ohne Speicher: aus */ }
+fpsOn.setAttribute('aria-pressed', showFps);
+const inSettings = () => !cfgBox.hidden;
+const closeSettings = () => { cfgBox.hidden = true; document.activeElement?.blur(); };
+cfgBtn.addEventListener('click', () => { cfgBtn.blur(); cfgBox.hidden = false; fpsOn.focus(); });
+cfgDone.addEventListener('click', closeSettings);
+cfgBox.addEventListener('click', e => { if (e.target === cfgBox) closeSettings(); });   // daneben getippt
+fpsOn.addEventListener('click', () => {
+  showFps = !showFps; fpsOn.setAttribute('aria-pressed', showFps);
+  try { localStorage.setItem('cf-fps', showFps ? '1' : '0'); } catch { /* egal */ }
+});
+for (const ev of ['keydown', 'keyup']) cfgBox.addEventListener(ev, e => { if (e.code === 'Enter' || e.code === 'Space') e.preventDefault(); });   // kommt über cfgAct
+function cfgAct(act) {
+  if (act === 'back') return closeSettings();
+  if (act === 'up' || act === 'left') fpsOn.focus();
+  else if (act === 'down' || act === 'right') cfgDone.focus();
+  else if (act === 'join') (document.activeElement === cfgDone ? cfgDone : fpsOn).click();
+}
 music.bindButton(document.getElementById('snd'));
 // C64-Modus: Bild und Musik wie früher. Vorgabe aus, der Browser merkt sich die Wahl. ?c64=1 schaltet ihn zum Prüfen ein.
 function setRetro(on) {
@@ -107,7 +128,7 @@ const lexikon = createLexikon(document.getElementById('book'), () => { mode = 'l
 const cursor = createPadCursor({
   pads: input.pads, image: () => aims().image,
   home: () => {                                            // auf „Start“, in der Abfrage auf „Weiterspielen“
-    const r = asking() && stayBtn.getBoundingClientRect();
+    const r = (asking() ? stayBtn : inSettings() ? cfgDone : null)?.getBoundingClientRect();
     return r ? { x: r.x + r.width / 2, y: r.y + r.height / 2 } : renderer.lobbySpot('start');
   },
   tap: (dev, x, y) => menuAct({ dev, act: 'tap', x, y }),
@@ -544,7 +565,7 @@ function tickGame() {
 // ---------------------------------------------------------------- Menü
 
 function handleActs() {
-  const open = !demo && (mode === 'online' || mode === 'lobby') && (devices.length < MAX_PLAYERS || !!input.pads.setup);
+  const open = !demo && !inSettings() && (mode === 'online' || mode === 'lobby') && (devices.length < MAX_PLAYERS || !!input.pads.setup);
   for (const a of input.pollActs(open)) {
     audio.unlock();
     if (input.pads.setup) { if (a.act === 'back') input.pads.cancel(); continue; }   // solange wartet die Auswahl
@@ -558,6 +579,7 @@ function handleActs() {
 }
 const pointing = () => !input.pads.setup && (mode !== 'game' || asking());   // die Gamepads haben gerade einen Zeiger
 function menuAct(a) {
+  if (inSettings()) return cfgAct(a.act);
   if (mode === 'lobby') lobbyAct(a);
   else if (mode === 'online') onlineAct(a);
   else if (mode === 'book') lexikon.act(a);
@@ -834,7 +856,7 @@ let fpsFrom = performance.now(), fpsFrames = 0;
 function countFrame(now) {
   fpsFrames++;
   if (now - fpsFrom < 500) return;
-  fpsBox.textContent = mode === 'book' ? '' : Math.round(fpsFrames * 1000 / (now - fpsFrom)) + ' FPS';
+  fpsBox.textContent = mode === 'book' || !showFps ? '' : Math.round(fpsFrames * 1000 / (now - fpsFrom)) + ' FPS';
   fpsFrom = now; fpsFrames = 0;
 }
 
@@ -853,7 +875,8 @@ function frame(now) {
   if (!couchBtn.hidden && mode !== 'lobby' && mode !== 'online') couchBtn.hidden = true;
   placeFsReady(mode === 'game' && net.ready && canFullscreen());
   const menu = mode === 'lobby' || mode === 'online';
-  if (c64.hidden === menu) c64.hidden = git.hidden = !menu;
+  if (c64.hidden === menu) c64.hidden = git.hidden = cfgBtn.hidden = !menu;
+  if (!menu && inSettings()) closeSettings();
   const c64Y = renderer.view.c64Y, c64Top = c64Y == null ? '' : c64Y + 'px';
   if (menu && c64.style.top !== c64Top) { c64.style.top = c64Top; c64.classList.toggle('mid', !!c64Top); }
   if (quit.hidden !== (mode !== 'game')) quit.hidden = mode !== 'game';
@@ -861,7 +884,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-watchUpdates(() => mode === 'lobby' && !asking() && padBox.hidden);   // neue Version: im Hauptmenü neu laden
+watchUpdates(() => mode === 'lobby' && !asking() && !inSettings() && padBox.hidden);   // neue Version: im Hauptmenü neu laden
 
 // Liegt das Fenster im Hintergrund, ruft der Browser frame() nicht mehr auf. Ein Netzspiel läuft trotzdem
 // weiter – beim Host (sonst stünde es für alle) wie beim Mitspieler: Dann gibt der Worker den Takt.
