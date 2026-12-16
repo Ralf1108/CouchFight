@@ -202,6 +202,18 @@ export const TRACKS = {
 
   // ---------------------------------------------------------------- Endgegner
 
+  // Kampfruf, bevor die Musik des Endgegners einsetzt: Tuba und Blech in d-Moll, Paukenwirbel, endet offen auf A-Dur.
+  // Gespielt werden nur die ersten drei Takte (FANFARE_STEPS); der stille vierte ist für die Taktregel und den C64-Übergang.
+  fanfare: { bpm: 112, bar: 16, vol: 1,
+    voices: [
+      { i: 'tuba', v: 0.6, n: bars('D2 - - . D2 . D2 . D2 - - - F2 - - -', 'Bb1 - - . Bb1 . Bb1 . Bb1 - - - C2 - - -', 'A1 - - - - - - - - - - - - - - .', R16) },
+      { i: 'brass', v: 0.28, n: bars('D4+A4 - - . D4+A4 . D4+A4 . D4+A4 - - - F4+C5 - - -', 'D4+Bb4 - - . D4+Bb4 . D4+Bb4 . D4+Bb4 - - - E4+C5 - - -', 'C#4+E4+A4 - - - - - - - - - - - - - - .', R16) },
+      { i: 'brass', v: 0.2, n: bars('A4 - - . A4 . A4 . D5 - - - F5 - - -', 'F5 - - . F5 . F5 . G5 - - - E5 - - -', 'E5 - - - - - - - - - - - - - - .', R16) },
+      { i: 'choir', v: 0.12, n: bars(R16, R16, 'A3+E4 - - - - - - - - - - - - - - .', R16) },
+    ],
+    drums: 'b . . . b . b . b . . . s . s s | b . . . b . b . b . s s s s s s | b+o . . . . . . . . . . . . . . . | . . . . . . . . . . . . . . . .' },
+
+
   // Wollmaus-König: schwerer Marsch, der Boden bebt
   boss: { bpm: 108, bar: 16, vol: 0.95,
     voices: [
@@ -434,11 +446,11 @@ export const stepLength = (track, fast) => 60 / (track.bpm * (fast ? 1.12 : 1)) 
 
 // ---------------------------------------------------------------- Abspielen
 
-const KEY = 'couchfight-musik', LOUD = 0.3, AHEAD = 0.25, SID_VOL = 0.4;
+const KEY = 'couchfight-musik', LOUD = 0.3, AHEAD = 0.25, SID_VOL = 0.4, FANFARE_STEPS = 48;
 
 // getCtx: liefert den AudioContext der Soundeffekte (null, solange der Browser keinen Ton erlaubt)
 export function createMusic(getCtx) {
-  let on = true, cur = null, master = null, retro = false, sidCode = null;
+  let on = true, cur = null, master = null, retro = false, sidCode = null, fanfareRoom = null;
   try { on = localStorage.getItem(KEY) !== 'aus'; } catch { /* kein Speicher */ }
   const parsed = {}, read = id => (parsed[id] ||= parseTrack(TRACKS[id]));
 
@@ -496,17 +508,27 @@ export function createMusic(getCtx) {
       const gain = ctx.createGain(), lp = ctx.createBiquadFilter();
       lp.type = 'lowpass'; lp.frequency.value = 16000;
       lp.connect(gain).connect(master);
-      cur = { id: want.id, gain, lp, step: 0, at: ctx.currentTime + 0.08, dull: false };
-      if (retro) { gain.gain.value = SID_VOL; cur.sid = playSid(ctx, lp, want.id); }
+      cur = { id: want.id, gain, lp, step: 0, at: ctx.currentTime + 0.08, dull: false, intro: 0 };
+      if (ENEMIES[want.id]?.boss && state.room !== fanfareRoom) { fanfareRoom = state.room; cur.intro = FANFARE_STEPS; }   // einmal je Endgegner-Raum
+      if (retro) {
+        gain.gain.value = SID_VOL; cur.sid = playSid(ctx, lp, cur.intro ? 'fanfare' : want.id);
+        if (cur.intro) cur.introEnd = cur.at + FANFARE_STEPS * stepLength(read('fanfare'));
+      }
     }
     if (want.dull !== cur.dull) {                          // Licht aus: Musik klingt dumpf
       cur.dull = want.dull;
       cur.lp.frequency.setTargetAtTime(want.dull ? 380 : 16000, ctx.currentTime, 0.04);
     }
+    if (cur.sid && cur.introEnd && ctx.currentTime >= cur.introEnd) { cur.sid.stop(); cur.sid = playSid(ctx, cur.lp, cur.id); cur.introEnd = 0; }
     if (cur.sid) return cur.sid.set(want.fast, !!want.calm);
     const track = read(cur.id), dur = stepLength(track, want.fast);
     if (cur.at < ctx.currentTime) cur.at = ctx.currentTime + 0.03;
     while (cur.at < ctx.currentTime + AHEAD) {
+      if (cur.intro) {                                     // erst der Kampfruf, dann das Stück von vorn
+        const f = read('fanfare'), d = stepLength(f, false);
+        playStep(ctx, cur.lp, f, FANFARE_STEPS - cur.intro, cur.at, d, false, false);
+        cur.intro--; cur.at += d; continue;
+      }
       playStep(ctx, cur.lp, track, cur.step, cur.at, dur, want.fast, want.calm);
       cur.step++; cur.at += dur;
     }

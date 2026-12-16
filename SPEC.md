@@ -711,6 +711,7 @@ Auf dem Endbildschirm ist Ruhe. Der Browser erlaubt Ton erst nach dem ersten Kli
 | Laken-Lord | Spukwalzer mit Chor |
 | Magnet-Magnus | stampfende Werkstattmusik |
 
+Beginnt ein Kampf gegen einen Endgegner, ertönt zuerst ein Kampfruf (Tuba, Blech, Paukenwirbel, gut 6 Sekunden, auch im C64-Klang), dann setzt seine Musik ein. Einmal je Endgegner-Raum.
 Unter halbem Leben des Endgegners wird seine Musik 12 % schneller, und (wie er selbst) wütender: Eine Stimme kommt dazu (in der C64-Fassung des Schleudergangs nur das Tempo).
 
 ## Endbildschirm

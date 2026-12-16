@@ -337,6 +337,9 @@ Im Netzspiel nennt `ui.locals` die Plätze der Figuren an diesem Gerät für Kam
   mit `hot: true` weg und spielt das Schlagzeug aus `calm`, ohne das Stück neu zu starten.
 - `update(state)` läuft einmal je Bild und plant die Noten der nächsten 0,25 s auf der Uhr des AudioContext voraus,
   so bleibt der Takt auch bei ruckelndem Bild gleichmäßig.
+- **Kampfruf:** Wechselt die Musik zu einem Endgegner, spielt `update` erst `FANFARE_STEPS` Schritte von `fanfare`, dann das Stück ab Schritt 0;
+  im C64-Klang einen eigenen SID-Spieler für die Fanfare, der nach ihrer Dauer dem des Endgegners weicht. Gemerkt wird der Raum (`fanfareRoom`),
+  damit Musik aus und wieder an oder der Wechsel in den C64-Modus sie nicht wiederholt.
 - `playStep` nimmt auch einen `OfflineAudioContext`, damit lassen sich Lautheit und Übersteuerung messen.
 - Browser erlauben Ton erst nach einer Bedienung, deshalb ruft `main.js` `audio.unlock` bei jedem Tippen und Tastendruck auf.
 - Der Knopf `#snd` speichert die Wahl unter `couchfight-musik` im `localStorage`.

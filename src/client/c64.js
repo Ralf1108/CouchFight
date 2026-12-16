@@ -32,6 +32,7 @@ const SCORE = {
   piggy: { ch: 'G/C D/G', bass: ['warm', 0], by: ['off', 'polka', 'off', 'stab'], lead: [[1]] },
   waves: { ch: 'Cm Ab Fm G7', bass: ['warm', 0], by: ['gallop', 'stab'], lead: [[2, 1]] },
   double: { ch: 'Dm Dm/C Bb A7', bass: ['round', 0], by: ['sparse', 'drip'], lead: [[1, 2]] },
+  fanfare: { ch: 'Dm/F Bb/C A A', bass: ['warm', 0], by: ['stab'], lead: [[2]] },
   boss: { ch: 'D5 D5/Bb D5/F Gm/A7', bass: ['acid', 0], by: ['pad', 'gallop'], lead: [[1]] },
   toaster: { ch: 'E5 E5/F5 E5 E5', bass: ['acid', 0], by: ['gallop', 'pulse'], lead: [[1, 2]] },
   duck: { ch: 'Gm Gm Eb D7', bass: ['round', 0], by: ['jig', 'run'], lead: [[1, 3]] },
