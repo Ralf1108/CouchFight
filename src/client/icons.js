@@ -30,6 +30,7 @@ export function createIcons(ctx, { circle, heart, coin }) {
     else if (id === 'spring') { ctx.lineWidth = 1.1; L(-3, 4, 3, 2.4, -3, 0.8, 3, -0.8, -3, -2.4, 3, -4); ctx.stroke(); }
     else if (id === 'drill') { L(-5, 0, 2, 0); ctx.stroke(); L(1.6, -2.4, 5, 0, 1.6, 2.4); ctx.closePath(); ctx.fill(); ctx.strokeStyle = '#ff9aa8'; ctx.lineWidth = 1; for (const o of [-2.6, 0]) { L(o, -3.4, o, 3.4); ctx.stroke(); } }
     else if (id === 'bang') { ctx.fillStyle = '#ff9b42'; ctx.beginPath(); for (let j = 0; j < 16; j++) { const a = j * 0.3927, d = j % 2 ? 2.2 : 5; ctx.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d); } ctx.fill(); ctx.fillStyle = '#fff3b0'; circle(x, y, 1.5); ctx.fill(); }
+    else if (id === 'clover') { ctx.fillStyle = '#5fd36a'; for (let k = 0; k < 4; k++) { const a = k * 1.5708 + 0.785; circle(x + Math.cos(a) * 2.5, y - 0.6 + Math.sin(a) * 2.5, 2.1); ctx.fill(); } ctx.strokeStyle = '#5fd36a'; ctx.lineWidth = 1; L(0, 0, 1.6, 5); ctx.stroke(); }
     else { ctx.fillRect(x - 1.2, y - 4, 2.4, 8); ctx.fillRect(x - 4, y - 1.2, 8, 2.4); }
   }
 
@@ -63,6 +64,7 @@ export function createIcons(ctx, { circle, heart, coin }) {
     satchel: () => { ring(0, -1.6, 2.4, INK, 1, Math.PI, 0); fill('#8a5a2b', -4.4, -1.6, 4.4, -1.6, 4, 4, -4, 4); fill('#b98558', -4.4, -1.6, 4.4, -1.6, 2.6, 1.4, -2.6, 1.4); dot(0, 1.2, 0.8, '#f7d154'); },   // Umhängetasche
     pockets: () => { coin(-2, -2, 1.6); coin(1.8, -2.4, 1.6); coin(0, -3.4, 1.6); fill('#5f7fa6', -4.2, -1, 4.2, -1, 4.2, 2, 0, 4.8, -4.2, 2); line(INK, 0.7, -3.2, 0.4, 3.2, 0.4); },   // Hosentasche voller Münzen
     toll: () => { fill('#8a5a2b', -4.4, -4, 0.8, -4, 0.8, 4.2, -4.4, 4.2); line(INK, 0.8, -4.4, 4.2, -4.4, -4, 0.8, -4, 0.8, 4.2); dot(-0.4, 0.4, 0.6, '#f7d154'); coin(3.2, 2.4, 2); },   // Tür mit Münze
+    trefoil: () => { for (let k = 0; k < 3; k++) { const a = k * 2.0944 - 1.5708; dot(Math.cos(a) * 2.4, -0.8 + Math.sin(a) * 2.4, 2.1, '#7f9a5a'); } line('#7f9a5a', 1, 0, -0.6, 1.4, 5); line(RED, 1.1, -4.6, 4.2, 4.6, -4.2); },   // welkes Kleeblatt
     hyper: () => { for (const o of [-2.2, 0, 2.2]) line(INK, 0.9, -5.6, o, -3.4, o); ctx.save(); ctx.translate(1.4, 0); face('#e6a35c', 3.2); ctx.restore(); },   // rennendes Gesicht
   };
   function faultIcon(id, x, y) {

@@ -307,6 +307,7 @@ export const ARTIFACTS = {
   pockets: { name: 'Volle Taschen',    desc: 'Je mehr Münzen du trägst, desto langsamer läufst du', value: 40, mods: { coinWeight: 0.004 } },
   toll:    { name: 'Türzoll',          desc: 'Jeder neue Raum kostet dich 5 Münzen', value: 35, mods: { doorToll: 5 } },
   hyper:   { name: 'Aufgedrehte Brut', desc: 'Gegner laufen 25 % schneller', value: 40, mods: { enemySpeed: 1.25 } },
+  trefoil: { name: 'Dreiblättriger Klee', desc: 'Pech: Gegner, Kisten und Truhen geben nur halb so viel, und seltener Gutes', value: 40, mods: { luck: 0.5 } },
 };
 
 // Positive Verbesserungen (Shop, Truhen, Boss)
@@ -328,6 +329,7 @@ export const UPGRADES = {
   drill:  { name: 'Bohrspitze',   desc: 'Deine Geschosse durchschlagen einen Gegner mehr', price: 40, mods: { pierce: 1 } },
   bang:   { name: 'Knallkissen',  desc: 'Wirst du verletzt, knallt es rings um dich und trifft alle Gegner dort', price: 35, mods: { bang: 6 } },
   shoes:  { name: 'Turnschuhe',   desc: 'Dein Sprint lädt 40 % schneller', price: 25, mods: { dashCd: 0.6 } },
+  clover: { name: 'Vierblättriger Klee', desc: 'Glück: Gegner, Kisten und Truhen geben 20 % mehr, und öfter Gutes', price: 35, mods: { luck: 1.2 } },
 };
 
 export const ENEMIES = {

@@ -1,7 +1,7 @@
 // Wirkungen der Waffen und Verbesserungen
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createGame, step, enemyBullet, spawnEnemy } from '../src/sim/game.js';
+import { createGame, step, enemyBullet, spawnEnemy, updateBullets } from '../src/sim/game.js';
 import { WEAPONS, UPGRADES, ENEMIES, T } from '../src/sim/data.js';
 import { playerStats, teamStats, openUpgrades, weaponDps } from '../src/sim/stats.js';
 import { createHost } from '../src/net/host.js';
@@ -19,10 +19,10 @@ function arena(weapon, enemies = [], upgrades = []) {
 const run = (s, n, inp = {}) => { for (let i = 0; i < n; i++) step(s, [{ aim: 0, ...inp }]); };
 const fire = s => step(s, [{ aim: 0, fire: true }]);
 
-test('Auswahl: 41 Waffen, 14 Verbesserungen, alle beschrieben', () => {
+test('Auswahl: 41 Waffen, 15 Verbesserungen, alle beschrieben', () => {
   const found = Object.values(WEAPONS).filter(w => !w.part);
   assert.equal(found.length, 41);
-  assert.equal(Object.keys(UPGRADES).length, 14);
+  assert.equal(Object.keys(UPGRADES).length, 15);
   for (const w of found) assert.ok(w.desc && w.how, w.name);
   for (const w of Object.values(WEAPONS)) if (w.part) assert.equal(w.price, 0, 'Splitter dürfen nie in Laden oder Truhe liegen');
 });
@@ -425,4 +425,28 @@ test('Seelenschussbogen: beim Mitspieler fliegt kein Pfeil weiter, der beim Host
   }
   assert.ok(booms > 30, `${booms} Explosionen`);
   assert.ok(max < 8, `Geisterpfeil ${max} Ticks lang`);
+});
+
+test('Kleeblätter: der vierblättrige bringt mehr Münzen und Herzen, der dreiblättrige weniger', () => {
+  const loot = (up, art) => {
+    const s = createGame({ seed: 5 }), p = s.players[0];
+    p.upgrades = up; p.artifacts = art; p.hp = 1;          // nicht voll, damit Herzen liegen bleiben
+    let coins = 0, good = 0;
+    for (let i = 0; i < 400; i++) {
+      s.enemies = []; s.pickups = []; s.bullets = [];
+      spawnEnemy(s, 'crawler', p.x + 60, p.y, { spawnT: 0 }); const e = s.enemies.at(-1); e.hp = 0.01;
+      s.bullets.push({ id: 9e4 + i, owner: 'p', pid: 0, x: e.x - 4, y: e.y, vx: 2, vy: 0, r: 3, dmg: 5, life: 30, age: 0, bounce: 0, explode: 0, pierce: 0, dead: false, hit: [] });
+      updateBullets(s);
+      coins += s.pickups.filter(k => k.kind === 'coin').length;
+      good += s.pickups.filter(k => /heart|key|totem/.test(k.kind)).length;
+    }
+    return { coins, good };
+  };
+  const none = loot([], []), one = loot(['clover'], []), two = loot(['clover', 'clover'], []), bad = loot([], ['trefoil']);
+  assert.ok(one.coins > none.coins * 1.1 && two.coins > one.coins * 1.1, `${none.coins} ${one.coins} ${two.coins}`);
+  assert.ok(bad.coins < none.coins * 0.6, `${bad.coins} gegen ${none.coins}`);
+  assert.ok(two.good > none.good && bad.good < none.good, `${bad.good} ${none.good} ${two.good}`);
+  const t = createGame({ seed: 1, chars: ['polster', 'flitzi'] }); t.players[1].upgrades = ['clover'];
+  t.players.forEach(q => q.artifacts = ['trefoil']);
+  assert.ok(Math.abs(teamStats(t).luck - 0.6) < 1e-9, 'der Glücklichste zählt, Pech trifft alle');
 });

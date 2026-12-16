@@ -353,6 +353,7 @@ verlassen hat, bekommt nichts, seine Verschlechterungen bleiben beim Team.
 | Volle Taschen | je Münze 0,4 % langsamer, höchstens 45 % (100 Münzen: 40 %) | 40 |
 | Türzoll | jeder neue Raum kostet den Träger 5 Münzen | 35 |
 | Aufgedrehte Brut | Gegner laufen 25 % schneller (gilt für den ganzen Raum) | 40 |
+| Dreiblättriger Klee | Pech: Glück × 0,5 (siehe unten) | 40 |
 | Glasherz | ein Herz weniger; nach dem Verkauf kommt es gefüllt zurück, bei jedem im Team | 45 |
 | Münzmotte | frisst jedem alle 4 Sekunden eine Münze | 45 |
 
@@ -369,6 +370,10 @@ Sorte der aktuellen Ebene; die Anzeige und alle Preise rechnen in Münzwert. Im 
 „Ab jetzt Silbermünzen – Jede zählt 2 Münzen“ (`COINS` und `coinOf` in `data.js`).
 
 Normale Gegner lassen Münzen fallen und mit einem Wurf zusätzlich: Herz 7 %, Schlüssel 3 %, Verschlechterung 4 %, Totem 1 %.
+**Glück** (Kleeblätter): Es zählt der glücklichste Spieler im Team; zwei vierblättrige ergeben 1,44, mit dem dreiblättrigen (trifft alle) 0,6.
+Das Glück vervielfacht die Münzen von Gegnern, Truhen, Möbeln und Kisten (Bruchteile werden ausgewürfelt), die Chancen auf Herz, Schlüssel und Totem
+und auf goldene und blaue Herzen. Die Falle in der Truhe kommt seltener (12 % geteilt durch das Glück, höchstens 50 %). Verschlechterungen, Endgegner,
+Schatzkammer, Mottenalarm und Sparschwein bleiben gleich.
 **Goldene und blaue Herzen:** Jedes Herz, das irgendwo herausfällt oder auftaucht (Gegner, Endgegner, Möbel, Truhe, Labyrinth, Lava), ist mit einem Achtel Chance
 ein goldenes und mit einem Sechstel ein blaues. Das goldene heilt drei Herzen auf einmal; was über voll hinausgeht,
 wird zu blauen Herzen (2 von 4 Herzen: zwei geheilt, eines blau; bei vollen Herzen drei blaue). Ein halbes übriges verfällt. Im Laden gibt es nur normale.
@@ -419,6 +424,7 @@ wird ein Platz erst, wenn jemand etwas kauft. Ein Herz kostet 8, ein Schlüssel 
 | Bohrspitze | Geschosse durchschlagen einen Gegner mehr | 40 |
 | Knallkissen | Wirst du verletzt, knallt es im Umkreis von 36 Einheiten (6 Schaden mal Schadens-Faktor) | 35 |
 | Turnschuhe | Sprint lädt 40 % schneller | 25 |
+| Vierblättriger Klee | Glück × 1,2 (siehe unten) | 35 |
 
 Verbesserungen gelten bis zum Ende des Laufs. Jede kann man höchstens zweimal haben (`UPGRADE_MAX`), den Magnetgürtel nur einmal (zwei zögen Beute fast aus dem ganzen Raum;
 zwei Turnschuhe machen im Sprint schon fast dauernd unverwundbar; danach bieten Laden, Truhen und Gegner sie nur noch an, wenn sie einem anderen im Team fehlen), und die Wirkung summiert sich: Prozente werden malgenommen,

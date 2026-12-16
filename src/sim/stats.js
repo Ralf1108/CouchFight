@@ -1,7 +1,7 @@
 // Abgeleitete Werte eines Spielers aus Figur, Verschlechterungen (Nachteile) und Verbesserungen (Vorteile).
 import { ARTIFACTS, UPGRADES, UPGRADE_MAX, CHARACTERS, WEAPONS, BURN } from './data.js';
 
-const MUL = ['speed', 'damage', 'fireRate', 'dashCd', 'sell', 'enemyBullet', 'priceMul', 'invuln', 'range', 'hitChance', 'enemySpeed'];
+const MUL = ['speed', 'damage', 'fireRate', 'dashCd', 'sell', 'enemyBullet', 'priceMul', 'invuln', 'range', 'hitChance', 'enemySpeed', 'luck'];
 const ADD = ['spread', 'maxHp', 'extraEnemies', 'extraShots', 'leech', 'shield', 'ram', 'pierce', 'bang', 'doorToll', 'coinWeight'];
 const FLAG = ['noCoins', 'noHearts', 'slippery', 'revenge', 'noDash'];
 
@@ -80,15 +80,18 @@ export function priceFor(p, pk) {
 
 // Verschlechterung-Wirkungen, die den ganzen Raum betreffen
 export function teamStats(s) {
-  const t = { noHearts: false, revenge: false, enemyBullet: 1, extraEnemies: 0, enemySpeed: 1 };
+  // luck: Glück des Teams, es zählt der glücklichste Spieler (Kleeblätter malgenommen, der dreiblättrige trifft alle)
+  const t = { noHearts: false, revenge: false, enemyBullet: 1, extraEnemies: 0, enemySpeed: 1, luck: 0 };
   for (const p of s.players) {
     const st = playerStats(p);
+    if (!p.gone) t.luck = Math.max(t.luck, st.luck);
     if (st.noHearts) t.noHearts = true;
     if (st.revenge) t.revenge = true;
     t.enemyBullet = Math.max(t.enemyBullet, st.enemyBullet);
     t.enemySpeed = Math.max(t.enemySpeed, st.enemySpeed);
     t.extraEnemies = Math.max(t.extraEnemies, st.extraEnemies);   // alle tragen dieselben Verschlechterungen
   }
+  t.luck ||= 1;
   return t;
 }
 

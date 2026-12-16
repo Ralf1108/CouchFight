@@ -270,6 +270,7 @@ const SKILL_SCENE = {
   breath: compare('shoot'), moth: badge({ icon: 'coin', text: '−1' }), lure: badge({ icon: 'enemy', text: '+2' }),
   satchel: compare('dash'), pockets: id => compareScene(id, 'run', p => { p.coins = 90; }), toll: badge({ icon: 'coin', text: '−5' }),
   hyper: id => monsterScene('crawler', 'living', p => give(p, id)),
+  clover: badge({ icon: 'coins', text: '+20' }), trefoil: badge({ icon: 'coins', text: '−50' }),
   drill: id => weaponScene('pistol', p => give(p, id), true), bang: id => monsterScene('crawler', 'living', p => { give(p, id); p.weapon = 'swat'; }), shoes: compare('dash'),
   swift: compare('run'), sharp: compare('shoot'), heart: badge({ icon: 'heart', text: '+1' }), rapid: compare('shoot'), scope: compare('shoot'),
   extra: compare('shoot'), leech: badge({ icon: 'enemy', text: '× 15', then: 'heart' }), magnet: coinsScene, pillow: pillowScene, ram: ramScene,
