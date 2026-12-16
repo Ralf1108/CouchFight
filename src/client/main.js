@@ -182,6 +182,7 @@ const allReady = players => othersReady(players) === players.filter(s => s.peer 
 function toggleReady() {
   if (isHost() || net.busy || mode !== 'online') return;
   const on = !devices.filter(d => !d.out).every(d => d.ready);
+  if (on && myClash()) return;                              // erst eine freie Figur wählen
   for (const d of devices) d.ready = on && !d.out;
   hello();
 }
@@ -280,6 +281,19 @@ function roomSeats() {
   const own = s => devices.find(d => s.peer === net.me && d.id === s.id);
   const mine = d => ({ peer: net.me, id: d.id, char: d.char, out: !!d.out, ...(d.ready || demo ? { ready: true } : {}) });
   return queued([...net.seats.filter(s => s.peer !== net.me || own(s)).map(s => (own(s) ? mine(own(s)) : s)), ...devices.filter(d => !net.seats.some(s => own(s) === d)).map(mine)]);
+}
+// Wer neu in den Raum kommt, hat oft eine Figur, die schon jemand vor ihm hat: Er nimmt gleich die nächste freie,
+// statt „Schon in Benutzung“ zu sehen. Nur meine eigenen Spieler; danach meldet hello() die neue Wahl.
+function dodge() {
+  const seats = roomSeats(), c = clashes(seats);
+  let moved = false;
+  seats.forEach((s, i) => {
+    const dev = c[i] && s.peer === net.me && !s.out && devices.find(d => d.id === s.id);
+    if (!dev) return;
+    const next = freeChar(dev.char, takenChars(dev));
+    if (next !== dev.char) { dev.char = next; dev.ready = false; moved = true; }
+  });
+  if (moved) hello();
 }
 // Hat einer meiner Spieler, die mitspielen wollen, eine Figur, die schon jemand vor ihm hat?
 const myClash = () => { const seats = roomSeats(), c = clashes(seats); return seats.some((s, i) => c[i] && s.peer === net.me && !s.out); };
@@ -387,7 +401,7 @@ function onMsg(from, d) {
   } else if (d.t === 'seats') {
     if (from !== net.hostPeer || mode !== 'online' || net.busy) return;
     net.seats = cleanSeats(d.list);
-    if (Array.isArray(d.seen) && d.seen.some(s => s[0] === net.me && s[1] === net.n)) adopt(net.seats);   // sonst kennt er meine letzte Änderung noch nicht
+    if (Array.isArray(d.seen) && d.seen.some(s => s[0] === net.me && s[1] === net.n)) { adopt(net.seats); dodge(); }   // sonst kennt er meine letzte Änderung noch nicht
   } else if (d.t === 'diff') {
     if (from === net.hostPeer && DIFFS[d.v]) { net.diff = d.v; net.couch = !!d.couch; }
   } else if (d.t === 'busy') {
@@ -746,8 +760,8 @@ function lobbyUi() {
     progress: wait ? { sec: (performance.now() - wait) / 1000, max: JOIN_MAX / 1000 } : null,
     touch, cards, extra, aims: aims(), diff: joined ? { at: isHost() && !net.busy ? diff : net.diff, couch: isHost() && !net.busy ? couch : net.couch, editable: isHost() && !net.busy, host: !isHost() || net.busy } : null, subtitle: 'Mehrspieler online: Wer zuerst im Raum ist, ist der Host und startet das Spiel.', status,
     freeHint: !joined ? '' : touch.enabled ? 'wartet auf Mitspieler' : 'online · Gamepad-Taste',
-    buttons: [...(joined && isHost() && !net.busy && allReady(players) ? [{ id: 'start', label: `Start (${players.length} Spieler)`, primary: true, color: '#9be564' }] : []),
-      ...(joined && !isHost() && !net.busy && inRoom ? [{ id: 'ready', label: myReady ? 'Doch nicht bereit' : 'Bereit', primary: !myReady, color: '#9be564' }] : []),
+    buttons: [...(joined && isHost() && !net.busy ? [allReady(players) ? { id: 'start', label: `Start (${players.length} Spieler)`, primary: true, color: '#9be564' } : { id: 'start', label: `Start (${players.length} Spieler)`, off: true }] : []),   // grau, bis alle bereit sind
+      ...(joined && !isHost() && !net.busy && inRoom ? [myReady || !mineClash ? { id: 'ready', label: myReady ? 'Doch nicht bereit' : 'Bereit', primary: !myReady, color: '#9be564' } : { id: 'ready', label: 'Bereit', off: true }] : []),
       ...(joined && net.busy && net.open && active && !mineClash ? [{ id: 'enter', label: 'Einsteigen', primary: true, color: '#9be564' }] : []),
       ...(net.status === 'failed' ? [{ id: 'retry', label: 'Erneut versuchen', primary: true }] : []),
       { id: 'leave', label: 'Zum Hauptmenü' }],

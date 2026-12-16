@@ -1908,15 +1908,15 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     const n = ui.buttons.length, bgap = 10, bw = Math.min(230, (w - 24 - (n - 1) * bgap) / Math.max(1, n));
     let bx = cx - (n * bw + (n - 1) * bgap) / 2;
     for (const b of ui.buttons) {
-      ctx.globalAlpha = b.primary ? 0.85 + Math.sin(t / 300) * 0.15 : 1;
+      ctx.globalAlpha = b.off ? 0.35 : b.primary ? 0.85 + Math.sin(t / 300) * 0.15 : 1;   // off: grau, nicht anklickbar
       const fill = b.color || (b.primary ? '#ff8a5b' : '');
       ctx.fillStyle = fill || 'rgba(255,255,255,.14)'; rr(bx, by, bw, bh, 12); ctx.fill();
-      ctx.globalAlpha = 1;
       if (!fill) { ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1.5; ctx.stroke(); }
       const fs = Math.min(s * 1.15, bw / (b.label.length * 0.6));
       ctx.font = `800 ${fs}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillStyle = fill ? '#16121c' : '#fff'; ctx.fillText(b.label, bx + bw / 2, by + bh / 2 + 1);
-      lobbyHits.push({ x: bx, y: by, w: bw, h: bh, type: b.id });
+      ctx.globalAlpha = 1;
+      if (!b.off) lobbyHits.push({ x: bx, y: by, w: bw, h: bh, type: b.id });
       bx += bw + bgap;
     }
     hintLines.forEach((l, i) => text(l, cx, by + bh + s * 1.2 + i * s * 1.1, s * 0.85, 'rgba(255,255,255,.65)', 'center', 500));

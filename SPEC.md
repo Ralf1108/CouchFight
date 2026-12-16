@@ -180,11 +180,11 @@ Waffe tauscht, bekommt sie nicht wieder – sie fällt nicht zu Boden, sondern i
   Karte die Marke „DU" (bei mehreren an einem Gerät „HIER"). Nur der Host sieht den Start-Knopf und startet die Runde – auch allein.
 - **Bereit:** Jeder Mitspieler wählt seinen Charakter und drückt dann „Bereit“ (Knopf oder Enter); auf seiner Karte steht „✓ BEREIT“
   oder „NICHT BEREIT“, die Statuszeile fordert ihn dazu auf. Wechselt er danach den Charakter, ist er wieder nicht bereit, „Doch nicht bereit“
-  nimmt es zurück. Der Start-Knopf des Hosts erscheint erst, wenn alle Mitspieler bereit sind; bis dahin steht „Warte, bis alle bereit sind (1/2)“
-  da. Der Host selbst ist mit „Start“ bereit. Nach jeder Runde muss jeder wieder „Bereit“ drücken.
+  nimmt es zurück. Solange seine Figur schon vergeben ist, ist „Bereit“ grau und lässt sich nicht drücken. Der Start-Knopf des Hosts
+  („Start (3 Spieler)“) ist immer zu sehen, aber grau, bis alle Mitspieler bereit sind; darüber steht „Warte, bis alle bereit sind (1/2)“. Der Host selbst ist mit „Start“ bereit. Nach jeder Runde muss jeder wieder „Bereit“ drücken.
 - **Mitspieler:** Höchstens vier Spieler, beliebig auf die Geräte verteilt: vier einzeln, 2 + 2, 3 + 1 und so weiter. Alle, die am Gerät schon beigetreten sind,
-  kommen mit in den Raum; weitere treten auch dort noch bei, am Gamepad mit einer Taste. Jeder wählt auf seiner Karte den Charakter. Jeden Charakter gibt es nur einmal. Haben zwei denselben (gleichzeitig gewählt oder neu
-  dazugekommen), behält ihn, wer zuerst da war. Beim anderen ist die Figur blass und die Karte sagt „Schon in Benutzung", die Statuszeile bittet, einen anderen zu wählen.
+  kommen mit in den Raum; weitere treten auch dort noch bei, am Gamepad mit einer Taste. Jeder wählt auf seiner Karte den Charakter. Jeden Charakter gibt es nur einmal. Wer neu in den Raum kommt und eine schon vergebene Figur hätte, bekommt gleich die nächste freie.
+  Wählen zwei gleichzeitig denselben, behält ihn, wer zuerst da war. Beim anderen ist die Figur blass und die Karte sagt „Schon in Benutzung", die Statuszeile bittet, einen anderen zu wählen.
   Gesperrt ist der Start dadurch nicht: Startet der Host, bekommt er eine zufällige freie Figur. Wer in eine laufende Runde einsteigen will, kann das erst, wenn seine Figur frei ist. Geht jemand, ist sein Charakter wieder frei.
 - **Warteschlange:** Es spielen die ersten vier, wer zuerst da war, bleibt. Alle weiteren stehen rot markiert unter den Karten („Zu viele Spieler – höchstens 4") und kommen
   nicht mit ins Spiel. Auf jeder eigenen Karte sitzt unten rechts „Aus dem Spiel nehmen" (auf kleinen Karten „Raus"): Der Spieler wird rot markiert, und der Nächste
