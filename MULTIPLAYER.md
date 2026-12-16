@@ -134,7 +134,9 @@ hinausfällt, kommt auf demselben Weg zurück, aber als neuer Charakter. Bots (`
 
 Meldet der Relay beim Aufbau `closed` mit dem Grund `connect`, versucht `openRoom()` es nach `RETRY_AFTER` (3 s) noch einmal; `net.since`
 bleibt, der Balken läuft weiter. Ist nach `CONNECT_GIVE_UP` (120 s, gemessen mit `performance.now()`, auch zwischen zwei Versuchen) noch niemand
-beigetreten, ruft `main.js` `connectFailed()` auf: `net.status = 'failed'`, die Online-Auswahl bleibt stehen und zeigt
+beigetreten, ruft `main.js` `connectFailed()` auf. Reißt die Verbindung mit `lost` ab, während man im Spiel oder im Raum ist, ruft `onClosed`
+`enterRoom(true)`: Grenze `RECONNECT_GIVE_UP` (30 s), und sobald der Raum wieder da ist, schickt `askJoin()` den Wunsch zum Einsteigen
+(der Host erkennt den Spieler an seiner Kennung und gibt ihm seine Figur zurück). Sonst: `net.status = 'failed'`, die Online-Auswahl bleibt stehen und zeigt
 „Erneut versuchen" (`enterRoom()`) und „Zum Hauptmenü" (`leaveOnline()`). Andere Gründe (`lost`, `full` …) führen wie
 bisher mit einer Meldung ins Hauptmenü.
 

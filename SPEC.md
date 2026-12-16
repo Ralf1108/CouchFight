@@ -214,7 +214,9 @@ Waffe tauscht, bekommt sie nicht wieder – sie fällt nicht zu Boden, sondern i
   Danach steht dort „Dauert länger als üblich“.
 - **Keine Verbindung:** Scheitert ein Verbindungsversuch, versucht das Spiel es nach 3 Sekunden von selbst noch einmal, der Wartebalken
   läuft weiter („Dauert länger als üblich, wir versuchen es weiter“). Der Server in Azure braucht beim Aufwachen meist bis 60 Sekunden.
-  Erst wenn nach 120 Sekunden keine Verbindung steht, bleibt die Online-Auswahl stehen und zeigt die Knöpfe „Erneut versuchen" (auch Enter) und „Zum Hauptmenü" (auch Esc). Schon
+  Erst wenn nach 120 Sekunden keine Verbindung steht, bleibt die Online-Auswahl stehen. Reißt die Verbindung mitten im Spiel ab
+  (Funkloch, App im Hintergrund), verbindet das Spiel von selbst neu und steigt mit allen Sachen wieder ein; weil der Server dann
+  läuft, gibt es dafür nur 30 Sekunden und zeigt die Knöpfe „Erneut versuchen" (auch Enter) und „Zum Hauptmenü" (auch Esc). Schon
   während des Verbindens gibt es „Zum Hauptmenü"; nach 12 Sekunden sagt die Statuszeile, dass der Server auf sich
   warten lässt.
 - **Verlassen:** Der Knopf mit der Tür oben rechts (oder Esc, am Gamepad Select) führt zurück ins Hauptmenü, nach einer

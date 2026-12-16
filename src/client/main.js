@@ -100,6 +100,7 @@ const JOIN_MAX = 60000;      // so lange kann Verbinden oder Einsteigen dauern, 
 const CONNECT_SLOW = 12000;  // ab hier sagt die Auswahl, dass der Server auf sich warten lässt (ms)
 const CONNECT_GIVE_UP = 120000;  // so lange wird neu versucht, dann gilt der Server als nicht erreichbar (Azure braucht beim Aufwachen meist bis 60 s)
 const RETRY_AFTER = 3000;       // Pause vor dem nächsten Versuch
+const RECONNECT_GIVE_UP = 30000; // Verbindung mitten im Spiel weg: Der Server läuft ja, also nur so lange neu versuchen
 const HOLD_TICKS = 45;       // so lange gedrückt halten heißt „Bereit“
 const CLOSED_TEXT = {
   connect: 'Der Mehrspieler-Server ist nicht erreichbar.',
@@ -240,8 +241,10 @@ function goOnline(dev) {
   enterRoom();
 }
 
-function enterRoom() {
+// rejoin: Die Verbindung riss mitten im Spiel ab. Dann nur RECONNECT_GIVE_UP lang versuchen und gleich wieder einsteigen.
+function enterRoom(rejoin = false) {
   net.since = performance.now(); net.joinAt = 0;
+  net.rejoin = rejoin; net.limit = rejoin ? RECONNECT_GIVE_UP : CONNECT_GIVE_UP;
   openRoom();
 }
 // Ein Versuch, den Raum zu betreten. Scheitert er, versucht es onClosed() bis CONNECT_GIVE_UP nach Beginn von selbst noch einmal.
@@ -417,6 +420,7 @@ function onMsg(from, d) {
     if (mode !== 'online') return;
     net.busy = true; net.open = !!d.open; net.busyPeer = from; if (!net.open) net.joinAt = 0; net.seats = cleanSeats(d.seats); if (DIFFS[d.diff]) { net.diff = d.diff; net.couch = !!d.couch; }
     if (demo) { for (const d of devices) d.char = freeChar(d.char, takenChars(d)); askJoin(); }   // Bots nehmen einfach eine freie Figur
+    else if (net.rejoin) askJoin();                         // nach einem Verbindungsabbruch: zurück an den alten Platz, mit allen Sachen
                                    // Bots steigen von selbst ein
   } else if (d.t === 'join') {
     if (mode === 'game' && net.role === 'host') admit(from, cleanPlayers(d.players));
@@ -473,7 +477,7 @@ function onClosed(why) {
   net.c = null;
   if (mode === 'lobby') return;
   if (why.code === 'connect' && mode === 'online') {
-    if (performance.now() - net.since + RETRY_AFTER > CONNECT_GIVE_UP) return connectFailed();
+    if (performance.now() - net.since + RETRY_AFTER > net.limit) return connectFailed();
     const since = net.since;                                // Server wacht vielleicht noch auf: gleich noch einmal, der Balken läuft weiter
     setTimeout(() => { if (mode === 'online' && !net.c && net.status !== 'failed' && net.since === since) openRoom(); }, RETRY_AFTER);
     return;
@@ -481,6 +485,12 @@ function onClosed(why) {
   if (why.code === 'idle' || why.code === 'expired') {     // Raum wegen Stille geschlossen: einfach wieder hinein
     net.role = null; state = null; mode = 'online';
     enterRoom();
+    return;
+  }
+  if (why.code === 'lost' && (mode === 'game' || mode === 'online')) {   // kurz weg (Funkloch, App im Hintergrund): neu verbinden und wieder einsteigen
+    const playing = mode === 'game';
+    net.role = null; state = null; mode = 'online';
+    enterRoom(playing);
     return;
   }
   leaveOnline(CLOSED_TEXT[why.code] || why.message || 'Die Verbindung wurde beendet.');
@@ -752,7 +762,8 @@ function lobbyUi() {
   const inRoom = players.some(s => s.peer === net.me);
   const myReady = devices.filter(d => !d.out).every(d => d.ready);
   const waited = performance.now() - net.since;
-  const status = net.status === 'failed' ? 'Der Mehrspieler-Server ist nicht erreichbar.'
+  const status = net.status === 'failed' ? (net.rejoin ? 'Die Verbindung ist weg und kam nicht wieder.' : 'Der Mehrspieler-Server ist nicht erreichbar.')
+    : net.rejoin && !net.me ? 'Verbindung kurz weg – verbinde neu …'
     : !net.me && waited > CONNECT_SLOW ? 'Der Server wacht wohl gerade erst auf … Du kannst weiter warten oder zurück ins Hauptmenü.'
     : net.status === 'connect' ? 'Verbinde mit dem Server …'
     : net.status === 'enter' ? 'Betrete den Raum …'
@@ -772,7 +783,7 @@ function lobbyUi() {
     : 'Du bist bereit. Warte, bis der Host startet …';
   const wait = net.status !== 'failed' && !joined ? net.since : net.joinAt && net.busy && net.open ? net.joinAt : null;
   return {
-    progress: wait ? { sec: (performance.now() - wait) / 1000, max: JOIN_MAX / 1000 } : null,
+    progress: wait ? { sec: (performance.now() - wait) / 1000, max: (net.rejoin && !net.me ? RECONNECT_GIVE_UP : JOIN_MAX) / 1000 } : null,
     touch, cards, extra, aims: aims(), diff: joined ? { at: isHost() && !net.busy ? diff : net.diff, couch: isHost() && !net.busy ? couch : net.couch, editable: isHost() && !net.busy, host: !isHost() || net.busy } : null, subtitle: 'Mehrspieler online: Wer zuerst im Raum ist, ist der Host und startet das Spiel.', status,
     freeHint: !joined ? '' : touch.enabled ? 'wartet auf Mitspieler' : 'online · Gamepad-Taste',
     buttons: [...(joined && isHost() && !net.busy ? [allReady(players) ? { id: 'start', label: `Start (${players.length} Spieler)`, primary: true, color: '#9be564' } : { id: 'start', label: `Start (${players.length} Spieler)`, off: true }] : []),   // grau, bis alle bereit sind
@@ -853,7 +864,7 @@ function advance(now) {
   acc += Math.min(now - last, net.role ? 1000 : 100);
   last = now;
   handleActs();
-  if (mode === 'online' && !net.me && net.status !== 'failed' && performance.now() - net.since > CONNECT_GIVE_UP) connectFailed();   // auch zwischen zwei Versuchen: aufgeben
+  if (mode === 'online' && !net.me && net.status !== 'failed' && performance.now() - net.since > net.limit) connectFailed();   // auch zwischen zwei Versuchen: aufgeben
   if (autostart && mode === 'online' && isHost() && playing(net.seats).length >= autostart) hostStart();
   while (acc >= STEP) {
     acc -= STEP;
