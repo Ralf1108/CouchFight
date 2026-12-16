@@ -368,7 +368,7 @@ function interact(s, p, it) {
     if (pr.kind === 'chest') {
       if (p.keys <= 0) return msg('nokey');
       p.keys--; pr.open = true;
-      openChest(s, pr);
+      openChest(s, pr, luckOf(s));
     } else if (pr.kind === 'merchant') {
       if (!p.artifacts.length) return msg('noart');
       const sum = sellValue(s), team = s.players.filter(q => !q.gone);
@@ -435,8 +435,9 @@ function useGear(s, p, g) {
   else if (fx === 'fridge') for (const e of inReach(s, g, def.range)) { e.slowT = Math.max(e.slowT || 0, 360); damageEnemy(s, e, gearDmg(s, def), p.id); }
   else if (fx === 'boiler') for (const e of inReach(s, g, def.range)) { const d = away(g, e); pushEnemy(e, d.x, d.y, 9); damageEnemy(s, e, gearDmg(s, def), p.id); }
   else if (fx === 'sofa' || fx === 'loveseat') {
-    for (let k = lucky(s, randInt(s, 3, 6)); k > 0; k--) drop(s, 'coin', g.x, g.y + g.h / 2 + 5);
-    if (rand(s) < 0.2 * teamStats(s).luck && !teamStats(s).noHearts) drop(s, 'heart', g.x, g.y + g.h / 2 + 5);
+    const l = luckOf(s);
+    for (let k = lucky(s, randInt(s, 3, 6), l); k > 0; k--) drop(s, 'coin', g.x, g.y + g.h / 2 + 5);
+    if (rand(s) < 0.2 * l && !teamStats(s).noHearts) drop(s, 'heart', g.x, g.y + g.h / 2 + 5, {}, false, l);
   }
 }
 
@@ -461,10 +462,10 @@ function runGear(s, i, st) {
 
 // Truhe: Glück oder Pech
 // Eine Truhe kostet einen Schlüssel, also lohnt sie sich immer: Münzen gibt es in jedem Fall, dazu den Hauptgewinn.
-function openChest(s, pr) {
-  const coins = (a, b) => { for (let i = lucky(s, randInt(s, a, b)); i > 0; i--) drop(s, 'coin', pr.x, pr.y); };
+function openChest(s, pr, l = 1) {
+  const coins = (a, b) => { for (let i = lucky(s, randInt(s, a, b), l); i > 0; i--) drop(s, 'coin', pr.x, pr.y); };
   // Glück macht die Falle seltener (Pech häufiger), die übrigen Gewinne teilen sich den Rest im alten Verhältnis
-  const trap = Math.min(0.5, 0.12 / teamStats(s).luck), roll = rand(s) * 0.88 / (1 - trap);
+  const trap = Math.min(0.5, 0.12 / l), roll = rand(s) * 0.88 / (1 - trap);
   let result;
   if (roll < 0.4) {
     const ids = Object.keys(WEAPONS).filter(id => WEAPONS[id].price > 0);
@@ -472,7 +473,7 @@ function openChest(s, pr) {
   } else if (roll < 0.7) {
     dropUpgrade(s, pr.x, pr.y + 12, true); coins(6, 10); result = 'upgrade';
   } else if (roll < 0.88) {
-    coins(18, 24); drop(s, 'heart', pr.x, pr.y + 12, {}, true); result = 'coins';
+    coins(18, 24); drop(s, 'heart', pr.x, pr.y + 12, {}, true, l); result = 'coins';
   } else {                                               // Falle – aber mit Beute
     for (let i = 0; i < 5; i++)                          // schlüpfen erst nach gut einer Sekunde: Zeit zum Weglaufen
       spawnEnemy(s, 'buzzer', pr.x + (rand(s) - 0.5) * 36, pr.y + (rand(s) - 0.5) * 36, { summoned: true, spawnT: CHEST_SWARM_WAIT });
@@ -528,13 +529,15 @@ function nearestPlayer(s, x, y) {
 
 // ---------------------------------------------------------------- Beute
 
-// Glück (Kleeblätter): n Stück Beute werden n * luck, der Bruchteil wird ausgewürfelt (ohne Kleeblatt kein Würfel mehr als sonst)
-function lucky(s, n) {
-  const x = n * teamStats(s).luck, whole = Math.floor(x);
+// Glück des Teams aus den Kleeblättern (teamStats)
+const luckOf = s => teamStats(s).luck;
+// n Stück Beute werden n * l, der Bruchteil wird ausgewürfelt (ohne Kleeblatt kein Würfel mehr als sonst)
+function lucky(s, n, l) {
+  const x = n * l, whole = Math.floor(x);
   return x > whole && rand(s) < x - whole ? whole + 1 : whole;
 }
-function drop(s, kind, x, y, extra, still) {
-  if (kind === 'heart') { const r = rand(s), l = teamStats(s).luck; kind = r < GOLD_HEART * l ? 'goldheart' : r < (GOLD_HEART + BLUE_HEART) * l ? 'blueheart' : 'heart'; }
+function drop(s, kind, x, y, extra, still, l = 1) {
+  if (kind === 'heart') { const r = rand(s); kind = r < GOLD_HEART * l ? 'goldheart' : r < (GOLD_HEART + BLUE_HEART) * l ? 'blueheart' : 'heart'; }
   const a = rand(s) * 6.28, v = still ? 0 : 0.6 + rand(s) * 1.4;
   const pk = { id: s.nextId++, kind, x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, ...extra };
   if (LOOT_LIFE[kind]) pk.life = LOOT_LIFE[kind].time;
@@ -623,7 +626,8 @@ function killEnemy(s, e, noLoot) {
     else drop(s, kind, e.x, e.y, kind === 'artifact' ? { ref: randomArtifact(s) } : {});
   }
   if (noLoot || e.summoned) return;
-  for (let i = lucky(s, randInt(s, def.coins[0], def.coins[1])); i > 0; i--) drop(s, 'coin', e.x, e.y);
+  const l = luckOf(s);
+  for (let i = lucky(s, randInt(s, def.coins[0], def.coins[1]), l); i > 0; i--) drop(s, 'coin', e.x, e.y);
   if (def.boss) {
     s.stats.bosses++;
     dropUpgrade(s, e.x, e.y);
@@ -631,8 +635,8 @@ function killEnemy(s, e, noLoot) {
     drop(s, 'heart', e.x, e.y); drop(s, 'heart', e.x, e.y);
     return;
   }
-  const roll = rand(s), l = team.luck, hp = 0.07 * l, key = hp + 0.03 * l, art = key + 0.04;   // Glück macht Herz, Schlüssel und Totem häufiger
-  if (roll < hp) { if (!team.noHearts) drop(s, 'heart', e.x, e.y); }
+  const roll = rand(s), hp = 0.07 * l, key = hp + 0.03 * l, art = key + 0.04;   // Glück macht Herz, Schlüssel und Totem häufiger
+  if (roll < hp) { if (!team.noHearts) drop(s, 'heart', e.x, e.y, {}, false, l); }
   else if (roll < key) drop(s, 'key', e.x, e.y);
   else if (roll < art) drop(s, 'artifact', e.x, e.y, { ref: randomArtifact(s) });
   else if (roll < art + 0.01 * l && s.players.some(p => !p.gone && !p.totem)) drop(s, 'totem', e.x, e.y);
@@ -1405,7 +1409,7 @@ export function updateBullets(s) {
           const c = Math.floor(nx / TILE), r = Math.floor(ny / TILE);
           s.room.tiles[r * COLS + c] = T.FLOOR;
           s.events.push({ t: 'crate', x: (c + 0.5) * TILE, y: (r + 0.5) * TILE });
-          if (rand(s) < 0.35 * teamStats(s).luck) drop(s, 'coin', (c + 0.5) * TILE, (r + 0.5) * TILE);
+          if (rand(s) < 0.35 * luckOf(s)) drop(s, 'coin', (c + 0.5) * TILE, (r + 0.5) * TILE);
         }
         if (b.boom && !b.back) { b.back = true; b.hit = []; b.life = Math.max(b.life, b.half); continue; }
         if (b.bounce > 0) {

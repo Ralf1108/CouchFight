@@ -372,7 +372,8 @@ Sorte der aktuellen Ebene; die Anzeige und alle Preise rechnen in Münzwert. Im 
 „Ab jetzt Silbermünzen – Jede zählt 2 Münzen“ (`COINS` und `coinOf` in `data.js`).
 
 Normale Gegner lassen Münzen fallen und mit einem Wurf zusätzlich: Herz 7 %, Schlüssel 3 %, Verschlechterung 4 %, Totem 1 %.
-**Glück** (Kleeblätter): Es zählt der glücklichste Spieler im Team; zwei vierblättrige ergeben 1,44, mit dem dreiblättrigen (trifft alle) 0,6.
+**Glück** (Kleeblätter): Die vierblättrigen aller Spieler zählen zusammen, je Stück +20 %, höchstens doppelt so viel (fünf Stück). Jeder Spieler kann wie
+bei jeder Verbesserung höchstens zwei haben. Der dreiblättrige (trifft alle) halbiert das Glück danach: ein vierblättriger und ein dreiblättriger ergeben 0,6.
 Das Glück vervielfacht die Münzen von Gegnern, Truhen, Möbeln und Kisten (Bruchteile werden ausgewürfelt), die Chancen auf Herz, Schlüssel und Totem
 und auf goldene und blaue Herzen. Die Falle in der Truhe kommt seltener (12 % geteilt durch das Glück, höchstens 50 %). Verschlechterungen, Endgegner,
 Schatzkammer, Mottenalarm und Sparschwein bleiben gleich.
@@ -426,7 +427,7 @@ wird ein Platz erst, wenn jemand etwas kauft. Ein Herz kostet 8, ein Schlüssel 
 | Bohrspitze | Geschosse durchschlagen einen Gegner mehr | 40 |
 | Knallkissen | Wirst du verletzt, knallt es im Umkreis von 36 Einheiten (6 Schaden mal Schadens-Faktor) | 35 |
 | Turnschuhe | Sprint lädt 40 % schneller | 25 |
-| Vierblättriger Klee | Glück × 1,2 (siehe unten) | 35 |
+| Vierblättriger Klee | Glück +20 % fürs ganze Team (siehe unten) | 35 |
 
 Verbesserungen gelten bis zum Ende des Laufs. Jede kann man höchstens zweimal haben (`UPGRADE_MAX`), den Magnetgürtel nur einmal (zwei zögen Beute fast aus dem ganzen Raum;
 zwei Turnschuhe machen im Sprint schon fast dauernd unverwundbar; danach bieten Laden, Truhen und Gegner sie nur noch an, wenn sie einem anderen im Team fehlen), und die Wirkung summiert sich: Prozente werden malgenommen,

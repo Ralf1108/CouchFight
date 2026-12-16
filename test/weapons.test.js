@@ -427,10 +427,10 @@ test('Seelenschussbogen: beim Mitspieler fliegt kein Pfeil weiter, der beim Host
   assert.ok(max < 8, `Geisterpfeil ${max} Ticks lang`);
 });
 
-test('Kleeblätter: der vierblättrige bringt mehr Münzen und Herzen, der dreiblättrige weniger', () => {
-  const loot = (up, art) => {
-    const s = createGame({ seed: 5 }), p = s.players[0];
-    p.upgrades = up; p.artifacts = art; p.hp = 1;          // nicht voll, damit Herzen liegen bleiben
+test('Kleeblätter: vierblättrige aller Spieler bringen dem Team mehr Münzen und Herzen, der dreiblättrige weniger', () => {
+  const loot = (up, art, other = []) => {
+    const s = createGame({ seed: 5, chars: ['polster', 'flitzi'] }), p = s.players[0];
+    p.upgrades = up; s.players[1].upgrades = other; s.players.forEach(q => { q.artifacts = art; }); p.hp = 1;          // nicht voll, damit Herzen liegen bleiben
     let coins = 0, good = 0;
     for (let i = 0; i < 400; i++) {
       s.enemies = []; s.pickups = []; s.bullets = [];
@@ -442,11 +442,16 @@ test('Kleeblätter: der vierblättrige bringt mehr Münzen und Herzen, der dreib
     }
     return { coins, good };
   };
-  const none = loot([], []), one = loot(['clover'], []), two = loot(['clover', 'clover'], []), bad = loot([], ['trefoil']);
+  const none = loot([], []), one = loot(['clover'], []), two = loot(['clover', 'clover'], []), bad = loot([], ['trefoil']), mate = loot([], [], ['clover', 'clover']);
+  assert.deepEqual(mate, two, 'der Klee des Mitspielers zählt genauso');
   assert.ok(one.coins > none.coins * 1.1 && two.coins > one.coins * 1.1, `${none.coins} ${one.coins} ${two.coins}`);
   assert.ok(bad.coins < none.coins * 0.6, `${bad.coins} gegen ${none.coins}`);
   assert.ok(two.good > none.good && bad.good < none.good, `${bad.good} ${none.good} ${two.good}`);
-  const t = createGame({ seed: 1, chars: ['polster', 'flitzi'] }); t.players[1].upgrades = ['clover'];
-  t.players.forEach(q => q.artifacts = ['trefoil']);
-  assert.ok(Math.abs(teamStats(t).luck - 0.6) < 1e-9, 'der Glücklichste zählt, Pech trifft alle');
+  const t = createGame({ seed: 1, chars: ['polster', 'flitzi', 'brummer', 'knopf'] }), near = (a, b) => Math.abs(a - b) < 1e-9;
+  t.players[0].upgrades = ['clover']; t.players[1].upgrades = ['clover'];
+  assert.ok(near(teamStats(t).luck, 1.4), 'zwei Spieler je ein Klee: +40 %');
+  t.players.forEach(q => { q.upgrades = ['clover', 'clover']; });
+  assert.ok(near(teamStats(t).luck, 2), 'acht Kleeblätter: gedeckelt bei 2');
+  t.players.forEach(q => { q.artifacts = ['trefoil']; });
+  assert.ok(near(teamStats(t).luck, 1), 'Pech halbiert danach');
 });
