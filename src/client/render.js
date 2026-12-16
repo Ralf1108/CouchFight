@@ -108,7 +108,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     if (banners.length > 3) banners.splice(1, 1);
   }
   function burst(x, y, n, color, speed = 1.5, size = 2, life = 26) {
-    for (let i = 0; i < nc; i++) {
+    for (let i = 0; i < n; i++) {
       const a = Math.random() * 6.28, v = (0.3 + Math.random()) * speed;
       particles.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life, max: life, color, size });
     }
