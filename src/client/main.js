@@ -4,7 +4,7 @@
 // oder als Mitspieler (zeigt eine Kopie des Zustands, die der Host füttert).
 import { createGame, step, removePlayer, addPlayer, freeSlot, playerStats, freeChar } from '../sim/game.js';
 import { botInput } from '../sim/bot.js';
-import { TICK_RATE, DIFFS, COUCH, SPECIALS, CHARACTERS, WEAPONS, UPGRADES, THEMES, altOf } from '../sim/data.js';
+import { TICK_RATE, DIFFS, COUCH, SPECIALS, CHARACTERS, WEAPONS, UPGRADES, ARTIFACTS, THEMES, altOf } from '../sim/data.js';
 import { altFor } from '../sim/level.js';
 import { connect, roomId } from '../net/relay.js';
 import { createHost, packState, unpackState } from '../net/host.js';
@@ -185,6 +185,7 @@ function startLocal() {
   for (const p of state.players) {
     if (WEAPONS[params.get('weapon')]) p.weapon = params.get('weapon');
     p.upgrades = (params.get('up') || '').split(',').filter(u => UPGRADES[u]);
+    p.artifacts = (params.get('bad') || '').split(',').filter(a => ARTIFACTS[a]);   // ?bad=usury,moth: Verschlechterungen zum Start
     const st = playerStats(p);
     p.hp = st.maxHp; p.shield = st.shield;
     if (params.has('combo')) p.rush = 1e6;                 // ?combo=1: Kombo läuft den ganzen Lauf (zum Ansehen)

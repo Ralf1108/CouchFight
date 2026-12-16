@@ -43,6 +43,7 @@ URL-Parameter zum Prüfen:
 | `?touch=1` | erzwingt die Touch-Bedienung am Desktop |
 | `?weapon=rocket` | Startwaffe im lokalen Spiel (Kennungen in `WEAPONS`, `data.js`) |
 | `?up=extra,ram` | Verbesserungen zum Start (Kennungen in `UPGRADES`) |
+| `?bad=usury,moth` | Verschlechterungen zum Start (Kennungen in `ARTIFACTS`) |
 | `?combo=1` | die Kombo (Leuchten, schneller) läuft im lokalen Spiel die ganze Zeit |
 | `?shop=1` | startet das lokale Spiel beim Händler, mit 200 Münzen |
 | `?maze=1`, `lava`, `ice`, `swarm`, `treasure`, `belt`, `pillow`, `flicker`, `double`, `nest`, `haunt`, `bubble`, `pepper`, `laundry`, `piggy`, `waves` | startet das lokale Spiel in diesem Spezialraum (auch mit `demo`, `floor`) |

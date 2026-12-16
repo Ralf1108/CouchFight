@@ -1248,28 +1248,10 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       free = Math.min(free, view.w - x);
       if (view.w - x > wide + u * 10 && !(y < TILE * 1.1 * view.scale && hits(x, x + ctx.measureText(WEAPONS[p.weapon].name).width))) text(WEAPONS[p.weapon].name, x, y, u * 0.9, '#fff');
     });
-    // Hochkant mit vollen Reihen: Ortsangabe rutscht als eine kurze Zeile unter die Anzeigen, neben die Verschlechterungen
+    // Hochkant mit vollen Reihen: Ortsangabe rutscht als eine kurze Zeile unter die Anzeigen
     const px = view.w - 10 - FS_PAD, two = free < wide || hits(view.w - wide, px);      // schmal (Handy hochkant): Name und Ebene untereinander
     ctx.font = `700 ${u * 0.8}px ${FONT}`;
     const atW = ctx.measureText(at).width, low = view.portrait && view.w - free > px - Math.max(atW, u * 6), lowX = px - (team.length > 1 ? 42 : 0);
-    // Verschlechterungen des Teams = aktive Nachteile für alle, gesammelt unter den Spielern (höchstens drei Zeilen)
-    const arts = state.players[0].artifacts, left = 10 + u * (team.length > 1 ? 0 : 1.5), right = low ? lowX - atW - 8 : Math.min(view.w - 50, 620);
-    let ax = left, ay = 8 + u + (team.length - 1) * rowH + u * (team.length > 1 ? 1.5 : 1.2), line = 1;
-    const tag = (label, bg, more = 0) => {                   // more: Platz lassen für „+3“ am Ende der letzten Zeile
-      ctx.font = `600 ${u * 0.72}px ${FONT}`;
-      const tw = ctx.measureText(label).width + u * 0.9;
-      if (ax + tw + (line === 3 ? more : 0) > right && ax > left) {
-        if (line === 3) return false;
-        ax = left; ay += u * 1.2; line++;
-      }
-      ctx.fillStyle = bg; rr(ax, ay - u * 0.5, tw, u, u * 0.5); ctx.fill();
-      ctx.fillStyle = '#f0deff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(label, ax + u * 0.45, ay + 0.5);
-      ax += tw + 4;
-      return true;
-    };
-    if (arts.length && team.length > 1) tag('Für alle:', 'rgba(22,18,28,.75)');
-    for (let i = 0; i < arts.length; i++)
-      if (!tag(ARTIFACTS[arts[i]].name, 'rgba(123,63,196,.9)', i < arts.length - 1 ? u * 2.6 : 0)) { tag(`+${arts.length - i}`, 'rgba(123,63,196,.9)'); break; }
     if (low) text(at, lowX, 8 + u + (team.length - 1) * rowH + u * (team.length > 1 ? 1.5 : 1.2), u * 0.8, '#ffe9a8', 'right');
     else if (two) { text(place, px, 8 + u * 0.5, u * 0.9, '#ffe9a8', 'right'); text(at, px, 8 + u * 1.6, u * 0.8, '#ffe9a8', 'right'); }
     else text(`${place} · ${at}`, px, 8 + u, u * 0.9, '#ffe9a8', 'right');
@@ -1292,6 +1274,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       text(line, view.w / 2, ty, u, '#9be564', 'center', 700);
     }
     const boss = state.enemies.find(e => ENEMIES[e.kind].boss);
+    drawArts(state, u, team.length > 1, boss);
     if (boss && (view.portrait || !banners.length)) {        // im Querformat liegt die Meldung an derselben Stelle
       const bw = Math.min(view.w * 0.6, 360), bx = (view.w - bw) / 2, by = view.portrait ? roomBottom + 22 : view.h - 20;
       ctx.fillStyle = 'rgba(0,0,0,.6)'; rr(bx, by, bw, 10, 5); ctx.fill();
@@ -1347,6 +1330,30 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
   }
 
   // Immer eine Zeile. Querformat: am unteren Bildrand, höchstens so hoch wie die Wand, also nie über dem begehbaren Raum.
+  // Verschlechterungen des Teams = aktive Nachteile für alle: eine Reihe lila Marken auf der unteren Wand des Raums, von links nach rechts.
+  // Was nicht passt, wird zu „+3“. Beim Endgegner enden sie vor seinem Lebensbalken (im Querformat liegt der auf derselben Wand).
+  function drawArts(state, u, team, boss) {
+    const arts = state.players[0].artifacts;
+    if (!arts.length) return;
+    const wall = TILE * view.scale, mid = worldToScreen(0, H - TILE / 2).y, h = Math.min(u * 1.15, wall - 4), fs = h * 0.66;
+    const left = Math.max(10, worldToScreen(0, 0).x + 6), right = boss && !view.portrait ? (view.w - Math.min(view.w * 0.6, 360)) / 2 - 10 : Math.min(view.w, worldToScreen(W, 0).x) - 10;
+    ctx.font = `600 ${fs}px ${FONT}`;
+    const width = label => ctx.measureText(label).width + fs * 1.3;
+    let x = left;
+    const tag = (label, bg) => {
+      const tw = width(label);
+      ctx.fillStyle = bg; rr(x, mid - h / 2, tw, h, h / 2); ctx.fill();
+      ctx.fillStyle = '#f0deff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(label, x + fs * 0.65, mid + 0.5);
+      x += tw + 4;
+    };
+    if (team) tag('Für alle:', 'rgba(22,18,28,.8)');
+    for (let i = 0; i < arts.length; i++) {
+      const name = ARTIFACTS[arts[i]].name, rest = i < arts.length - 1 ? width('+' + (arts.length - i)) + 4 : 0;
+      if (x + width(name) + rest > right) { tag(`+${arts.length - i}`, 'rgba(123,63,196,.95)'); break; }
+      tag(name, 'rgba(123,63,196,.95)');
+    }
+  }
+
   // Hochformat: im freien Streifen unter dem Raum.
   function drawBanner(roomBottom, boss) {
     const t = now();

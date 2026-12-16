@@ -616,8 +616,8 @@ Einstellungen eingeschaltet ist (Vorgabe aus, der Browser merkt sich die Wahl).
 **Einstellungen:** Das Zahnrad im Hauptmenü (in der zweiten Knopfreihe oben rechts, hochkant unter GitHub) öffnet das Fenster
 „Einstellungen“. Bisher steht dort ein Schalter: „Bilder je Sekunde (FPS) oben links anzeigen“ (an/aus). „Fertig“, Esc oder ein Tipp
 daneben schließt es. Mit Tastatur oder Gamepad: hoch/runter wählt, Enter bzw. die Taste drückt; der Zeiger der Gamepads klickt die Knöpfe direkt.
-Oben links je Spieler: besiegte Gegner (Totenkopf, zählt den ganzen Lauf), Münzen und Schlüssel (feste Spalten), dahinter Herzen, blaue Herzen (ab 4, hochkant ab 2, als eines mit Anzahl), Totem, Waffe. Unter allen Spielern stehen einmal gesammelt die Verschlechterungen des
-Teams als lila Marken (höchstens drei Zeilen, dann „+3“).
+Oben links je Spieler: besiegte Gegner (Totenkopf, zählt den ganzen Lauf), Münzen und Schlüssel (feste Spalten), dahinter Herzen, blaue Herzen (ab 4, hochkant ab 2, als eines mit Anzahl), Totem, Waffe. Die Verschlechterungen des Teams stehen einmal gesammelt als lila Marken auf der unteren Wand des Raums, in einer Reihe von links
+nach rechts (bei mehreren Spielern mit „Für alle:“ davor). Was nicht passt, wird zu „+3“; beim Endgegner enden sie vor seinem Lebensbalken.
 Oben rechts: Name der Ebene, ihre Nummer und der Raum, zum Beispiel „Garage · Ebene 7/8 · Raum 1/3" (statt des Raums auch Laden oder
 Endgegner; am Handy im Hochformat zweizeilig), im Netzspiel darunter die Datenmenge je Sekunde. Ganz in der Ecke oben rechts
 sitzt in Auswahl und Spiel der Vollbild-Knopf; ein zweiter Klick (oder Esc) verlässt das Vollbild. Auf Geräten
