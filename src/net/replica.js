@@ -5,7 +5,7 @@
 //   - andere Figuren, Gegner, Beute: weich auf den zuletzt gemeldeten Ort zugleiten
 //   - Geschosse: aus den Schuss-Ereignissen selbst fliegen lassen
 // Ohne DOM, läuft auch in Node.
-import { COLS, ROWS, TILE, T, ENEMIES, GEAR } from '../sim/data.js';
+import { COLS, ROWS, TILE, T, ENEMIES, GEAR, COMBO } from '../sim/data.js';
 import { newPlayer, movePlayer, spawnShot, enemyBullet, updateBullets } from '../sim/game.js';
 import { startGear, tickGear } from '../sim/gear.js';
 
@@ -43,6 +43,8 @@ export function createReplica({ chars, localPid, locals = [localPid] }) {
     } else if (e.t === 'use') {                             // Möbel benutzt: läuft hier nur fürs Bild mit
       if (s.room.furni[e.i]) startGear(s.room, e.i);
       if (s.players[e.pid] && GEAR[e.kind]?.boost) s.players[e.pid].boost = GEAR[e.kind].boost;
+    } else if (e.t === 'combo') {                          // Kombo: läuft hier mit, damit die Vorhersage das Tempo kennt
+      if (s.players[e.pid]) s.players[e.pid].rush = COMBO.time;
     } else if (e.t === 'belt') {
       s.room.belt = e.v;
     } else if (e.t === 'wave') {
@@ -149,6 +151,7 @@ export function createReplica({ chars, localPid, locals = [localPid] }) {
       if (p.invuln > 0) p.invuln--;
       if (p.cooldown > 0) p.cooldown--;
       if (p.boost > 0) p.boost--;
+      if (p.rush > 0) p.rush--;
       if (!own.has(p.id) && p.tx !== undefined) { p.x += (p.tx - p.x) * SMOOTH; p.y += (p.ty - p.y) * SMOOTH; }
     }
     for (const e of s.enemies) {

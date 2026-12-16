@@ -145,6 +145,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
         case 'hurt': shake = Math.max(shake, 8); burst(e.x, e.y, 10, '#ff5d73', 1.8, 2); break;
         case 'pdie': burst(e.x, e.y, 30, PCOL[e.pid % 4], 2.2, 3, 40); break;
         case 'dash': burst(e.x, e.y, 6, '#ffffff', 0.8, 1.5, 14); break;
+        case 'combo': burst(e.x, e.y, 26, '#ffd65a', 2, 2.6, 34); say(e, 'Kombo!', '#ffd65a', '5 Gegner in 2 Sekunden: 5 Sekunden schneller'); break;
         case 'clear': banner(e.type === 'boss' ? 'Boss besiegt!' : e.type === 'swarm' ? 'Durchgehalten!' : e.type === 'waves' ? 'Alle Wellen besiegt!' : 'Raum geschafft!', `Tür offen, dahinter: ${DOOR_SIGN[roomClass(e.next)].name}`); break;
         case 'room': bubbles = []; banners = [];             // was im alten Raum war, interessiert nicht mehr
           if (ROOM_HINT[e.type] || e.weapon) banner(ROOM_NAME[e.type], ROOM_HINT[e.type] || `Alle kämpfen mit: ${WEAPONS[e.weapon].name}`);
@@ -878,6 +879,16 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
   function drawPlayer(p, tick) {
     if (!p.alive) return;
     drawCharge(p, tick);
+    if (p.rush > 0 && (p.rush > 60 || p.rush % 12 < 7)) {     // Kombo: goldener Schein, pulsiert, blinkt kurz vor dem Ende
+      const pulse = Math.sin(tick / 5), r = p.r * (3 + pulse * 0.35), g = ctx.createRadialGradient(p.x, p.y, p.r * 0.5, p.x, p.y, r);
+      g.addColorStop(0, 'rgba(255,240,150,.95)'); g.addColorStop(0.45, 'rgba(255,190,60,.55)'); g.addColorStop(1, 'rgba(255,140,40,0)');
+      ctx.fillStyle = g; circle(p.x, p.y, r); ctx.fill();
+      ctx.strokeStyle = `rgba(255,214,90,${0.7 + pulse * 0.25})`; ctx.lineWidth = 1.6; circle(p.x, p.y, p.r + 4 + pulse); ctx.stroke();
+      if (p.moving) for (let k = 0; k < 3; k++) {             // Funken hinter der Figur
+        const a = Math.atan2(-p.vy, -p.vx) + (k - 1) * 0.5, d = p.r + 3 + ((tick * 1.7 + k * 5) % 9);
+        ctx.fillStyle = '#fff3b0'; circle(p.x + Math.cos(a) * d, p.y + Math.sin(a) * d, 1.1); ctx.fill();
+      }
+    }
     if (p.invuln > 0 && p.dashT <= 0 && Math.floor(tick / 4) % 2) return;
     drawHero(p.x, p.y, p.char, PCOL[p.id % 4], p.aim, tick, { moving: p.moving, dash: p.dashT > 0, cooldown: p.cooldown, weapon: p.weapon });
     if (p.boost > 0 && (p.boost > 90 || p.boost % 20 < 12)) {   // Waffe ist geölt (Werkbank), blinkt kurz vor dem Ende

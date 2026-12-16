@@ -2,7 +2,7 @@
 //   createGame({seed, players})  -> state (reines JSON, serialisierbar)
 //   step(state, inputs)          -> ein fester Tick (1/60 s); inputs[i] gehört zu players[i]
 // state.events enthält die Ereignisse des letzten Ticks (für Partikel, Ton, Meldungen).
-import { TILE, COLS, ROWS, W, H, T, WEAPONS, SOUL, ARTIFACTS, UPGRADES, ENEMIES, PRACTICE, COUCH, CHARACTERS, MAZE, SWARM, WAVES, TREASURE, BELT, isRun, themeFor, FLOORS, stageOf, rise, toughness, GEAR, MAGNET, PIGGY, LOOT_LIFE, HEARTS, GOLD_HEART, BLUE_HEART, BURN, AUTO_TAKE, REVIVE_SAFE, diffOf, NEST } from './data.js';
+import { TILE, COLS, ROWS, W, H, T, WEAPONS, SOUL, ARTIFACTS, UPGRADES, ENEMIES, PRACTICE, COUCH, CHARACTERS, MAZE, SWARM, WAVES, TREASURE, BELT, isRun, themeFor, FLOORS, stageOf, rise, toughness, GEAR, MAGNET, COMBO, PIGGY, LOOT_LIFE, HEARTS, GOLD_HEART, BLUE_HEART, BURN, AUTO_TAKE, REVIVE_SAFE, diffOf, NEST } from './data.js';
 import { findGear, gearSpot, startGear, tickGear } from './gear.js';
 import { playerStats, sellValue, priceFor, teamStats, maxedUpgrade, openUpgrades, canTake } from './stats.js';
 import { rand, randInt, pick } from './rng.js';
@@ -44,7 +44,7 @@ export function newPlayer(i, c) {
   return {
     id: i, char, x: 0, y: 0, vx: 0, vy: 0, r: 6, hp: def.hp, alive: true, gone: false, aim: -Math.PI / 2, moving: false,
     weapon: def.weapon, cooldown: 0, burstLeft: 0, burstT: 0, dashT: 0, dashCd: 0, dashDx: 0, dashDy: 0, invuln: 0,
-    coins: def.coins || 0, keys: def.keys || 0, artifacts: [], upgrades: [], shield: 0, blue: 0, totem: 0, kills: 0, leechN: 0, ramHit: [], soulT: 0, prevDash: false, prevInteract: false, kept: null, boost: 0,
+    coins: def.coins || 0, keys: def.keys || 0, artifacts: [], upgrades: [], shield: 0, blue: 0, totem: 0, kills: 0, combo: [], rush: 0, leechN: 0, ramHit: [], soulT: 0, prevDash: false, prevInteract: false, kept: null, boost: 0,
   };
 }
 
@@ -248,8 +248,9 @@ export function movePlayer(s, p, raw) {
     }
     // Rutschsocken und Rutschpartie: die Geschwindigkeit folgt der Eingabe nur träge
     const k = st.slippery ? 0.045 : s.room.type === 'ice' ? 0.06 : 1;
-    p.vx += (inp.mx * PLAYER_SPEED * st.speed - p.vx) * k;
-    p.vy += (inp.my * PLAYER_SPEED * st.speed - p.vy) * k;
+    const v = PLAYER_SPEED * st.speed * (p.rush > 0 ? COMBO.speed : 1);   // rush: Kombo
+    p.vx += (inp.mx * v - p.vx) * k;
+    p.vy += (inp.my * v - p.vy) * k;
     moveCircle(s, p, p.vx, p.vy, false);
     if (s.room.type === 'belt') { const b = beltDir(s.room, p.x, p.y); moveCircle(s, p, b.x * BELT.push, b.y * BELT.push, false); }
     const mg = s.enemies.find(e => e.kind === 'magnet' && e.mode === 'wind' && !e.dead && e.spawnT <= 0);
@@ -269,6 +270,7 @@ function updatePlayer(s, p, raw) {
   if (p.invuln > 0) p.invuln--;
   if (p.cooldown > 0) p.cooldown--;
   if (p.boost > 0) p.boost--;
+  if (p.rush > 0) p.rush--;
   if (p.soulT > 0) p.soulT--;
   if (st.coinDrain && s.tick % st.coinDrain === 0 && p.coins > 0) {
     p.coins--;
@@ -562,11 +564,22 @@ function damageEnemy(s, e, dmg, pid) {
   killEnemy(s, e, false);
   const p = s.players[pid];
   if (p) p.kills = (p.kills || 0) + 1;                     // für die Anzeige oben links (stats gibt es online erst am Ende)
+  if (p) combo(s, p);
   if (!p || !p.alive) return;
   const st = playerStats(p);
   if (st.leech && ++p.leechN >= 15 / st.leech && p.hp < st.maxHp) {
     p.leechN = 0; healPlayer(s, p, 1);
   }
+}
+
+// Kombo: Die letzten Kills merkt sich die Figur als Ticks. Sind es genug in kurzer Zeit, läuft sie eine Weile schneller und leuchtet.
+// Danach zählt es von vorn; eine neue Kombo während der alten verlängert sie wieder auf die volle Zeit.
+export function combo(s, p) {
+  p.combo = (p.combo || []).filter(t => s.tick - t < COMBO.window);
+  p.combo.push(s.tick);
+  if (p.combo.length < COMBO.kills) return;
+  p.combo = []; p.rush = COMBO.time;
+  s.events.push({ t: 'combo', pid: p.id, x: p.x, y: p.y });
 }
 
 // Herzen gibt es auch halb (Seelenschussbogen), deshalb überall auf das Höchstmaß begrenzen

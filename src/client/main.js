@@ -166,6 +166,7 @@ function startLocal() {
     p.upgrades = (params.get('up') || '').split(',').filter(u => UPGRADES[u]);
     const st = playerStats(p);
     p.hp = st.maxHp; p.shield = st.shield;
+    if (params.has('combo')) p.rush = 1e6;                 // ?combo=1: Kombo läuft den ganzen Lauf (zum Ansehen)
   }
   // ?shop=1: gleich beim Händler, mit Münzen und vor einer Waffe. ?maze=1, ?lava=1 usw.: gleich in den Spezialraum
   const skipTo = type => {
