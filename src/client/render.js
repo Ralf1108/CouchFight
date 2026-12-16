@@ -461,7 +461,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     else shadow(pk.x, pk.y + 6, 4);
     if (pk.kind === 'coin') {
       coin(x, y, 3, metal);
-      if (shiny && (tick + pk.id * 7) % 50 < 10) { ctx.fillStyle = '#fff'; ctx.fillRect(x + 1.2, y - 3.6, 0.8, 3); ctx.fillRect(x + 0.1, y - 2.5, 3, 0.8); }   // Platin funkelt
+      if (shiny && (tick + pk.id * 7) % 50 < 10) { ctx.fillStyle = '#fff'; ctx.fillRect(x + 1.2, y - 3.6, 0.8, 3); ctx.fillRect(x + 0.1, y - 2.5, 3, 0.8); }   // Rubin funkelt
     }
     else if (pk.kind === 'heart') heart(x, y, 4.5, '#ff5d73', '#7d1f33');
     else if (pk.kind === 'goldheart') goldHeart(x, y, tick);

@@ -114,7 +114,7 @@ export const COINS = [
   { id: 'copper', name: 'Kupfermünze', value: 1, col: ['#d9814a', '#7a3d17', '#ffc9a3'] },
   { id: 'silver', name: 'Silbermünze', value: 2, col: ['#cfd6de', '#6f7884', '#ffffff'] },
   { id: 'gold', name: 'Goldmünze', value: 3, col: ['#f7d154', '#b8860b', '#fff3b0'] },
-  { id: 'platinum', name: 'Platinmünze', value: 4, col: ['#9fdcff', '#2f6f9e', '#ffffff'], shine: true },
+  { id: 'ruby', name: 'Rubinmünze', value: 4, col: ['#d4143c', '#6e0a1e', '#ff9db0'], shine: true },
 ];
 export const coinOf = floor => COINS[Math.max(0, Math.min(COINS.length - 1, stageOf(floor || 1) - 1))];
 export const rise = floor => (floor - 1) / 2;

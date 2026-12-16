@@ -306,7 +306,7 @@ test('Kombo: 10 Gegner in 2 Sekunden machen 5 Sekunden schneller, langsamer gesa
   assert.ok(Math.abs(speed(10) / speed(0) - COMBO.speed) < 1e-9);
 });
 
-test('Münzsorten: Kupfer, Silber, Gold, Platin je zwei Ebenen zählen 1 bis 4', async () => {
+test('Münzsorten: Kupfer, Silber, Gold, Rubin je zwei Ebenen zählen 1 bis 4', async () => {
   const { coinOf } = await import('../src/sim/data.js');
   assert.deepEqual([1, 2, 3, 4, 5, 6, 7, 8].map(f => coinOf(f).value), [1, 1, 2, 2, 3, 3, 4, 4]);
   for (const [floor, want] of [[1, 1], [3, 2], [6, 3], [8, 4]]) {

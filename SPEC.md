@@ -364,7 +364,7 @@ oder die im Raum liegt, fällt nicht noch einmal, solange andere frei sind.
 Die Werte gelten auf jeder Schwierigkeit gleich; die zusätzlichen Gegner der höheren Stufen lassen nichts fallen.
 
 **Münzsorten:** Je zwei Ebenen (eine Stufe) gibt es eine edlere Münze, die mehr zählt: Kupfer auf Ebene 1–2 (1), Silber 3–4 (2),
-Gold 5–6 (3), Platin 7–8 (4, bläulich und funkelnd). Wie viele Münzen fallen, bleibt gleich; nur ihr Wert steigt. Beim Aufheben zählt die
+Gold 5–6 (3), Rubin 7–8 (4, dunkelrot und funkelnd). Wie viele Münzen fallen, bleibt gleich; nur ihr Wert steigt. Beim Aufheben zählt die
 Sorte der aktuellen Ebene; die Anzeige und alle Preise rechnen in Münzwert. Im ersten Raum einer neuen Stufe sagt ein Hinweis
 „Ab jetzt Silbermünzen – Jede zählt 2 Münzen“ (`COINS` und `coinOf` in `data.js`).
 
