@@ -108,7 +108,8 @@ msedge --headless=new --window-size=1280,720 --virtual-time-budget=3000 \
   „GitHub Actions" gewählt sein.
 - Das Veröffentlichen ist ein eigener Job mit bis zu drei Versuchen: GitHub findet das frisch hochgeladene Paket manchmal nicht sofort
   („No artifacts named "github-pages" were found"). Ein roter erster Versuch im grünen Lauf ist also harmlos.
-- Auf der Seite liegt der Code unter `v-<Commit>/src/` (gegen gemischte Stände im Browser-Cache). Den Einstieg
+- Auf der Seite liegt der Code unter `v-<Commit>/src/` (gegen gemischte Stände im Browser-Cache). Daneben liegt `version.txt`:
+  Nennt sie einen neueren Ordner, lädt das Spiel im Hauptmenü von selbst neu (`update.js`). Den Einstieg
   `./src/client/main.js` in `index.html` nicht umbenennen, ohne die Action anzupassen.
 - Dateinamen unter `src/` unverfänglich halten (nichts mit Werbung, Tracking, Vollbild): uBlock Origin hat
   `fullscreen.js` gesperrt, und ohne ein Modul startet das ganze Spiel nicht.

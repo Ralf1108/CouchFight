@@ -19,6 +19,7 @@ import { retro } from './retro.js';
 import { createLexikon } from './lexikon-view.js';
 import { createPadCursor } from './padcursor.js';
 import { createCrosshair } from './crosshair.js';
+import { watchUpdates } from './update.js';
 
 const params = new URLSearchParams(location.search);
 const canvas = document.getElementById('game');
@@ -859,6 +860,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+watchUpdates(() => mode === 'lobby' && !asking() && padBox.hidden);   // neue Version: im Hauptmenü neu laden
 
 // Liegt das Fenster im Hintergrund, ruft der Browser frame() nicht mehr auf. Ein Netzspiel läuft trotzdem
 // weiter – beim Host (sonst stünde es für alle) wie beim Mitspieler: Dann gibt der Worker den Takt.

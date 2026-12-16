@@ -38,6 +38,7 @@ src/client/           Browser-Seite
   padcursor.js        gemeinsamer Zeiger der Gamepads in den Menüs: bewegt ein <img>, klickt über elementFromPoint
   input.js            Tastatur/Maus, Gamepads, Touch → neutrale Eingabe und Menü-Aktionen
   crosshair.js        Zehn Fadenkreuze als Mauszeiger, Auswahl im localStorage
+  update.js           erkennt eine neue Version auf der Seite (version.txt) und lädt im Hauptmenü neu
   render.js           Canvas-Darstellung, Partikel, Anzeige, Meldungen, Auswahl-Ansicht
   effects.js          Benutzbare Möbel: Leuchten und Effekte (Flammen, Wasser, Dampf …)
   furniture.js        Einrichtung: Möbel, zerstörbare Sachen, Wände, Böden, Wandschmuck je Thema
@@ -474,6 +475,13 @@ Sicherungen: Die Action liefert die Ordner der letzten 30 Commits mit aus, die a
 Fehlt der Ordner trotzdem, holt `loadFailed()` in `index.html` die Startseite am Cache vorbei und lädt einmal neu;
 hilft auch das nicht, erscheint eine Meldung statt einer leeren Seite. Sie nennt die Module, die sich nicht laden
 lassen (`findMissing()`) – so fällt auf, wenn ein Werbeblocker eine Datei sperrt.
+
+Die alte Startseite läuft zwar, zeigt aber den alten Stand. Deshalb schreibt die Action `version.txt` mit dem Namen des
+neuen Ordners (`v-<Commit>`) daneben. `update.js` (`watchUpdates(idle)`) liest die Datei am Cache vorbei: beim Start, alle
+5 Minuten und wenn der Tab wieder sichtbar wird. Nennt sie einen anderen Ordner als den, aus dem der eigene Code kommt
+(`import.meta.url`), lädt die Seite neu, sobald `idle()` gilt: Hauptmenü, kein Dialog offen. Eine laufende Runde wird also nie
+unterbrochen. Je neuer Version gibt es nur einen Versuch (`sessionStorage`), damit keine Schleife entsteht, falls der Cache
+trotzdem die alte Startseite liefert. Lokal gibt es keinen `v-`-Ordner, dort tut `update.js` nichts.
 
 Der Vollbild-Code lag früher in `fullscreen.js`. In Firefox mobil sperrte die Erweiterung uBlock Origin diese Datei
 (`NS_ERROR_ABORT` in der Konsole), und das Spiel blieb leer. Die Regel steht in der uBlock-Liste „Badware risks"
