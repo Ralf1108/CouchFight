@@ -70,8 +70,9 @@ const RELAY_URL = params.get('relay') || (isLocal ? 'ws://localhost:8090' : RELA
 const ROOM = roomId((params.get('room') || 'CouchFight') + ' v' + NET_VERSION, 'bestGameEver!');
 const SNAP_EVERY = 3;        // Schnappschuss alle 3 Ticks (20 je Sekunde)
 const CROWD = 28;            // bei mehr Gegnern nur halb so oft, sonst wird es für den Relay zu viel
+const JOIN_MAX = 60000;      // so lange kann Verbinden oder Einsteigen dauern, wenn der Server erst aufwacht (ms); der Wartebalken zeigt es
 const CONNECT_SLOW = 12000;  // ab hier sagt die Auswahl, dass der Server auf sich warten lässt (ms)
-const CONNECT_GIVE_UP = 45000;   // ab hier gilt der Server als nicht erreichbar
+const CONNECT_GIVE_UP = 90000;   // ab hier gilt der Server als nicht erreichbar
 const HOLD_TICKS = 45;       // so lange gedrückt halten heißt „Bereit“
 const CLOSED_TEXT = {
   connect: 'Der Mehrspieler-Server ist nicht erreichbar.',
@@ -196,7 +197,7 @@ function goOnline(dev) {
 }
 
 function enterRoom() {
-  net.since = performance.now();
+  net.since = performance.now(); net.joinAt = 0;
   net.status = 'connect'; net.me = 0; net.hostPeer = 0; net.members = []; net.roster.clear(); net.seats = []; net.busy = false; net.role = null;
   net.c = connect({
     url: RELAY_URL, room: ROOM, name: 'Player',
@@ -301,7 +302,7 @@ function admit(peer, players) {
   tellBusy(0);                                              // auch die übrigen Wartenden sehen, was noch frei ist
 }
 const tellBusy = to => net.c.send({ t: 'busy', open: freeSlot(state, MAX_PLAYERS) >= 0, seats: gameSeats(), diff: state.diff, couch: state.couch }, to);
-const askJoin = () => { if (net.c && net.busy && net.open && !myClash()) net.c.send({ t: 'join', players: myPlayers() }, net.busyPeer); };
+const askJoin = () => { if (net.c && net.busy && net.open && !myClash()) { net.c.send({ t: 'join', players: myPlayers() }, net.busyPeer); net.joinAt ||= performance.now(); } };
 function sendBackup() {
   if (mode !== 'game' || net.role !== 'host' || !net.c) return;
   const next = nextHost();
@@ -349,7 +350,7 @@ function onMsg(from, d) {
     if (from === net.hostPeer && DIFFS[d.v]) { net.diff = d.v; net.couch = !!d.couch; }
   } else if (d.t === 'busy') {
     if (mode !== 'online') return;
-    net.busy = true; net.open = !!d.open; net.busyPeer = from; net.seats = cleanSeats(d.seats); if (DIFFS[d.diff]) { net.diff = d.diff; net.couch = !!d.couch; }
+    net.busy = true; net.open = !!d.open; net.busyPeer = from; if (!net.open) net.joinAt = 0; net.seats = cleanSeats(d.seats); if (DIFFS[d.diff]) { net.diff = d.diff; net.couch = !!d.couch; }
     if (demo) { for (const d of devices) d.char = freeChar(d.char, takenChars(d)); askJoin(); }   // Bots nehmen einfach eine freie Figur
                                    // Bots steigen von selbst ein
   } else if (d.t === 'join') {
@@ -669,13 +670,14 @@ function lobbyUi() {
   const inRoom = players.some(s => s.peer === net.me);
   const waited = performance.now() - net.since;
   const status = net.status === 'failed' ? 'Der Mehrspieler-Server ist nicht erreichbar.'
-    : !net.me && waited > CONNECT_SLOW ? 'Der Server antwortet noch nicht … Du kannst weiter warten oder zurück ins Hauptmenü.'
-    : net.status === 'connect' ? 'Verbinde mit dem Server … (nach einer Pause dauert das bis zu 30 Sekunden)'
+    : !net.me && waited > CONNECT_SLOW ? 'Der Server wacht wohl gerade erst auf … Du kannst weiter warten oder zurück ins Hauptmenü.'
+    : net.status === 'connect' ? 'Verbinde mit dem Server …'
     : net.status === 'enter' ? 'Betrete den Raum …'
     : net.status === 'proof' ? 'Eröffne einen neuen Raum …'
     : !joined ? 'Betrete den Raum …'
     : mineClash && !net.busy ? 'Charakter schon in Benutzung – wähl einen anderen. Wer zuerst da war, behält ihn.'
     : net.busy && net.open && active && mineClash ? 'Charakter schon in Benutzung – wähl einen anderen, dann kannst du einsteigen.'
+    : net.busy && net.open && active && net.joinAt ? 'Du steigst ein – der Host nimmt dich gleich auf …'
     : net.busy && net.open && active ? 'Es läuft gerade eine Runde. Steig ein: Im nächsten Raum bist du dabei.'
     : net.busy && !active ? 'Es läuft gerade eine Runde. Mit + meldest du dich wieder an.'
     : net.busy ? 'Es läuft gerade eine Runde mit 4 Spielern. Wird ein Platz frei, kannst du einsteigen.'
@@ -684,7 +686,9 @@ function lobbyUi() {
     : net.note ? net.note
     : isHost() ? (players.length < 2 ? 'Du bist der Host. Warte auf Mitspieler – oder starte allein.' : 'Du bist der Host: Du startest das Spiel.')
     : 'Warte, bis der Host startet …';
+  const wait = net.status !== 'failed' && !joined ? net.since : net.joinAt && net.busy && net.open ? net.joinAt : null;
   return {
+    progress: wait ? { sec: (performance.now() - wait) / 1000, max: JOIN_MAX / 1000 } : null,
     touch, cards, extra, aims: aims(), diff: joined ? { at: isHost() && !net.busy ? diff : net.diff, couch: isHost() && !net.busy ? couch : net.couch, editable: isHost() && !net.busy, host: !isHost() || net.busy } : null, subtitle: 'Mehrspieler online: Wer zuerst im Raum ist, ist der Host und startet das Spiel.', status,
     freeHint: !joined ? '' : touch.enabled ? 'wartet auf Mitspieler' : 'online · Gamepad-Taste',
     buttons: [...(joined && isHost() && !net.busy ? [{ id: 'start', label: `Start (${players.length} Spieler)`, primary: true, color: '#9be564' }] : []),

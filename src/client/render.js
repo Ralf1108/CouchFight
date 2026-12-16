@@ -1563,6 +1563,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
   // Auswahl. main.js gibt vor, was zu sehen ist:
   //   ui.cards[4]:  null (frei) oder { char, label, me, tag, host, editable, drop, out, clash, dev } (dev; clash: Figur schon in Benutzung steht auch in den getroffenen Flächen)
   //   ui.extra:     Spieler, die nicht mitspielen: in der Warteschlange oder herausgenommen (out), in derselben Form
+  //   ui.progress:  { sec, max } Wartebalken beim Verbinden oder Einsteigen (null: keiner)
   //   ui.buttons:   [{ id, label, primary, color }] (primary pulsiert, color färbt)   ui.status, ui.hint, ui.freeHint, ui.subtitle: Texte
   // Linke/rechte Hälfte einer eigenen Karte wechselt die Figur. lobbyHit(x, y) liefert die getroffene Fläche.
   let lobbyHits = [];
@@ -1591,6 +1592,20 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     ctx.fillStyle = fg; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(label, px + tw / 2, y + size * 0.85);
   }
 
+  // Wartebalken: füllt sich in max Sekunden, ein heller Schimmer läuft durch, damit man sieht, dass noch etwas passiert
+  function waitBar(p, cx, y, bw, s, t) {
+    const x = cx - bw / 2, bh = Math.max(10, s * 0.8), k = Math.min(1, p.sec / p.max);
+    ctx.fillStyle = 'rgba(255,255,255,.1)'; rr(x, y, bw, bh, bh / 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,233,168,.5)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.save(); rr(x, y, bw, bh, bh / 2); ctx.clip();
+    ctx.fillStyle = '#ffd65a'; ctx.fillRect(x, y, Math.max(bh, bw * k), bh);
+    const sx = x + ((t / 1400) % 1) * (bw + 80) - 80, g = ctx.createLinearGradient(sx, 0, sx + 80, 0);
+    g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, 'rgba(255,255,255,.45)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g; ctx.fillRect(sx, y, 80, bh);
+    ctx.restore();
+    text(`${k < 1 ? `Das kann bis zu ${p.max} Sekunden dauern` : 'Dauert länger als üblich'} · ${Math.floor(p.sec)} s`, cx, y + bh + s * 1.1, s * 0.85, '#ffe9a8', 'center', 600);
+  }
+
   function drawLobby(ui) {
     const d = view.dpr, w = view.w, h = view.h, t = now(), cx = w / 2;
     lobbyHits = [];
@@ -1615,7 +1630,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     const extra = ui.extra || [], low = h < 430, eh = low ? 28 : 38, extraH = extra.length ? (low ? 0 : s * 1.5) + eh + 8 : 0;   // wer nicht mitspielt: eine Zeile unter den Karten, bei wenig Höhe neben ihrer Überschrift
     const aimTop = side ? s * 1.7 : 0;                        // nebeneinander: auf Höhe der Stufen, über denen „Schwierigkeit“ steht
     if (low && extra.length) info.length = hintLines.length = 0;
-    const footer = ah + aimTop + 8 + (ui.diff ? (side ? 0 : 36 + s * 1.7 + 4) + info.length * s * 1.1 + 6 : 0) + statusLines.length * s * 1.3 + bh + hintLines.length * s * 1.1 + 38 + extraH;
+    const footer = ah + aimTop + 8 + (ui.diff ? (side ? 0 : 36 + s * 1.7 + 4) + info.length * s * 1.1 + 6 : 0) + statusLines.length * s * 1.3 + (ui.progress ? s * 3.2 : 0) + bh + hintLines.length * s * 1.1 + 38 + extraH;
     const cw = Math.min((w - 16 - (cols - 1) * gap) / cols, 250);
     const ch = Math.max(90, Math.min((h - top - footer - (rows - 1) * gap) / rows, 220));
     const gx = (w - (cols * cw + (cols - 1) * gap)) / 2;
@@ -1719,6 +1734,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     }
     for (const l of statusLines) { text(l, cx, by + s * 0.6, s, '#ffe9a8', 'center', 700); by += s * 1.3; }
     if (statusLines.length) by += 4;
+    if (ui.progress) { waitBar(ui.progress, cx, by, Math.min(w - 48, 420), s, t); by += s * 3.2; }
     const n = ui.buttons.length, bgap = 10, bw = Math.min(230, (w - 24 - (n - 1) * bgap) / Math.max(1, n));
     let bx = cx - (n * bw + (n - 1) * bgap) / 2;
     for (const b of ui.buttons) {

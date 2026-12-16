@@ -190,7 +190,10 @@ Waffe tauscht, bekommt sie nicht wieder – sie fällt nicht zu Boden, sondern i
   Verbesserungen, wie das Team im Schnitt hat, und 10 Münzen plus 5 je Ebene. Die Verschlechterungen des Teams gelten auch für ihn. Ist das ganze
   Team vorher ausgeknockt, endet die Runde auch für ihn. In der Bereit-Runde steht er sofort neben den anderen, ohne Starthilfe. Wer
   hinausfällt, kann genauso zurückkommen, aber als neuer Charakter ohne alte Ausrüstung.
-- **Keine Verbindung:** Ist der Server nicht erreichbar oder antwortet er 45 Sekunden lang nicht, bleibt die
+- **Wartebalken:** Beim Verbinden und nach „Einsteigen“ läuft unter der Statuszeile ein Balken, der sich in 60 Sekunden füllt,
+  mit dem Hinweis „Das kann bis zu 60 Sekunden dauern“ und der vergangenen Zeit (so lange braucht der Server, wenn er erst aufwacht).
+  Danach steht dort „Dauert länger als üblich“.
+- **Keine Verbindung:** Ist der Server nicht erreichbar oder antwortet er 90 Sekunden lang nicht, bleibt die
   Online-Auswahl stehen und zeigt die Knöpfe „Erneut versuchen" (auch Enter) und „Zum Hauptmenü" (auch Esc). Schon
   während des Verbindens gibt es „Zum Hauptmenü"; nach 12 Sekunden sagt die Statuszeile, dass der Server auf sich
   warten lässt.

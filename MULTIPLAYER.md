@@ -102,10 +102,15 @@ hinausfällt, kommt auf demselben Weg zurück, aber als neuer Charakter. Bots (`
 
 ### Keine Verbindung
 
-Meldet der Relay beim Aufbau `closed` mit dem Grund `connect`, oder ist nach `CONNECT_GIVE_UP` (45 s) noch niemand
+Meldet der Relay beim Aufbau `closed` mit dem Grund `connect`, oder ist nach `CONNECT_GIVE_UP` (90 s) noch niemand
 beigetreten, ruft `main.js` `connectFailed()` auf: `net.status = 'failed'`, die Online-Auswahl bleibt stehen und zeigt
 „Erneut versuchen" (`enterRoom()`) und „Zum Hauptmenü" (`leaveOnline()`). Andere Gründe (`lost`, `full` …) führen wie
 bisher mit einer Meldung ins Hauptmenü.
+
+Bis dahin zeigt die Auswahl einen Wartebalken (`ui.progress`, gemalt von `waitBar()` in `render.js`): Er füllt sich in
+`JOIN_MAX` (60 s), darunter steht „Das kann bis zu 60 Sekunden dauern“ und die vergangene Zeit, danach „Dauert länger als üblich“.
+So lange kann es dauern, wenn der Relay in Azure erst aufwacht. Derselbe Balken läuft nach „Einsteigen“ in eine laufende Runde
+(`net.joinAt`), bis der Host antwortet; meldet er, dass kein Platz mehr frei ist, verschwindet er.
 
 ### Bereit-Runde
 
