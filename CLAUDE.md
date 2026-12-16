@@ -14,7 +14,8 @@ am Genre-Vorbild „Blazing Beaks"; Name, Figuren, Grafik und Level sind eigene 
 
 - Jede thematische Änderung einzeln committen.
 - Nur lokal committen. Gepusht wird ausschließlich, wenn Ralf es ausdrücklich ansagt.
-- Nach einem Push nicht selbstständig den Status von Action oder GitHub Pages abfragen.
+- Nach einem Push die Action im Hintergrund verfolgen (`gh run watch`, `gh` liegt unter `C:\Program Files\GitHub CLI\gh.exe`) und das Ergebnis
+  kurz melden, ohne zu blockieren.
 - Doku bei jeder Änderung mitziehen: Regeln und Werte in die SPEC, Technik in die IMPLEMENTATION,
   Arbeitsweise hierher. Ändert sich etwas Sichtbares, auch README und Screenshots prüfen.
 - Jede Änderung an der Oberfläche auch in Handygröße prüfen (hoch 390×844 und quer 844×390).
