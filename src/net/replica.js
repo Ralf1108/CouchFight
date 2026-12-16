@@ -144,7 +144,8 @@ export function createReplica({ chars, localPid, locals = [localPid] }) {
     s.tick++;
     seq = (seq + 1) & 0xFFFF;
     const sent = locals.map((pid, i) => {
-      const inp = quantInput((Array.isArray(raw) ? raw[i] : raw) || {}), { unacked } = own.get(pid), me = s.players[pid];
+      const r0 = (Array.isArray(raw) ? raw[i] : raw) || {}, still = s.room && s.room.count > 0;   // Countdown: nur zielen
+      const inp = quantInput(still ? { ...r0, mx: 0, my: 0, dash: false, fire: false, interact: false } : r0), { unacked } = own.get(pid), me = s.players[pid];
       unacked.push({ seq, inp });
       if (unacked.length > 120) unacked.shift();
       if (me && me.alive && gotRoom && s.status === 'playing') movePlayer(s, me, inp);

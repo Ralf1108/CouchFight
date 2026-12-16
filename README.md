@@ -126,7 +126,7 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 - **C64-Modus:** Der Knopf im Hauptmenü stellt Grafik und Musik auf C64 um und wieder zurück.
 - **Einstellungen:** Das Zahnrad im Hauptmenü öffnet sie; dort lässt sich die Anzeige der Bilder je Sekunde (FPS) einschalten.
 - **Neue Version:** Gibt es auf der Seite eine neuere Fassung, lädt das Spiel im Hauptmenü von selbst neu.
-- **Countdown:** Jeder Raum mit Gegnern beginnt mit „2, 1, Los geht's!“. Bis dahin warten die Gegner, du kannst dich schon aufstellen. In Spezialräumen zählt er ab 4 und erklärt, was dich erwartet; die Spezialräume der ersten Ebene stehen schon in der Bereit-Runde.
+- **Countdown:** Jeder Raum mit Gegnern beginnt mit „2, 1, Los geht's!“. Bis dahin stehen alle still, Gegner wie Spieler; du kannst dich nur schon umschauen. In Spezialräumen zählt er ab 4 und erklärt, was dich erwartet; die Spezialräume der ersten Ebene stehen schon in der Bereit-Runde.
 - **Verlassen:** Der Knopf mit der Tür oder **Esc** bringt dich nach einer Abfrage zurück ins Hauptmenü. Allein oder zu mehreren an einem Gerät ist **Esc** zugleich die Pause. Online beendet der Host so die Runde für alle: Alle landen wieder in der Auswahl desselben Raums und können neu starten.
 
 Für mehrere Spieler an einem Gerät: Jedes weitere Gamepad tritt in der Auswahl mit einem Tastendruck bei.

@@ -1598,9 +1598,9 @@ export function step(s, inputs = []) {
   s.events = [];
   if (s.status !== 'playing') return s;
   s.tick++;
-  if (s.room.count > 0) {                                 // Countdown: nur die Spieler bewegen sich, ohne Schießen und Benutzen
+  if (s.room.count > 0) {                                 // Countdown: alle stehen still, man kann nur zielen (umschauen)
     const n = --s.room.count;
-    for (const p of s.players) updatePlayer(s, p, inputs[p.id] && { ...inputs[p.id], fire: false, interact: false });
+    for (const p of s.players) updatePlayer(s, p, inputs[p.id] && { ...inputs[p.id], mx: 0, my: 0, dash: false, fire: false, interact: false });
     if (n % COUNTDOWN.step === 0) s.events.push({ t: 'count', n: n / COUNTDOWN.step });
     return s;
   }
