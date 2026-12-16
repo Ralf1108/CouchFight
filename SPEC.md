@@ -17,11 +17,13 @@ Grafik und Räume sind eigene: Sofakissen-Helden räumen eine Wohnung auf.
 
 ## Ablauf
 
-1. **Auswahl.** Jedes Eingabegerät tritt mit einem Tastendruck bei, bis zu vier Spieler. Jeder Platz ist eine
+1. **Auswahl.** Beim Laden ist schon ein Spieler da: am PC mit Tastatur und Maus, am Handy oder Tablet (Touch, keine Maus) mit Touch.
+   Am Handy zeigt die Auswahl nur diese eine, größere Karte; die vier Plätze erscheinen, sobald ein Gamepad angeschlossen ist.
+   Weitere Eingabegeräte treten mit einem Tastendruck bei, bis zu vier Spieler. Jeder Platz ist eine
    Karte mit dem gewählten Charakter. Charakter wechseln: A/D oder Pfeiltasten, Steuerkreuz oder Stick am Gamepad,
-   Tippen/Klicken auf die linke oder rechte Kartenhälfte. Ein Gamepad wird beim ersten Tastendruck eingerichtet (siehe „Steuerung"). Jeden Charakter gibt es nur einmal: Beim Blättern werden vergebene übersprungen. Start: Enter, eine Taste am Gamepad oder der Start-Knopf.
+   Tippen/Klicken auf die linke oder rechte Kartenhälfte. Ein Gamepad wird beim ersten Tastendruck eingerichtet (siehe „Steuerung"). Jeden Charakter gibt es nur einmal: Beim Blättern werden vergebene übersprungen. Start: Enter, eine Taste am Gamepad oder der Knopf „Starten (Lokal)“.
    Zu mehreren nimmt „Aus dem Spiel nehmen" unten rechts auf der Karte (auf kleinen Karten „Raus"; beim Touch-Spieler fehlt er, am Handy spielt ohnehin nur einer) einen Spieler wieder heraus.
-   Darunter stehen Fadenkreuz (siehe „Steuerung"), Ultra Couch Mode und Schwierigkeit (siehe unten). Die Knöpfe haben feste Farben: Start grün, Mehrspieler online blau, Lexikon orange.
+   Darunter stehen Fadenkreuz (siehe „Steuerung"), Ultra Couch Mode und Schwierigkeit (siehe unten). Die Knöpfe haben feste Farben: „Starten (Lokal)“ grün, „Online (Mehrspieler)“ blau, Lexikon orange.
 2. **Ebene.** Eine Ebene besteht aus drei Räumen und dem Endgegner, auf „Schwer“ aus vier, auf „Unmöglich“ aus fünf. Einer davon ist ein **Spezialraum**
    (siehe unten), ab Ebene 2 mit 50 % Chance auch zwei; die übrigen sind normale Kampfräume. Der Laden liegt
    zufällig nach einem der Räume, genau einmal je Ebene, und zählt nicht als Raum.

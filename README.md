@@ -101,7 +101,7 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 
 ## So geht's los
 
-1. Seite öffnen und beitreten: **Enter** oder Klick, am Gamepad **eine Taste**, am Handy tippen.
+1. Seite öffnen: Du bist schon dabei, am PC mit Tastatur und Maus, am Handy mit Touch. Weitere Spieler treten mit **einer Taste** am Gamepad bei.
 2. Charakter wählen: **◄ ►** oder A/D, Steuerkreuz, oder auf die Karte tippen.
 3. Schwierigkeit wählen (**▲ ▼** oder antippen): Leicht, Mittel, Schwer oder Unmöglich. Je höher, desto mehr Gegner, härtere Treffer und mehr Räume, aber gleiche Beute. Online bestimmt sie der Host.
 4. Starten mit **Enter**, dem Knopf **Starten (Lokal)** oder am Gamepad mit **einer Taste**.

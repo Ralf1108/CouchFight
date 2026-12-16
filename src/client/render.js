@@ -108,7 +108,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     if (banners.length > 3) banners.splice(1, 1);
   }
   function burst(x, y, n, color, speed = 1.5, size = 2, life = 26) {
-    for (let i = 0; i < n; i++) {
+    for (let i = 0; i < nc; i++) {
       const a = Math.random() * 6.28, v = (0.3 + Math.random()) * speed;
       particles.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life, max: life, color, size });
     }
@@ -1792,7 +1792,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     if (view.portrait) top += 52;
     const statusLines = ui.status ? wrap(ui.status, Math.min(w - 28, 620), s, 700) : [];
     const hintLines = ui.hint ? wrap(ui.hint, w - 24, s * 0.85) : [];
-    const cols = view.portrait ? 2 : 4, rows = 4 / cols, gap = 8, bh = 44;
+    const nc = ui.solo ? 1 : 4, cols = ui.solo ? 1 : view.portrait ? 2 : 4, rows = nc / cols, gap = 8, bh = 44;   // solo: nur der eigene Spieler, größer
     // Fadenkreuz und Schwierigkeit: untereinander, bei wenig Höhe nebeneinander
     const ah = 50, side = !!ui.diff && h < 560 && w >= 640, aimW = 116 + 3 * Math.min(60, (w - 24 - 116 - 24) / 3) + 24;
     const info = ui.diff ? wrap(`${DIFFS[ui.diff.at].name}${ui.diff.host ? ' (bestimmt der Host)' : ''}: ${DIFFS[ui.diff.at].info}.${ui.diff.couch ? ` Ultra Couch Mode: ${COUCH.info}.` : ''}`, Math.min(w - 24, 640), s * 0.85) : [];
@@ -1800,11 +1800,11 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     const aimTop = side ? s * 1.7 : 0;                        // nebeneinander: auf Höhe der Stufen, über denen „Schwierigkeit“ steht
     if (low && extra.length) info.length = hintLines.length = 0;
     const footer = ah + aimTop + 8 + (ui.diff ? (side ? 0 : 36 + s * 1.7 + 4) + info.length * s * 1.1 + 6 : 0) + statusLines.length * s * 1.3 + (ui.progress ? s * 3.2 : 0) + bh + hintLines.length * s * 1.1 + 38 + extraH;
-    const cw = Math.min((w - 16 - (cols - 1) * gap) / cols, 250);
-    const ch = Math.max(90, Math.min((h - top - footer - (rows - 1) * gap) / rows, 220));
+    const cw = Math.min((w - 16 - (cols - 1) * gap) / cols, ui.solo ? 340 : 250);
+    const ch = Math.max(90, Math.min((h - top - footer - (rows - 1) * gap) / rows, ui.solo ? 270 : 220));
     const gx = (w - (cols * cw + (cols - 1) * gap)) / 2;
     let firstFree = true, heroes = [], heroCell = 1;
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < nc; i++) {
       const x = gx + (i % cols) * (cw + gap), y = top + Math.floor(i / cols) * (ch + gap), card = ui.cards[i];
       ctx.fillStyle = retro.on ? '#2e2c9b' : card ? 'rgba(255,255,255,.08)' : 'rgba(255,255,255,.035)'; rr(x, y, cw, ch, 12); ctx.fill();
       if (!card) {
@@ -1815,7 +1815,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
         continue;
       }
       ctx.strokeStyle = PCOL[i]; ctx.lineWidth = card.me === false ? 1.2 : 2.5; ctx.stroke();
-      const c = CHARACTERS[card.char] || CHARACTERS.polster, k = Math.min(ch / 50, cw / 44, 4), hy = y + ch * 0.3;
+      const c = CHARACTERS[card.char] || CHARACTERS.polster, k = Math.min(ch / 50, cw / 44, ui.solo ? 6 : 4), hy = y + ch * 0.3;
       ctx.save(); ctx.translate(x + cw / 2, hy); ctx.scale(k, k); if (card.clash) ctx.globalAlpha = 0.4;
       drawHero(0, 0, card.char, PCOL[i], -0.4 + Math.sin(t / 900 + i) * 0.7, t / 16, { moving: true });
       ctx.restore();

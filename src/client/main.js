@@ -114,6 +114,10 @@ let mode = 'lobby';
 let devices = [];            // Spieler an diesem Browser, lokal und online: Gerät, Figur (char) und Nummer (id). Lokal steuert devices[i] players[i]
 let lastId = 0;
 const addDevice = (dev, taken) => devices.push({ ...dev, id: ++lastId, char: freeChar(CHAR_IDS[0], taken) });
+// Handy oder Tablet: Touch und keine feine Zeigeeingabe (Maus, Touchpad). Ein Laptop mit Touchscreen zählt als PC.
+const PHONE = params.has('touch') || (input.touch.enabled && !matchMedia('(any-pointer: fine)').matches);
+const padsThere = () => [...(navigator.getGamepads ? navigator.getGamepads() : [])].some(Boolean);
+addDevice({ type: PHONE ? 'touch' : 'kb' }, []);       // gleich beim Laden ist ein Spieler da: am PC Tastatur und Maus, am Handy Touch
 let state = null;
 let overAt = 0, notice = '';
 const overReady = () => renderer.now() - overAt >= 1200;   // Endbildschirm nimmt erst dann Eingaben an (wer noch schießt, soll ihn nicht wegklicken)
@@ -714,9 +718,10 @@ function lobbyUi() {
   const touch = input.touch;
   if (mode === 'lobby') {
     const cards = [0, 1, 2, 3].map(i => (devices[i] ? { char: devices[i].char, label: deviceLabel(devices[i]), pad: devices[i].type === 'pad', editable: true, dev: devices[i], drop: devices.length > 1 && devices[i].type !== 'touch' } : null));
+    const solo = PHONE && devices.length === 1 && devices[0].type === 'touch' && !padsThere();   // am Handy nur eine große Karte, bis ein Gamepad da ist
     return {
-      touch, cards, subtitle: SUBTITLE, status: notice, aims: aims(), diff: { at: diff, couch, editable: true },
-      freeHint: touch.enabled ? 'Tippen zum Mitspielen' : 'Enter · Klick · Gamepad-Taste',
+      touch, cards, solo, subtitle: SUBTITLE, status: notice, aims: aims(), diff: { at: diff, couch, editable: true },
+      freeHint: devices.length ? 'Gamepad: eine Taste drücken' : touch.enabled ? 'Tippen zum Mitspielen' : 'Enter · Klick · Gamepad-Taste',
       buttons: [...(devices.length ? [{ id: 'start', label: 'Starten\n(Lokal)', primary: true, color: '#9be564' }] : []), { id: 'online', label: 'Online\n(Mehrspieler)', color: '#5bc0ff' }, { id: 'book', label: 'Lexikon', color: '#ff8a5b' }],
       hint: !devices.length ? (touch.enabled ? 'Zusammen an einem Gerät oder online mit anderen' : 'Zusammen an einem Gerät: Enter, Klick oder eine Taste am Gamepad · Online: Taste M · Lexikon: Taste L')
         : touch.enabled ? 'Auf deine Karte tippen: Charakter wechseln'
