@@ -1294,11 +1294,11 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
 
   function drawHud(state, ui) {
     const u = Math.max(11, Math.min(16, view.w / 26, view.h / 22));
-    // Spielerwerte stehen unten links auf dunklem Grund. Online im Kampf nur die eigenen Zeilen; sind die Gegner besiegt,
-    // schieben sich die der anderen darüber. Spielen mehrere an einem Gerät, stehen sie immer alle da.
+    // Spielerwerte auf dunklem Grund: die eigenen (alle an diesem Gerät) immer unten links, die der Mitspieler online oben links,
+    // aber nur, wenn keine Gegner mehr da sind (im Kampf verdecken sie sonst zu viel)
     const all = state.players.filter(p => !p.gone), mine = p => !ui.locals || ui.locals.includes(p.id);
-    const own = state.enemies.length ? all.filter(mine) : [...all.filter(mine), ...all.filter(p => !mine(p))];
-    const rowH = u * 1.8, team = own.length ? own : all;
+    const own = all.filter(mine), others = state.enemies.length ? [] : all.filter(p => !mine(p));
+    const rowH = u * 1.8, team = [...(own.length ? own : all), ...others];
     const place = themeName(state.room.theme), at = `Ebene ${state.floor}/${FLOORS} · ${roomLabel(state.room, state)}`;
     ctx.font = `600 ${u * 0.9}px ${FONT}`;
     const wide = ctx.measureText(`${place} · ${at}`).width + 20 + FS_PAD;   // Platz der Ortsangabe oben rechts, einzeilig
@@ -1306,8 +1306,9 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     // Unterste Zeile: am PC und quer mitten auf der unteren Wand, hochkant ganz unten (unter den Steuerkreisen)
     const base = view.portrait ? view.h - u * 1.1 : Math.min(view.h - u * 1.05, worldToScreen(0, H - TILE / 2).y);
     let hudRight = 0;
+    const top = view.portrait ? HUD_TOP + rowH / 2 + 4 : 8 + rowH / 2;   // hochkant unter der Ortsangabe, am oberen Rand des Raums
     team.forEach((p, i) => {
-      const st = playerStats(p), y = base - i * rowH;
+      const k = i - (own.length || all.length), st = playerStats(p), y = k < 0 ? base - i * rowH : top + k * rowH;
       const gap = view.portrait && (p.blue || p.totem) ? u * 1.2 : u * 1.5;   // hochkant rückt alles etwas zusammen
       const many = p.blue > (view.portrait ? 1 : 3), rowW = u * (1.5 + 2.1 + kd * 0.62 + 1.85 + digits * 0.62 + 2.4 + String(p.keys).length * 0.62)
         + st.maxHp * gap + (many ? u * 3.4 : p.blue * gap) + (p.totem ? gap : 0) - u * 0.4 + (ctx.font = `600 ${u * 0.9}px ${FONT}`, ctx.measureText(WEAPONS[p.weapon].name).width + u * 0.6);   // am Ende: Name der Waffe
