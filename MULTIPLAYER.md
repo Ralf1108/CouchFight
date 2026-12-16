@@ -79,7 +79,15 @@ Benutzung und Optionen. Hier kurz, was davon für CouchFight gilt:
   Partner über den Relay weiter, ohne neuen Versuch. Ohne WebRTC im Browser läuft alles über den Relay. `?direct=0` schaltet den
   Baustein ab.
 - **Anzeige:** In der Online-Auswahl steht unter den Knöpfen „Verbindung: WLAN (direkt)“, „Verbindung: Internet (direkt)“, „Verbindung: Internet (über den Server)“ oder „Verbindung: gemischt – 1 WLAN, 1 über den Server“ (`connLabel()` in `main.js`, aus `paths()` der Bibliothek: `lan` zählt die direkten Leitungen im eigenen Netz). Im Spiel selbst steht nichts davon. Mit `?netinfo=1` kommen je Mitspieler zwei Zeilen aus `info(peer)` der Bibliothek dazu (Zustand, ICE, benutzter Weg, eigene und fremde Adresstypen, Rückfallgrund).
-  Beobachtet: Firefox auf PC und Android im selben WLAN (Fritzbox) ergibt „Internet (direkt)“, mit `?stun=0` „über den Server“ – vermutlich löst Firefox auf Android die `.local`-Namen nicht auf.
+- **Fehlersuche „Internet (direkt)“ im selben WLAN:** Beobachtet mit Firefox auf einem Windows-PC und Firefox auf Android an einer
+  FRITZ!Box: Der Weg lief `srflx → srflx` (über die öffentliche Adresse der Fritzbox und gleich zurück, etwa 0 ms), mit `?stun=0` blieb
+  alles auf dem Server. Zwei Hürden, beide am PC:
+  1. **Versteckte Adressen:** Firefox nennt seine Heimnetz-Adressen nur als Zufallsnamen `….local`, und keine Seite konnte den Namen der
+     anderen auflösen. Es reicht, eine Seite umzustellen: `about:config` → `media.peerconnection.ice.obfuscate_host_addresses` = `false`
+     (dann kann jede Webseite diese Heimnetz-Adresse lesen).
+  2. **Firewall:** Danach kamen die Prüfpakete des Handys unaufgefordert am PC an, und die Windows-Firewall verwarf sie. Abhilfe:
+     Netzwerkprofil „Privat“ und Firefox für private Netzwerke zulassen (Windows-Sicherheit → Firewall → Zugriff von App durch Firewall zulassen).
+  Danach lief der Weg `host → prflx`, die Anzeige zeigte „WLAN (direkt)“. Spürbar schneller ist das nicht; der Umweg über die Fritzbox reicht.
 - **Gemessen** mit drei Fenstern über den lokalen Relay (Bots, Lobby und erster Raum): über den Relay liefen 7,7 kB statt 162 kB
   ohne direkte Leitungen. Echte Geräte im WLAN und übers Internet sind noch nicht geprüft.
 
