@@ -176,8 +176,9 @@ Verbesserungen an. Es gibt drei Sorten von Schlüsseln:
 | Schalter | `noCoins`, `noHearts`, `slippery`, `revenge`, `noDash` | an, sobald einmal gesetzt |
 
 Dazu `vision` und `coinDrain` (kleinster Wert gewinnt) sowie `magnet`: Dort zählen nur die Zuwächse zusammen (2-fach und 2,5-fach ergeben 3,5-fach).
-Jede Verbesserung darf mehrmals in `p.upgrades` stehen und wirkt dann mehrmals; `max` in `UPGRADES` setzt eine Grenze (`maxedUpgrade`, `openUpgrades`). Nichts davon wird gespeichert; die Werte werden bei
-jedem Aufruf aus den Listen berechnet. Wirkungen, die alle betreffen (keine Herzen, Racheschüsse, schnellere
+Jede Verbesserung darf mehrmals in `p.upgrades` stehen und wirkt dann mehrmals; `max` in `UPGRADES` setzt eine Grenze (`maxedUpgrade`, `openUpgrades`). Nichts davon steht im Zustand. Weil die Werte sehr oft gefragt werden (jede Münze prüft jeden Spieler auf den Magneten,
+jeder Gegnerschuss das Team), merkt sich `playerStats` das Ergebnis je Spieler in einer `WeakMap` außerhalb des Zustands, bis sich Figur,
+Verschlechterungen, Verbesserungen oder Münzen ändern. Das Ergebnis ist eingefroren (`Object.freeze`) und darf nicht verändert werden. Wirkungen, die alle betreffen (keine Herzen, Racheschüsse, schnellere
 Gegnerkugeln, mehr Gegner), fasst `teamStats(state)` zusammen.
 
 ### Waffen und Geschosse
@@ -401,6 +402,11 @@ Die Wahl liegt im `localStorage` (`cf-fps`); `countFrame` schreibt die FPS nur, 
 - **Reihenfolge:** Kacheln, Gefahrenfelder, Beute, Gegner, Spieler, Geschosse, Partikel, Dunkelheit
   (Verschlechterung „Trübe Linse" und Labyrinth, über eine zweite Zeichenfläche als Maske), dann in Bildschirm-Pixeln:
   Hinweis-Kasten, Anzeige, Touch-Flächen.
+- **Boden und Wände** malt `drawTiles` einmal je Raum in eine eigene Leinwand (`tileCanvas`, in der aktuellen Vergrößerung) und legt danach
+  nur noch dieses Bild hin. Neu gemalt wird bei neuem `tiles`-Feld, anderem Thema, Raumtyp oder Maßstab; Türen, Lava und Kisten kommen
+  weiter jedes Bild darüber. Wer Felder während eines Raums ändert, muss ein neues `tiles`-Feld setzen (wie beim Öffnen der Türen) oder
+  darf nur Kisten zu Boden machen. Der Lexikon-Renderer (`offscreen`) malt ohne diese Ablage.
+- **Messen:** `shots/stress.html` (nicht im Repo) lässt vier Bots mit Konfetti gegen viele schießende Gegner spielen und misst Logik und Zeichnen je Bild.
 - **Ereignisse:** `onEvents` macht aus `state.events` Partikel, Wackeln und Meldungen. Partikel gehören nur
   der Darstellung und nutzen `Math.random()`. Meldungen gibt es in zwei Arten: `say(e, Titel, Farbe, Text)` setzt eine Sprechblase an `e.x`/`e.y`
   (`drawBubbles`, weicht anderen Blasen nach oben aus), `banner(Titel, Text)` stellt eine Zeile für alle in die Warteschlange. `drawBanner`

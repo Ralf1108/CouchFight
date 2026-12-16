@@ -5,7 +5,18 @@ const MUL = ['speed', 'damage', 'fireRate', 'dashCd', 'sell', 'enemyBullet', 'pr
 const ADD = ['spread', 'maxHp', 'extraEnemies', 'extraShots', 'leech', 'shield', 'ram', 'pierce', 'bang', 'doorToll', 'coinWeight'];
 const FLAG = ['noCoins', 'noHearts', 'slippery', 'revenge', 'noDash'];
 
+// Wird sehr oft gefragt (jede Münze im Raum prüft jeden Spieler, jeder Gegnerschuss das Team): Das Ergebnis bleibt je Spieler
+// gemerkt, bis sich Figur, Verschlechterungen, Verbesserungen oder Münzen (Volle Taschen) ändern. Liegt außerhalb des Zustands,
+// der bleibt reines JSON. Eingefroren, damit niemand das gemeinsame Ergebnis verändert.
+const known = new WeakMap();
 export function playerStats(p) {
+  const key = p.char + '|' + p.artifacts.join() + '|' + p.upgrades.join() + '|' + (p.coins || 0), hit = known.get(p);
+  if (hit && hit.key === key) return hit.st;
+  const st = Object.freeze(computeStats(p));
+  known.set(p, { key, st });
+  return st;
+}
+function computeStats(p) {
   const st = { vision: 0, coinDrain: 0, magnet: 1 };
   for (const k of MUL) st[k] = 1;
   for (const k of ADD) st[k] = 0;
