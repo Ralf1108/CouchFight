@@ -38,7 +38,7 @@ export function createHost(state) {
   const roomEvent = () => ({
     t: 'room', type: state.room.type, theme: state.room.theme, floor: state.floor, diff: state.diff, couch: state.couch, index: state.roomIndex,
     nr: state.room.nr, next: state.room.next, left: state.room.left, wave: state.room.wave, waves: state.room.waves, from: state.room.from,
-    belt: state.room.belt, dance: state.room.dance, count: state.room.count, weapon: state.room.weapon, doubles: state.room.doubles, cleared: state.room.cleared, tiles: state.room.tiles.join(''), furni: state.room.furni, gear: state.room.gear,
+    belt: state.room.belt, dance: state.room.dance, count: state.room.count, plan: state.plan, weapon: state.room.weapon, doubles: state.room.doubles, cleared: state.room.cleared, tiles: state.room.tiles.join(''), furni: state.room.furni, gear: state.room.gear,
     props: state.props.map(p => ({ id: p.id, kind: p.kind, x: p.x, y: p.y, open: !!p.open })),
   });
   const invEvent = p => ({ t: 'inv', pid: p.id, artifacts: p.artifacts, upgrades: p.upgrades });

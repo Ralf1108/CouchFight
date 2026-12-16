@@ -349,7 +349,7 @@ Object.assign(THEME_TEXT, {
   attic: 'Überseekoffer, Grammofon, Kleiderschrank und Umzugskartons. Staubig, eng gestellt und mit Gegnern aller Art, darunter Staubgespenster, die neben dir auftauchen.',
   garage: 'Werkbank, Kompressor, eine alte Rostlaube und Benzinkanister. Gehört zu den beiden letzten Ebenen mit den zähesten Gegnern.',
 });
-const ROOM_TEXT = {
+export const ROOM_TEXT = {
   combat: ['Kampfraum', `Besiege alle Gegner, dann öffnet sich die Tür. Weiter geht es, wenn alle Spieler darin stehen. Kleine Sachen wie Kartons, Mehlsäcke oder Klopapier kannst du zerschießen, Truhen brauchen einen Schlüssel. Heb Münzen schnell auf: Sie verschwinden nach ${sec(LOOT_LIFE.coin.time)} Sekunden.`],
   shop: ['Trödelladen', `Einmal je Ebene. Links liegen sechs Waffen, in der Mitte sechs Verbesserungen, jedes Mal andere. Rechts gibt es zwei Herzen (je ${SHOP_PRICES.heart} Münzen) und einen Schlüssel (${SHOP_PRICES.key}). Der Händler kauft dem Team alle Verschlechterungen ab: Jeder bekommt den vollen Betrag.`],
   maze: ['Labyrinth', `Im Dunkeln siehst du nur dein Umfeld. Finde den Ausgang auf der rechten Seite. Jeder Gegner bewacht sein Revier und lässt dich in Ruhe, wenn du Abstand hältst. Höchstens ${MAZE.maxHearts} Herzen tauchen unterwegs auf.`],

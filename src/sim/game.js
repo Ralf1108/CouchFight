@@ -2,7 +2,7 @@
 //   createGame({seed, players})  -> state (reines JSON, serialisierbar)
 //   step(state, inputs)          -> ein fester Tick (1/60 s); inputs[i] gehört zu players[i]
 // state.events enthält die Ereignisse des letzten Ticks (für Partikel, Ton, Meldungen).
-import { TILE, COLS, ROWS, W, H, T, WEAPONS, SOUL, ARTIFACTS, UPGRADES, ENEMIES, PRACTICE, COUCH, CHARACTERS, MAZE, SWARM, WAVES, TREASURE, DANCE, BELT, isRun, themeFor, FLOORS, stageOf, rise, toughness, GEAR, MAGNET, COMBO, COUNTDOWN, FOE_APART, coinOf, PIGGY, LOOT_LIFE, HEARTS, GOLD_HEART, BLUE_HEART, BURN, AUTO_TAKE, REVIVE_SAFE, diffOf, NEST } from './data.js';
+import { TILE, COLS, ROWS, W, H, T, WEAPONS, SOUL, ARTIFACTS, UPGRADES, ENEMIES, PRACTICE, COUCH, CHARACTERS, MAZE, SWARM, WAVES, TREASURE, DANCE, BELT, isRun, themeFor, FLOORS, stageOf, rise, toughness, GEAR, MAGNET, COMBO, COUNTDOWN, FOE_APART, SPECIALS, coinOf, PIGGY, LOOT_LIFE, HEARTS, GOLD_HEART, BLUE_HEART, BURN, AUTO_TAKE, REVIVE_SAFE, diffOf, NEST } from './data.js';
 import { findGear, gearSpot, startGear, tickGear } from './gear.js';
 import { playerStats, sellValue, priceFor, teamStats, maxedUpgrade, openUpgrades, canTake } from './stats.js';
 import { rand, randInt, pick } from './rng.js';
@@ -174,7 +174,8 @@ function enterRoom(s) {
     p.shield = playerStats(p).shield; p.ramHit = [];          // Kissenpanzer lädt je Raum neu
   });
   s.events.push({ t: 'room', type: g.type, theme: g.theme, floor: s.floor, index: s.roomIndex, nr: s.room.nr, weapon: s.room.weapon });
-  if (s.countdown && !s.room.cleared) { s.room.count = COUNTDOWN.step * COUNTDOWN.from; s.events.push({ t: 'count', n: COUNTDOWN.from }); }   // 2, 1, los
+  const special = SPECIALS.includes(g.type), from = special ? COUNTDOWN.special : COUNTDOWN.from;
+  if (s.countdown && (!s.room.cleared || special)) { s.room.count = COUNTDOWN.step * from; s.events.push({ t: 'count', n: from }); }   // 2, 1, los (Spezialräume ab 4)
 }
 
 // Nächster Platz, an dem die Figur nicht in der Wand oder in der Lava steckt und niemandem auf den Füßen steht.

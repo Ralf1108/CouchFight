@@ -175,7 +175,7 @@ export const MAGNET = { pull: 0.85, rage: 1.1 };
 // Kombo: so viele Gegner in so vielen Ticks besiegt, dann leuchtet die Figur und läuft time Ticks lang um speed schneller
 // Countdown am Anfang jedes Raums mit Gegnern: „2“, „1“, dann „Los geht's!“. So lange warten die Gegner, man kann sich
 // aufstellen, aber noch nicht schießen. Ticks je Zahl.
-export const COUNTDOWN = { step: 55, from: 2 };
+export const COUNTDOWN = { step: 55, from: 2, special: 4 };   // in Spezialräumen länger: Zeit, die Erklärung zu lesen
 export const COMBO = { kills: 10, window: 120, time: 300, speed: 1.35 };
 
 // Spielfiguren. hp, weapon, keys, coins: Ausstattung beim Start. mods wie bei den Verbesserungen.

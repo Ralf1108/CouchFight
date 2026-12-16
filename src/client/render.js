@@ -1,11 +1,11 @@
 // Darstellung: liest den Spielzustand nur, verändert ihn nie.
 import { FS_PAD } from './input.js';
 import { createIcons } from './icons.js';
-import { TILE, COLS, ROWS, W, H, T, GEAR, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, COUCH, CHARACTERS, THEMES, FLOORS, MAZE, FLICKER, DIFFS, AUTO_TAKE, roomClass, coinOf, stageOf, COINS, COMBO, COUNTDOWN, DANCE } from '../sim/data.js';
+import { TILE, COLS, ROWS, W, H, T, GEAR, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, COUCH, CHARACTERS, THEMES, FLOORS, MAZE, FLICKER, DIFFS, AUTO_TAKE, roomClass, coinOf, stageOf, COINS, COMBO, COUNTDOWN, DANCE, SPECIALS } from '../sim/data.js';
 import { DANCE_CELL, wallNormal, wallLines, cellCenter, safeAt } from '../sim/dance.js';
 import { playerStats, findInteractable, sellValue, priceFor, atDoor } from '../sim/game.js';
 import { weaponStats, weaponDps, maxedUpgrade, upgradeMax } from '../sim/stats.js';
-import { weaponScene } from './lexikon.js';
+import { weaponScene, ROOM_TEXT } from './lexikon.js';
 import { doorPos, beltDir } from '../sim/level.js';
 import { retro, filter, createLayers, snapper, scanlines, CELL, MONO } from './retro.js';
 import { THEME_GFX, createFurniture } from './furniture.js';
@@ -1510,6 +1510,12 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     const y = view.portrait ? Math.min(HUD_TOP + H * view.scale + 14, view.h - h - 10) : (view.h - h) / 2;
     ctx.fillStyle = 'rgba(22,18,28,.86)'; rr(x, y, w, h, 14); ctx.fill();
     ctx.strokeStyle = 'rgba(255,233,168,.5)'; ctx.lineWidth = 1.5; ctx.stroke();
+    // Darunter: die Spezialräume dieser Ebene mit Erklärung, damit man sich darauf einstellen kann (so viele, wie Platz haben)
+    let cy = y + h + 8;
+    for (const t of [...new Set((state.plan || []).filter(t => SPECIALS.includes(t)))]) {
+      if (cy + 90 > view.h) break;
+      cy += roomCard(t, cy) + 6;
+    }
     text(r.sent ? (ui.locals?.length > 1 ? 'Ihr seid bereit!' : 'Du bist bereit!') : 'Bereit?', cx, y + u * 1.4, u * 1.5, r.sent ? '#9be564' : '#ffe9a8', 'center', 800);
     if (tip.length) text('Gamepad: Autofeuer ist an,', cx, y + tall + u * 0.5, u * 1.2, '#ff4d5e', 'center', 800);
     tip.forEach((l, i) => text(l, cx, y + tall + u * 1.85 + i * u * 1.15, u * 0.85, '#fff', 'center', 600));
@@ -1648,6 +1654,17 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     const cy = view.h * 0.28;   // über der Mitte, wo die Figuren stehen
     ctx.strokeText(label, view.w / 2, cy); ctx.fillStyle = c > 0 ? '#ffe9a8' : '#9be564'; ctx.fillText(label, view.w / 2, cy);
     ctx.restore();
+    if (c > 0 && SPECIALS.includes(state.room.type)) roomCard(state.room.type, cy + size * 0.62);
+  }
+  // Spezialraum: Name und Erklärung aus dem Lexikon in einem Kasten, oben mittig bei y
+  function roomCard(type, y, w = Math.min(view.w - 24, 520), x = (view.w - w) / 2) {
+    const u = Math.max(12, Math.min(17, view.w / 28, view.h / 24)), [name, desc] = ROOM_TEXT[type], lines = wrap(desc, w - u * 2, u * 0.9);
+    const h = u * 2.6 + lines.length * u * 1.2;
+    ctx.fillStyle = 'rgba(22,18,28,.9)'; rr(x, y, w, h, 10); ctx.fill();
+    ctx.strokeStyle = '#d08bff'; ctx.lineWidth = 1.5; ctx.stroke();
+    text('Spezialraum: ' + name, view.w / 2, y + u * 1.1, u * 1.1, '#d9a8ff', 'center', 800);
+    lines.forEach((l, k) => text(l, view.w / 2, y + u * 2.4 + k * u * 1.2, u * 0.9, '#fff', 'center', 600));
+    return h;
   }
   function draw(state, ui) {
     updateCamera(state, ui);
