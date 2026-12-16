@@ -425,7 +425,7 @@ Die Wahl liegt im `localStorage` (`cf-fps`); `countFrame` schreibt die FPS nur, 
   bricht nie um und bleibt niedriger als die untere Wand (`TILE * view.scale`); zu Langes wird kleiner geschrieben.
 - **Themen:** alles in `furniture.js`: Farben in `THEME_GFX`, Möbel in `DRAW`, Zerstörbares in `CRATES`, Wandschmuck in `DECOR`,
   dazu `floor`, `wall` und `rug`. Möbel an der Rückwand (Zeile 1) dürfen auf die Wand ragen und bekommen Zubehör (Dunstabzug,
-  Spiegel, Werkzeugtafel). Sie stehen von der Tür nach außen, weil in den oberen Ecken die Anzeige darüber liegt.
+  Spiegel, Werkzeugtafel). Sie stehen von der Tür nach außen, weil oben rechts die Ortsangabe darüber liegt (die Spielerwerte stehen seit Dezember 2026 unten links).
   Teppiche liegen nur in großen Räumen ohne eigenen Bodeneffekt (`NO_RUG`).
 - **Figuren:** `drawHero` zeichnet eine Figur an beliebiger Stelle; die Auswahl nutzt dieselbe Funktion
   vergrößert.
