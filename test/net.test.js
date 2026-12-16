@@ -270,3 +270,14 @@ test('Zwei Spieler an einem Browser: beide Figuren folgen ihren eigenen Eingaben
   assert.ok(err < 90, `beide nah am Host (${err.toFixed(1)})`);
   assert.equal(rep.state.roomIndex, state.roomIndex);
 });
+
+test('Preise im Laden kommen auch über 255 Münzen richtig an (Wucherzins nach dem Verkauf)', async () => {
+  const { createGame } = await import('../src/sim/game.js');
+  const { createHost } = await import('../src/net/host.js');
+  const { createReplica } = await import('../src/net/replica.js');
+  const s = createGame({ seed: 5, players: 2 });
+  s.pickups.push({ id: s.nextId++, kind: 'weapon', ref: 'shotgun', price: 440, x: 100, y: 100, vx: 0, vy: 0 });
+  const host = createHost(s), rep = createReplica({ chars: s.players.map(p => p.char), localPid: 1 });
+  rep.apply(host.welcome());
+  assert.equal(rep.state.pickups.find(p => p.kind === 'weapon' && p.ref === 'shotgun').price, 440);
+});

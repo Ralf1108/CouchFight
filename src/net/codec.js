@@ -120,12 +120,12 @@ export function encodeSnapshot(s, net) {
   w.u8(hz.length);
   for (const h of hz) { w.u16(pos(h.x)); w.u16(pos(h.y)); w.u8(h.r); w.u8(clamp(h.t, 0, 255)); w.u8(h.max); }
 
-  if (net.pickups) {                                             // 9 Bytes je Beutestück, nur wenn sich etwas bewegt hat
+  if (net.pickups) {                                             // 10 Bytes je Beutestück, nur wenn sich etwas bewegt hat
     const pk = s.pickups.slice(0, 255);
     w.u8(pk.length);
     for (const p of pk) {
       w.u16(p.id); w.u8(PICKUPS.indexOf(p.kind) | (p.fade ? 128 : 0));   // 128: blinkt, verschwindet gleich
-      w.u8(REFS[p.kind] ? REFS[p.kind].indexOf(p.ref) : 255); w.u8(clamp(p.price || 0, 0, 255));
+      w.u8(REFS[p.kind] ? REFS[p.kind].indexOf(p.ref) : 255); w.u16(clamp(p.price || 0, 0, 65535));   // nach dem Verkauf mit Wucherzins auch über 255
       w.u16(pos(p.x)); w.u16(pos(p.y));
     }
   }
@@ -183,7 +183,7 @@ export function decodeSnapshot(bytes) {
   if (flags & 4) {
     m.pickups = [];
     for (let n = r.u8(); n > 0; n--) {
-      const id = r.u16(), k = r.u8(), kind = PICKUPS[k & 127], ref = r.u8(), price = r.u8();
+      const id = r.u16(), k = r.u8(), kind = PICKUPS[k & 127], ref = r.u8(), price = r.u16();
       m.pickups.push({ id, kind, fade: !!(k & 128), ref: REFS[kind] ? REFS[kind][ref] : undefined, price, x: r.u16() / 8, y: r.u16() / 8 });
     }
   }
