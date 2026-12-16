@@ -122,7 +122,7 @@ msedge --headless=new --window-size=1280,720 --virtual-time-budget=3000 \
 ## Bekannte Grenzen
 
 - Gegner haben nur in Labyrinth und Lava eine Wegsuche, sonst nur ein seitliches Ausweichen, wenn sie festhängen.
-- Labyrinth und Lava im Handy-Querformat: Die Knöpfe „Sprint" und „Benutzen" liegen über dem rechten Rand, also nahe am Ausgang.
+- Labyrinth und Lava im Handy-Querformat: Der Knopf „Benutzen" liegt über dem rechten Rand, also nahe am Ausgang.
 - Die Kamera im Hochformat folgt dem Mittelpunkt aller Spieler; für mehrere Spieler ist das Querformat gedacht.
 - Beute kann unter einem Möbelstück landen, wenn ein fliegender Gegner dort stirbt. Münzen, Herzen und
   Schlüssel zieht der Magnet heraus, der Rest ist vom Nachbarfeld aus greifbar.

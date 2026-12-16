@@ -13,10 +13,11 @@ export function createInput(canvas, { forceTouch = false } = {}) {
   };
 
   function layoutButtons() {
-    const w = innerWidth, h = innerHeight, y = h - 186, r = 30;   // direkt über dem Ziel-Stick, Sprint am nächsten am Daumen
+    // Ziel-Stick ruht bei (w - 78, h - 96), Radius 46: Sprint unten links daneben, Benutzen darüber
+    const w = innerWidth, h = innerHeight, r = 30;
     touch.buttons = [
-      { id: 'dash', x: w - 48, y, r, label: 'Sprint' },
-      { id: 'interact', x: w - 122, y, r, label: 'Benutzen' },
+      { id: 'dash', x: w - 78 - 46 - 14 - r, y: h - 72, r, label: 'Sprint' },
+      { id: 'interact', x: w - 48, y: h - 186, r, label: 'Benutzen' },
     ];
   }
   layoutButtons();

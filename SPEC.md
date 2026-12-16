@@ -243,7 +243,7 @@ wieder auf. Münzen, Schlüssel, Waffe und Verbesserungen hat jeder Spieler für
 |---|---|---|---|---|---|
 | Tastatur + Maus | WASD / Pfeile | Maus | linke Maustaste | Leertaste / Shift | E / F |
 | Gamepad | linker Stick / Steuerkreuz | rechter Stick | von selbst, solange Gegner da sind (siehe unten) | selbst gewählte Taste | selbst gewählte Taste |
-| Touch | linker Daumen | rechter Daumen | automatisch beim Zielen | Knopf „Sprint" | Knopf „Benutzen" |
+| Touch | linker Daumen | rechter Daumen | automatisch beim Zielen | Knopf „Sprint" (unten links neben dem Ziel-Kreis) | Knopf „Benutzen" (über dem Ziel-Kreis) |
 
 **Gamepad einrichten:** Drückt in der Auswahl (am Gerät oder online) jemand eine Taste an einem neuen Gamepad, öffnet sich ein Kasten „Gamepad gefunden für
 Spieler N". Er fragt nacheinander die Tasten für Schießen, Sprint und Benutzen ab, jede darf nur einmal vorkommen. Kennt der Browser das Gamepad nicht genau, fragt
