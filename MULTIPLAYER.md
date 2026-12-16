@@ -70,6 +70,7 @@ Nachrichten als JSON über den Relay:
 | `busy` | Host, als Antwort auf `hello` während einer Runde und wenn jemand eingestiegen ist | `{ open, seats, diff, couch }` – ist noch ein Platz frei, und wer spielt? |
 | `join` | Wartender → Host | `{ players }` wie in `hello` – möchte einsteigen |
 | `joined` | Host → alle | `{ pid, peer, id, char, now }` – neuer Spieler auf diesem Platz |
+| `count` | Host | `{ n }` – Countdown am Raumanfang: 2, 1, 0 (= los); die Kopie zählt `room.count` selbst herunter |
 | `lobby` | Host | `{ quit }` – Runde vorbei, alle zurück in die Auswahl; `quit`: der Host hat sie über „Zum Hauptmenü“ beendet |
 | `sync` | Mitspieler | Kopie passt nicht mehr: Raum und Inventare noch einmal schicken |
 

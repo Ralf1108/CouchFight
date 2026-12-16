@@ -142,6 +142,9 @@ was `level.js` auslegt, bleibt liegen. Ins Netz geht nur `fade`, das Verschwinde
 
 ### Ablauf eines Ticks
 
+Läuft der Countdown am Raumanfang (`room.count > 0`, gesetzt in `enterRoom`, nur mit `createGame({ countdown: true })`,
+das Spiel setzt es, die meisten Tests nicht), bewegen sich nur die Spieler, ohne `fire` und `interact`, und der Tick endet danach.
+
 1. Spieler: Zeitgeber, Bewegung oder Sprint, Schießen (inklusive Rest einer Salve), Nehmen/Kaufen.
 2. In Spezialräumen: Nachschub an Gegnern und Herzen. Gegner: Verhalten je Art, Berührungsschaden, gegenseitiges Wegschieben.
 3. Geschosse: Lenken, Bewegung, Wand, Treffer.

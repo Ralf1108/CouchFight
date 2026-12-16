@@ -90,7 +90,8 @@ msedge --headless=new --window-size=1280,720 --virtual-time-budget=3000 \
   `waschtag` (`?demo=1&seed=6&theme=bath&laundry=1&ff=220`), `schweinejagd` (`?demo=1&seed=6&theme=kids&piggy=1&ff=200`), `gaeste` (`?demo=1&seed=6&theme=garage&char=brummer&waves=1&ff=1300`), `tanzflaeche` (`?demo=1&seed=4&theme=kitchen&dance=1&ff=280`),
   `c64` (`?demo=1&seed=4&theme=attic&ff=200&c64=1`; headless mit `--use-angle=swiftshader --enable-unsafe-swiftshader`, sonst fehlt WebGL),
   `figuren` (Testseite `shots/heroes.html`, 1280×960), `monster` (`?lexikon=monster&ff=300`). Alle Spielbilder 1280×720.
-  Ändert sich die Spiellogik, verschieben sich diese Zeitpunkte.
+  Ändert sich die Spiellogik, verschieben sich diese Zeitpunkte (der Countdown am Raumanfang hat jeden Kampfraum um 110 Ticks verlängert;
+  die Werte oben stammen noch von davor).
 
 ### Mehrspieler prüfen
 

@@ -1,7 +1,7 @@
 // Darstellung: liest den Spielzustand nur, verändert ihn nie.
 import { FS_PAD } from './input.js';
 import { createIcons } from './icons.js';
-import { TILE, COLS, ROWS, W, H, T, GEAR, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, COUCH, CHARACTERS, THEMES, FLOORS, MAZE, FLICKER, DIFFS, AUTO_TAKE, roomClass, coinOf, stageOf, COINS, COMBO, DANCE } from '../sim/data.js';
+import { TILE, COLS, ROWS, W, H, T, GEAR, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, COUCH, CHARACTERS, THEMES, FLOORS, MAZE, FLICKER, DIFFS, AUTO_TAKE, roomClass, coinOf, stageOf, COINS, COMBO, COUNTDOWN, DANCE } from '../sim/data.js';
 import { DANCE_CELL, wallNormal, wallLines, cellCenter, safeAt } from '../sim/dance.js';
 import { playerStats, findInteractable, sellValue, priceFor, atDoor } from '../sim/game.js';
 import { weaponStats, weaponDps, maxedUpgrade, upgradeMax } from '../sim/stats.js';
@@ -1631,6 +1631,24 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     ctx.restore();
   }
 
+  // Countdown am Raumanfang: große „2“, „1“, danach kurz „Los geht's!“
+  let lastCount = 0, losAt = -1e9;
+  function drawCountdown(state, ui) {
+    const c = state.room.count || 0;
+    if (c <= 0 && lastCount > 0) losAt = now();
+    lastCount = c;
+    const age = now() - losAt;
+    if (ui.ready || (c <= 0 && age > 900)) return;
+    const label = c > 0 ? String(Math.ceil(c / COUNTDOWN.step)) : 'Los geht\'s!';
+    const part = c > 0 ? 1 - ((c - 1) % COUNTDOWN.step) / COUNTDOWN.step : age / 900;   // 0 → 1 je Zahl
+    const u = Math.min(view.w, view.h), size = (c > 0 ? u * 0.26 : u * 0.12) * (1.25 - Math.min(1, part * 3) * 0.25);
+    ctx.save(); ctx.globalAlpha = c > 0 ? 1 : Math.max(0, 1 - Math.max(0, age - 500) / 400);
+    ctx.font = `900 ${size}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineWidth = size * 0.12; ctx.strokeStyle = 'rgba(22,18,28,.9)'; ctx.lineJoin = 'round';
+    const cy = view.h * 0.28;   // über der Mitte, wo die Figuren stehen
+    ctx.strokeText(label, view.w / 2, cy); ctx.fillStyle = c > 0 ? '#ffe9a8' : '#9be564'; ctx.fillText(label, view.w / 2, cy);
+    ctx.restore();
+  }
   function draw(state, ui) {
     updateCamera(state, ui);
     const d = view.dpr;
@@ -1645,6 +1663,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     drawHud(state, ui);
     if (!ui.ready) drawTooltips(state, ui);                   // über der Anzeige, sonst ist er im Querformat verdeckt
     if (ui.ready) drawReady(state, ui); else drawTouch(ui, state);
+    drawCountdown(state, ui);
     if (state.status !== 'playing') drawEnd(state, ui);
     snap(false);
     if (retro.on) { scanlines(ctx, CELL * view.scale * d, -(((view.camY / CELL) % 1 + 1) % 1) * CELL * view.scale * d); }

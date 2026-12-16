@@ -2,7 +2,7 @@
 //   createGame({seed, players})  -> state (reines JSON, serialisierbar)
 //   step(state, inputs)          -> ein fester Tick (1/60 s); inputs[i] gehört zu players[i]
 // state.events enthält die Ereignisse des letzten Ticks (für Partikel, Ton, Meldungen).
-import { TILE, COLS, ROWS, W, H, T, WEAPONS, SOUL, ARTIFACTS, UPGRADES, ENEMIES, PRACTICE, COUCH, CHARACTERS, MAZE, SWARM, WAVES, TREASURE, DANCE, BELT, isRun, themeFor, FLOORS, stageOf, rise, toughness, GEAR, MAGNET, COMBO, coinOf, PIGGY, LOOT_LIFE, HEARTS, GOLD_HEART, BLUE_HEART, BURN, AUTO_TAKE, REVIVE_SAFE, diffOf, NEST } from './data.js';
+import { TILE, COLS, ROWS, W, H, T, WEAPONS, SOUL, ARTIFACTS, UPGRADES, ENEMIES, PRACTICE, COUCH, CHARACTERS, MAZE, SWARM, WAVES, TREASURE, DANCE, BELT, isRun, themeFor, FLOORS, stageOf, rise, toughness, GEAR, MAGNET, COMBO, COUNTDOWN, coinOf, PIGGY, LOOT_LIFE, HEARTS, GOLD_HEART, BLUE_HEART, BURN, AUTO_TAKE, REVIVE_SAFE, diffOf, NEST } from './data.js';
 import { findGear, gearSpot, startGear, tickGear } from './gear.js';
 import { playerStats, sellValue, priceFor, teamStats, maxedUpgrade, openUpgrades, canTake } from './stats.js';
 import { rand, randInt, pick } from './rng.js';
@@ -21,11 +21,11 @@ export { playerStats, sellValue, priceFor };
 // chars: Figur je Spieler (Schlüssel aus CHARACTERS). floor: Start-Ebene (zum Testen der Themen).
 // diff: Schwierigkeit (Platz in DIFFS). alt: welches der beiden Themen einer Stufe zuerst kommt (je Stufe ein Bit, siehe themeFor).
 // couch: Ultra Couch Mode, siehe COUCH.
-export function createGame({ seed = 1, players = 1, chars = null, floor = 1, alt = 0, diff = 0, couch = false } = {}) {
+export function createGame({ seed = 1, players = 1, chars = null, floor = 1, alt = 0, diff = 0, couch = false, countdown = false } = {}) {
   chars = chars || new Array(players).fill('polster');
   const s = {
     tick: 0, seed, rng: seed | 0, nextId: 1,
-    floor: Math.max(1, floor | 0), alt: alt & ((1 << FLOORS / 2) - 1), roomIndex: 0, diff, couch: !!couch, status: 'playing', overTick: 0,
+    floor: Math.max(1, floor | 0), alt: alt & ((1 << FLOORS / 2) - 1), roomIndex: 0, diff, couch: !!couch, countdown: !!countdown, status: 'playing', overTick: 0,
     room: null, players: [], enemies: [], bullets: [], pickups: [], props: [], hazards: [], events: [],
     stats: {
       kills: 0, rooms: 0, bosses: 0, ticks: 0,
@@ -157,6 +157,7 @@ function enterRoom(s) {
     p.shield = playerStats(p).shield; p.ramHit = [];          // Kissenpanzer lädt je Raum neu
   });
   s.events.push({ t: 'room', type: g.type, theme: g.theme, floor: s.floor, index: s.roomIndex, nr: s.room.nr, weapon: s.room.weapon });
+  if (s.countdown && !s.room.cleared) { s.room.count = COUNTDOWN.step * COUNTDOWN.from; s.events.push({ t: 'count', n: COUNTDOWN.from }); }   // 2, 1, los
 }
 
 // Nächster Platz, an dem die Figur nicht in der Wand oder in der Lava steckt und niemandem auf den Füßen steht.
@@ -1578,6 +1579,12 @@ export function step(s, inputs = []) {
   s.events = [];
   if (s.status !== 'playing') return s;
   s.tick++;
+  if (s.room.count > 0) {                                 // Countdown: nur die Spieler bewegen sich, ohne Schießen und Benutzen
+    const n = --s.room.count;
+    for (const p of s.players) updatePlayer(s, p, inputs[p.id] && { ...inputs[p.id], fire: false, interact: false });
+    if (n % COUNTDOWN.step === 0) s.events.push({ t: 'count', n: n / COUNTDOWN.step });
+    return s;
+  }
   let waiting = 0;
   for (const p of s.players) if (updatePlayer(s, p, inputs[p.id])) waiting++;
   const advance = waiting > 0 && waiting >= s.players.filter(p => p.alive).length;   // Gefallene kommen so mit

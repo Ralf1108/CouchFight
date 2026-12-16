@@ -142,7 +142,7 @@ const forcedTheme = THEMES.find(t => t.id === params.get('theme'));
 const startFloor = () => (forcedTheme ? forcedTheme.floor : Number(params.get('floor')) || 1);
 const altBit = th => 1 << ((th.floor - 1) / 2);
 const themesFor = seed => (forcedTheme ? (altFor(seed) & ~altBit(forcedTheme)) | altOf(forcedTheme) : altFor(seed));
-const newGame = chars => { const seed = seedNow(); return createGame({ seed, chars, floor: startFloor(), alt: themesFor(seed), diff, couch }); };
+const newGame = chars => { const seed = seedNow(); return createGame({ seed, chars, floor: startFloor(), alt: themesFor(seed), diff, couch, countdown: true }); };
 
 // Schwierigkeit: gilt lokal und wenn ich der Host bin; der Browser merkt sie sich. Online sagt der Host sie den anderen (net.diff).
 const DIFF_KEY = 'couchfight-schwierigkeit';

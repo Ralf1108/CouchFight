@@ -26,7 +26,10 @@ Grafik und Räume sind eigene: Sofakissen-Helden räumen eine Wohnung auf.
    (siehe unten), ab Ebene 2 mit 50 % Chance auch zwei; die übrigen sind normale Kampfräume. Der Laden liegt
    zufällig nach einem der Räume, genau einmal je Ebene, und zählt nicht als Raum.
    Der allererste Raum eines Laufs ist immer der Übungsraum (siehe Gegner).
-3. **Raum.** Gegner erscheinen mit knapp einer Sekunde Vorwarnung (roter Kreis). Die Tür sitzt in der oberen Wand,
+3. **Raum.** Jeder Raum mit Gegnern (auch Endgegner und Spezialräume, nicht Laden und Schatzkammer) beginnt mit einem Countdown:
+   groß „2“, „1“ (je 55 Ticks, knapp eine Sekunde, mit Piepton), dann kurz „Los geht's!“. So lange warten Gegner und Zeitgeber;
+   die Spieler können schon laufen und sprinten, aber nicht schießen und nichts benutzen. Online zählen die Mitspieler mit (Ereignis `count`).
+   Gegner erscheinen mit knapp einer Sekunde Vorwarnung (roter Kreis). Die Tür sitzt in der oberen Wand,
    zufällig links, in der Mitte oder rechts, und
    öffnet sich, wenn kein Gegner mehr lebt (Ausnahmen: siehe Spezialräume). Das Schild auf der
    Tür zeigt schon vorher, was dahinter liegt. Weiter geht es erst, wenn alle lebenden Spieler in der Tür stehen; bis dahin zeigt ein

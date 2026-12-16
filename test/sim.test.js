@@ -328,3 +328,32 @@ test('Zweitlauf gibt es höchstens zweimal: aus einem Geschoss werden höchstens
   assert.equal(maxedUpgrade(p, 'extra'), true);
   assert.equal(weaponStats(p, 'pistol').count, 3);
 });
+
+test('Countdown am Raumanfang: Gegner warten, Spieler laufen, schießen aber nicht; Mitspieler zählen mit', async () => {
+  const { COUNTDOWN } = await import('../src/sim/data.js');
+  const { createHost } = await import('../src/net/host.js');
+  const { createReplica } = await import('../src/net/replica.js');
+  const s = createGame({ seed: 3, chars: ['polster', 'flitzi'], countdown: true });
+  const total = COUNTDOWN.step * COUNTDOWN.from;
+  assert.equal(s.room.count, total);
+  assert.deepEqual(s.events.filter(e => e.t === 'count').map(e => e.n), [COUNTDOWN.from]);
+  const host = createHost(s), rep = createReplica({ chars: ['polster', 'flitzi'], localPid: 1 });
+  rep.apply(host.snapshot());
+  const foes = JSON.stringify(s.enemies.map(e => [e.x, e.y, e.hp])), x0 = s.players[0].x, ns = [];
+  for (let i = 0; i < total - 1; i++) {
+    step(s, [{ mx: 1, my: 0, aim: 0, fire: true }, {}]);
+    ns.push(...s.events.filter(e => e.t === 'count').map(e => e.n));
+    host.collect(); rep.apply(host.snapshot()); rep.tick({});
+  }
+  assert.equal(JSON.stringify(s.enemies.map(e => [e.x, e.y, e.hp])), foes, 'Gegner stehen still');
+  assert.ok(s.players[0].x > x0, 'Spieler läuft');
+  assert.equal(s.bullets.length, 0, 'kein Schuss');
+  assert.ok(Math.abs(rep.state.room.count - s.room.count) <= 2, 'Kopie zählt mit');
+  step(s, [{}, {}]);
+  assert.equal(s.room.count, 0);
+  assert.deepEqual([...ns, ...s.events.filter(e => e.t === 'count').map(e => e.n)], [1, 0]);
+  step(s, [{ mx: 0, my: 0, aim: 0, fire: true }, {}]);
+  assert.ok(s.bullets.length > 0, 'danach wird geschossen');
+  const plain = createGame({ seed: 3 });
+  assert.ok(!plain.room.count, 'ohne Option kein Countdown');
+});
