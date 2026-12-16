@@ -1310,7 +1310,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       const st = playerStats(p), y = base - i * rowH;
       const gap = view.portrait && (p.blue || p.totem) ? u * 1.2 : u * 1.5;   // hochkant rückt alles etwas zusammen
       const many = p.blue > (view.portrait ? 1 : 3), rowW = u * (1.5 + 2.1 + kd * 0.62 + 1.85 + digits * 0.62 + 2.4 + String(p.keys).length * 0.62)
-        + st.maxHp * gap + (many ? u * 3.4 : p.blue * gap) + (p.totem ? gap : 0) - u * 0.4;
+        + st.maxHp * gap + (many ? u * 3.4 : p.blue * gap) + (p.totem ? gap : 0) - u * 0.4 + (ctx.font = `600 ${u * 0.9}px ${FONT}`, ctx.measureText(WEAPONS[p.weapon].name).width + u * 0.6);   // am Ende: Name der Waffe
       ctx.fillStyle = 'rgba(22,18,28,.78)'; rr(4, y - rowH / 2 + 1, rowW + 12, rowH - 2, (rowH - 2) / 2); ctx.fill();
       hudRight = Math.max(hudRight, rowW + 16);
       let x = 10;
@@ -1334,6 +1334,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
         x += u * 1.7 + ctx.measureText(label).width;
       } else for (let h = 0; h < p.blue; h++) { blueHeart(x, y, u * 0.6); x += gap; }
       if (p.totem) { totem(x, y, u * 0.7); x += gap; }
+      text(WEAPONS[p.weapon].name, x - u * 0.2, y, u * 0.9, '#fff');
     });
     // Ortsangabe oben rechts; schmal (Handy hochkant): Name und Ebene untereinander
     const px = view.w - 10 - FS_PAD, two = view.w < wide + 20, low = false;
