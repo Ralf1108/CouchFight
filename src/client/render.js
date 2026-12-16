@@ -292,21 +292,39 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     ctx.restore();
   }
 
-  function drawTiles(state) {
-    const sign = DOOR_SIGN[roomClass(state.room.next)];
+  // Boden und Wände ändern sich im Raum nicht: einmal in eine eigene Leinwand malen und dann nur noch dieses Bild zeichnen.
+  // Neu gemalt wird bei neuem Raum (anderes tiles-Feld), anderem Thema oder anderer Vergrößerung. Vorher kosteten die
+  // gut 500 Felder je Bild fast die Hälfte der Zeichenzeit. Nicht fürs Lexikon (offscreen): Dort malt ein Renderer viele Räume je Bild.
+  const tileCanvas = offscreen || typeof document === 'undefined' ? null : document.createElement('canvas');
+  const tileCtx = tileCanvas && tileCanvas.getContext('2d'), tileDeco = tileCtx && createFurniture(tileCtx);
+  let tileKey = '', tileRef = null;
+  function paintGround(state, c2, d2) {
     const t = state.room.tiles, theme = state.room.theme, g = THEME_GFX[theme] || THEME_GFX.living;
     for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
       const x = c * TILE, y = r * TILE, v = t[r * COLS + c];
-      if (v !== T.WALL) {                                   // Boden: Dielen, Fliesen, Beton
-        deco.floor(theme, x, y, c, r, g);
-        if (state.room.type === 'ice') {                    // nasser, spiegelnder Boden
-          ctx.fillStyle = (c + r) % 2 ? '#7fb4d0' : '#75a9c6'; ctx.fillRect(x, y, TILE + 0.5, TILE + 0.5);
-          if ((c * 7 + r * 5) % 11 === 0) { ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.moveTo(x + 3, y + 12); ctx.lineTo(x + 10, y + 3); ctx.lineTo(x + 12, y + 3); ctx.lineTo(x + 5, y + 12); ctx.fill(); }
-        }
+      if (v === T.WALL) { d2.wall(theme, x, y, g); continue; }
+      d2.floor(theme, x, y, c, r, g);                // Boden: Dielen, Fliesen, Beton
+      if (state.room.type === 'ice') {                      // nasser, spiegelnder Boden
+        c2.fillStyle = (c + r) % 2 ? '#7fb4d0' : '#75a9c6'; c2.fillRect(x, y, TILE + 0.5, TILE + 0.5);
+        if ((c * 7 + r * 5) % 11 === 0) { c2.fillStyle = 'rgba(255,255,255,.55)'; c2.beginPath(); c2.moveTo(x + 3, y + 12); c2.lineTo(x + 10, y + 3); c2.lineTo(x + 12, y + 3); c2.lineTo(x + 5, y + 12); c2.fill(); }
       }
-      if (v === T.WALL) {
-        deco.wall(theme, x, y, g);
-      } else if (v === T.LAVA) {
+    }
+  }
+  function drawTiles(state) {
+    const sign = DOOR_SIGN[roomClass(state.room.next)];
+    const t = state.room.tiles, theme = state.room.theme;
+    if (tileCanvas) {
+      const k = Math.min(4096 / W, Math.abs(ctx.getTransform().a)), key = `${theme}|${state.room.type}|${k.toFixed(3)}`;
+      if (key !== tileKey || t !== tileRef) {
+        tileCanvas.width = Math.ceil(W * k); tileCanvas.height = Math.ceil(H * k); tileCtx.setTransform(k, 0, 0, k, 0, 0);
+        paintGround(state, tileCtx, tileDeco); tileKey = key; tileRef = t;
+      }
+      ctx.drawImage(tileCanvas, 0, 0, W, H);
+    } else paintGround(state, ctx, deco);
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+      const x = c * TILE, y = r * TILE, v = t[r * COLS + c];
+      if (v === T.FLOOR || v === T.WALL || v === T.CRATE) continue;
+      if (v === T.LAVA) {
         drawLava(x, y, c, r, state.tick);
         if (t[(r - 1) * COLS + c] === T.FLOOR) { ctx.fillStyle = 'rgba(40,12,10,.55)'; ctx.fillRect(x, y, TILE + 0.5, 4); }   // Kante der Insel
       } else if (v === T.DOOR) {
