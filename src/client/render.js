@@ -1294,51 +1294,50 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
 
   function drawHud(state, ui) {
     const u = Math.max(11, Math.min(16, view.w / 26, view.h / 22));
-    // Online, solange im Raum gekämpft wird: nur die eigenen Zeilen (am Handy sonst zu voll); alle, sobald die Gegner besiegt sind
-    const all = state.players.filter(p => !p.gone), own = ui.locals && state.enemies.length ? all.filter(p => ui.locals.includes(p.id)) : all;
-    const rowH = u * 1.7, team = own.length ? own : all;
+    // Spielerwerte stehen unten links auf dunklem Grund. Online im Kampf nur die eigenen Zeilen; sind die Gegner besiegt,
+    // schieben sich die der anderen darüber. Spielen mehrere an einem Gerät, stehen sie immer alle da.
+    const all = state.players.filter(p => !p.gone), mine = p => !ui.locals || ui.locals.includes(p.id);
+    const own = state.enemies.length ? all.filter(mine) : [...all.filter(mine), ...all.filter(p => !mine(p))];
+    const rowH = u * 1.8, team = own.length ? own : all;
     const place = themeName(state.room.theme), at = `Ebene ${state.floor}/${FLOORS} · ${roomLabel(state.room, state)}`;
     ctx.font = `600 ${u * 0.9}px ${FONT}`;
     const wide = ctx.measureText(`${place} · ${at}`).width + 20 + FS_PAD;   // Platz der Ortsangabe oben rechts, einzeilig
-    // Im Querformat liegt die Tür links oder rechts oben zwischen den Anzeigen: Was sie verdecken würde, weicht aus.
-    const gate = doorPos(state.room.tiles), gx = view.portrait || gate.side ? null : worldToScreen(gate.x, 0).x, gw = TILE * 1.2 * view.scale;
-    const hits = (a, b) => gx !== null && a < gx + gw && b > gx - gw;
     const digits = Math.max(3, ...team.map(p => String(p.coins).length)), kd = Math.max(2, ...team.map(p => String(p.kills || 0).length));   // Kills davor, ebenfalls feste Spalte   // feste Spalten: Münzen, Schlüssel, dahinter wachsen die Herzen nach rechts
-    let free = view.w;
+    // Unterste Zeile: am PC und quer mitten auf der unteren Wand, hochkant ganz unten (unter den Steuerkreisen)
+    const base = view.portrait ? view.h - u * 1.1 : Math.min(view.h - u * 1.05, worldToScreen(0, H - TILE / 2).y);
+    let hudRight = 0;
     team.forEach((p, i) => {
-      const st = playerStats(p), y = 8 + u + i * rowH;
+      const st = playerStats(p), y = base - i * rowH;
+      const gap = view.portrait && (p.blue || p.totem) ? u * 1.2 : u * 1.5;   // hochkant rückt alles etwas zusammen
+      const many = p.blue > (view.portrait ? 1 : 3), rowW = u * (1.5 + 2.1 + kd * 0.62 + 1.85 + digits * 0.62 + 2.4 + String(p.keys).length * 0.62)
+        + st.maxHp * gap + (many ? u * 3.4 : p.blue * gap) + (p.totem ? gap : 0) - u * 0.4;
+      ctx.fillStyle = 'rgba(22,18,28,.78)'; rr(4, y - rowH / 2 + 1, rowW + 12, rowH - 2, (rowH - 2) / 2); ctx.fill();
+      hudRight = Math.max(hudRight, rowW + 16);
       let x = 10;
       ctx.fillStyle = PCOL[p.id % 4]; rr(x, y - u * 0.7, u * 0.5, u * 1.4, u * 0.25); ctx.fill();
       if (ui.locals?.includes(p.id)) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke(); }   // das bin ich
       x += u * 1.5;
-      const gap = view.portrait && (p.blue || p.totem) ? u * 1.2 : u * 1.5;   // hochkant rückt alles etwas zusammen
-      const past = w => { if (y < TILE * 1.1 * view.scale && hits(x - u * 0.7, x + w)) x = gx + gw + u * 0.7; };   // hinter der Tür weiter
       skull(x, y, u * 0.5); text(String(p.kills || 0), x + u * 0.8, y, u, '#e6e0ee');
       x += u * (2.1 + kd * 0.62);
       coin(x, y, u * 0.5); text(String(p.coins), x + u * 0.8, y, u, st.noCoins ? '#ff8a8a' : '#f7d154');
       x += u * (1.85 + digits * 0.62);
       key(x, y, u * 0.5); text(String(p.keys), x + u * 0.9, y, u, '#ffe9a8'); x += u * (2.4 + String(p.keys).length * 0.62);
       for (let h = 0; h < st.maxHp; h++, x += gap) {
-        past(u * 0.7);
+
         const hx = x, part = p.hp - h;
         heart(hx, y, u * 0.6, part >= 1 ? '#ff5d73' : 'rgba(0,0,0,.45)', '#3a1420');
         if (part > 0 && part < 1) { ctx.save(); ctx.beginPath(); ctx.rect(hx - u, y - u, u, u * 2); ctx.clip(); heart(hx, y, u * 0.6, '#ff5d73', '#3a1420'); ctx.restore(); }   // halbes Herz
       }
-      if (p.blue > (view.portrait ? 1 : 3)) {                // viele: eins mit Anzahl
+      if (many) {                                            // viele: eins mit Anzahl
         const label = '×' + p.blue;
-        past(u * 2.4); blueHeart(x, y, u * 0.6); text(label, x + u * 0.75, y, u * 0.9, '#8fc8ff');
+        blueHeart(x, y, u * 0.6); text(label, x + u * 0.75, y, u * 0.9, '#8fc8ff');
         x += u * 1.7 + ctx.measureText(label).width;
-      } else for (let h = 0; h < p.blue; h++) { past(u * 0.7); blueHeart(x, y, u * 0.6); x += gap; }
-      if (p.totem) { past(u * 0.7); totem(x, y, u * 0.7); x += gap; }
-      x += u * 0.2;
-      free = Math.min(free, view.w - x);
+      } else for (let h = 0; h < p.blue; h++) { blueHeart(x, y, u * 0.6); x += gap; }
+      if (p.totem) { totem(x, y, u * 0.7); x += gap; }
     });
-    // Hochkant mit vollen Reihen: Ortsangabe rutscht als eine kurze Zeile unter die Anzeigen
-    const px = view.w - 10 - FS_PAD, two = free < wide || hits(view.w - wide, px);      // schmal (Handy hochkant): Name und Ebene untereinander
-    ctx.font = `700 ${u * 0.8}px ${FONT}`;
-    const atW = ctx.measureText(at).width, low = view.portrait && view.w - free > px - Math.max(atW, u * 6), lowX = px - (team.length > 1 ? 42 : 0);
-    if (low) text(at, lowX, 8 + u + (team.length - 1) * rowH + u * (team.length > 1 ? 1.5 : 1.2), u * 0.8, '#ffe9a8', 'right');
-    else if (two) { text(place, px, 8 + u * 0.5, u * 0.9, '#ffe9a8', 'right'); text(at, px, 8 + u * 1.6, u * 0.8, '#ffe9a8', 'right'); }
+    // Ortsangabe oben rechts; schmal (Handy hochkant): Name und Ebene untereinander
+    const px = view.w - 10 - FS_PAD, two = view.w < wide + 20, low = false;
+    if (two) { text(place, px, 8 + u * 0.5, u * 0.9, '#ffe9a8', 'right'); text(at, px, 8 + u * 1.6, u * 0.8, '#ffe9a8', 'right'); }
     else text(`${place} · ${at}`, px, 8 + u, u * 0.9, '#ffe9a8', 'right');
     if (ui.netInfo) text(ui.netInfo, px, 8 + u * (low ? 0.4 : two ? 2.5 : 2.2), u * 0.65, 'rgba(255,255,255,.6)', 'right', 500);
 
@@ -1369,7 +1368,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       text(line, view.w / 2, ty, u, '#9be564', 'center', 700);
     }
     const boss = state.enemies.find(e => ENEMIES[e.kind].boss);
-    drawArts(state, u, all.length > 1, boss);
+    drawArts(state, u, all.length > 1, boss, view.portrait ? 0 : hudRight);
     if (boss && (view.portrait || !banners.length)) {        // im Querformat liegt die Meldung an derselben Stelle
       const bw = Math.min(view.w * 0.6, 360), bx = (view.w - bw) / 2, by = view.portrait ? roomBottom + 22 : view.h - 20;
       ctx.fillStyle = 'rgba(0,0,0,.6)'; rr(bx, by, bw, 10, 5); ctx.fill();
@@ -1427,11 +1426,14 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
   // Immer eine Zeile. Querformat: am unteren Bildrand, höchstens so hoch wie die Wand, also nie über dem begehbaren Raum.
   // Verschlechterungen des Teams = aktive Nachteile für alle: eine Reihe lila Marken auf der unteren Wand des Raums, von links nach rechts.
   // Was nicht passt, wird zu „+3“. Beim Endgegner enden sie vor seinem Lebensbalken (im Querformat liegt der auf derselben Wand).
-  function drawArts(state, u, team, boss) {
+  function drawArts(state, u, team, boss, hudRight = 0) {
     const arts = state.players[0].artifacts;
     if (!arts.length) return;
     const wall = TILE * view.scale, mid = worldToScreen(0, H - TILE / 2).y, h = Math.min(u * 1.15, wall - 4), fs = h * 0.66;
-    const left = Math.max(10, worldToScreen(0, 0).x + 6), right = boss && !view.portrait ? (view.w - Math.min(view.w * 0.6, 360)) / 2 - 10 : Math.min(view.w, worldToScreen(W, 0).x) - 10;
+    // ab der Mitte der unteren Wand (links davon stehen die Spielerwerte); hochkant von links, die Werte stehen dort unter dem Raum
+    const bossR = (view.w + Math.min(view.w * 0.6, 360)) / 2 + 10;
+    const left = view.portrait ? Math.max(10, worldToScreen(0, 0).x + 6) : Math.max(hudRight + 8, boss ? bossR : view.w * 0.5 - u * 3);
+    const right = Math.min(view.w, worldToScreen(W, 0).x) - 10;
     ctx.font = `600 ${fs}px ${FONT}`;
     const width = label => ctx.measureText(label).width + fs * 1.3;
     let x = left;

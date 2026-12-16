@@ -658,8 +658,11 @@ Einstellungen eingeschaltet ist (Vorgabe aus, der Browser merkt sich die Wahl).
 **Einstellungen:** Das Zahnrad im Hauptmenü (in der zweiten Knopfreihe oben rechts, hochkant unter GitHub) öffnet das Fenster
 „Einstellungen“. Bisher steht dort ein Schalter: „Bilder je Sekunde (FPS) oben links anzeigen“ (an/aus). „Fertig“, Esc oder ein Tipp
 daneben schließt es. Mit Tastatur oder Gamepad: hoch/runter wählt, Enter bzw. die Taste drückt; der Zeiger der Gamepads klickt die Knöpfe direkt.
-Oben links je Spieler (online, solange im Raum Gegner leben, nur die Spieler an diesem Gerät; sind alle besiegt, wieder alle): besiegte Gegner (Totenkopf, zählt den ganzen Lauf), Münzen und Schlüssel (feste Spalten), dahinter Herzen, blaue Herzen (ab 4, hochkant ab 2, als eines mit Anzahl), Totem. Der Name der Waffe steht nicht in der Anzeige (man sieht sie an der Figur; beim Aufheben und beim Händler wird sie genannt). Die Verschlechterungen des Teams stehen einmal gesammelt als lila Marken auf der unteren Wand des Raums, in einer Reihe von links
-nach rechts (bei mehreren Spielern mit „Für alle:“ davor). Was nicht passt, wird zu „+3“; beim Endgegner enden sie vor seinem Lebensbalken.
+Unten links je Spieler eine Zeile auf dunklem Grund, am PC und im Querformat auf der unteren Wand, hochkant ganz unten unter den
+Steuerkreisen (oben links steht nichts mehr, dort ist der Hintergrund oft zu hell). Die eigene Zeile liegt unten; online stehen,
+solange im Raum Gegner leben, nur die Spieler an diesem Gerät da, sind alle besiegt, schieben sich die der anderen darüber.
+Spielen mehrere an einem Gerät, stehen sie immer alle da. Je Zeile: besiegte Gegner (Totenkopf, zählt den ganzen Lauf), Münzen und Schlüssel (feste Spalten), dahinter Herzen, blaue Herzen (ab 4, hochkant ab 2, als eines mit Anzahl), Totem. Der Name der Waffe steht nicht in der Anzeige (man sieht sie an der Figur; beim Aufheben und beim Händler wird sie genannt). Die Verschlechterungen des Teams stehen einmal gesammelt als lila Marken auf der unteren Wand des Raums, in einer Reihe ab der Mitte
+nach rechts (hochkant ab links; bei mehreren Spielern mit „Für alle:“ davor). Was nicht passt, wird zu „+3“; beim Endgegner beginnen sie rechts von seinem Lebensbalken.
 Oben rechts: Name der Ebene, ihre Nummer und der Raum, zum Beispiel „Garage · Ebene 7/8 · Raum 1/3" (statt des Raums auch Laden oder
 Endgegner; am Handy im Hochformat zweizeilig), im Netzspiel darunter die Datenmenge je Sekunde. Ganz in der Ecke oben rechts
 sitzt in Auswahl und Spiel der Vollbild-Knopf; ein zweiter Klick (oder Esc) verlässt das Vollbild. Auf Geräten
