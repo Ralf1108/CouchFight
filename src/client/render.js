@@ -1,7 +1,7 @@
 // Darstellung: liest den Spielzustand nur, verändert ihn nie.
 import { FS_PAD } from './input.js';
 import { createIcons } from './icons.js';
-import { TILE, COLS, ROWS, W, H, T, GEAR, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, COUCH, ROOMS_PER_FLOOR, CHARACTERS, THEMES, FLOORS, MAZE, FLICKER, DIFFS, AUTO_TAKE, roomClass } from '../sim/data.js';
+import { TILE, COLS, ROWS, W, H, T, GEAR, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, COUCH, ROOMS_PER_FLOOR, CHARACTERS, THEMES, FLOORS, MAZE, FLICKER, DIFFS, AUTO_TAKE, roomClass, coinOf, stageOf, COINS } from '../sim/data.js';
 import { playerStats, findInteractable, sellValue, priceFor, atDoor } from '../sim/game.js';
 import { weaponStats, weaponDps, maxedUpgrade } from '../sim/stats.js';
 import { weaponScene } from './lexikon.js';
@@ -151,6 +151,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
           if (ROOM_HINT[e.type] || e.weapon) banner(ROOM_NAME[e.type], ROOM_HINT[e.type] || `Alle kämpfen mit: ${WEAPONS[e.weapon].name}`);
           else if (e.type === 'combat' && e.floor === 1 && e.nr === 1) banner('Übungsraum', 'Die Kakteen bleiben stehen – weich den Stacheln aus!');
           else banner(`${themeName(e.theme)} · Ebene ${e.floor}`, e.type === 'combat' ? '' : ROOM_NAME[e.type]);
+          if (e.nr === 1 && e.floor > 1 && stageOf(e.floor) !== stageOf(e.floor - 1)) { const c = coinOf(e.floor); banner(`Ab jetzt ${c.name.replace('münze', 'münzen')}`, `Jede zählt ${c.value} ${c.value > 1 ? 'Münzen' : 'Münze'}`); }   // neue Münzsorte, nach dem Hinweis zum Raum
           break;
         case 'lock': banner('Zu gierig!', 'Tür zu – besiege alle Gegner!'); shake = 10; break;
         case 'wave': banner(`Welle ${e.n}`, `Sie kommen ${WAVE_FROM[e.from]}!`); shake = Math.max(shake, 5); break;
@@ -174,7 +175,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
           else if (e.kind === 'blueheart') { say(e, 'Blaues Herz', '#8fc8ff', 'Fängt einen Treffer ab'); burst(e.x, e.y, 10, '#4aa8ff', 1.2, 2, 26); }
           else if (e.kind === 'totem') { say(e, 'Totem', '#f7d154', 'Belebt dich einmal wieder'); burst(e.x, e.y, 22, '#ffd65a', 1.6, 2.2, 36); }
           else if (e.kind === 'key') say(e, 'Schlüssel', '#ffe9a8', 'Öffnet eine Truhe');
-          burst(e.x, e.y, 5, e.kind === 'coin' ? '#f7d154' : '#ffffff', 1, 1.5, 14);
+          burst(e.x, e.y, 5, e.kind === 'coin' ? metal[0] : '#ffffff', 1, 1.5, 14);
           break;
       }
     }
@@ -235,10 +236,12 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     ctx.fillStyle = '#16121c'; circle(x - r * 0.38, y - r * 0.1, r * 0.27); ctx.fill(); circle(x + r * 0.38, y - r * 0.1, r * 0.27); ctx.fill();
     ctx.fillRect(x - r * 0.08, y + r * 0.45, r * 0.16, r * 0.45);
   }
-  function coin(x, y, r) {
-    ctx.fillStyle = '#b8860b'; circle(x, y + r * 0.2, r); ctx.fill();
-    ctx.fillStyle = '#f7d154'; circle(x, y, r); ctx.fill();
-    ctx.fillStyle = '#fff3b0'; circle(x - r * 0.3, y - r * 0.3, r * 0.3); ctx.fill();
+  // Münze; col: Farben der Münzsorte (Fläche, Rand, Glanz), ohne: Gold wie in Anzeige und Preisen
+  let metal = coinOf(5).col, shiny = false;                               // Sorte der Ebene, die gerade gemalt wird
+  function coin(x, y, r, col = ['#f7d154', '#b8860b', '#fff3b0']) {
+    ctx.fillStyle = col[1]; circle(x, y + r * 0.2, r); ctx.fill();
+    ctx.fillStyle = col[0]; circle(x, y, r); ctx.fill();
+    ctx.fillStyle = col[2]; circle(x - r * 0.3, y - r * 0.3, r * 0.3); ctx.fill();
   }
   function key(x, y, s) {
     ctx.strokeStyle = '#ffe9a8'; ctx.lineWidth = s * 0.35; ctx.lineCap = 'round';
@@ -456,7 +459,10 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     if (pk.fade) ctx.globalAlpha = tick % 16 < 8 ? 0.25 : 1;   // verschwindet gleich
     if (pk.price) { ctx.fillStyle = 'rgba(0,0,0,.3)'; rr(pk.x - 9, pk.y + 6, 18, 5, 2); ctx.fill(); }
     else shadow(pk.x, pk.y + 6, 4);
-    if (pk.kind === 'coin') coin(x, y, 3);
+    if (pk.kind === 'coin') {
+      coin(x, y, 3, metal);
+      if (shiny && (tick + pk.id * 7) % 50 < 10) { ctx.fillStyle = '#fff'; ctx.fillRect(x + 1.2, y - 3.6, 0.8, 3); ctx.fillRect(x + 0.1, y - 2.5, 3, 0.8); }   // Platin funkelt
+    }
     else if (pk.kind === 'heart') heart(x, y, 4.5, '#ff5d73', '#7d1f33');
     else if (pk.kind === 'goldheart') goldHeart(x, y, tick);
     else if (pk.kind === 'blueheart') { glow(x, y, 11, '74,168,255', tick); blueHeart(x, y, 5.2); }
@@ -1552,6 +1558,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     for (const pr of state.props) drawProp(pr, state.tick);
     if (retro.on) { startLayers(); layers.take({ mixing: 0.3, boost: 0.4 }); }   // Boden und Möbel: ruhig, mit Punktraster
     for (const hz of state.hazards) drawHazard(hz, state.room.theme);
+    metal = coinOf(state.floor).col; shiny = !!coinOf(state.floor).shine;
     for (const pk of state.pickups) drawPickup(pk, state.tick, state.players[0]);
     for (const e of state.enemies) { drawEnemy(e, state.tick, state.room); drawEnemyStatus(e, state.tick); }
     for (const p of state.players) drawPlayer(p, state.tick);
@@ -1800,6 +1807,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
   }
   const finds = {
     redheart: (x, y, s) => heart(x, y, s, '#ff5d73', '#7d1f33'), goldheart: (x, y, s) => heart(x, y, s, '#ffc928', '#8a5a00'), blueheart: blueHeart, totem,
+    coins: (x, y, s) => COINS.forEach((c, i) => coin(x + (i % 2 ? 1 : -1) * s * 0.5, y + (i < 2 ? -1 : 1) * s * 0.5, s * 0.48, c.col)),   // je Sorte eine
   };
   // Verbesserung, Verschlechterung oder Fundstück, wie sie am Boden liegt. Liefert die Leinwand, size in Bildpunkten.
   function drawIcon(kind, id, size) {

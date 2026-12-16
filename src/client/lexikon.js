@@ -1,7 +1,7 @@
 // Lexikon: Inhalte und kleine Spielszenen zu jedem Eintrag. Kein DOM (die Ansicht steht in lexikon-view.js).
 // Die Szenen rechnet die echte Spiellogik: Was im Lexikon zu sehen ist, verhält sich wie im Spiel.
 // Werte kommen aus data.js; nur Beschreibungen, die es dort nicht gibt, stehen hier.
-import { TILE, COLS, W, H, T, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, GEAR, FURNITURE, THEMES, altOf, CHARACTERS, MAZE, SWARM, WAVES, TREASURE, BELT, FLICKER, SHOP_PRICES, SPECIALS, PIGGY, LOOT_LIFE, HEARTS, toughness } from '../sim/data.js';
+import { TILE, COLS, W, H, T, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, GEAR, FURNITURE, THEMES, altOf, CHARACTERS, MAZE, SWARM, WAVES, TREASURE, BELT, FLICKER, SHOP_PRICES, SPECIALS, PIGGY, LOOT_LIFE, HEARTS, COINS, toughness } from '../sim/data.js';
 import { createGame, step, spawnEnemy, newPlayer, DASH_TICKS, DASH_CD } from '../sim/game.js';
 import { weaponStats, weaponDps, playerStats } from '../sim/stats.js';
 import { botInput } from '../sim/bot.js';
@@ -277,6 +277,7 @@ const SKILL_SCENE = {
 };
 // Fundstücke: was man im Vorbeigehen aufhebt (die Kennung ist zugleich das Sinnbild im Renderer)
 const FINDS = [
+  ['coins', 'Münzen', `Je zwei Ebenen eine edlere Sorte, die mehr zählt: ${COINS.map((c, i) => `${c.name.replace('münze', '')} auf Ebene ${i * 2 + 1}–${i * 2 + 2} (${c.value})`).join(', ')}. Damit kaufst du beim Händler ein. Fallen gelassene verschwinden nach ${LOOT_LIFE.coin.time / 60} Sekunden.`, { icon: 'coin', text: '1–4' }],
   ['redheart', 'Herz', 'Heilt ein Herz. Bei vollen Herzen bleibt es liegen.', { icon: 'heart', text: '+1' }],
   ['goldheart', 'Goldenes Herz', `Selten. Heilt ${HEARTS.goldheart} Herzen auf einmal. Was über deine vollen Herzen hinausgeht, bekommst du als blaue Herzen.`, { icon: 'goldheart', text: '+' + HEARTS.goldheart }],
   ['blueheart', 'Blaues Herz', 'Kommt hinter deine normalen Herzen und fängt einen ganzen Treffer ab, dann ist es weg. Du kannst beliebig viele sammeln, heilen lassen sie sich nicht.', { icon: 'blueheart', then: 'shield' }],

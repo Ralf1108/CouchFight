@@ -305,3 +305,15 @@ test('Kombo: 5 Gegner in 2 Sekunden machen 5 Sekunden schneller, langsamer gesam
   };
   assert.ok(Math.abs(speed(10) / speed(0) - COMBO.speed) < 1e-9);
 });
+
+test('Münzsorten: Kupfer, Silber, Gold, Platin je zwei Ebenen zählen 1 bis 4', async () => {
+  const { coinOf } = await import('../src/sim/data.js');
+  assert.deepEqual([1, 2, 3, 4, 5, 6, 7, 8].map(f => coinOf(f).value), [1, 1, 2, 2, 3, 3, 4, 4]);
+  for (const [floor, want] of [[1, 1], [3, 2], [6, 3], [8, 4]]) {
+    const s = createGame({ seed: 3, players: 1 }), p = s.players[0];
+    s.floor = floor; s.enemies = []; s.pickups = [{ id: s.nextId++, kind: 'coin', x: p.x, y: p.y, vx: 0, vy: 0 }];
+    const before = p.coins;
+    step(s, [{ mx: 0, my: 0, aim: 0, fire: false, dash: false, interact: false }]);
+    assert.equal(p.coins - before, want, 'Ebene ' + floor);
+  }
+});

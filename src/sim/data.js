@@ -109,6 +109,14 @@ export const GEAR = {
 export const FLOORS = 8;
 // Schwierigkeit: stage zählt die Stufen (1 bis 4), rise wächst je Ebene um eine halbe Stufe (0 bis 3,5)
 export const stageOf = floor => Math.ceil(floor / 2);
+// Münzsorten: je Stufe (zwei Ebenen) eine edlere, sie zählt mehr. Farben: Fläche, Rand, Glanz
+export const COINS = [
+  { id: 'copper', name: 'Kupfermünze', value: 1, col: ['#d9814a', '#7a3d17', '#ffc9a3'] },
+  { id: 'silver', name: 'Silbermünze', value: 2, col: ['#cfd6de', '#6f7884', '#ffffff'] },
+  { id: 'gold', name: 'Goldmünze', value: 3, col: ['#f7d154', '#b8860b', '#fff3b0'] },
+  { id: 'platinum', name: 'Platinmünze', value: 4, col: ['#9fdcff', '#2f6f9e', '#ffffff'], shine: true },
+];
+export const coinOf = floor => COINS[Math.max(0, Math.min(COINS.length - 1, stageOf(floor || 1) - 1))];
 export const rise = floor => (floor - 1) / 2;
 export const toughness = floor => 1 + 0.35 * rise(floor);   // Leben der Gegner, Schaden der Möbel
 // wall: Möbel an der Rückwand (die ersten beiden stehen immer da), free: mitten im Raum, bossSet: feste Plätze beim Endgegner [Möbel, Spalte, Zeile]
