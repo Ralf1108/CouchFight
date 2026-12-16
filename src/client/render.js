@@ -1436,19 +1436,20 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     const left = view.portrait ? Math.max(10, worldToScreen(0, 0).x + 6) : Math.max(hudRight + 8, boss ? bossR : view.w * 0.5 - u * 3);
     const right = Math.min(view.w, worldToScreen(W, 0).x) - 10;
     ctx.font = `600 ${fs}px ${FONT}`;
-    const width = label => ctx.measureText(label).width + fs * 1.3;
+    const width = (label, icon) => ctx.measureText(label).width + fs * 1.3 + (icon ? h - 2 : 0);
     let x = left;
-    const tag = (label, bg) => {
-      const tw = width(label);
+    const tag = (label, bg, icon) => {                       // icon: Sinnbild der Verschlechterung vor dem Namen, wie am Boden
+      const tw = width(label, icon);
       ctx.fillStyle = bg; rr(x, mid - h / 2, tw, h, h / 2); ctx.fill();
-      ctx.fillStyle = '#f0deff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(label, x + fs * 0.65, mid + 0.5);
+      if (icon) { const k = (h - 2) / 14; ctx.save(); ctx.translate(x + h / 2, mid); ctx.scale(k, k); faultIcon(icon, 0, 0); ctx.restore(); }
+      ctx.font = `600 ${fs}px ${FONT}`; ctx.fillStyle = '#f0deff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(label, x + fs * 0.65 + (icon ? h - 2 : 0), mid + 0.5);
       x += tw + 4;
     };
     if (team) tag('Für alle:', 'rgba(22,18,28,.8)');
     for (let i = 0; i < arts.length; i++) {
       const name = ARTIFACTS[arts[i]].name, rest = i < arts.length - 1 ? width('+' + (arts.length - i)) + 4 : 0;
-      if (x + width(name) + rest > right) { tag(`+${arts.length - i}`, 'rgba(123,63,196,.95)'); break; }
-      tag(name, 'rgba(123,63,196,.95)');
+      if (x + width(name, true) + rest > right) { tag(`+${arts.length - i}`, 'rgba(123,63,196,.95)'); break; }
+      tag(name, 'rgba(123,63,196,.95)', arts[i]);
     }
   }
 
