@@ -1239,7 +1239,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     const key = id + '|' + p.upgrades.join(','), run = pv => { pv.v.scene.tick(); previewPainter.sceneEvents(pv.v, pv.v.scene.s.events); };
     let pv = previews.get(key);
     if (!pv) {
-      if (previews.size > 5) previews.clear();
+      if (previews.size > 5) { previews.clear(); previewPainter.forgetGrounds(); }   // alte Vorschauen samt ihren Böden weg
       const ups = [...p.upgrades];
       pv = { v: { scene: weaponScene(id, q => { q.upgrades = ups; }), fx: [] }, at: now(), acc: 0 };
       for (let k = 0; k < 75; k++) run(pv);                 // vorspulen, damit gleich etwas los ist
