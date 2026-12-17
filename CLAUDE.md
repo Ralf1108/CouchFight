@@ -55,8 +55,8 @@ URL-Parameter zum Prüfen:
 | `?diff=schwer` | Schwierigkeit: `leicht`, `mittel`, `schwer`, `unmoeglich` (sonst gilt die gespeicherte) |
 | `?couch=1` | Ultra Couch Mode an, `0` aus; sonst gilt die gespeicherte Wahl |
 | `?c64=1` | C64-Modus (Bild und Musik) an, `0` aus; sonst gilt die gespeicherte Wahl |
-| `?floor=2` | startet in dieser Ebene (1 bis 8); welches der beiden Themen der Stufe kommt, entscheidet der Seed |
-| `?theme=garage` | legt Thema und Ebene fest: `living`, `kids` (1), `kitchen`, `garden` (3), `bath`, `attic` (5), `cellar`, `garage` (7) |
+| `?floor=2` | startet in dieser Ebene (1 bis 9); welches der beiden Themen der Stufe kommt, entscheidet der Seed (Ebene 9 ist immer die Unterwasserwelt) |
+| `?theme=garage` | legt Thema und Ebene fest: `living`, `kids` (1), `kitchen`, `garden` (3), `bath`, `attic` (5), `cellar`, `garage` (7), `sea` (9) |
 | `?char=brummer` | Charakter im Demo-Modus (`polster`, `flitzi`, `brummer`, `kraemer`, `knopf`, `plumeau`, `schlummi`, `brilli`, `smutje`, `fuchs`, `flora`, `funki`, `viv`, `franz`, `pommes`, `orki`) |
 | `?lexikon=waffen` | öffnet das Lexikon auf dieser Seite (`charaktere`, `waffen`, `faehigkeiten`, `monster`, `bosse`, `level`; leer: Übersicht); `&at=rocket` springt zum Eintrag, `&cat=nahkampf` wählt die Kategorie (Waffen: auch `fernkampf`, `geradeaus`, `streuung`, `spezial`; Fähigkeiten: `verbesserungen`, `verschlechterungen`, `fundstuecke`; Level: `ebenen`, `raeume`, `moebel`), `&ff=300` spult die Szenen vor |
 | `?start=2` | startet sofort ein lokales Spiel mit so vielen Plätzen, ohne Bot – zeigt die Bereit-Runde |
@@ -87,13 +87,14 @@ msedge --headless=new --window-size=1280,720 --virtual-time-budget=3000 \
   `laden` (`?demo=1&seed=1&theme=living&char=kraemer&shop=1`), `bad-boss` (`?demo=1&seed=1&theme=bath&char=brummer&boss=1&ff=278`),
   `labyrinth` (`?demo=1&seed=10&theme=living&maze=1&ff=550`), `lava` (`?demo=1&seed=8&theme=living&lava=1&ff=420`),
   `sieg` (Testseite `shots/end.html`: vier Bots spielen einen Lauf bis zum Sieg, zuletzt `?seed=1&t=90000&help=1` mit `--virtual-time-budget=20000`;
-  `help=1` füllt ihre Herzen auf, ohne Hilfe schaffen sie die acht Ebenen nicht; der Seed dafür ändert sich mit der Spiellogik),
+  `help=1` füllt ihre Herzen auf, ohne Hilfe schaffen sie die neun Ebenen nicht; der Seed dafür ändert sich mit der Spiellogik),
   `online` (vier eigene Fenster über den lokalen Relay, `&demo=1`, siehe „Mehrspieler prüfen"; Seed 4, Thema `living`, `char` brummer, flitzi, plumeau, funki, im zweiten Raum im Kampf, Bildreihe im Abstand von 1,5 s, das neunte Bild),
   `meldungen` (dieselbe Runde, kurz nach dem ersten „Raum geschafft!", das dritte Bild), `unmoeglich` (`?demo=1&seed=3&theme=garden&char=brummer&diff=unmoeglich&ff=220`, Wackelkontakt: bei hellem Licht, ab Tick 240 wird es dunkel),
   `lexikon`, `faehigkeiten` und `monster` auch neu aufnehmen, wenn sich Lexikontexte ändern,
   `kinderzimmer` (`?demo=1&seed=4&theme=kids&ff=360`), `dachboden` (`?demo=1&seed=7&theme=attic&ff=250`),
   `garten-boss` und `garage-boss` (`?demo=1&seed=2&theme=garden&boss=1&char=brummer&ff=370`, ebenso `garage`),
   `waschtag` (`?demo=1&seed=6&theme=bath&laundry=1&ff=440`), `schweinejagd` (`?demo=1&seed=6&theme=kids&piggy=1&ff=420`), `gaeste` (`?demo=1&seed=6&theme=garage&char=brummer&waves=1&ff=1520`), `tanzflaeche` (`?demo=1&seed=4&theme=kitchen&dance=1&ff=500`),
+  `unterwasser` (`?demo=1&seed=4&theme=sea&ff=260`), `fischkopf` (`?demo=1&seed=2&theme=sea&boss=1&char=brummer&ff=360`),
   `c64` (`?demo=1&seed=4&theme=attic&ff=230&c64=1`, ebenfalls Wackelkontakt, vor Tick 240; headless mit `--use-angle=swiftshader --enable-unsafe-swiftshader`, sonst fehlt WebGL),
   `figuren` (Testseite `shots/heroes.html`, 1280×960), `monster` (`?lexikon=monster&ff=300`). Alle Spielbilder 1280×720.
   Ändert sich die Spiellogik, verschieben sich diese Zeitpunkte. Der Countdown am Raumanfang ist schon eingerechnet
@@ -136,8 +137,8 @@ msedge --headless=new --window-size=1280,720 --virtual-time-budget=3000 \
 - Der Übungsraum (erster Raum) hat auf „Unmöglich" 15 Kakteen; der Bot, der nicht ausweicht, stirbt dort meist. Ob er für Einsteiger leicht genug ist, hat noch kein Mensch beurteilt.
 - Balancing ist ungetestet durch Menschen. Der Test-Bot scheitert allein meist am ersten Endgegner, er sammelt allerdings
   jede Verschlechterung ein und weicht keinem Geschoss aus. Wie oft goldene und blaue Herzen und das Totem fallen, ist nur mit Bots
-  gemessen (mit aufgefüllten Herzen über alle acht Ebenen: rund 23 normale, 4 goldene, 7 blaue, 1 Totem je Lauf).
-- Verbesserungen summieren sich, jede höchstens zweimal (Magnetgürtel einmal). Wie stark das bis Ebene 8 macht, hat noch niemand beurteilt.
+  gemessen (mit aufgefüllten Herzen über die damals acht Ebenen: rund 23 normale, 4 goldene, 7 blaue, 1 Totem je Lauf).
+- Verbesserungen summieren sich, jede höchstens zweimal (Magnetgürtel einmal). Wie stark das bis Ebene 9 macht, hat noch niemand beurteilt.
 - Möbel zum Benutzen: Wirkung und Abgleich sind getestet, Stärke und Nachladezeiten noch nicht von Menschen beurteilt.
 - Mehrspieler online: geprüft mit Bots über den lokalen Relay, auch 2 + 2 und 3 + 3 Spieler. Von Hand gespielt hat Ralf über den echten Relay
   und im selben WLAN mit Desktop-Firefox und Android-Firefox: Mit Standard-Einstellungen läuft die Leitung dort über die öffentliche Adresse
@@ -145,7 +146,8 @@ msedge --headless=new --window-size=1280,720 --virtual-time-budget=3000 \
   Andere Browser, iPhones und Netze zwischen verschiedenen Orten sind noch nicht von Hand geprüft.
   Weitere Grenzen in MULTIPLAYER.md.
 - Die vier neueren Themen (Kinderzimmer, Garten, Dachboden, Garage) haben eigene Möbel und Endgegner, aber keinen
-  Teppich und je nur eine eigene Gegnerart (Garage keine). Auch die Schwierigkeitsstufen hat noch kein Mensch beurteilt. Stärke der neuen Endgegner, Waffen und Fähigkeiten ist von Menschen noch nicht beurteilt.
+  Teppich und je nur eine eigene Gegnerart (Garage keine). Die Unterwasserwelt (Ebene 9) hat eigene Möbel und den Fischkopf, aber keine eigene Gegnerart
+  (sie leiht sich die Seifenblase aus dem Garten), und ob sie als Schluss schwer genug ist, hat noch kein Mensch gespielt. Auch die Schwierigkeitsstufen hat noch kein Mensch beurteilt. Stärke der neuen Endgegner, Waffen und Fähigkeiten ist von Menschen noch nicht beurteilt.
 - Die Charaktere unterscheiden sich nur in Startwerten, eine eigene Sonderfähigkeit haben sie noch nicht.
 - C64-Modus: Tempo nur am PC gemessen, auf echten Handys noch nicht.
 - Musik: Lautheit, Takt und Umschalten sind gemessen, der Klang ist noch nicht von einem Menschen beurteilt (auch der Kampfruf vor dem Endgegner nicht).

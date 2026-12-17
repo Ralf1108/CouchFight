@@ -80,6 +80,7 @@ export const FURNITURE = {
   grill: [2, 1], sprinkler: [1, 1], barrow: [2, 1], pond: [2, 2], lounger: [3, 1], gnomefig: [1, 1], parasol: [1, 1],
   trunk: [2, 1], gramophone: [1, 1], wardrobe: [2, 1], box: [1, 1], mannequin: [1, 1], fan: [1, 1],
   compressor: [2, 1], toolcart: [1, 1], car: [3, 2], canister: [1, 1],
+  coral: [1, 1], kelp: [1, 1], wreck: [3, 1], clam: [2, 1], seachest: [2, 1], anchor: [1, 1], vent: [1, 1],
 };
 
 // Möbel zum Benutzen (Taste „Benutzen"). time: wie lange es wirkt, cd: bis es wieder bereit ist (Ticks).
@@ -111,11 +112,16 @@ export const GEAR = {
   compressor: { name: 'Kompressor', does: 'Druckluft', desc: 'Eine Druckwelle trifft alle Gegner ringsum und schleudert sie weg', time: 30, cd: 1200, range: 100, dmg: 6, like: 'boiler' },
   canister: { name: 'Benzinkanister', does: 'Zünden', desc: 'Platzt nach gut einer Sekunde und trifft Gegner ringsum', time: 75, cd: 1200, range: 58, dmg: 9, like: 'barrel' },
   bench:    { name: 'Werkbank', does: 'Waffe ölen', desc: 'Du schießt 10 Sekunden lang doppelt so schnell', time: 30, cd: 1800, boost: 600 },
+  clam:     { name: 'Riesenmuschel', does: 'Perlenglanz', desc: 'Heilt ein Herz, einmal je Raum', time: 60, once: 'kind', heal: 1 },
+  seachest: { name: 'Seemannskiste', does: 'kramen', desc: 'Ein paar Münzen, mit Glück auch ein Herz', time: 0, once: 'piece', like: 'sofa' },
+  vent:     { name: 'Blubberquelle', does: 'Sprudeln', desc: 'Ein Blasenstoß trifft alle Gegner ringsum und schleudert sie weg', time: 30, cd: 1200, range: 100, dmg: 6, like: 'boiler' },
 };
 
 // Ein Lauf hat FLOORS Ebenen und zeigt jedes Thema genau einmal. Je zwei Themen bilden eine Stufe (gleiches floor: die erste
-// ihrer beiden Ebenen). alt: 0 oder 1, welches der beiden zuerst kommt, entscheidet der Lauf.
-export const FLOORS = 8;
+// ihrer beiden Ebenen), PAIRS solche Stufen. alt: 0 oder 1, welches der beiden zuerst kommt, entscheidet der Lauf.
+// Danach kommt als letzte Ebene immer dieselbe allein (Unterwasserwelt).
+export const FLOORS = 9;
+export const PAIRS = 4;
 // Schwierigkeit: stage zählt die Stufen (1 bis 4), rise wächst je Ebene um eine halbe Stufe (0 bis 3,5)
 export const stageOf = floor => Math.ceil(floor / 2);
 // Münzsorten: je Stufe (zwei Ebenen) eine edlere, sie zählt mehr. Farben: Fläche, Rand, Glanz
@@ -158,6 +164,10 @@ export const THEMES = [
     pool: [['buzzer', 'crumb', 'crawler'], ['spook', 'spitter', 'popper'], ['charger', 'splitter']],
     wall: ['trunk', 'gramophone', 'wardrobe', 'clock', 'shelf'], free: ['box', 'mannequin', 'fan', 'armchair', 'box', 'table', 'mannequin'],
     bossSet: [['fan', 6, 8], ['fan', 23, 8], ['box', 10, 4], ['box', 19, 4], ['mannequin', 10, 12], ['mannequin', 19, 12]] },
+  { id: 'sea', name: 'Unterwasserwelt', floor: 9, alt: 0, boss: 'fishhead', last: true,
+    pool: [['buzzer', 'crawler', 'bubble'], ['spitter', 'popper', 'bubble'], ['charger', 'splitter']],
+    wall: ['clam', 'seachest', 'coral', 'vent', 'kelp'], free: ['wreck', 'coral', 'kelp', 'anchor', 'vent', 'coral', 'seachest'],
+    bossSet: [['coral', 6, 4], ['anchor', 23, 4], ['anchor', 6, 12], ['coral', 23, 12]] },
   { id: 'garage', name: 'Garage', floor: 7, alt: 1, boss: 'magnet',
     pool: [['crawler', 'buzzer', 'crumb'], ['spitter', 'popper', 'splitter'], ['charger', 'charger']],
     wall: ['bench', 'compressor', 'toolcart', 'jars', 'tires'], free: ['car', 'canister', 'tires', 'bike', 'canister', 'barrel', 'toolcart'],
@@ -166,10 +176,11 @@ export const THEMES = [
 // alt: je Ebene ein Bit (Bit 0 = Ebene 1), 1 = das zweite Thema dieser Ebene
 export const themeFor = (floor, alt = 0) => {
   const f = (floor - 1) % FLOORS, pair = f >> 1, a = ((alt >> pair) & 1) ^ (f & 1);   // zweite Ebene der Stufe: das andere Thema
+  if (pair >= PAIRS) return THEMES.find(t => t.last);
   return THEMES.find(t => t.floor === pair * 2 + 1 && t.alt === a);
 };
 // alt, mit dem dieses Thema in seiner Ebene `floor` erscheint
-export const altOf = theme => theme.alt << ((theme.floor - 1) / 2);
+export const altOf = theme => (theme.last ? 0 : theme.alt << ((theme.floor - 1) / 2));
 // Magnet-Magnus zieht beim Aufladen alle Spieler heran (Einheiten je Tick, zum Vergleich: Lauftempo 1,7)
 export const MAGNET = { pull: 0.85, rage: 1.1 };
 // Kombo: so viele Gegner in so vielen Ticks besiegt, dann leuchtet die Figur und läuft time Ticks lang um speed schneller
@@ -369,6 +380,7 @@ export const ENEMIES = {
   gnome:    { name: 'Zwergenkönig Zipfel', hp: 185, speed: 0.5, r: 14, coins: [18, 22], boss: true },
   ghost:    { name: 'Laken-Lord',     hp: 165, speed: 0.45, r: 15, coins: [20, 24], boss: true, flying: true },
   magnet:   { name: 'Magnet-Magnus',  hp: 180, speed: 0.3,  r: 17, coins: [22, 26], boss: true },
+  fishhead: { name: 'Fischkopf Flossbert', hp: 200, speed: 0.5, r: 17, coins: [26, 30], boss: true, flying: true },
   // fixed: steht fest und lässt sich nicht wegschieben
   nest:     { name: 'Mottennest',     hp: 16,  speed: 0,    r: 9,  coins: [2, 4], fixed: true },
   spook:    { name: 'Staubgespenst',  hp: 6,   speed: 0.7,  r: 6,  coins: [1, 3], flying: true },

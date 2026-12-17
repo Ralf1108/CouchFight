@@ -50,7 +50,7 @@ const MSG = { nokey: 'Dir fehlt ein Schlüssel', noart: 'Du hast keine Verschlec
   youhost: 'Der Host ist weg – jetzt bist du der Host!', newhost: 'Der Host ist weg – ein Mitspieler übernimmt' };
 const CHEST_MSG = { weapon: 'Truhe: eine Waffe!', coins: 'Truhe: Münzregen!', upgrade: 'Truhe: eine Verbesserung!', swarm: 'Truhe: Knallmotten – aber mit Münzen!' };
 const NO_RUG = ['maze', 'lava', 'ice', 'belt', 'shop', 'dance'];    // hier liegt kein Teppich
-const DIE_COLOR = { buzzer: '#f7d154', splitter: '#e8d9b5', crumb: '#e8d9b5', popper: '#fff3b0', toaster: '#b9c4cf', duck: '#ffd93b', washer: '#e6ebf0', double: '#7d6a96', teddy: '#b98558', gnome: '#e0483e', ghost: '#f1f1fa', magnet: '#d9453a',
+const DIE_COLOR = { fishhead: '#3fa7b0', buzzer: '#f7d154', splitter: '#e8d9b5', crumb: '#e8d9b5', popper: '#fff3b0', toaster: '#b9c4cf', duck: '#ffd93b', washer: '#e6ebf0', double: '#7d6a96', teddy: '#b98558', gnome: '#e0483e', ghost: '#f1f1fa', magnet: '#d9453a',
   nest: '#b08a5a', spook: '#cfc8dc', bubble: '#aee1ff', shaker: '#c9ced6', sock: '#7fb36a', pile: '#f0e9d8', piggy: '#f29bb4' };
 const themeName = id => (THEMES.find(t => t.id === id) || THEMES[0]).name;
 const SANS = 'system-ui, "Segoe UI", Roboto, sans-serif';
@@ -748,6 +748,35 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       ctx.beginPath(); ctx.ellipse(x, Y + r * 0.2, r * 0.2, e.mode === 'spiral' ? r * 0.32 : r * 0.16, 0, 0, 6.2832); ctx.fill();
       ctx.fillStyle = '#5b8fd0'; rr(x + r * 0.3, Y + r * 0.35, r * 0.34, r * 0.3, 1.2); ctx.fill();   // Flicken
       ctx.globalAlpha = 1;
+    } else if (e.kind === 'fishhead') {                     // Fischkopf Flossbert: großer Fischkopf mit Glotzaugen, schaut in Schwimmrichtung
+      const rage = e.hp < e.maxHp / 2, dir = e.mode === 'charge' || e.mode === 'spray' ? Math.sign(e.dx) || 1 : Math.sign(Math.cos(e.ang || 0)) || 1;
+      const sh = e.mode === 'charge' ? Math.sin(tick * 1.8) * 0.8 : 0, X = x + sh, Y = y + wob, body = white ? '#fff' : rage ? '#3f7bb0' : '#3fa7b0', belly = white ? '#fff' : '#d9f1e6';
+      if (e.mode === 'charge') {                               // rote Linie: dahin schießt er gleich
+        ctx.strokeStyle = 'rgba(255,77,94,.55)'; ctx.lineWidth = 2; ctx.setLineDash([6, 5]); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + e.dx * 150, y + e.dy * 150); ctx.stroke(); ctx.setLineDash([]);
+      } else if (e.mode === 'spray') {
+        ctx.strokeStyle = 'rgba(205,238,250,.55)'; ctx.lineWidth = 1.4; ctx.lineCap = 'round';
+        for (const o of [-8, 0, 8]) { ctx.beginPath(); ctx.moveTo(x - e.dx * 22 - e.dy * o, y - e.dy * 22 + e.dx * o); ctx.lineTo(x - e.dx * 34 - e.dy * o, y - e.dy * 34 + e.dx * o); ctx.stroke(); }
+      }
+      ctx.save(); ctx.translate(X, Y); ctx.scale(dir, 1);
+      const flap = Math.sin(tick / (e.mode === 'spray' ? 2 : 6)) * 0.35;
+      ctx.fillStyle = white ? '#fff' : '#f2a13a';                                       // Schwanzflosse
+      ctx.beginPath(); ctx.moveTo(-r * 0.75, 0); ctx.lineTo(-r * 1.4, -r * 0.6 + flap * r); ctx.lineTo(-r * 1.25, 0); ctx.lineTo(-r * 1.4, r * 0.6 + flap * r); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-r * 0.4, -r * 0.7); ctx.quadraticCurveTo(0, -r * 1.35, r * 0.35, -r * 0.75); ctx.fill();   // Rückenflosse
+      ctx.fillStyle = body; ctx.beginPath(); ctx.ellipse(0, 0, r * 1.02, r * 0.82, 0, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = belly; ctx.beginPath(); ctx.ellipse(r * 0.1, r * 0.38, r * 0.7, r * 0.36, 0, 0, 6.2832); ctx.fill();
+      ctx.strokeStyle = 'rgba(20,50,60,.45)'; ctx.lineWidth = 1.2;                       // Kiemen
+      for (const k of [0, 1]) { ctx.beginPath(); ctx.arc(-r * 0.1 - k * 3, 0, r * 0.5, -0.9, 0.9); ctx.stroke(); }
+      ctx.fillStyle = 'rgba(255,255,255,.25)'; for (const [a, b] of [[-0.35, -0.3], [-0.1, -0.5], [-0.55, -0.05]]) { circle(a * r, b * r, r * 0.1); ctx.fill(); }   // Schuppen-Glanz
+      const mo = e.mode === 'spiral' ? 0.28 + Math.abs(Math.sin(tick / 5)) * 0.12 : 0.1;   // Maul
+      ctx.fillStyle = '#5a1f2e'; ctx.beginPath(); ctx.ellipse(r * 0.86, r * 0.22, r * 0.2, r * mo, 0, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = '#fff'; for (const k of [-1, 1]) { ctx.beginPath(); ctx.moveTo(r * 0.76, r * (0.22 + k * mo * 0.8)); ctx.lineTo(r * 0.86, r * (0.22 + k * mo * 0.35)); ctx.lineTo(r * 0.96, r * (0.22 + k * mo * 0.8)); ctx.fill(); }
+      ctx.restore();
+      ctx.save(); ctx.translate(X + dir * r * 0.42, Y - r * 0.3);                           // Glotzauge, eins groß in Blickrichtung
+      ctx.fillStyle = '#fff'; circle(0, 0, r * 0.36); ctx.fill(); ctx.strokeStyle = 'rgba(20,50,60,.6)'; ctx.lineWidth = 1; ctx.stroke();
+      ctx.fillStyle = rage ? '#c2304a' : '#1a1420'; circle(dir * r * 0.1, r * 0.04, r * 0.17); ctx.fill(); ctx.fillStyle = '#fff'; circle(dir * r * 0.04, -r * 0.06, r * 0.06); ctx.fill();
+      if (rage) { ctx.strokeStyle = '#1a1420'; ctx.lineWidth = 1.6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-dir * r * 0.36, -r * 0.48); ctx.lineTo(dir * r * 0.3, -r * 0.3); ctx.stroke(); }
+      ctx.restore();
+      if (e.mode === 'spiral') { ctx.strokeStyle = 'rgba(205,238,250,.8)'; ctx.lineWidth = 0.9; for (let k = 0; k < 3; k++) { const q = (tick / 24 + k / 3) % 1; circle(X + dir * (r * 1.05 + q * 10), Y + r * 0.2 - q * 6, 1.2 + q * 1.8); ctx.stroke(); } }
     } else if (e.kind === 'magnet') {                       // Magnet-Magnus: Hufeisenmagnet, zieht mit blauen Ringen an
       const rage = e.hp < e.maxHp / 2, sh = e.mode === 'wind' ? Math.sin(tick * 1.6) : 0, X = x + sh, R = r * 0.62;
       if (e.mode === 'wind') {

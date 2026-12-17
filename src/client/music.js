@@ -295,6 +295,16 @@ export const TRACKS = {
     ],
     drums: 'b . . . h . . . h . . . | b . . . h . . . s . h .' },
 
+  // Fischkopf Flossbert: blubbernder Tiefsee-Walzer
+  fishhead: { bpm: 116, bar: 12, vol: 1.05,
+    voices: [
+      { i: 'round', v: 0.42, n: bars('D2 - . A2 . . D2 - . A2 . .', 'Bb1 - . F2 . . Bb1 - . F2 . .', 'G1 - . D2 . . G1 - . D2 . .', 'A1 - . E2 . . A1 - . C#2 . .') },
+      { i: 'bell', v: 0.12, n: bars('. F4+A4 . . F4+A4 . . F4+A4 . . F4+A4 .', '. F4+Bb4 . . F4+Bb4 . . F4+Bb4 . . F4+Bb4 .', '. G4+Bb4 . . G4+Bb4 . . G4+Bb4 . . G4+Bb4 .', '. E4+A4 . . E4+A4 . . E4+G4 . . C#4+E4 .') },
+      { i: 'whistle', v: 0.2, n: bars('A5 - - F5 - D5 E5 - F5 - - -', 'D5 - - F5 - Bb5 A5 - - F5 - -', 'G5 - - Bb5 - D6 C6 - Bb5 A5 - G5', 'A5 - - - E5 - G5 - - C#5 - -') },
+      { i: 'buzz', v: 0.1, rage: true, n: bars('D5 . . F5 . . A5 . . D6 . .', 'Bb4 . . D5 . . F5 . . Bb5 . .', 'G4 . . Bb4 . . D5 . . G5 . .', 'A4 . . C#5 . . E5 . . A5 . .') },
+    ],
+    drums: 'k . . h . . s . . h . h | k . . h . k s . . h h h' },
+
   // Magnet-Magnus: stampfende Werkstatt
   magnet: { bpm: 128, bar: 16, vol: 0.85,
     voices: [

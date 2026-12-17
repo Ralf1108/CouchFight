@@ -20,9 +20,9 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 - **22 Verschlechterungen**, 15 Verbesserungen (je bis zu zweimal), jede mit eigenem Sinnbild, Truhen mit Glück oder Pech, Kleeblätter für mehr oder weniger Beute
 - **Seltene Funde:** goldene Herzen heilen drei auf einmal (der Überschuss wird blau), blaue fangen je einen Treffer ab, und ein gelbes Totem belebt dich einmal wieder
 - **15 Gegnerarten**, vom Stachelkaktus über das Staubgespenst bis zum fliehenden Sparschwein
-- **8 Ebenen, 8 Endgegner:** Ein Lauf führt durch Wohnzimmer, Kinderzimmer, Küche, Garten, Badezimmer, Dachboden, Keller und
-  Garage; benachbarte Ebenen tauschen von Lauf zu Lauf die Reihenfolge. Jede hat eigene Möbel und einen eigenen Endgegner,
-  vom Wollmaus-König bis zu Magnet-Magnus – am Ende wartet der Siegbildschirm mit Statistik
+- **9 Ebenen, 9 Endgegner:** Ein Lauf führt durch Wohnzimmer, Kinderzimmer, Küche, Garten, Badezimmer, Dachboden, Keller und
+  Garage; benachbarte Ebenen tauschen von Lauf zu Lauf die Reihenfolge. Zum Schluss geht es immer in die Unterwasserwelt.
+  Jede hat eigene Möbel und einen eigenen Endgegner, vom Wollmaus-König bis zu Fischkopf Flossbert – am Ende wartet der Siegbildschirm mit Statistik
 - **17 Spezialräume**: dunkles Labyrinth, Der Boden ist Lava, Rutschpartie, Mottenalarm, Schatzkammer, Fließband,
   Kissenschlacht, Wackelkontakt, Doppelgänger, Mottennester, Geisterstunde, Schaumparty, Pfefferregen, Waschtag, Schweinejagd,
   Ungebetene Gäste, die in Wellen von allen Seiten kommen, und die Tanzfläche ohne Gegner: aufs richtige Farbfeld laufen und über Feuerwände sprinten
@@ -57,19 +57,27 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 
 ### Vierzehn Charaktere
 
-![Alle vierzehn Charaktere](docs/screenshots/figuren.png)
+![Alle sechzehn Charaktere](docs/screenshots/figuren.png)
 
-### Acht Ebenen
+### Neun Ebenen
 
 | Kinderzimmer | Dachboden |
 |---|---|
 | ![Kinderzimmer](docs/screenshots/kinderzimmer.png) | ![Dachboden](docs/screenshots/dachboden.png) |
 
-### Acht Endgegner
+| Unterwasserwelt |
+|---|
+| ![Unterwasserwelt](docs/screenshots/unterwasser.png) |
+
+### Neun Endgegner
 
 | Quietsche-Admiral im Badezimmer | Zwergenkönig Zipfel im Garten | Magnet-Magnus in der Garage |
 |---|---|---|
 | ![Quietsche-Admiral](docs/screenshots/bad-boss.png) | ![Zwergenkönig Zipfel](docs/screenshots/garten-boss.png) | ![Magnet-Magnus](docs/screenshots/garage-boss.png) |
+
+| Fischkopf Flossbert in der Unterwasserwelt |
+|---|
+| ![Fischkopf Flossbert](docs/screenshots/fischkopf.png) |
 
 ### Siebzehn Spezialräume
 
@@ -109,7 +117,7 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 6. Nach drei Räumen kommt der Endgegner (auf Schwer nach vier, auf Unmöglich nach fünf). Irgendwo dazwischen wartet der Trödler: Verschlechterungen verkaufen, Waffen,
    Verbesserungen, Herzen und Schlüssel kaufen.
 7. Türschilder: Schwerter = normaler Raum, Stern = Spezialraum, Münze = Händler, Totenkopf = Endgegner.
-8. Nach dem Endgegner kommt die nächste Ebene mit neuem Thema. Nach allen acht Ebenen hast du gewonnen.
+8. Nach dem Endgegner kommt die nächste Ebene mit neuem Thema. Nach allen neun Ebenen hast du gewonnen.
 
 ### Steuerung
 

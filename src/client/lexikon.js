@@ -324,17 +324,19 @@ Object.assign(BOSS_TEXT, {
   gnome: 'Pflanzt einen Kreis aus Knallpilzen um einen Spieler, die der Reihe nach platzen: raus aus dem Kreis. Danach läuft er seitlich um dich herum und wirft Fächer.',
   ghost: 'Verblasst, taucht dicht neben einem Spieler wieder auf und schießt einen Kranz. Solange er blass ist, trifft ihn nichts. Danach dreht er eine Spuk-Spirale, die zur Halbzeit die Richtung wechselt.',
   magnet: 'Zieht alle Spieler zu sich heran und stampft dann auf: Lauf dagegen an oder sprinte, im Sprint zieht nichts. Danach schießt er schnelle Schraubensalven auf dich.',
+  fishhead: 'Schwimmt um euch herum, zielt dann mit einer roten Linie und schießt quer durch den Raum, über alle Möbel hinweg. Wo er anhält, spritzt ein Kugelkranz. Danach bläst er langsame Blasenfächer hinter dir her.',
 });
 const BOSS_RAGE = {
   teddy: 'nimmt er zweimal Anlauf und wirft beim Bauklotz-Regen auch Dreierschüsse.', gnome: 'pflanzt er sieben Pilze, wirft Fünferfächer und ruft Knallmotten.',
   ghost: 'taucht er dreimal auf und dreht fünf Arme.', magnet: 'zieht er stärker und länger, und nach dem Stampfer fliegt ein dichter Kranz.',
+  fishhead: 'schießt er zweimal hintereinander los, und seine Blasenfächer haben fünf statt drei Arme.',
   boss: 'wird er schneller und schießt dichtere Kränze.', toaster: 'dreht er drei Arme und der Hagel fällt dichter.',
   duck: 'springt er dreimal und spritzt auch nach hinten.', washer: 'prallt er öfter ab, hat vier Arme und ruft Staubmäuse.',
 };
 const bossEntry = (t, i) => {
   const def = ENEMIES[t.boss];
   return { id: t.boss, name: def.name, text: `${BOSS_TEXT[t.boss]} Unter halbem Leben ${BOSS_RAGE[t.boss]}`, scene: () => bossScene(t.boss, t),
-    facts: [['Leben', `${Math.round(def.hp * toughness(t.floor))}–${Math.round(def.hp * toughness(t.floor + 1))}`]], tags: [{ text: `Ebene ${t.floor} oder ${t.floor + 1}: ${t.name}`, tone: TONE.home }, { text: coins(def), tone: TONE.loot }] };
+    facts: [['Leben', t.last ? `${Math.round(def.hp * toughness(t.floor))}` : `${Math.round(def.hp * toughness(t.floor))}–${Math.round(def.hp * toughness(t.floor + 1))}`]], tags: [{ text: t.last ? `Ebene ${t.floor}: ${t.name}` : `Ebene ${t.floor} oder ${t.floor + 1}: ${t.name}`, tone: TONE.home }, { text: coins(def), tone: TONE.loot }] };
 };
 
 const THEME_TEXT = {
@@ -348,6 +350,7 @@ Object.assign(THEME_TEXT, {
   garden: 'Grill, Rasensprenger, Planschbecken und Liegestühle. Draußen fliegt viel: Knallmotten, Seifenblasen und die Stacheln der Kakteen.',
   attic: 'Überseekoffer, Grammofon, Kleiderschrank und Umzugskartons. Staubig, eng gestellt und mit Gegnern aller Art, darunter Staubgespenster, die neben dir auftauchen.',
   garage: 'Werkbank, Kompressor, eine alte Rostlaube und Benzinkanister. Gehört zu den beiden letzten Ebenen mit den zähesten Gegnern.',
+  sea: 'Die letzte Ebene, immer als neunte: Sand, Korallen, Seetang, ein Schiffswrack und eine Riesenmuschel, die heilt. Seifenblasen treiben zwischen den zähesten Gegnern des Laufs.',
 });
 export const ROOM_TEXT = {
   combat: ['Kampfraum', `Besiege alle Gegner, dann öffnet sich die Tür. Weiter geht es, wenn alle Spieler darin stehen. Kleine Sachen wie Kartons, Mehlsäcke oder Klopapier kannst du zerschießen, Truhen brauchen einen Schlüssel. Heb Münzen schnell auf: Sie verschwinden nach ${sec(LOOT_LIFE.coin.time)} Sekunden.`],
@@ -373,7 +376,7 @@ export const ROOM_TEXT = {
 const roomEntry = (type, floor) => ({ id: type, name: ROOM_TEXT[type][0], text: ROOM_TEXT[type][1], scene: () => roomScene(type, floor, type === 'shop' || type === 'lava' ? 'all' : 'follow'), facts: [], tags: [] });
 const BY_FLOOR = [...THEMES].sort((a, b) => a.floor - b.floor || a.alt - b.alt);
 const themeEntry = (t, i) => ({ id: t.id, name: t.name, text: THEME_TEXT[t.id], scene: () => roomScene('combat', t.floor, 'pan', 20 + i, altOf(t)), facts: [],
-  tags: [{ text: `Ebene ${t.floor} oder ${t.floor + 1}`, tone: 'blue' }, { text: 'Endgegner: ' + ENEMIES[t.boss].name, tone: 'red' }] });
+  tags: [{ text: t.last ? `Ebene ${t.floor}, immer zuletzt` : `Ebene ${t.floor} oder ${t.floor + 1}`, tone: 'blue' }, { text: 'Endgegner: ' + ENEMIES[t.boss].name, tone: 'red' }] });
 
 const gearHome = kind => THEMES.find(t => [...t.wall, ...t.free, ...t.bossSet.map(b => b[0])].includes(kind));
 const gearEntry = kind => {
@@ -414,9 +417,9 @@ export const PAGES = [
   { id: 'monster', name: 'Monster', sub: 'Wer dir im Weg steht', cover: 'crawler', sections: [
     { intro: 'Mit jeder Ebene halten alle mehr aus. Die Werte gelten für Ebene 1 und die Schwierigkeit Leicht.', entries: of(ENEMIES, e => e.boss).map(monsterEntry) }] },
   { id: 'bosse', name: 'Endgegner', sub: 'Am Ende jeder Ebene', cover: 'duck', sections: [
-    { intro: 'Jede Ebene endet mit einem Endgegner. In einem Lauf triffst du auf alle acht; sind sie besiegt, hast du gewonnen. Je zwei tauschen von Lauf zu Lauf die Reihenfolge.', entries: BY_FLOOR.map(bossEntry) }] },
+    { intro: 'Jede Ebene endet mit einem Endgegner. In einem Lauf triffst du auf alle neun; sind sie besiegt, hast du gewonnen. Je zwei tauschen von Lauf zu Lauf die Reihenfolge, der Fischkopf wartet immer zuletzt.', entries: BY_FLOOR.map(bossEntry) }] },
   { id: 'level', name: 'Level', sub: 'Ebenen und Räume', cover: 'lava', sections: [
-    { title: 'Ebenen', intro: 'Ein Lauf führt durch alle acht Ebenen, jede mit drei Räumen (auf Schwer vier, auf Unmöglich fünf), einem Laden und einem Endgegner. Je zwei benachbarte tauschen von Lauf zu Lauf die Reihenfolge. Das Schild über der Tür zeigt, was dahinter wartet.', entries: BY_FLOOR.map(themeEntry) },
+    { title: 'Ebenen', intro: 'Ein Lauf führt durch alle neun Ebenen, jede mit drei Räumen (auf Schwer vier, auf Unmöglich fünf), einem Laden und einem Endgegner. Je zwei benachbarte tauschen von Lauf zu Lauf die Reihenfolge, die Unterwasserwelt kommt immer zuletzt. Das Schild über der Tür zeigt, was dahinter wartet.', entries: BY_FLOOR.map(themeEntry) },
     { title: 'Räume', entries: ['combat', 'shop'].map(t => roomEntry(t, 1)) },
     { title: 'Spezialräume', intro: 'Mindestens einer in jeder Ebene, in einem Lauf nie derselbe zweimal.',
       entries: SPECIALS.map((t, i) => roomEntry(t, 1 + i % 4)) },

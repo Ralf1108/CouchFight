@@ -1,6 +1,6 @@
 // Prozedurale Raum-Erzeugung. Liefert nur Beschreibungen (Kacheln + Spawn-Listen),
 // die game.js dann in den Spielzustand einbaut.
-import { TILE, COLS, ROWS, W, H, T, FOE_APART, WEAPONS, UPGRADES, SHOP_PRICES, ENEMIES, PRACTICE, MAZE, SWARM, WAVES, TREASURE, DANCE, ROOMS_PER_FLOOR, SPECIALS, SECOND_SPECIAL, FLOORS, stageOf, FURNITURE, themeFor, diffOf, PLAYER_ENEMIES } from './data.js';
+import { TILE, COLS, ROWS, W, H, T, FOE_APART, WEAPONS, UPGRADES, SHOP_PRICES, ENEMIES, PRACTICE, MAZE, SWARM, WAVES, TREASURE, DANCE, ROOMS_PER_FLOOR, SPECIALS, SECOND_SPECIAL, FLOORS, stageOf, FURNITURE, themeFor, diffOf, PLAYER_ENEMIES, PAIRS } from './data.js';
 import { teamStats, openUpgrades } from './stats.js';
 import { rand, randInt, pick } from './rng.js';
 
@@ -12,7 +12,7 @@ const SPAWN_C = 15, SPAWN_R = ROWS - 3;
 const idx = (c, r) => r * COLS + c;
 
 // Welche Themen ein Lauf zeigt: je Ebene ein Bit, nur vom Seed abhängig.
-export const altFor = seed => randInt({ rng: (seed ^ 0x2545F491) | 0 }, 0, (1 << FLOORS / 2) - 1);
+export const altFor = seed => randInt({ rng: (seed ^ 0x2545F491) | 0 }, 0, (1 << PAIRS) - 1);
 
 // Raumfolge einer Ebene. Hängt nur von Seed und Ebene ab, damit die Boss-Tür schon die nächste Ebene kennt.
 export function planFloor(seed, floor, rooms = ROOMS_PER_FLOOR) {

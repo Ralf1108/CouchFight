@@ -2,7 +2,7 @@
 //   createGame({seed, players})  -> state (reines JSON, serialisierbar)
 //   step(state, inputs)          -> ein fester Tick (1/60 s); inputs[i] gehört zu players[i]
 // state.events enthält die Ereignisse des letzten Ticks (für Partikel, Ton, Meldungen).
-import { TILE, COLS, ROWS, W, H, T, WEAPONS, SOUL, ARTIFACTS, UPGRADES, ENEMIES, PRACTICE, COUCH, CHARACTERS, MAZE, SWARM, WAVES, TREASURE, DANCE, BELT, isRun, themeFor, FLOORS, stageOf, rise, toughness, GEAR, MAGNET, COMBO, COUNTDOWN, FOE_APART, SPECIALS, coinOf, PIGGY, LOOT_LIFE, HEARTS, GOLD_HEART, BLUE_HEART, BURN, AUTO_TAKE, REVIVE_SAFE, diffOf, NEST } from './data.js';
+import { TILE, COLS, ROWS, W, H, T, WEAPONS, SOUL, ARTIFACTS, UPGRADES, ENEMIES, PRACTICE, COUCH, CHARACTERS, MAZE, SWARM, WAVES, TREASURE, DANCE, BELT, isRun, themeFor, FLOORS, PAIRS, stageOf, rise, toughness, GEAR, MAGNET, COMBO, COUNTDOWN, FOE_APART, SPECIALS, coinOf, PIGGY, LOOT_LIFE, HEARTS, GOLD_HEART, BLUE_HEART, BURN, AUTO_TAKE, REVIVE_SAFE, diffOf, NEST } from './data.js';
 import { findGear, gearSpot, startGear, tickGear } from './gear.js';
 import { playerStats, sellValue, priceFor, teamStats, maxedUpgrade, openUpgrades, canTake } from './stats.js';
 import { rand, randInt, pick } from './rng.js';
@@ -25,7 +25,7 @@ export function createGame({ seed = 1, players = 1, chars = null, floor = 1, alt
   chars = chars || new Array(players).fill('polster');
   const s = {
     tick: 0, seed, rng: seed | 0, nextId: 1,
-    floor: Math.max(1, floor | 0), alt: alt & ((1 << FLOORS / 2) - 1), roomIndex: 0, diff, couch: !!couch, countdown: !!countdown, status: 'playing', overTick: 0,
+    floor: Math.max(1, floor | 0), alt: alt & ((1 << PAIRS) - 1), roomIndex: 0, diff, couch: !!couch, countdown: !!countdown, status: 'playing', overTick: 0,
     room: null, players: [], enemies: [], bullets: [], pickups: [], props: [], hazards: [], events: [],
     stats: {
       kills: 0, rooms: 0, bosses: 0, ticks: 0,
@@ -1354,6 +1354,37 @@ function updateEnemies(s) {
         if (e.t % (rage ? 20 : 28) < 9 && e.t % 3 === 0) enemyShot(s, e, Math.atan2(dy, dx) + (rand(s) - 0.5) * 0.16, 2.4);
         if (e.t % 28 === 0) s.events.push({ t: 'eshot', x: e.x, y: e.y });
         if (e.t <= 0) { e.mode = 'rest'; e.t = rage ? 45 : 75; }
+      }
+    } else if (e.kind === 'fishhead') {                  // Boss der Unterwasserwelt: zielt (rote Linie), schießt durch den Raum, dann Blasenfächer
+      const rage = e.hp < e.maxHp / 2;
+      e.t--;
+      if (e.mode === 'idle') { e.mode = 'rest'; e.t = 60; e.next = 'charge'; }
+      if (e.mode === 'rest') {
+        moveCircle(s, e, (dx * 0.6 - dy * e.strafe) * sp, (dy * 0.6 + dx * e.strafe) * sp, fly);   // umkreist die Spieler
+        if (e.t <= 0) {
+          if (e.next === 'charge') { e.next = 'spiral'; e.n = rage ? 2 : 1; e.mode = 'charge'; e.t = 36; e.dx = dx; e.dy = dy; }
+          else { e.next = 'charge'; e.mode = 'spiral'; e.t = 120; e.ang = Math.atan2(dy, dx); }
+        }
+      } else if (e.mode === 'charge') {                       // Richtung steht fest, er zittert und holt Luft
+        if (e.t <= 0) { e.mode = 'spray'; e.t = rage ? 46 : 40; }
+      } else if (e.mode === 'spray') {
+        const hit = moveCircle(s, e, e.dx * 3.1, e.dy * 3.1, fly);
+        if (hit || e.t <= 0) {
+          const n = rage ? 14 : 10, off = rand(s) * 6.28;
+          for (let k = 0; k < n; k++) enemyShot(s, e, off + (k / n) * 6.2832, 1.5);
+          s.events.push({ t: 'eshot', x: e.x, y: e.y });
+          if (--e.n > 0) { e.mode = 'charge'; e.t = 28; e.dx = dx; e.dy = dy; }
+          else { e.mode = 'rest'; e.t = rage ? 45 : 70; e.strafe = -e.strafe || 1; }
+        }
+      } else {                                             // Blasenfächer, schwenkt langsam zum Ziel
+        moveCircle(s, e, dx * sp * 0.4, dy * sp * 0.4, fly);
+        const want = Math.atan2(dy, dx); e.ang += Math.atan2(Math.sin(want - e.ang), Math.cos(want - e.ang)) * 0.08;
+        if (e.t % 12 === 0) {
+          const arms = rage ? 5 : 3;
+          for (let k = 0; k < arms; k++) enemyShot(s, e, e.ang + (k - (arms - 1) / 2) * 0.32 + Math.sin(e.t / 9) * 0.12, 1.25);
+          if (e.t % 36 === 0) s.events.push({ t: 'eshot', x: e.x, y: e.y });
+        }
+        if (e.t <= 0) { e.mode = 'rest'; e.t = rage ? 45 : 70; }
       }
     } else if (e.kind === 'boss') {
       const rage = e.hp < e.maxHp / 2;

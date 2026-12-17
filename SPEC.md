@@ -52,7 +52,7 @@ Grafik und Räume sind eigene: Sofakissen-Helden räumen eine Wohnung auf.
 
 4. **Nach dem Boss** beginnt die nächste Ebene mit dem nächsten **Thema** (siehe unten). Gegner haben je
    Ebene 17,5 % mehr Leben (bezogen auf Ebene 1), je Raum kommt ein Gegner dazu.
-5. **Ende.** Sind alle Spieler ausgeknockt, ist die Runde vorbei. Wer den Endgegner der achten Ebene besiegt und
+5. **Ende.** Sind alle Spieler ausgeknockt, ist die Runde vorbei. Wer den Endgegner der neunten Ebene besiegt und
    durch die Tür geht, hat gewonnen. Beides zeigt den Endbildschirm (siehe unten), danach geht es zurück zum Hauptmenü.
    Es gibt keinen dauerhaften Fortschritt.
 
@@ -92,10 +92,11 @@ Er gilt zusätzlich zur Schwierigkeit für den ganzen Lauf, auch für Endgegner.
 
 ## Themen
 
-Jede Ebene hat ein Thema mit eigener Optik, eigenen Gegnern und eigenem Boss. Ein Lauf hat acht Ebenen und
-führt durch alle acht Themen, man muss also alle acht Endgegner besiegen. Je zwei Themen bilden eine Stufe (Ebene 1 und 2, 3 und 4,
+Jede Ebene hat ein Thema mit eigener Optik, eigenen Gegnern und eigenem Boss. Ein Lauf hat neun Ebenen und
+führt durch alle neun Themen, man muss also alle neun Endgegner besiegen. Je zwei Themen bilden eine Stufe (Ebene 1 und 2, 3 und 4,
 5 und 6, 7 und 8). Welches der beiden zuerst kommt, entscheidet der Seed je Stufe einzeln (16 Reihenfolgen);
-im Mehrspieler sehen alle dasselbe.
+im Mehrspieler sehen alle dasselbe. Die neunte Ebene ist immer die Unterwasserwelt mit dem Fischkopf; sie hat kein Gegenstück.
+Dort zählen Münzen wie auf Ebene 7 und 8 (Rubin), Gegner haben 2,4-mal so viel Leben wie auf Ebene 1.
 
 | Ebene | Thema | Boden und Möbel | Gegner | Boss |
 |---|---|---|---|---|
@@ -106,11 +107,12 @@ im Mehrspieler sehen alle dasselbe.
 | 5 oder 6 | Badezimmer | kleine Fliesen, Badvorleger; Toilette, Badewanne, Dusche, Waschbecken, Wäscheständer, Wäschekorb, Waschzuber | Knallmotte, Teigkrümel, Staubmaus, Popcornmais, Stachelkaktus, Saugrobo, Teigklops | Quietsche-Admiral |
 | 5 oder 6 | Dachboden | breite Dielen, Holzverschlag; Überseekoffer, Grammofon, Kleiderschrank, Standuhr, Umzugskartons, Schneiderpuppen, Ventilator | Knallmotte, Teigkrümel, Staubmaus, Stachelkaktus, Popcornmais, Saugrobo, Teigklops | Laken-Lord |
 | 7 oder 8 | Keller | Beton, Ziegelwand; Heizkessel, Regal mit Einmachgläsern, Werkbank, Weinregal, Fässer, Reifen, Kohlehaufen, Fahrrad | Staubmaus, Knallmotte, Teigkrümel, Stachelkaktus, Popcornmais, Teigklops, Saugrobo | Schleudergang |
+| 9 | Unterwasserwelt | Sand mit Rippeln und Lichtflecken, Felswand mit Bullaugen und Seesternen; Riesenmuschel, Seemannskiste, Korallen, Seetang, Schiffswrack, Anker, Blubberquelle | Knallmotte, Staubmaus, Seifenblase, Stachelkaktus, Popcornmais, Saugrobo, Teigklops | Fischkopf Flossbert |
 | 7 oder 8 | Garage | Beton mit Parklinien, Betonsteine; Werkbank, Kompressor, Werkzeugwagen, alte Rostlaube, Benzinkanister, Reifen, Fahrrad, Fass | Staubmaus, Knallmotte, Teigkrümel, Stachelkaktus, Popcornmais, Teigklops, Saugrobo | Magnet-Magnus |
 
 An der Rückwand stehen links und rechts der Tür die typischen Möbel des Themas; die zwei wichtigsten (Fernseher und
 Bücherregal, Herd und Spüle, Toilette und Badewanne, Heizkessel und Einmachregal, Hochbett und Spielzeugkiste, Grill und
-Rasensprenger, Überseekoffer und Grammofon, Werkbank und Kompressor) sind in jedem Raum mit Rückwand dabei.
+Rasensprenger, Überseekoffer und Grammofon, Werkbank und Kompressor, Riesenmuschel und Seemannskiste) sind in jedem Raum mit Rückwand dabei.
 Ausnahmen: Labyrinth und Lava haben keine Möbel, Endgegner nur die festen Plätze in der Raummitte. Freie Wandstücke
 tragen Fenster, Bilder, Hängeschränke, Spiegel oder Rohre. Wandschmuck und Teppiche sind nur Zierde.
 
@@ -652,7 +654,13 @@ halb so schnell wie Laufen; im Sprint zieht nichts) und stampft dann auf: Schade
 Schrauben rundum. Danach schießt er Salven aus je drei schnellen Schrauben auf sein Ziel. Unter halbem Leben zieht er
 stärker (1,1) und länger, und nach dem Stampfer fliegen 14 Schrauben.
 
-Die Leben gelten für Ebene 1; mit 17,5 % mehr je Ebene hat der Schleudergang in Ebene 7 rund 370, in Ebene 8 rund 400.
+**Fischkopf Flossbert** (Boss Unterwasserwelt, 200 Leben, schwimmt über Möbel hinweg): umkreist die Spieler, zielt dann gut eine halbe Sekunde
+lang (rote Linie, die Richtung steht fest) und schießt mit 3,1 Einheiten je Tick quer durch den Raum, bis er an eine Wand stößt
+oder 40 Ticks vorbei sind. Wo er anhält, fliegen zehn Kugeln rundum. Danach bläst er zwei Sekunden lang alle 12 Ticks einen Fächer aus
+drei langsamen Blasen (1,25), der langsam zum Ziel schwenkt. Unter halbem Leben schießt er zweimal hintereinander los, nach jedem
+Halt 14 Kugeln, und die Fächer haben fünf Blasen.
+
+Die Leben gelten für Ebene 1; mit 17,5 % mehr je Ebene hat der Schleudergang in Ebene 7 rund 370, in Ebene 8 rund 400, der Fischkopf in Ebene 9 rund 480.
 
 **Übungsraum:** Im allerersten Raum eines Laufs stehen nur Stachelkakteen (5, auf höheren Stufen entsprechend mehr). Sie bleiben stehen, lassen sich nicht
 wegschieben und stehen mindestens 170 Einheiten vom Start entfernt. Jeder schießt nur alle 3–4,5 s, und die Stacheln fliegen mit 0,8 statt 1,8 Einheiten je Tick.
@@ -709,8 +717,8 @@ Der Knopf „Lexikon" im Hauptmenü (Taste L) öffnet ein Nachschlagewerk mit se
 | Waffen | alle 43 mit Wirkung, Schaden, Schüssen je Sekunde, Reichweite (als Zahl), Schaden je Sekunde und Preis |
 | Fähigkeiten | 15 Verbesserungen und 22 Verschlechterungen, mit Preis bzw. Verkaufswert, dazu 5 Fundstücke (Herzen, Totem und Münzen) |
 | Monster | 15 Gegner mit Leben, Tempo, Fundort und Münzen |
-| Endgegner | die 8 Endgegner mit Angriffen und dem Leben auf ihrer Ebene |
-| Level | die 8 Ebenen, 23 Möbel zum Benutzen (wer heilt, trägt oben rechts ein Herz, wer Münzen gibt, Münzen), Kampfraum, Trödelladen und 17 Spezialräume |
+| Endgegner | die 9 Endgegner mit Angriffen und dem Leben auf ihrer Ebene |
+| Level | die 9 Ebenen, 26 Möbel zum Benutzen (wer heilt, trägt oben rechts ein Herz, wer Münzen gibt, Münzen), Kampfraum, Trödelladen und 17 Spezialräume |
 
 Links neben jedem Eintrag läuft eine kleine Spielszene: Die Waffe schießt auf Staubmäuse, der Gegner jagt eine Figur,
 im Raum spielt ein Bot. Die meisten Fähigkeiten zeigen zwei Spieler, oben ohne, unten mit der Wirkung (beim Sprint mit Ladebalken und Zähler, der alle 10 Sekunden neu beginnt); wo es nichts

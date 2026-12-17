@@ -309,7 +309,7 @@ Rückstoß zählen weiter in jedem Tick. Die Warnkreise (`hazards`) laufen im se
 Erzeugt Eingaben aus dem Zustand, ohne eigenen Speicher. Er geht so nah an den nächsten Gegner, wie
 seine Waffe reicht, umläuft dabei Möbel, hält sonst Abstand und schießt; Mottennester greift er zuerst an. Er sammelt danach Beute, öffnet Truhen, verkauft Verschlechterungen und geht zur Tür. Für den Weg nutzt er eine
 Breitensuche auf dem Kachelraster. Er dient den Tests und dem Demo-Modus, nicht als Mitspieler.
-Werden seine Herzen aufgefüllt, schafft er alle acht Ebenen. Bleibt er in einem Raum hängen, steckt oft ein echter Fehler dahinter
+Werden seine Herzen aufgefüllt, schafft er alle neun Ebenen. Bleibt er in einem Raum hängen, steckt oft ein echter Fehler dahinter
 (so fielen Spieler auf, die in Lavaräumen in der Wand standen, und Motten, die in der Außenwand schlüpften).
 
 ## Client (`src/client/`)
@@ -328,18 +328,20 @@ Im Netzspiel nennt `ui.locals` die Plätze der Figuren an diesem Gerät für Kam
 
 ### Themen
 
-- `THEMES` (`data.js`) hat acht Einträge, ein Lauf (`FLOORS` = 8) zeigt jeden einmal. Je zwei bilden eine Stufe: `floor` ist die erste
-  ihrer beiden Ebenen (1, 3, 5, 7), `alt` (0/1) unterscheidet sie. `themeFor(floor, alt)` wählt; `state.alt` ist eine Bitmaske mit einem
+- `THEMES` (`data.js`) hat neun Einträge, ein Lauf (`FLOORS` = 9) zeigt jeden einmal. Die ersten acht bilden `PAIRS` = 4 Stufen: `floor` ist die erste
+  ihrer beiden Ebenen (1, 3, 5, 7), `alt` (0/1) unterscheidet sie. Danach kommt das Thema mit `last: true` (Unterwasserwelt, `floor` 9) allein;
+  `themeFor` gibt es für jede Ebene ab `2 * PAIRS + 1` zurück, `altOf` liefert dafür 0. `themeFor(floor, alt)` wählt; `state.alt` ist eine Bitmaske mit einem
   Bit je Stufe und tauscht die Reihenfolge. `createGame({ alt })` nimmt ohne Angabe 0; so bleiben Tests und Lexikon-Szenen fest.
   Das Spiel übergibt `altFor(seed)` (`level.js`), `main.js` → `newGame()`. Die Schwierigkeit hängt an `rise`, `stageOf` und `toughness`.
-- 17 Spezialräume; mindestens 15 sind nötig, damit sich in acht Ebenen keiner wiederholt (8 feste, 7 mögliche zweite).
+- 17 Spezialräume; mindestens 15 sind nötig, damit sich in neun Ebenen keiner wiederholt (9 feste, 8 mögliche zweite; 17 reichen).
 - Die Themenwahl verbraucht keinen Zufall aus `state.rng`: Gleicher Seed mit gleichem Thema ergibt dieselben Räume wie vorher.
 - Neues Thema: Eintrag in `THEMES`, Möbel in `FURNITURE` und `DRAW` (`furniture.js`), Farben in `THEME_GFX`, Boden und Wand
   in `floor()` / `wall()`, Wandschmuck in `DECOR`, Kisten in `CRATES`, Text in `THEME_TEXT` (`lexikon.js`).
 - Benutzbare Möbel mit `like` in `GEAR` übernehmen Wirkung (`game.js`) und Effekt (`effects.js`) eines anderen Möbels.
 - Neuer Endgegner: Eintrag in `ENEMIES` (ans Ende), Verhalten in `updateEnemies`, Zeichnung in `drawEnemy`, Stück in `TRACKS`,
   Texte in `BOSS_TEXT` und `BOSS_RAGE`. Die Zustände (`e.mode`) müssen aus `MODES` in `codec.js` stammen: Dort sind alle acht
-  Plätze (drei Bits) belegt, ein neuer Name bräuchte ein breiteres Feld und eine neue `NET_VERSION`.
+  Plätze (drei Bits) belegt, ein neuer Name bräuchte ein breiteres Feld und eine neue `NET_VERSION`. Deshalb leiht sich der Fischkopf
+  vorhandene Namen: `charge` (zielen), `spray` (durch den Raum schießen), `spiral` (Blasenfächer).
 - Was auch die Figur des Mitspielers bewegt (Fließband, Sog von Magnet-Magnus), gehört in `updatePlayer`: Nur das rechnet die Kopie mit.
 
 ### Musik (`music.js`)

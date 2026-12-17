@@ -319,7 +319,7 @@ test('Doppelgänger: einer je Spieler, mit Figur und Waffe, für jede Waffe lauf
 });
 
 test('Endgegner aller Ebenen bleiben im Raum und wechseln ihre Angriffe', () => {
-  assert.equal(FLOORS, 8);
+  assert.equal(FLOORS, 9);
   THEMES.forEach((th, i) => {
     const s = special('boss', 7, { floor: th.floor, alt: altOf(th) }), modes = new Set();
     assert.equal(s.room.theme, th.id);

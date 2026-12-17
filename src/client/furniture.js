@@ -12,6 +12,7 @@ export const THEME_GFX = {
   garden:  { floorA: '#4f8a45', floorB: '#4a8341', wall: '#5d3b24', wallMid: '#a8734a', wallHi: '#d0a070' },
   attic:   { floorA: '#7a5a3c', floorB: '#735438', wall: '#2e2018', wallMid: '#5f422b', wallHi: '#8f6a48' },
   garage:  { floorA: '#5d6066', floorB: '#585b61', wall: '#3a3f4b', wallMid: '#8b929b', wallHi: '#c3c9d0' },
+  sea:     { floorA: '#c9b07a', floorB: '#c4aa74', wall: '#173a52', wallMid: '#2f5f6e', wallHi: '#5fa3a8' },
 };
 const BOOKS = ['#c8553d', '#e9b44c', '#4f8a8b', '#8a5a9e', '#5a7fb5', '#d8cfb8', '#6f9a4b'];
 
@@ -472,6 +473,57 @@ export function createFurniture(ctx) {
       box(4.5, -3, 4, 5, 1, '#c8453a'); box(10.5, -2.6, 3, 3.6, 1, '#f7d154');
       box(2.5, 1, 11, 14.5, 2, '#c8453a'); box(2.5, 1, 11, 4, 2, '#e56a5e'); line('#a8322a', 1, 4.5, 6, 11.5, 13); line('#a8322a', 1, 11.5, 6, 4.5, 13);
     },
+    coral(tick) {                                         // Korallenstock mit verzweigten Ästen
+      shade(1); const sw = Math.sin(tick / 40) * 0.5;
+      oval(8, 14, 6.5, 2.4, '#8a6a5a');
+      line('#e8607a', 2.6, 8, 14, 8 + sw, 4, 5 + sw, -2); line('#e8607a', 2.2, 8 + sw * 0.6, 8, 12.5 + sw, 2, 13 + sw, -3);
+      line('#e8607a', 2, 6.5, 11, 2.5 + sw, 6, 2 + sw, 2); line('#ff8fa3', 1, 8, 12, 8 + sw, 5, 5.5 + sw, -1.4);
+      for (const [x, y] of [[5, -2], [13, -3], [2, 2]]) dot(x + sw, y, 1.6, '#ffb3c1');
+    },
+    kelp(tick) {                                          // Seetang, wiegt sich in der Strömung
+      shade(1); oval(8, 14.5, 5, 1.8, '#6b5a40');
+      for (const [x, h, c] of [[5, 20, '#3f8a4a'], [8.5, 25, '#52a35a'], [12, 18, '#3f8a4a']]) {
+        ctx.strokeStyle = c; ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x, 14.5);
+        for (let k = 1; k <= 5; k++) ctx.lineTo(x + Math.sin(tick / 30 + k * 0.9 + x) * 1.6 * k / 5, 14.5 - (h * k) / 5);
+        ctx.stroke();
+      }
+    },
+    wreck() {                                             // Rumpf eines Schiffswracks mit Bullauge und Planken
+      shade(3);
+      poly('#5a3c26', 0, 2, 48, -2, 44, 15, 4, 15); poly('#7a5434', 0, 2, 48, -2, 47, 3, 1, 6.5);
+      for (const y of [7, 10.5]) line('rgba(30,18,10,.5)', 0.8, 2, y, 46, y - 2.5);
+      dot(16, 8, 3.2, '#3a2516'); dot(16, 8, 2.2, '#9fd3e0'); line('#3a2516', 1.4, 30, 0, 34, 14);
+      poly('#173a52', 34, 4, 40, 3, 38, 11, 33, 12);                                       // Loch im Rumpf
+      for (const [x, y] of [[8, 13], [24, 12], [42, 5]]) dot(x, y, 1.2, '#d8e6e0');        // Seepocken
+    },
+    clam(tick) {                                          // Riesenmuschel mit leuchtender Perle
+      shade(2); const open = 2 + Math.sin(tick / 50) * 1.2;
+      ctx.save(); ctx.translate(16, 9);
+      ctx.fillStyle = '#7d6a9e'; ctx.beginPath(); ctx.ellipse(0, 2, 15, 6.5, 0, 0, Math.PI); ctx.fill();
+      dot(0, 1.4 - open * 0.3, 3.4, '#f4f1ea'); dot(-1, 0.4 - open * 0.3, 1.2, '#fff');
+      ctx.fillStyle = '#a58fc7'; ctx.beginPath(); ctx.ellipse(0, -open, 15, 8, 0, Math.PI, 0); ctx.fill();
+      for (let k = -3; k <= 3; k++) line('rgba(60,40,90,.35)', 0.8, 0, -open, k * 4.6, -open - 7 + Math.abs(k) * 0.8);
+      ctx.restore();
+    },
+    seachest() {                                          // Seemannskiste mit Seepocken und Tau
+      shade(2);
+      box(1, 0, 30, 15.5, 2, '#5f3c22'); box(1, -4, 30, 6, 2.5, '#7a5434'); bar(1, 2, 30, 1.4, '#3a2516');
+      for (const x of [5, 25]) bar(x, -4, 2.2, 19.5, '#9aa5ae');
+      box(13.5, 3.5, 5, 4, 1, '#d9a441'); line('#cfb07a', 1.2, 0, 6, -2, 12, 2, 15);
+      for (const [x, y] of [[9, 11], [21, 12], [28, 8]]) dot(x, y, 1.1, '#d8e6e0');
+    },
+    anchor() {                                            // Anker im Sand
+      shade(1); oval(8, 14.5, 6, 1.8, '#a88f5e');
+      line('#6f7884', 2.2, 8, -6, 8, 13); line('#6f7884', 2, 4, -1, 12, -1); ring(8, -8, 2.4, '#6f7884', 1.6);
+      line('#6f7884', 2.2, 1.5, 8.5, 3, 12.5, 8, 14, 13, 12.5, 14.5, 8.5); poly('#6f7884', 0, 7, 3.5, 7.5, 1.5, 10); poly('#6f7884', 16, 7, 12.5, 7.5, 14.5, 10);
+      line('rgba(90,160,90,.7)', 1, 8, 3, 10, 6, 8, 9);
+    },
+    vent(tick) {                                          // Blubberquelle: Steinschlot, aus dem Blasen steigen
+      shade(1);
+      poly('#4a5a63', 1, 15.5, 4, 2, 12, 2, 15, 15.5); poly('#6a7c86', 4, 2, 12, 2, 11, 5, 5, 5); oval(8, 2.6, 4, 1.5, '#1d2b33');
+      for (let k = 0; k < 4; k++) { const q = (tick / 70 + k / 4) % 1; ctx.globalAlpha = 0.7 * (1 - q); ring(8 + Math.sin(q * 7 + k) * 2.5, 1 - q * 16, 1 + q * 1.6, '#cdeefa', 0.8); }
+      ctx.globalAlpha = 1;
+    },
   };
 
   // Zerstörbare Sachen, je Thema zwei (wechseln nach Kachel)
@@ -499,6 +551,10 @@ export function createFurniture(ctx) {
       () => { box(2.5, 4, 11, 11.5, 1.5, '#c3ccd3'); bar(2.5, 7, 11, 5, '#5b8fd0'); oval(8, 4, 5.5, 2.3, '#8d98a1'); oval(8, 4, 4.4, 1.6, '#5b8fd0'); box(4, 4.5, 2.2, 6, 1.1, '#5b8fd0'); },   // Farbeimer
     ],
   };
+  CRATES.sea = [
+    () => { box(3, 4, 10, 11.5, 4, '#e0b24a'); for (const [x, y] of [[6, 7], [10, 9], [7, 12], [10.5, 5.5]]) dot(x, y, 1.1, '#a8791f'); },   // Seeschwamm
+    () => { box(3.5, 4, 9, 11.5, 3, '#7d8f7a'); box(5.5, 1.5, 5, 3.5, 1, '#5f6f5c'); for (const [x, y] of [[5.5, 9], [10, 12], [9, 7]]) { dot(x, y, 1.5, '#e6efe8'); dot(x, y, 0.6, '#7d8f7a'); } },   // Krug mit Seepocken
+  ];
   Object.assign(CRATES, { kids: CRATES.living, garden: CRATES.kitchen, attic: CRATES.living, garage: CRATES.cellar });
   function crate(theme, c, r) {
     ctx.save(); ctx.translate(c * TILE, r * TILE); shade(1); (CRATES[theme] || CRATES.living)[(c * 3 + r) % 2](); ctx.restore();
@@ -530,6 +586,12 @@ export function createFurniture(ctx) {
     } else if (theme === 'garage') {                        // Beton mit Ölflecken und Parklinien
       if (mix(c, r) % 21 === 0) oval(x + 8, y + 8, 6, 3.6, 'rgba(10,10,14,.28)');
       if (c === 9 || c === 20) bar(x + 7, y + (r % 2 ? 0 : 8), 2, 8, 'rgba(247,209,84,.35)');
+    } else if (theme === 'sea') {                           // Sand mit Rippeln, Muschelstücken und Lichtflecken von oben
+      const m = mix(c, r);
+      line('rgba(140,110,60,.28)', 0.8, x, y + 5 + (r % 3), x + 5, y + 3.6 + (r % 3), x + 11, y + 5.4 + (r % 3), x + TILE, y + 4 + (r % 3));
+      line('rgba(140,110,60,.22)', 0.8, x, y + 12, x + 6, y + 10.6, x + TILE, y + 12.4);
+      if (m % 11 === 0) oval(x + 4 + m % 8, y + 9, 1.6, 1, 'rgba(255,240,225,.7)');
+      if (m % 7 === 0) oval(x + 8, y + 8, 7, 4, 'rgba(200,240,255,.13)');
     } else if (mix(c, r) % 23 === 0) line('rgba(0,0,0,.25)', 0.8, x + 2, y + 3, x + 7, y + 6, x + 8, y + 11, x + 14, y + 13);   // Risse im Beton
     else if (mix(c, r) % 19 === 0) oval(x + 8, y + 8, 7, 4.5, 'rgba(0,0,0,.13)');
   }
@@ -542,6 +604,7 @@ export function createFurniture(ctx) {
     else if (theme === 'garden') { bar(x + 7.4, y + 1.6, 1.2, TILE - 5.6, g.wall); bar(x, y + 1.6, 0.6, TILE - 5.6, g.wall); bar(x, y + 4.5, TILE + 0.5, 1, 'rgba(0,0,0,.16)'); }   // Lattenzaun
     else if (theme === 'attic') { bar(x + 5, y, 0.8, TILE - 4, 'rgba(0,0,0,.22)'); bar(x + 11, y, 0.8, TILE - 4, 'rgba(0,0,0,.22)'); }   // Holzverschlag
     else if (theme === 'garage') { bar(x, y + 6, TILE + 0.5, 0.9, 'rgba(0,0,0,.2)'); bar(x + 4, y, 0.9, 6, 'rgba(0,0,0,.2)'); bar(x + 12, y + 6, 0.9, 6, 'rgba(0,0,0,.2)'); }   // Betonsteine
+    else if (theme === 'sea') { const m = mix(x, y); oval(x + 4 + m % 6, y + 5, 4, 2.6, 'rgba(0,0,0,.16)'); oval(x + 12, y + 9, 3, 2, 'rgba(255,255,255,.08)'); if (m % 5 === 0) line('rgba(80,160,90,.55)', 1, x + 6, y + TILE - 4, x + 7, y + 6); }   // Felsen mit Algen
     else { bar(x + 7.6, y, 0.8, TILE - 4, 'rgba(60,40,30,.2)'); bar(x, y, 0.8, TILE - 4, 'rgba(60,40,30,.2)'); bar(x, y + 6, TILE, 0.8, 'rgba(60,40,30,.2)'); }   // Wandfliesen
     bar(x, y, TILE + 0.5, 1.6, g.wallHi);
   }
@@ -618,6 +681,10 @@ export function createFurniture(ctx) {
         for (const p of [[0, 4, 14, 15], [0, 4, 20, 8], [0, 4, 5, 15]]) line('rgba(216,216,222,.6)', 0.6, ...p);
         line('rgba(216,216,222,.6)', 0.6, 3, 10, 7, 9.5, 11, 6.2); line('rgba(216,216,222,.6)', 0.6, 4.2, 13.5, 11.5, 13, 17, 7.4);
       },
+    ],
+    sea: [
+      () => { for (const x of [8, 24]) { dot(x, 6, 5.4, '#9aa5ae'); dot(x, 6, 4.2, '#1f5c7a'); } oval(21, 6, 2.4, 1.2, '#f2a13a'); poly('#f2a13a', 22.8, 6, 25, 4.6, 25, 7.4); },   // Bullaugen, dahinter ein Fisch
+      () => { for (const [x, c] of [[9, '#f2a13a'], [23, '#e8607a']]) for (let k = 0; k < 5; k++) { const a = k * 1.2566 - 1.5708; line(c, 2, x, 6, x + Math.cos(a) * 4.6, 6 + Math.sin(a) * 4.6); } },   // Seesterne
     ],
     garage: [
       () => { box(2, 1.5, 28, 10, 1, '#6b4a2f'); line('#cfd8df', 1.2, 6, 3, 6, 9); bar(4.6, 8.4, 2.8, 2, '#cfd8df'); line('#e0483e', 1.4, 12, 3, 12, 10); ring(19, 6.5, 2.6, '#cfd8df', 1); line('#f7d154', 1.4, 25, 3, 25, 7); bar(23.4, 7, 3.2, 3, '#9aa5ae'); },   // Werkzeugwand

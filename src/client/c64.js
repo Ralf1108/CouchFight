@@ -41,6 +41,7 @@ const SCORE = {
   gnome: { ch: 'G C D G/D7', bass: ['round', 0], by: ['polka', 'run'], lead: [[1]] },
   ghost: { ch: 'Am F Dm E7', bass: ['round', 0], by: ['pad', 'waltz'], lead: [[2]] },
   magnet: { ch: 'Am Am/G F E', bass: ['acid', 0], by: ['gallop', 'run'], lead: [[2, 1]] },
+  fishhead: { ch: 'Dm Bb Gm A7', bass: ['round', 0], by: ['waltz', 'drip'], lead: [[2]] },
 };
 
 // ---------------------------------------------------------------- Klänge (Aufbau siehe INSTRUMENTS in sid.js)
