@@ -115,7 +115,7 @@ export function createLexikon(root, onClose, gamepads) {
 
   function goBack() { if (page) openHome(page.id); else close(); }
   function open(id, at, ff, cat) { root.hidden = false; last = 0; warm = ff || 75; if (id) openPage(id, at, cat); else openHome(); }
-  function close() { root.hidden = true; root.replaceChildren(); shows = []; page = null; onClose(); }
+  function close() { root.hidden = true; root.replaceChildren(); shows = []; page = null; painter.forgetGrounds(); onClose(); }   // Böden der Szenen freigeben
 
   const tiles = () => [...root.querySelectorAll('.tile')];
   function move(dir) {                                      // Auswahl auf der Startseite

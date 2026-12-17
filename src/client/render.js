@@ -312,6 +312,8 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     return g;
   }
   const groundCache = typeof document !== 'undefined';
+  // gibt alle gemerkten Böden frei (Lexikon geschlossen): Leinwände auf 0 × 0, damit der Browser den Speicher gleich zurückbekommt
+  function forgetGrounds() { for (const g of grounds.values()) g.canvas.width = g.canvas.height = 0; grounds.clear(); }
   function paintGround(state, c2, d2) {
     const t = state.room.tiles, theme = state.room.theme, g = THEME_GFX[theme] || THEME_GFX.living;
     for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
@@ -2006,5 +2008,5 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     }
   }
 
-  return { view, now, reset, resize, screenToWorld, onEvents, draw, drawLobby, lobbyHit, lobbySpot, drawScene, sceneEvents, drawIcon };
+  return { view, now, reset, resize, screenToWorld, onEvents, draw, drawLobby, lobbyHit, lobbySpot, drawScene, sceneEvents, drawIcon, forgetGrounds };
 }
