@@ -1575,7 +1575,7 @@ function pickupPulled(s, pk) {
     const dx = p.x - pk.x, dy = p.y - pk.y, d = Math.hypot(dx, dy) || 1;
     if (d < p.r + 5) {
       let got = null;
-      if (pk.kind === 'coin') { const v = coinOf(s.floor).value; p.coins += v; s.stats.players[p.id].coins += v; }   // Kupfer 1 bis Rubin 4
+      if (pk.kind === 'coin') { const v = coinOf(s.floor).value; for (const q of s.players) q.coins += v; s.stats.players[p.id].coins += v; }   // Kupfer 1 bis Rubin 4; jeder Spieler bekommt sie, die Statistik zählt sie dem Sammler
       else if (HEARTS[pk.kind]) {
         const heal = Math.min(HEARTS[pk.kind], st.maxHp - p.hp);
         p.hp += heal;

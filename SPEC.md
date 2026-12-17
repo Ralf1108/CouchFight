@@ -246,7 +246,9 @@ Technik und Datenformat: [MULTIPLAYER.md](MULTIPLAYER.md).
 | Aufheben | Münzen, Herzen (auch goldene und blaue), Totem, Schlüssel automatisch (Magnet ab 42 Einheiten; Magnetgürtel 105, Sparfuchs 84, beides zusammen 147); alles andere mit „Benutzen" in 22 Einheiten Nähe. Freie Waffen am Boden nur, wenn man darauf steht (11 Einheiten); Waffen im Laden aus 22 Einheiten |
 
 Jeder Treffer kostet ein Herz, auf Schwer zwei, auf Unmöglich drei. Im Koop steht ein ausgeknockter Spieler im nächsten Raum mit einem Herz
-wieder auf. Münzen, Schlüssel, Waffe und Verbesserungen hat jeder Spieler für sich, Verschlechterungen gehören dem ganzen Team.
+wieder auf. Schlüssel, Waffe und Verbesserungen hat jeder Spieler für sich, Verschlechterungen gehören dem ganzen Team.
+Münzen am Boden sammelt man für alle: Wer eine aufhebt, bringt jedem Spieler ihren vollen Wert, auch wer gerade ausgeknockt ist.
+Ausgegeben wird aber jeder für sich, und Startgeld, Türzoll und Münzschwund gelten weiter nur für den eigenen Beutel. In der Statistik zählt eine Münze für den, der sie aufgehoben hat.
 
 ### Steuerung
 
