@@ -770,7 +770,7 @@ function lobbyUi() {
     return {
       touch, cards, solo, subtitle: SUBTITLE, status: notice, aims: aims(), diff: { at: diff, couch, editable: true },
       freeHint: devices.length ? 'Gamepad: eine Taste drücken' : touch.enabled ? 'Tippen zum Mitspielen' : 'Enter · Klick · Gamepad-Taste',
-      buttons: [...(devices.length ? [{ id: 'start', label: 'Starten\n(Lokal)', primary: true, color: '#9be564' }] : []), { id: 'online', label: 'Online\n(Mehrspieler)', color: '#5bc0ff' }, { id: 'book', label: 'Lexikon', color: '#ff8a5b' }],
+      buttons: [...(devices.length ? [{ id: 'start', label: 'Starten\n(Lokal)', primary: true, big: true, color: '#9be564' }] : []), { id: 'online', label: 'Online\n(Mehrspieler)', color: '#5bc0ff' }, { id: 'book', label: 'Lexikon', color: '#ff8a5b' }],
       hint: !devices.length ? (touch.enabled ? 'Zusammen an einem Gerät oder online mit anderen' : 'Zusammen an einem Gerät: Enter, Klick oder eine Taste am Gamepad · Online: Taste M · Lexikon: Taste L')
         : touch.enabled ? 'Auf deine Karte tippen: Charakter wechseln'
         : devices.some(d => d.type === 'pad') ? 'Gamepad: Stick bewegt den Zeiger, jede Taste klickt · Steuerkreuz: ◄ ► Charakter, ▲ ▼ Schwierigkeit · weitere Gamepads: eine Taste drücken'

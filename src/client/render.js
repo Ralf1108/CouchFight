@@ -1748,9 +1748,10 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
   //   ui.cards[4]:  null (frei) oder { char, label, me, tag, host, editable, drop, out, clash, dev } (dev; clash: Figur schon in Benutzung steht auch in den getroffenen Flächen)
   //   ui.extra:     Spieler, die nicht mitspielen: in der Warteschlange oder herausgenommen (out), in derselben Form
   //   ui.progress:  { sec, max } Wartebalken beim Verbinden oder Einsteigen (null: keiner)
-  //   ui.buttons:   [{ id, label, primary, color }] (primary pulsiert, color färbt)   ui.status, ui.hint, ui.freeHint, ui.subtitle: Texte
+  //   ui.buttons:   [{ id, label, primary, big, color }] (primary pulsiert, color färbt, big: eigene breite Reihe unter den anderen)   ui.status, ui.hint, ui.freeHint, ui.subtitle: Texte
   // Linke/rechte Hälfte einer eigenen Karte wechselt die Figur. lobbyHit(x, y) liefert die getroffene Fläche.
   let lobbyHits = [];
+  const BIG_H = 58;   // Höhe des großen Start-Knopfs im Hauptmenü
   const lobbySpot = type => { const h = lobbyHits.find(h => h.type === type); return h && { x: h.x + h.w / 2, y: h.y + h.h / 2 }; };   // Mitte eines Knopfes
   const lobbyHit = (x, y) => lobbyHits.find(h => x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) || null;
 
@@ -1814,7 +1815,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     const extra = ui.extra || [], low = h < 430, eh = low ? 28 : 38, extraH = extra.length ? (low ? 0 : s * 1.5) + eh + 8 : 0;   // wer nicht mitspielt: eine Zeile unter den Karten, bei wenig Höhe neben ihrer Überschrift
     const aimTop = side ? s * 1.7 : 0;                        // nebeneinander: auf Höhe der Stufen, über denen „Schwierigkeit“ steht
     if (low && extra.length) info.length = hintLines.length = 0;
-    const footer = ah + aimTop + 8 + (ui.diff ? (side ? 0 : 36 + s * 1.7 + 4) + info.length * s * 1.1 + 6 : 0) + statusLines.length * s * 1.3 + (ui.progress ? s * 3.2 : 0) + bh + hintLines.length * s * 1.1 + 38 + extraH;
+    const footer = ah + aimTop + 8 + (ui.diff ? (side ? 0 : 36 + s * 1.7 + 4) + info.length * s * 1.1 + 6 : 0) + statusLines.length * s * 1.3 + (ui.progress ? s * 3.2 : 0) + bh + (h >= 430 && ui.buttons.some(b => b.big) && ui.buttons.length > 1 ? BIG_H + 10 : 0) + hintLines.length * s * 1.1 + 38 + extraH;
     const cw = Math.min((w - 16 - (cols - 1) * gap) / cols, ui.solo ? 340 : 250);
     const ch = Math.max(90, Math.min((h - top - footer - (rows - 1) * gap) / rows, ui.solo ? 270 : 220));
     const gx = (w - (cols * cw + (cols - 1) * gap)) / 2;
@@ -1920,14 +1921,30 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     for (const l of statusLines) { text(l, cx, by + s * 0.6, s, '#ffe9a8', 'center', 700); by += s * 1.3; }
     if (statusLines.length) by += 4;
     if (ui.progress) { waitBar(ui.progress, cx, by, Math.min(w - 48, 420), s, t); by += s * 3.2; }
-    const n = ui.buttons.length, bgap = 10, bw = Math.min(230, (w - 24 - (n - 1) * bgap) / Math.max(1, n));
+    // big (Starten im Hauptmenü): eigene Reihe unten in der Mitte, breiter und höher; die anderen in einer Reihe darüber
+    // wenig Höhe (Handy quer): alle in einer Reihe, der große in der Mitte und etwas breiter
+    const stack = h >= 430, small = ui.buttons.filter(b => !b.big), bigs = ui.buttons.filter(b => b.big);
+    if (!stack && bigs.length && small.length) {
+      const row = [small[0], ...bigs, ...small.slice(1)], k = row.map(b => b.big ? 1.4 : 1), sum = k.reduce((a, v) => a + v, 0);
+      const unit = Math.min(200, (w - 24 - (row.length - 1) * 10) / sum);
+      let x = cx - (sum * unit + (row.length - 1) * 10) / 2;
+      small.length = 0; bigs.length = 0;
+      row.forEach((b, i) => { (i === 0 ? small : bigs).push(Object.assign({}, b, { at: x, ww: unit * k[i] })); x += unit * k[i] + 10; });
+    }
+    const n = small.length || bigs.length, bgap = 10, bw = Math.min(230, (w - 24 - (n - 1) * bgap) / Math.max(1, n));
     let bx = cx - (n * bw + (n - 1) * bgap) / 2;
-    for (const b of ui.buttons) {
+    let place = small.length ? small.map(b => { const p = { b, x: bx, y: by, w: bw, h: bh }; bx += bw + bgap; return p; }) : [];
+    const bigW = Math.min(w - 24, Math.max(2 * bw + bgap, 300));
+    if (bigs.some(b => b.at !== undefined)) place = [...small, ...bigs].map(b => ({ b, x: b.at, y: by, w: b.ww, h: bh }));
+    else if (bigs.length) { const y = small.length ? by + bh + 10 : by, hh = small.length ? BIG_H : bh; bigs.forEach(b => place.push({ b, x: cx - bigW / 2, y, w: bigW, h: hh })); }
+    const lastY = Math.max(...place.map(p => p.y + p.h));
+    for (const { b, x: px, y: py, w: pw, h: ph } of place) {
+      bx = px; const by = py, bw = pw, bh = ph;
       ctx.globalAlpha = b.off ? 0.35 : b.primary ? 0.85 + Math.sin(t / 300) * 0.15 : 1;   // off: grau, nicht anklickbar
       const fill = b.color || (b.primary ? '#ff8a5b' : '');
       ctx.fillStyle = fill || 'rgba(255,255,255,.14)'; rr(bx, by, bw, bh, 12); ctx.fill();
       if (!fill) { ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1.5; ctx.stroke(); }
-      const lines = b.label.split('\n'), fs = Math.min(s * 1.15, bw / (Math.max(...lines.map(l => l.length)) * 0.6), bh * 0.8 / lines.length);   // \n: zweite Zeile kleiner
+      const lines = b.label.split('\n'), fs = Math.min(s * (b.big && bh > 50 ? 1.5 : 1.15), bw / (Math.max(...lines.map(l => l.length)) * 0.6), bh * 0.8 / lines.length);   // \n: zweite Zeile kleiner
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillStyle = fill ? '#16121c' : '#fff';
       lines.forEach((l, i) => {
@@ -1936,9 +1953,8 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       });
       ctx.globalAlpha = 1;
       if (!b.off) lobbyHits.push({ x: bx, y: by, w: bw, h: bh, type: b.id });
-      bx += bw + bgap;
     }
-    hintLines.forEach((l, i) => text(l, cx, by + bh + s * 1.2 + i * s * 1.1, s * 0.85, 'rgba(255,255,255,.65)', 'center', 500));
+    hintLines.forEach((l, i) => text(l, cx, lastY + s * 1.2 + i * s * 1.1, s * 0.85, 'rgba(255,255,255,.65)', 'center', 500));
     snap(false);
     if (retro.on) scanlines(ctx, 4 * d);
   }
