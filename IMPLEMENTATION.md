@@ -441,6 +441,9 @@ Die Wahl liegt im `localStorage` (`cf-fps`); `countFrame` schreibt die FPS nur, 
 - **Figuren:** `drawHero` zeichnet eine Figur an beliebiger Stelle; die Auswahl nutzt dieselbe Funktion
   vergrößert.
 - **Auswahl:** `drawLobby` merkt sich die anklickbaren Flächen, `lobbyHit(x, y)` liefert die getroffene.
+  Im großen Fenster wird die Auswahl mit `lobbyZ` vergrößert (Bezug 1280×720, höchstens 1,75-fach; am Handy also nie): gezeichnet wird in den
+  Maßen `view.w / lobbyZ`, die Flächen stehen ebenso darin, `lobbyHit` und `lobbySpot` rechnen um. Übrige Höhe teilt `drawLobby` oben und unten gleich auf;
+  dafür misst es die Höhe des Inhalts (`lobbyH`) und nimmt sie im nächsten Bild. `view.couch` ist in Bildschirmpunkten, mit `z` für `transform: scale` am Knopf.
 - **Fadenkreuz:** `crosshair.js` baut zehn SVG-Bilder und setzt das gewählte als `cursor` des Canvas. Die Auswahl zeichnet `drawLobby`
   aus `ui.aims`; gespeichert wird sie unter `couchfight-fadenkreuz`. Neues Fadenkreuz: Eintrag in `SHAPES`.
 - **Ultra Couch Mode:** Der Schalter (`#couch`) liegt als HTML daneben, den Platz gibt `drawLobby` in `view.couch` vor, `placeCouch` (`main.js`) setzt ihn je Bild.

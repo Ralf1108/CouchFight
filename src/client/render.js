@@ -1750,10 +1750,12 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
   //   ui.progress:  { sec, max } Wartebalken beim Verbinden oder Einsteigen (null: keiner)
   //   ui.buttons:   [{ id, label, primary, big, color }] (primary pulsiert, color färbt, big: eigene breite Reihe unter den anderen)   ui.status, ui.hint, ui.freeHint, ui.subtitle: Texte
   // Linke/rechte Hälfte einer eigenen Karte wechselt die Figur. lobbyHit(x, y) liefert die getroffene Fläche.
-  let lobbyHits = [];
+  // Großes Browserfenster: alles mit lobbyZ vergrößert (Bezug 1280×720, höchstens 1,75-fach), übriger Platz oben und unten gleich verteilt.
+  // lobbyHits stehen in den unvergrößerten Maßen; lobbyHit und lobbySpot rechnen um.
+  let lobbyHits = [], lobbyZ = 1, lobbyH = 0;   // lobbyH: Höhe des Inhalts im letzten Bild, zum Mitteln
   const BIG_H = 58;   // Höhe des großen Start-Knopfs im Hauptmenü
-  const lobbySpot = type => { const h = lobbyHits.find(h => h.type === type); return h && { x: h.x + h.w / 2, y: h.y + h.h / 2 }; };   // Mitte eines Knopfes
-  const lobbyHit = (x, y) => lobbyHits.find(h => x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) || null;
+  const lobbySpot = type => { const h = lobbyHits.find(h => h.type === type); return h && { x: (h.x + h.w / 2) * lobbyZ, y: (h.y + h.h / 2) * lobbyZ }; };   // Mitte eines Knopfes
+  const lobbyHit = (x, y) => { x /= lobbyZ; y /= lobbyZ; return lobbyHits.find(h => x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) || null; };
 
   function padIcon(x, y, k) {
     ctx.save(); ctx.translate(x, y); ctx.scale(k, k);
@@ -1792,19 +1794,20 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
   }
 
   function drawLobby(ui) {
-    const d = view.dpr, w = view.w, h = view.h, t = now(), cx = w / 2;
+    const z = lobbyZ = Math.max(1, Math.min(view.w / 1280, view.h / 720, 1.75)), d = view.dpr, dz = d * z, w = view.w / z, h = view.h / z, t = now(), cx = w / 2;
     lobbyHits = [];
-    ctx.setTransform(d, 0, 0, d, 0, 0);
+    ctx.setTransform(dz, 0, 0, dz, 0, 0);
     ctx.fillStyle = backdrop(); ctx.fillRect(0, 0, w, h);
     snap(retro.on);
     const u = Math.min(w / 7, h / 8, 72), s = Math.max(11, Math.min(15, w / 30));
-    text('CouchFight', cx, u * 0.85, retro.on ? u * 0.85 : u, '#ff8a5b', 'center', 800);
+    const oy = Math.max(0, Math.round((h - lobbyH) / 2));   // übrige Höhe: oben und unten gleich viel
+    text('CouchFight', cx, oy + u * 0.85, retro.on ? u * 0.85 : u, '#ff8a5b', 'center', 800);
     let top = u * 1.6;
     if (h > 560) {
-      for (const l of wrap(ui.subtitle, Math.min(w - 32, 560), s)) { text(l, cx, top, s, '#e6e0ee', 'center', 500); top += s * 1.35; }
+      for (const l of wrap(ui.subtitle, Math.min(w - 32, 560), s)) { text(l, cx, oy + top, s, '#e6e0ee', 'center', 500); top += s * 1.35; }
       top += s * 0.6;
     }
-    view.c64Y = view.portrait ? Math.round(top - s * 0.4) : null;   // Platz für den Knopf „C64 Modus“ (HTML); quer liegt er oben links
+    view.c64Y = view.portrait ? Math.round((oy + top - s * 0.4) * z) : null;   // Platz für den Knopf „C64 Modus“ (HTML); quer liegt er oben links
     if (view.portrait) top += 52;
     const statusLines = ui.status ? wrap(ui.status, Math.min(w - 28, 620), s, 700) : [];
     const hintLines = [...[].concat(ui.conn || []).flatMap(l => wrap(l, w - 24, s * 0.85)), ...(ui.hint ? wrap(ui.hint, w - 24, s * 0.85) : [])];   // conn: direkt oder über den Server (mit ?netinfo=1 mehrere Zeilen)
@@ -1819,6 +1822,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     const cw = Math.min((w - 16 - (cols - 1) * gap) / cols, ui.solo ? 340 : 250);
     const ch = Math.max(90, Math.min((h - top - footer - (rows - 1) * gap) / rows, ui.solo ? 270 : 220));
     const gx = (w - (cols * cw + (cols - 1) * gap)) / 2;
+    top += oy;
     let firstFree = true, heroes = [], heroCell = 1;
     for (let i = 0; i < nc; i++) {
       const x = gx + (i % cols) * (cw + gap), y = top + Math.floor(i / cols) * (ch + gap), card = ui.cards[i];
@@ -1835,7 +1839,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       ctx.save(); ctx.translate(x + cw / 2, hy); ctx.scale(k, k); if (card.clash) ctx.globalAlpha = 0.4;
       drawHero(0, 0, card.char, PCOL[i], -0.4 + Math.sin(t / 900 + i) * 0.7, t / 16, { moving: true });
       ctx.restore();
-      if (retro.on) { const bx = Math.min(16 * k, cw / 2 - 30); heroes.push([(x + cw / 2 - bx) * d, (y + 4) * d, bx * 2 * d, (ch * 0.56 - s - 6) * d]); heroCell = CELL * k * d; }
+      if (retro.on) { const bx = Math.min(16 * k, cw / 2 - 30); heroes.push([(x + cw / 2 - bx) * dz, (y + 4) * dz, bx * 2 * dz, (ch * 0.56 - s - 6) * dz]); heroCell = CELL * k * dz; }
       let ay = hy;
       if (card.pad) {                                       // oben links: Tasten des Gamepads neu belegen
         const by = y + 6 + (card.host ? s * 1.5 : 0), wide = cw >= 190 && ch >= 140, bw = wide ? s * 5.4 : 32, bh = Math.min(26, ch * 0.26);
@@ -1898,7 +1902,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       text('›', left + 102, y + ah / 2 - 2, s * 2.2, 'rgba(255,255,255,.7)', 'center', 700);
       if (img && img.complete && img.naturalWidth) ctx.drawImage(img, left + 38, y + ah / 2 - 20, 40, 40);
       lobbyHits.push({ x: left, y, w: 48, h: ah, type: 'aim', dir: -1 }, { x: left + 48, y, w: 68, h: ah, type: 'aim', dir: 1 });
-      if (ui.diff) view.couch = { x: left + 116 + g, y: Math.round(y), w: Math.round(aimW - 116 - g), h: ah };
+      if (ui.diff) view.couch = { x: (left + 116 + g) * z, y: Math.round(y * z), w: Math.round(aimW - 116 - g), h: ah, z };   // w, h unvergrößert: der Knopf wird mit z skaliert
     }
     if (!side) by += ah + 8;
     if (ui.diff) {
@@ -1955,6 +1959,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       if (!b.off) lobbyHits.push({ x: bx, y: by, w: bw, h: bh, type: b.id });
     }
     hintLines.forEach((l, i) => text(l, cx, lastY + s * 1.2 + i * s * 1.1, s * 0.85, 'rgba(255,255,255,.65)', 'center', 500));
+    lobbyH = lastY + (hintLines.length ? s * 0.7 + hintLines.length * s * 1.1 : 0) + 12 - oy;
     snap(false);
     if (retro.on) scanlines(ctx, 4 * d);
   }

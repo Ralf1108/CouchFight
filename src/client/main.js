@@ -942,6 +942,8 @@ function placeCouch(d) {
   if (couchBtn.hidden !== !b) couchBtn.hidden = !b;
   if (!b) return;
   for (const [k, v] of [['left', b.x], ['top', b.y], ['width', b.w], ['height', b.h]]) if (couchBtn.style[k] !== v + 'px') couchBtn.style[k] = v + 'px';
+  const zoom = b.z > 1 ? `scale(${b.z.toFixed(3)})` : '';   // großes Fenster: mit dem Menü vergrößert, von oben links aus
+  if (couchBtn.style.transform !== zoom) { couchBtn.style.transform = zoom; couchBtn.style.transformOrigin = '0 0'; }
   if (couchBtn.disabled === d.editable) couchBtn.disabled = !d.editable;
   if (couchBtn.getAttribute('aria-pressed') !== String(d.couch)) couchBtn.setAttribute('aria-pressed', d.couch);
   const tip = `${COUCH.info}. Zum gemütlichen Spielen, auch ohne schnelle Reaktionen.${d.editable ? '' : ' Das bestimmt der Host.'}`;
