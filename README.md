@@ -172,6 +172,8 @@ Im Menü bewegen beide Sticks einen Zeiger und jede Taste klickt, so geht es auc
 Es gibt keinen Build-Schritt und keine Abhängigkeiten. Node wird nur für den kleinen Entwicklungs-Server
 und die Tests gebraucht.
 
+Das ganze Spiel lädt beim ersten Besuch rund 220 KB (gzip, ohne Bild-, Ton- oder Schriftdateien – Grafik und Musik erzeugt der Code selbst).
+
 ```
 npm start     # http://localhost:5173
 npm test      # Tests von Spiellogik, Mehrspieler, Lexikon und Musik

@@ -8,6 +8,10 @@ Arbeitsregeln und Befehle in [CLAUDE.md](CLAUDE.md).
 Reines JavaScript als ES-Module, Darstellung auf einem `<canvas>` (2D). Kein Framework, kein Build-Schritt,
 keine Abhängigkeiten. Grafik wird gezeichnet, Ton per WebAudio erzeugt – es gibt keine Bild- oder Tondateien.
 
+Downloadgröße (Dezember 2026): `index.html` und `src/` sind 34 Dateien mit 664 KB, GitHub Pages überträgt sie mit gzip als rund 220 KB
+(`src/client` 139 KB, `src/sim` 54 KB, `src/net` 21 KB, `index.html` 6 KB). Größte Dateien: `render.js` 150 KB, `game.js` 85 KB, `main.js` 61 KB.
+Nach einem Update lädt der Browser alles einmal neu, weil der Code in einem neuen Ordner `v-<Commit>/` liegt.
+
 Der Code hat zwei Hälften, die nur in eine Richtung voneinander wissen:
 
 ```
@@ -24,6 +28,7 @@ src/sim/              Spiellogik – kein DOM, kein window, läuft auch in Node
   stats.js            Werte eines Spielers aus Charakter + Verschlechterungen + Verbesserungen; Preise, Verkaufswert
   level.js            Raum-Erzeugung (Kacheln, Gegner, Truhen, Laden)
   gear.js             Benutzbare Möbel: bereit, Ort, Uhren
+  dance.js            Tanzfläche: Raster der Farbfelder, sichere Felder, Lage der Feuerwand
   game.js             createGame(), step(), findInteractable(); Spieler, Gegner, Geschosse, Gefahrenfelder
   bot.js              Bot-Eingaben (Tests, Demo-Modus)
 src/net/              Mehrspieler online – ebenfalls ohne DOM, siehe MULTIPLAYER.md
@@ -61,6 +66,7 @@ test/crosshair.test.js  Formen des Fadenkreuzes
 test/difficulty.test.js Schwierigkeit: Zahl der Gegner, Beute, Schaden, voller Stand
 test/lexikon.test.js  Lexikon vollständig, jede Szene läuft
 test/sid.test.js      SID-Nachbau: Tonhöhe, Hüllkurve, Stücke vollständig
+test/pads.test.js     Gamepads: Einrichtung, Belegung, Menü-Aktionen
 server.js             statischer Entwicklungs-Server
 .github/workflows/    Test + Veröffentlichung auf GitHub Pages
 docs/screenshots/     Bilder fürs README
