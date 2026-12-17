@@ -62,6 +62,9 @@ Ohne sie läuft jedes Paket über den Relay in Schweden, auch zwischen zwei Hand
 Bibliothek nimmt selbst den besten Weg; `main.js` ruft nur das auf. Die Bibliothek kennt das Spiel nicht, ihr README beschreibt
 Benutzung und Optionen. Hier kurz, was davon für CouchFight gilt:
 
+- **Lebenszeichen (ab BlindSwitchClient 1.5.0):** Der Relay schließt einen Raum nach 15 Minuten ohne Verkehr über ihn.
+  Laufen alle Spieler direkt, schickt deshalb jeder nach 4 Minuten ohne eigenen Relay-Verkehr ein 6-Byte-Lebenszeichen
+  über den Relay; der Raum bleibt offen.
 - **Packen auf dem Relay (ab BlindSwitchClient 1.4.0):** Was über den Relay geht, packt die Bibliothek mit Deflate, wenn es dadurch
   kleiner wird (ab 90 Zeichen oder Bytes; Schnappschüsse 15–25 % kleiner, die Sicherung für den nächsten Host etwa 75 %). Über 15 kB
   wird geteilt. Text und Binärpakete bleiben in ihrer Reihenfolge (eine Warteschlange je Richtung). Über direkte Leitungen wird nicht gepackt.
