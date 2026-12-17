@@ -913,7 +913,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       ctx.beginPath(); ctx.arc(0, top + 3.2, bw / 2 + 0.3, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke();              // Bügel über den Kopf
       ctx.fillStyle = '#2a2f3a'; for (const k of [-1, 1]) { rr(k * (bw / 2 + 0.9) - 1.7, -3.6, 3.4, 5.4, 1.3); ctx.fill(); }
       ctx.fillStyle = '#39d0ff'; for (const k of [-1, 1]) { ctx.fillRect(k * (bw / 2 + 0.9) - 0.5, -2.6, 1, 3.4); }   // leuchtender Rand an den Muscheln
-      const mk = side;                                       // Mikro auf der Seite des Laptops
+      const mk = side;                                       // Mikro auf der Seite des PCs
       ctx.strokeStyle = '#2a2f3a'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(mk * (bw / 2 + 0.9), 1.2); ctx.quadraticCurveTo(mk * (bw / 2 - 0.5), 4.6, mk * 2.6, 4.2); ctx.stroke();
       ctx.fillStyle = '#ff5d73'; circle(mk * 2.4, 4.2, 0.9); ctx.fill();
       ctx.fillStyle = '#fffaf0'; rr(-2.8, 2.2, 5.6, 2.2, 1); ctx.fill();                                                 // Grinsen

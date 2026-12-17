@@ -717,7 +717,7 @@ Der Knopf „Lexikon" im Hauptmenü (Taste L) öffnet ein Nachschlagewerk mit se
 | Seite | Inhalt |
 |---|---|
 | Charaktere | alle 17 mit Herzen, Tempo, Schaden, Startwaffe und Besonderheit |
-| Waffen | alle 43 mit Wirkung, Schaden, Schüssen je Sekunde, Reichweite (als Zahl), Schaden je Sekunde und Preis |
+| Waffen | alle 44 mit Wirkung, Schaden, Schüssen je Sekunde, Reichweite (als Zahl), Schaden je Sekunde und Preis |
 | Fähigkeiten | 15 Verbesserungen und 22 Verschlechterungen, mit Preis bzw. Verkaufswert, dazu 5 Fundstücke (Herzen, Totem und Münzen) |
 | Monster | 15 Gegner mit Leben, Tempo, Fundort und Münzen |
 | Endgegner | die 9 Endgegner mit Angriffen und dem Leben auf ihrer Ebene |
