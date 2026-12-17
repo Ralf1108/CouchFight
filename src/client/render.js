@@ -61,7 +61,9 @@ const HUD_TOP = 52; // Platz für die Anzeige über dem Raum im Hochformat (CSS-
 // offscreen: zeichnet nur einzelne Szenen fürs Lexikon (drawScene), ohne Fenstergröße
 export function createRenderer(canvas, { offscreen = false } = {}) {
   const ctx = canvas.getContext('2d');
+  // Dunkel-Maske (Labyrinth, Wackelkontakt, eingeschränkte Sicht): bekommt erst Speicher, wenn ein Raum dunkel ist, und gibt ihn außerhalb wieder ab
   const mask = document.createElement('canvas'), mctx = mask.getContext('2d');
+  mask.width = mask.height = 0;
   const deco = createFurniture(ctx), fx = createEffects(ctx);
   const view = { scale: 1, camX: 0, camY: 0, w: 0, h: 0, dpr: 1, portrait: false };
   let particles = [], bubbles = [], banners = [], shake = 0, late = [];
@@ -74,8 +76,8 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
   function resize() {
     view.dpr = Math.min(window.devicePixelRatio || 1, 3);
     view.w = innerWidth; view.h = innerHeight; view.portrait = view.h > view.w;
-    canvas.width = mask.width = Math.round(view.w * view.dpr);
-    canvas.height = mask.height = Math.round(view.h * view.dpr);
+    canvas.width = Math.round(view.w * view.dpr);
+    canvas.height = Math.round(view.h * view.dpr);
     const fit = Math.min(view.w / W, view.h / H);
     // Hochformat: Raum füllt die obere Hälfte, Kamera folgt dem Spieler; unten bleibt Platz für die Daumen
     view.scale = view.portrait ? Math.max(fit, Math.min(1.7, (view.h * 0.52) / H)) : fit;
@@ -1569,6 +1571,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
   }
   function drawDarkness(state, { list, sight, maze, off }) {
     const d = view.dpr;
+    if (mask.width !== canvas.width || mask.height !== canvas.height) { mask.width = canvas.width; mask.height = canvas.height; }
     mctx.setTransform(1, 0, 0, 1, 0, 0); mctx.globalCompositeOperation = 'source-over';
     mctx.clearRect(0, 0, mask.width, mask.height);
     mctx.fillStyle = maze ? 'rgb(8,5,14)' : `rgba(8,5,14,${list.some(p => playerStats(p).vision) ? Math.max(0.86, off) : off * 0.98})`; mctx.fillRect(0, 0, mask.width, mask.height);
@@ -1682,6 +1685,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     return h;
   }
   function draw(state, ui) {
+    if (previews.size && state.room.type !== 'shop') { previews.clear(); previewPainter.forgetGrounds(); }   // Laden verlassen: Vorschauen samt Böden weg
     updateCamera(state, ui);
     const d = view.dpr;
     ctx.setTransform(d, 0, 0, d, 0, 0);
@@ -1719,6 +1723,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     fx.over(state);
     drawParticles();
     const dark = darkness(state, ui);
+    if (!dark && mask.width && state.room.type !== 'flicker' && state.room.type !== 'maze') mask.width = mask.height = 0;   // nicht mehr dunkel: Speicher zurück (beim Wackelkontakt nicht, dort geht das Licht dauernd an und aus)
     if (retro.on) layers.take({ sprite: 1, boost: 1 });      // alles, was sich bewegt: satte Farben und schwarzer Umriss
     if (dark) drawDarkness(state, dark);
     if (retro.on) {
@@ -1944,7 +1949,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     particles = v.fx; onEvents(events); v.fx = particles; bubbles = []; banners = []; shake = 0;
   }
   function drawScene(v, pw, ph, at) {
-    if (canvas.width !== pw || canvas.height !== ph) { canvas.width = mask.width = pw; canvas.height = mask.height = ph; }
+    if (canvas.width !== pw || canvas.height !== ph) { canvas.width = pw; canvas.height = ph; }
     const { s, cam, labels, meters, badge } = v.scene;
     backdrop();
     ctx.setTransform(1, 0, 0, 1, 0, 0);

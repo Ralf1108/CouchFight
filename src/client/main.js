@@ -225,6 +225,7 @@ function startLocal() {
   }
   net.role = null;
   net.ready = demo ? null : newReady();                     // Bereit-Runde auch allein; der Bot im Demo-Modus spielt sofort
+  lexikon.forget();                                         // Spielstart: die Böden des Lexikons freigeben
   renderer.reset();
   if (!net.ready) renderer.onEvents(state.events);
   mode = 'game';
@@ -439,6 +440,7 @@ function onMsg(from, d) {
     net.ready = d.go || (d.join && !d.now) ? null : newReady();
     if (net.ready && Array.isArray(d.ready)) net.ready.pids = d.ready;
     if (d.join && !d.now) for (const { pid } of net.mine) Object.assign(state.players[pid], { alive: false, hp: 0, joining: true });
+    lexikon.forget();
     renderer.reset();
     mode = 'game';
   } else if (d.t === 'ready') {
@@ -524,6 +526,7 @@ function hostStart() {
   net.role = 'host'; net.gameHost = net.me; net.frame = 0; net.note = '';
   net.ready = null;                                         // es geht sofort los, mit dem Countdown des ersten Raums
   net.c.sendBin(net.host.snapshot(), 0);
+  lexikon.forget();
   renderer.reset();
   renderer.onEvents(state.events);
   mode = 'game';

@@ -296,7 +296,7 @@ Rückstoß zählen weiter in jedem Tick. Die Warnkreise (`hazards`) laufen im se
   `MAZE.home`, `calm`, `apart`, `forget`.
 - **Startplätze:** In Labyrinth und Lava ist die Startinsel für vier Spieler untereinander oft zu klein. `freeSpot` (`game.js`) rückt jeden
   auf den nächsten Platz ohne Wand, Lava und Mitspieler. `spawnEnemy` hält Gegner aus der Außenwand.
-- **Dunkelheit:** `drawDarkness` legt im Labyrinth eine deckende Maske mit Löchern für Spieler, Ausgang und Herzen an.
+- **Dunkelheit:** `drawDarkness` legt im Labyrinth eine deckende Maske mit Löchern für Spieler, Ausgang und Herzen an. Die Maske ist eine eigene Leinwand in Bildschirmgröße; sie bekommt erst in einem dunklen Raum Speicher und gibt ihn danach wieder ab (beim Wackelkontakt erst beim Verlassen des Raums). Gemessen bei 1920×1080: normaler Raum 9,0 statt 17,2 MB Leinwände.
 
 ### Bot (`bot.js`)
 
@@ -420,8 +420,9 @@ Die Wahl liegt im `localStorage` (`cf-fps`); `countFrame` schreibt die FPS nur, 
   darf nur Kisten zu Boden machen. Das Spiel hält eine solche Leinwand, der Lexikon-Renderer (`offscreen`) bis zu 48, je Raum eine (die zuletzt
   gezeigten). Ohne sie malte das Lexikon in jedem Bild jede sichtbare Szene Feld für Feld neu: gemessen 11 % eines Kerns auf der Monster-Seite
   (1920×1080, doppelte Pixeldichte), mit Ablage 4 %. Die Grenze muss über der Zahl sichtbarer Szenen liegen (Möbel: 21), sonst verdrängen
-  sie sich gegenseitig: Mit 16 lagen „Räume“ und „Möbel“ bei 28 und 27 %, mit 48 bei 14 und 7 %. Schließt man das Lexikon, gibt
-  `forgetGrounds()` alle gemerkten Böden frei; die Ablage des Spiels (ein Raum) gehört zu einem anderen Renderer und bleibt. Dieselbe Ablage hat der Zeichner der Waffenvorschau im Händler-Schild: 0,29 → 0,06 ms je Bild.
+  sie sich gegenseitig: Mit 16 lagen „Räume“ und „Möbel“ bei 28 und 27 %, mit 48 bei 14 und 7 %. Beim Spielstart (lokal, als Host oder
+  als Mitspieler) gibt `lexikon.forget()` alle gemerkten Böden frei; beim bloßen Schließen bleiben sie, damit ein zweiter Blick ins Lexikon nicht ruckelt; die Waffenvorschauen des Händlers samt ihren Böden gehen, sobald
+  man den Laden verlässt; die Ablage des Spiels (ein Raum) gehört zu einem anderen Renderer und bleibt. Dieselbe Ablage hat der Zeichner der Waffenvorschau im Händler-Schild: 0,29 → 0,06 ms je Bild.
 - **Messen:** `shots/stress.html` (nicht im Repo) lässt vier Bots mit Konfetti gegen viele schießende Gegner spielen und misst Logik und Zeichnen je Bild.
 - **Ereignisse:** `onEvents` macht aus `state.events` Partikel, Wackeln und Meldungen. Partikel gehören nur
   der Darstellung und nutzen `Math.random()`. Meldungen gibt es in zwei Arten: `say(e, Titel, Farbe, Text)` setzt eine Sprechblase an `e.x`/`e.y`

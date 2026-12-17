@@ -115,7 +115,9 @@ export function createLexikon(root, onClose, gamepads) {
 
   function goBack() { if (page) openHome(page.id); else close(); }
   function open(id, at, ff, cat) { root.hidden = false; last = 0; warm = ff || 75; if (id) openPage(id, at, cat); else openHome(); }
-  function close() { root.hidden = true; root.replaceChildren(); shows = []; page = null; painter.forgetGrounds(); onClose(); }   // Böden der Szenen freigeben
+  function close() { root.hidden = true; root.replaceChildren(); shows = []; page = null; onClose(); }
+  // Die gemerkten Böden bleiben über das Schließen hinaus (wer gleich wieder hineinschaut, sieht die Szenen sofort) und gehen erst beim Spielstart
+  const forget = () => painter.forgetGrounds();
 
   const tiles = () => [...root.querySelectorAll('.tile')];
   function move(dir) {                                      // Auswahl auf der Startseite
@@ -172,5 +174,5 @@ export function createLexikon(root, onClose, gamepads) {
     });
   }
 
-  return { open, act, update, get reading() { return !!page; } };   // reading: eine Seite ist offen, nicht die Übersicht
+  return { open, act, update, forget, get reading() { return !!page; } };   // reading: eine Seite ist offen, nicht die Übersicht
 }
