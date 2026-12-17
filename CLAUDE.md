@@ -57,7 +57,7 @@ URL-Parameter zum Prüfen:
 | `?c64=1` | C64-Modus (Bild und Musik) an, `0` aus; sonst gilt die gespeicherte Wahl |
 | `?floor=2` | startet in dieser Ebene (1 bis 9); welches der beiden Themen der Stufe kommt, entscheidet der Seed (Ebene 9 ist immer die Unterwasserwelt) |
 | `?theme=garage` | legt Thema und Ebene fest: `living`, `kids` (1), `kitchen`, `garden` (3), `bath`, `attic` (5), `cellar`, `garage` (7), `sea` (9) |
-| `?char=brummer` | Charakter im Demo-Modus (`polster`, `flitzi`, `brummer`, `kraemer`, `knopf`, `plumeau`, `schlummi`, `brilli`, `smutje`, `fuchs`, `flora`, `funki`, `viv`, `franz`, `pommes`, `orki`) |
+| `?char=brummer` | Charakter im Demo-Modus (`polster`, `flitzi`, `brummer`, `kraemer`, `knopf`, `plumeau`, `schlummi`, `brilli`, `smutje`, `fuchs`, `flora`, `funki`, `viv`, `franz`, `pommes`, `orki`, `klicki`) |
 | `?lexikon=waffen` | öffnet das Lexikon auf dieser Seite (`charaktere`, `waffen`, `faehigkeiten`, `monster`, `bosse`, `level`; leer: Übersicht); `&at=rocket` springt zum Eintrag, `&cat=nahkampf` wählt die Kategorie (Waffen: auch `fernkampf`, `geradeaus`, `streuung`, `spezial`; Fähigkeiten: `verbesserungen`, `verschlechterungen`, `fundstuecke`; Level: `ebenen`, `raeume`, `moebel`), `&ff=300` spult die Szenen vor |
 | `?start=2` | startet sofort ein lokales Spiel mit so vielen Plätzen, ohne Bot – zeigt die Bereit-Runde |
 | `?lobby=3` | füllt so viele Plätze der Auswahl vor (nur zum Ansehen) |
@@ -96,7 +96,7 @@ msedge --headless=new --window-size=1280,720 --virtual-time-budget=3000 \
   `waschtag` (`?demo=1&seed=6&theme=bath&laundry=1&ff=440`), `schweinejagd` (`?demo=1&seed=6&theme=kids&piggy=1&ff=420`), `gaeste` (`?demo=1&seed=6&theme=garage&char=brummer&waves=1&ff=1520`), `tanzflaeche` (`?demo=1&seed=4&theme=kitchen&dance=1&ff=500`),
   `unterwasser` (`?demo=1&seed=4&theme=sea&ff=260`), `fischkopf` (`?demo=1&seed=2&theme=sea&boss=1&char=brummer&ff=360`),
   `c64` (`?demo=1&seed=4&theme=attic&ff=230&c64=1`, ebenfalls Wackelkontakt, vor Tick 240; headless mit `--use-angle=swiftshader --enable-unsafe-swiftshader`, sonst fehlt WebGL),
-  `figuren` (Testseite `shots/heroes.html`, 1280×960), `monster` (`?lexikon=monster&ff=300`). Alle Spielbilder 1280×720.
+  `figuren` (Testseite `shots/heroes.html`, 1280×1200), `monster` (`?lexikon=monster&ff=300`). Alle Spielbilder 1280×720.
   Ändert sich die Spiellogik, verschieben sich diese Zeitpunkte. Der Countdown am Raumanfang ist schon eingerechnet
   (110 Ticks je Kampfraum, 220 in Spezialräumen). Mit `ff` mitten im Countdown steht „2“/„1“ groß im Bild.
 

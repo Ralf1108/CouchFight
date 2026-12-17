@@ -391,7 +391,7 @@ const gearEntry = kind => {
 const MELEE = ['pan', 'keys', 'broom', 'swat', 'pin', 'mop', 'iron'];
 const STRAIGHT = ['pistol', 'smg', 'twin', 'burst', 'needle', 'bubble', 'tacker', 'laser'];
 const SPREAD = ['shotgun', 'flame', 'ring', 'confetti', 'chili', 'dual', 'mega', 'marble', 'cuckoo', 'change', 'fries'];
-const TRICK = ['bouncer', 'cannon', 'wave', 'homing', 'boom', 'rocket', 'mine', 'glue', 'spark', 'egg', 'plate', 'plunger', 'hose', 'sparkler', 'soul', 'beer', 'handball'];
+const TRICK = ['bouncer', 'cannon', 'wave', 'homing', 'boom', 'rocket', 'mine', 'glue', 'spark', 'egg', 'plate', 'plunger', 'hose', 'sparkler', 'soul', 'beer', 'handball', 'mouse'];
 const WEAPON_FILTERS = [
   { id: 'nahkampf', name: 'Nahkampf', hint: 'Schläge direkt um dich herum. Viel Wucht, aber du musst nah ran.', ids: MELEE },
   { id: 'fernkampf', name: 'Fernkampf', hint: 'Alles, was schießt, spritzt oder fliegt.', ids: [...STRAIGHT, ...SPREAD, ...TRICK] },

@@ -180,8 +180,9 @@ Die Farbe gehört zum Spielerplatz, die Form zum Charakter.
 | Franz | 5 | Bierflaschen | trägt einen Bierkasten, 8 % langsamer |
 | Mr. Pommes | 5 | Pommes | trägt eine riesige rote Pommestüte mit eigenem Logo (gelbes „P“) und eine Papiermütze |
 | Orki | 4 | Handball | trägt einen Kuschelorca im Arm und ein Schweißband, 20 % schneller |
+| Klicki | 4 | Computermaus | trägt einen zugeklappten Laptop unterm Arm, ein Headset mit Mikrofon und eine Zahnspange |
 
-Viv, Franz, Mr. Pommes und Orki sind Spaßfiguren: Ihre Startwaffen gibt es weder im Laden noch in Truhen oder in der Kissenschlacht. Wer sie gegen eine andere
+Viv, Franz, Mr. Pommes, Orki und Klicki sind Spaßfiguren: Ihre Startwaffen gibt es weder im Laden noch in Truhen oder in der Kissenschlacht. Wer sie gegen eine andere
 Waffe tauscht, bekommt sie nicht wieder – sie fällt nicht zu Boden, sondern ist weg. Der Hinweis-Kasten warnt vor dem Tausch.
 
 ## Mehrspieler online
@@ -340,6 +341,7 @@ eigene Reichweite (der Raum ist 480 Einheiten breit); am Ende der Reichweite ver
 | Bierflaschen | 4 | 36 | 170 | Zerspringt in sechs Scherben (je 1); nur bei Franz | – |
 | Pommes | 3 × 1,1 | 16 | 170 | Drei Pommes im schmalen Fächer, schnelle Folge; nur bei Mr. Pommes | – |
 | Handball | 3,4 | 30 | 230 | Prallt zweimal ab, stößt Gegner zurück (Rückstoß 2); nur bei Orki | – |
+| Computermaus | 2,6 | 22 | 220 | Fliegt geradeaus mit flatterndem Kabel, Getroffene sind 45 Ticks langsamer; nur bei Klicki | – |
 
 **Schaden je Sekunde** (Lexikon und Hinweis-Kasten) gilt für einen einzelnen Gegner aus der Nähe und zählt nur, was ihn trifft: bei Waffen, die rundum
 oder in feste Richtungen schießen, eine Kugel je Schuss, beim Bumerang Hin- und Rückweg, dazu Brennen und Splitter. Am stärksten ist hier die Fliegenklatsche (25,5), dann der Besen (24).
@@ -714,7 +716,7 @@ Der Knopf „Lexikon" im Hauptmenü (Taste L) öffnet ein Nachschlagewerk mit se
 
 | Seite | Inhalt |
 |---|---|
-| Charaktere | alle 16 mit Herzen, Tempo, Schaden, Startwaffe und Besonderheit |
+| Charaktere | alle 17 mit Herzen, Tempo, Schaden, Startwaffe und Besonderheit |
 | Waffen | alle 43 mit Wirkung, Schaden, Schüssen je Sekunde, Reichweite (als Zahl), Schaden je Sekunde und Preis |
 | Fähigkeiten | 15 Verbesserungen und 22 Verschlechterungen, mit Preis bzw. Verkaufswert, dazu 5 Fundstücke (Herzen, Totem und Münzen) |
 | Monster | 15 Gegner mit Leben, Tempo, Fundort und Münzen |
@@ -726,8 +728,8 @@ im Raum spielt ein Bot. Die meisten Fähigkeiten zeigen zwei Spieler, oben ohne,
 vorzuführen gibt (etwa „Wucherzins"), steht ein Sinnbild. Endgegner kämpfen abwechselnd mit viel und mit wenig Leben.
 
 Über drei Seiten stehen Knöpfe, die nur eine Kategorie zeigen, jeweils mit Anzahl. Fähigkeiten: Alle, Verbesserungen, Verschlechterungen, Fundstücke;
-neben dem Namen steht dort das Sinnbild, das am Boden liegt. Level: Alle, Ebenen, Räume (auch Laden und Spezialräume), Möbel. Waffen: Alle, Nahkampf (7), Fernkampf (36) und darunter
-Geradeaus (8), Streuung (11: Fächer und mehrere Richtungen) und Spezial (17: lenken, abprallen, explodieren, bremsen). Sie bleiben
+neben dem Namen steht dort das Sinnbild, das am Boden liegt. Level: Alle, Ebenen, Räume (auch Laden und Spezialräume), Möbel. Waffen: Alle, Nahkampf (7), Fernkampf (37) und darunter
+Geradeaus (8), Streuung (11: Fächer und mehrere Richtungen) und Spezial (18: lenken, abprallen, explodieren, bremsen). Sie bleiben
 beim Scrollen stehen.
 
 Bedienung: Wischen, Mausrad, Pfeile hoch/runter oder Stick scrollen; links/rechts wechselt die Seite; Esc, der Knopf

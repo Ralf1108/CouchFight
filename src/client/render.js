@@ -821,9 +821,23 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     ctx.strokeStyle = '#e0364f'; ctx.beginPath(); ctx.arc(r * 1.1, 0, r * 0.95, Math.PI - 0.75, Math.PI + 0.75); ctx.stroke();
     ctx.restore();
   }
+  // Computermaus von oben (Spitze zeigt in Richtung a), dahinter ein wackelndes Kabel; k: Größe, t: Zeit fürs Wackeln
+  function mouse(x, y, a, k, t, cable = true) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(k, k);
+    if (cable) {
+      ctx.strokeStyle = '#3a404d'; ctx.lineWidth = 0.8; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-3.4, 0);
+      for (let i = 1; i <= 4; i++) ctx.lineTo(-3.4 - i * 2, Math.sin(t * 0.4 + i * 1.3) * 1.3 * (i / 4));
+      ctx.stroke();
+    }
+    ctx.fillStyle = '#9aa3b2'; ctx.beginPath(); ctx.ellipse(0.2, 0.2, 3.8, 2.6, 0, 0, 6.2832); ctx.fill();
+    ctx.fillStyle = '#e8ecf2'; ctx.beginPath(); ctx.ellipse(0, 0, 3.6, 2.4, 0, 0, 6.2832); ctx.fill();
+    ctx.strokeStyle = '#9aa3b2'; ctx.lineWidth = 0.45; ctx.beginPath(); ctx.moveTo(0.8, 0); ctx.lineTo(3.4, 0); ctx.moveTo(0.8, -2.2); ctx.lineTo(0.8, 2.2); ctx.stroke();
+    ctx.fillStyle = '#39d0ff'; rr(1.6, -0.45, 1.2, 0.9, 0.4); ctx.fill();                                               // Mausrad
+    ctx.restore();
+  }
   const HERO = { polster: [13, 13, 4], flitzi: [11, 11, 5.5], brummer: [16, 14, 4.5], kraemer: [13, 13, 3],
     knopf: [10, 10, 3.5], plumeau: [17, 12, 5.5], schlummi: [13, 13, 5.5], brilli: [15, 11, 2.5], smutje: [14, 12, 4], fuchs: [14, 12, 5], flora: [12, 12, 6], funki: [13, 11, 1.5],
-    viv: [12, 13, 5], franz: [15, 14, 5.5], pommes: [15, 13, 3.5], orki: [12, 12, 5] };
+    viv: [12, 13, 5], franz: [15, 14, 5.5], pommes: [15, 13, 3.5], orki: [12, 12, 5], klicki: [13, 12, 4] };
   function drawHero(x, y, char, col, aim, tick, o = {}) {
     const [bw, bh, br] = HERO[char] || HERO.polster;
     const stepOff = o.moving ? Math.sin(tick / 4) * 1.5 : 0, top = -bh / 2 - 0.5;
@@ -894,6 +908,25 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       ctx.fillStyle = '#dcd6cc'; rr(-5, top - 2.6, 10, 3.6, 1); ctx.fill();
       ctx.fillStyle = '#fffaf0'; for (const [a, b, q] of [[-3.6, -4, 2.5], [3.6, -4, 2.5], [0, -4.8, 3]]) { circle(a, top + b, q); ctx.fill(); }
       ctx.fillRect(-4.6, top - 3.6, 9.2, 2.2);
+    } else if (char === 'klicki') {                         // Headset mit Mikrofon, breites Grinsen mit Zahnspange
+      ctx.strokeStyle = '#2a2f3a'; ctx.lineWidth = 1.5; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(0, top + 3.2, bw / 2 + 0.3, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke();              // Bügel über den Kopf
+      ctx.fillStyle = '#2a2f3a'; for (const k of [-1, 1]) { rr(k * (bw / 2 + 0.9) - 1.7, -3.6, 3.4, 5.4, 1.3); ctx.fill(); }
+      ctx.fillStyle = '#39d0ff'; for (const k of [-1, 1]) { ctx.fillRect(k * (bw / 2 + 0.9) - 0.5, -2.6, 1, 3.4); }   // leuchtender Rand an den Muscheln
+      const mk = side;                                       // Mikro auf der Seite des Laptops
+      ctx.strokeStyle = '#2a2f3a'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(mk * (bw / 2 + 0.9), 1.2); ctx.quadraticCurveTo(mk * (bw / 2 - 0.5), 4.6, mk * 2.6, 4.2); ctx.stroke();
+      ctx.fillStyle = '#ff5d73'; circle(mk * 2.4, 4.2, 0.9); ctx.fill();
+      ctx.fillStyle = '#fffaf0'; rr(-2.8, 2.2, 5.6, 2.2, 1); ctx.fill();                                                 // Grinsen
+      ctx.strokeStyle = '#9aa3b2'; ctx.lineWidth = 0.5; ctx.beginPath(); ctx.moveTo(-2.5, 3.3); ctx.lineTo(2.5, 3.3); ctx.stroke();   // Draht
+      ctx.fillStyle = '#c9ced6'; for (const a of [-1.8, -0.6, 0.6, 1.8]) { ctx.fillRect(a - 0.35, 2.95, 0.7, 0.7); }   // Brackets
+      // zugeklappter Laptop unterm Arm, das Lämpchen blinkt
+      ctx.save(); ctx.translate(side * (bw / 2 + 3), 2.2); ctx.rotate(side * 0.12);
+      ctx.fillStyle = '#2a2030'; rr(-3.9, -7.6, 7.8, 15.2, 1.8); ctx.fill();                                            // dunkler Rand
+      ctx.fillStyle = '#6b7487'; rr(-3.2, -6.9, 6.4, 13.8, 1.3); ctx.fill();                                            // Unterteil
+      ctx.fillStyle = '#c3cad6'; rr(-3.2, -6.9, 4.6, 13.8, 1.3); ctx.fill();                                            // Deckel
+      ctx.fillStyle = '#39d0ff'; ctx.fillRect(1.4, -6.2, 0.7, 12.4);                                                   // Bildschirm leuchtet durch den Spalt
+      ctx.fillStyle = Math.floor(tick / 20) % 2 ? '#7dfc9a' : '#2f8a4a'; circle(-1, 5.2, 0.7); ctx.fill();               // Lämpchen
+      ctx.restore();
     } else if (char === 'flora') {                          // Blüte auf dem Kopf
       const sw = Math.sin(tick / 12) * 0.8;
       ctx.strokeStyle = '#4f9a4a'; ctx.lineWidth = 1.2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(0, top + 0.6); ctx.lineTo(sw, top - 2.6); ctx.stroke();
@@ -951,12 +984,13 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     ctx.save(); ctx.translate(x, y + 1); ctx.rotate(aim);
     const kick = o.cooldown > 0 ? Math.min(2, o.cooldown / 4) : 0;
     const held = o.weapon || (CHARACTERS[char] || CHARACTERS.polster).weapon;
-    if (held === 'change' || held === 'beer' || held === 'fries' || held === 'handball') {   // Wurfhand statt Waffe; direkt nach dem Wurf ist sie leer
+    if (held === 'change' || held === 'beer' || held === 'fries' || held === 'handball' || held === 'mouse') {   // Wurfhand statt Waffe; direkt nach dem Wurf ist sie leer
       const hx = bw / 2 + 2.5 - kick;
       if (!(o.cooldown > WEAPONS[held].rate * 0.45)) {
         if (held === 'beer') bottle(hx + 1.5, 0, 0.9);
         else if (held === 'fries') { fry(hx + 2.2, -1, 0.3, 0.8); fry(hx + 2.6, 0.8, -0.2, 0.8); }
         else if (held === 'handball') ball(hx + 2.6, 0, 2.6, tick / 20);
+        else if (held === 'mouse') mouse(hx + 2.4, 0, 0, 0.8, tick, false);
         else { coin(hx + 2, -1.2, 2); coin(hx + 2.6, 1.4, 2); }
       }
       ctx.fillStyle = col; circle(hx - 0.8, 0, 1.9); ctx.fill(); ctx.strokeStyle = 'rgba(42,32,48,.5)'; ctx.lineWidth = 0.6; ctx.stroke();
@@ -1122,6 +1156,8 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
         fry(b.x, b.y, Math.atan2(b.vy, b.vx) + Math.sin(b.age * 0.35 + b.id) * 0.6, b.r / 2);
       } else if (b.weapon === 'handball') {                 // Ball dreht sich
         ball(b.x, b.y, b.r, b.age * 0.25);
+      } else if (b.weapon === 'mouse') {                    // Maus mit flatterndem Kabel
+        mouse(b.x, b.y, Math.atan2(b.vy, b.vx), b.r / 3, b.age + b.id * 7);
       } else if (b.weapon === 'shard') {
         ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.age * 0.4 + b.id);
         ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(-2, 1.4); ctx.lineTo(2.2, 0.2); ctx.lineTo(-0.4, -1.8); ctx.fill(); ctx.restore();

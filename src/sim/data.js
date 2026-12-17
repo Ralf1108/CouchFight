@@ -209,6 +209,7 @@ export const CHARACTERS = {
   franz:   { name: 'Franz',   desc: '5 Herzen und ein Kasten Bier: wirft mit Flaschen. Etwas träge.', hp: 5, weapon: 'beer', mods: { speed: 0.92 } },
   pommes:  { name: 'Mr. Pommes', desc: '5 Herzen und eine Riesentüte Pommes: wirft mit Pommes.', hp: 5, weapon: 'fries', mods: {} },
   orki:    { name: 'Orki',    desc: 'Kuschelorca im Arm, wirft Handbälle. 20 % schneller.', hp: 4, weapon: 'handball', mods: { speed: 1.2 } },
+  klicki:  { name: 'Klicki',  desc: 'Computer unterm Arm, Headset und Zahnspange: wirft Computermäuse.', hp: 4, weapon: 'mouse', mods: {} },
 };
 
 // Waffen. range = Reichweite in Welt-Einheiten (Raum: 480 breit), rate = Ticks zwischen zwei Schüssen.
@@ -313,6 +314,8 @@ export const WEAPONS = {
     how: 'Eine Handvoll Pommes fliegt im schmalen Fächer, und das in schneller Folge. Jede einzelne ist leicht. Zu kaufen gibt es sie nicht.', price: 0 },
   handball: { name: 'Handball',         dmg: 3.4, rate: 30, speed: 4,   range: 230, count: 1, spread: 0.04, size: 3.4, color: '#f4f1ea', bounce: 2, knock: 2, own: true, desc: 'Prallt zweimal ab und stößt Gegner zurück',
     how: 'Ein harter Wurf geradeaus. Der Ball prallt zweimal von Wänden und Möbeln ab und stößt getroffene Gegner zurück. Zu kaufen gibt es ihn nicht.', price: 0 },
+  mouse:   { name: 'Computermaus',      dmg: 2.6, rate: 22, speed: 4.2, range: 220, count: 1, spread: 0.05, size: 3,   color: '#e8ecf2', slow: 45, own: true, desc: 'Getroffene Gegner stocken kurz',
+    how: 'Eine Computermaus fliegt geradeaus, das Kabel flattert hinterher. Wer getroffen wird, ist kurz langsamer. Zu kaufen gibt es sie nicht.', price: 0 },
 };
 
 // Verschlechterungen: bringen NUR Nachteile, solange man sie trägt – dafür zahlt der Händler gut.

@@ -216,7 +216,7 @@ test('Einsteigen in der Bereit-Runde: steht sofort neben den anderen; Verschlech
 test('Jede Figur nur einmal: Blättern überspringt vergebene, gleiche Wünsche werden aufgelöst', () => {
   assert.equal(freeChar('polster', []), 'polster');
   assert.equal(freeChar('polster', ['polster', 'flitzi']), 'brummer');
-  assert.equal(freeChar('polster', ['polster', 'orki'], -1), 'pommes');   // rückwärts über den Anfang hinaus
+  assert.equal(freeChar('polster', ['polster', 'klicki'], -1), 'orki');   // rückwärts über den Anfang hinaus
   assert.deepEqual(uniqueChars(['viv', 'viv', 'franz', 'viv']), ['viv', 'franz', 'pommes', 'orki']);
   assert.deepEqual(uniqueChars(['funki', 'flora']), ['funki', 'flora']);
   assert.equal(new Set(uniqueChars(Array(8).fill('polster'))).size, 8);
