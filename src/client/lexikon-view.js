@@ -69,7 +69,8 @@ export function createLexikon(root, onClose, gamepads) {
         row.dataset.id = e.id;
         for (const t of e.tags) tags.append(el('span', 'tag ' + t.tone, t.text));
         const name = el('h3', '', e.name);
-        if (e.icon) name.prepend(icon(e));
+        if (e.icon && e.iconId) { const m = icon(e); m.classList.add('mark'); row.append(m); }   // Merkzeichen (Möbel: heilt, Münzen) oben rechts in der Ecke
+        else if (e.icon) name.prepend(icon(e));
         words.append(name, el('p', '', e.text));
         if (e.facts.length) {
           const dl = el('dl');

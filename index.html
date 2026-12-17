@@ -136,11 +136,13 @@
   #book section:first-child > h2 { margin-top: 4px; }
   #book .intro { margin-top: 2px; margin-bottom: 12px; color: #c9c0d6; }
   #book .rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 370px), 1fr)); gap: 10px; margin-bottom: 10px; }
-  #book article { display: flex; gap: 12px; align-items: flex-start; padding: 10px; border-radius: 12px; background: rgba(255,255,255,.07); }
+  #book article { position: relative; display: flex; gap: 12px; align-items: flex-start; padding: 10px; border-radius: 12px; background: rgba(255,255,255,.07); }
   #book .scene { flex: none; width: 42%; aspect-ratio: 5 / 3; border-radius: 8px; background: #241c2e; cursor: inherit; height: auto; touch-action: auto; }
   #book .words { flex: 1; min-width: 0; }
   #book h3 { margin: 0 0 2px; font-size: 16px; line-height: 1.25; color: #fff; overflow-wrap: break-word; hyphens: auto; }
   #book .icon { display: inline-block; width: 30px; height: 30px; margin: -5px 6px -5px 0; vertical-align: middle; touch-action: auto; cursor: inherit; }
+  #book .icon.mark { position: absolute; top: 8px; right: 8px; margin: 0; }
+  #book article:has(.mark) h3 { padding-right: 30px; }   /* der Name läuft nicht unter das Zeichen */
   #book article p { margin: 0; font-size: 14px; line-height: 1.35; }
   #book dl { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 7px 0 0; }
   #book dl.four { display: grid; grid-template-columns: max-content max-content; gap: 3px 20px; }
