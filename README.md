@@ -12,7 +12,7 @@ allein oder mit bis zu vier Leuten, an einem Gerät, online oder gemischt.
 Gegner lassen **Verschlechterungen** fallen. Eine Verschlechterung bringt nur einen Nachteil, solange du sie trägst –
 langsamer laufen, weniger Schaden, eingeschränkte Sicht. Der Trödler im Laden zahlt dafür aber gutes Geld.
 Wer gierig sammelt, kämpft geschwächt bis zum nächsten Laden. Wer nichts nimmt, kann sich dort nichts leisten.
-Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim Verkauf bekommt jeder das volle Geld.
+Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim Verkauf bekommt jeder, der gerade lebt, das volle Geld.
 
 - **16 Charaktere** mit eigenen Startwerten, vom ausgewogenen Polster über die winzige Knöpfchen bis zum Smutje mit der Bratpfanne und Mr. Pommes mit der Riesentüte
 - **43 Waffen** mit eigener Reichweite und Schussart – Bumerang, Flammenstrahl, Blitzketten, Minen, kreisende
@@ -29,8 +29,10 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 - **Sanfter Einstieg:** Im ersten Raum bleiben alle Gegner stehen und schießen nur langsam, zum Reinkommen
 - **Ultra Couch Mode:** Auf Wunsch sind alle Gegner halb so schnell und ihre Schüsse 30 % langsamer, für gemütliche Runden ohne schnelle Reaktionen
 - **Vier Schwierigkeiten** von Leicht bis Unmöglich: bis zu dreimal so viele Gegner, härtere Treffer und bis zu fünf Räume je Ebene, die Beute bleibt gleich
+- **Zu mehreren mehr los:** Je weiterer Spieler kommen 35 % mehr Gegner (zu viert gut doppelt so viele, mit der Schwierigkeit zusammen höchstens viermal so viele)
 - **Eigene Musik** für Hauptmenü, normale Räume, jeden Spezialraum und jeden Endgegner, live im Browser erzeugt; vor jedem Endgegner ein Kampfruf mit Tuba und Pauken
 - **Münzen werden edler:** Kupfer, Silber, Gold und Rubin, je zwei Ebenen eine Sorte, die mehr zählt
+- **Münzen für alle:** Wer eine Münze aufhebt, bringt sie jedem Mitspieler, der gerade lebt; ausgeben kann jeder seine eigenen
 - **Kombo und Siege:** Unten links zählt jeder Spieler seine besiegten Gegner; zehn in zwei Sekunden lassen dich golden leuchten und schneller laufen
 - **C64-Modus** auf Knopfdruck: grobe Bildpunkte in den 16 Farben des C64, dazu jedes Musikstück in einer eigenen C64-Fassung
 - Die Tür sitzt mal links, mal in der Mitte, mal rechts. Ihr Schild verrät, was dahinter wartet: normaler Raum, Spezialraum, Händler oder Endgegner
@@ -55,7 +57,7 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 
 ![Dachboden im C64-Modus](docs/screenshots/c64.png)
 
-### Vierzehn Charaktere
+### Sechzehn Charaktere
 
 ![Alle sechzehn Charaktere](docs/screenshots/figuren.png)
 
