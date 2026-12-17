@@ -6,7 +6,7 @@ import { createGame, step, removePlayer, addPlayer, rejoinPlayer, freeSlot, play
 import { botInput } from '../sim/bot.js';
 import { TICK_RATE, DIFFS, COUCH, SPECIALS, CHARACTERS, WEAPONS, UPGRADES, ARTIFACTS, THEMES, altOf } from '../sim/data.js';
 import { altFor } from '../sim/level.js';
-import { connect, roomId, STUN } from '../net/blindswitch/connect.js';   // Kopie der Bibliothek BlindSwitchClient
+import { connect, roomId, STUN } from '../net/blindswitchclient/connect.js';   // Kopie der Bibliothek BlindSwitchClient
 import { createHost, packState, unpackState } from '../net/host.js';
 import { createReplica } from '../net/replica.js';
 import { encodeInputs, inputPid, NET_VERSION, MSG_INPUT, MSG_SNAP } from '../net/codec.js';

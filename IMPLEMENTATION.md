@@ -27,7 +27,7 @@ src/sim/              Spiellogik – kein DOM, kein window, läuft auch in Node
   game.js             createGame(), step(), findInteractable(); Spieler, Gegner, Geschosse, Gefahrenfelder
   bot.js              Bot-Eingaben (Tests, Demo-Modus)
 src/net/              Mehrspieler online – ebenfalls ohne DOM, siehe MULTIPLAYER.md
-  blindswitch/        Kopie der Bibliothek BlindSwitchClient: Relay, direkte Leitungen (WebRTC), connect() wählt den Weg
+  blindswitchclient/  Kopie der Bibliothek BlindSwitchClient: Relay, direkte Leitungen (WebRTC), connect() wählt den Weg
   codec.js            Binärformat für Eingaben und Schnappschüsse
   seats.js            Warteschlange: wer von allen Spielern im Raum mitspielt
   host.js             Host-Seite: Ereignisse sammeln, Eingaben der Mitspieler
