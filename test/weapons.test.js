@@ -19,16 +19,16 @@ function arena(weapon, enemies = [], upgrades = []) {
 const run = (s, n, inp = {}) => { for (let i = 0; i < n; i++) step(s, [{ aim: 0, ...inp }]); };
 const fire = s => step(s, [{ aim: 0, fire: true }]);
 
-test('Auswahl: 41 Waffen, 15 Verbesserungen, alle beschrieben', () => {
+test('Auswahl: 43 Waffen, 15 Verbesserungen, alle beschrieben', () => {
   const found = Object.values(WEAPONS).filter(w => !w.part);
-  assert.equal(found.length, 41);
+  assert.equal(found.length, 43);
   assert.equal(Object.keys(UPGRADES).length, 15);
   for (const w of found) assert.ok(w.desc && w.how, w.name);
   for (const w of Object.values(WEAPONS)) if (w.part) assert.equal(w.price, 0, 'Splitter dürfen nie in Laden oder Truhe liegen');
 });
 
-test('Wechselgeld und Bierflaschen: nur als Startwaffe, nie zu finden, nach dem Tausch für immer weg', () => {
-  for (const [char, own] of [['viv', 'change'], ['franz', 'beer']]) {
+test('Wechselgeld, Bierflaschen, Pommes und Handball: nur als Startwaffe, nie zu finden, nach dem Tausch für immer weg', () => {
+  for (const [char, own] of [['viv', 'change'], ['franz', 'beer'], ['pommes', 'fries'], ['orki', 'handball']]) {
     const s = createGame({ seed: 3, chars: [char] }), p = s.players[0];
     assert.equal(p.weapon, own); assert.equal(WEAPONS[own].price, 0);
     s.enemies = []; s.pickups = [{ id: 9001, kind: 'weapon', ref: 'smg', x: p.x, y: p.y, vx: 0, vy: 0 }];
@@ -40,7 +40,7 @@ test('Wechselgeld und Bierflaschen: nur als Startwaffe, nie zu finden, nach dem 
     assert.equal(p.weapon, 'twin'); assert.ok(s.pickups.some(k => k.ref === 'smg'), 'andere Waffen fallen wie bisher zu Boden');
   }
   for (let seed = 1; seed <= 60; seed++) {
-    const s = createGame({ seed, chars: ['viv', 'franz'] });
+    const s = createGame({ seed, chars: ['viv', 'franz', 'pommes', 'orki'] });
     s.plan = ['combat', 'shop', 'combat', 'combat', 'boss']; s.enemies = []; s.room.cleared = true; s.players.forEach(p => { p.y = 0; }); step(s, []);
     assert.equal(s.room.type, 'shop'); assert.ok(s.pickups.every(k => k.kind !== 'weapon' || !WEAPONS[k.ref].own));
   }

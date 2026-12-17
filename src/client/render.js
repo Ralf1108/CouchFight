@@ -778,9 +778,23 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     ctx.fillStyle = '#ffe9a8'; ctx.fillRect(-1.9, -0.4, 3.8, 2.6); ctx.fillStyle = '#e8ecf4'; ctx.fillRect(-1.1, -6, 2.2, 1.1);
     ctx.restore();
   }
+  // Pommes-Stäbchen, liegt quer; Handball mit zwei farbigen Bögen
+  function fry(x, y, a, k) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(k, k);
+    ctx.fillStyle = '#d9a12e'; rr(-3.2, -0.9, 6.4, 1.8, 0.6); ctx.fill(); ctx.fillStyle = '#ffd34d'; rr(-3.2, -0.9, 6.4, 1.2, 0.6); ctx.fill();
+    ctx.restore();
+  }
+  function ball(x, y, r, a) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(a);
+    ctx.fillStyle = '#f4f1ea'; circle(0, 0, r); ctx.fill(); ctx.strokeStyle = 'rgba(42,32,48,.55)'; ctx.lineWidth = r * 0.18; ctx.stroke();
+    ctx.lineWidth = r * 0.34; ctx.lineCap = 'round';
+    ctx.strokeStyle = '#2f7fd6'; ctx.beginPath(); ctx.arc(-r * 1.1, 0, r * 0.95, -0.75, 0.75); ctx.stroke();
+    ctx.strokeStyle = '#e0364f'; ctx.beginPath(); ctx.arc(r * 1.1, 0, r * 0.95, Math.PI - 0.75, Math.PI + 0.75); ctx.stroke();
+    ctx.restore();
+  }
   const HERO = { polster: [13, 13, 4], flitzi: [11, 11, 5.5], brummer: [16, 14, 4.5], kraemer: [13, 13, 3],
     knopf: [10, 10, 3.5], plumeau: [17, 12, 5.5], schlummi: [13, 13, 5.5], brilli: [15, 11, 2.5], smutje: [14, 12, 4], fuchs: [14, 12, 5], flora: [12, 12, 6], funki: [13, 11, 1.5],
-    viv: [12, 13, 5], franz: [15, 14, 5.5] };
+    viv: [12, 13, 5], franz: [15, 14, 5.5], pommes: [15, 13, 3.5], orki: [12, 12, 5] };
   function drawHero(x, y, char, col, aim, tick, o = {}) {
     const [bw, bh, br] = HERO[char] || HERO.polster;
     const stepOff = o.moving ? Math.sin(tick / 4) * 1.5 : 0, top = -bh / 2 - 0.5;
@@ -880,14 +894,42 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       ctx.fillStyle = '#c9332e'; rr(-5.6, -2.8, 11.2, 7, 0.9); ctx.fill(); ctx.fillStyle = '#8f1f1f'; rr(-2.2, -1.8, 4.4, 1.5, 0.7); ctx.fill();   // Kasten mit Griffloch
       ctx.fillStyle = '#ffe9a8'; ctx.fillRect(-4.4, 0.8, 8.8, 1.8);
       ctx.restore();
+    } else if (char === 'pommes') {                         // Papiermütze; riesige Pommestüte im Arm, vorn ein großes P
+      ctx.fillStyle = '#f4f1ea'; ctx.beginPath(); ctx.moveTo(-6, top + 1.2); ctx.lineTo(-4.6, top - 3.6); ctx.lineTo(4.6, top - 3.6); ctx.lineTo(6, top + 1.2); ctx.fill();
+      ctx.fillStyle = '#e0364f'; ctx.fillRect(-5.4, top - 1.6, 10.8, 1.4);
+      ctx.save(); ctx.translate(side * (bw / 2 + 3), 1.6);
+      const sw = Math.sin(tick / 8) * 0.4;
+      for (const [a, h, r] of [[-3.6, 6.4, -0.22], [-1.8, 8, -0.08], [0, 7, 0.05], [1.8, 8.4, 0.14], [3.6, 6, 0.26], [-0.9, 9, 0], [2.7, 7.4, 0.2]]) {
+        ctx.save(); ctx.translate(a, -3.4); ctx.rotate(r + sw * 0.1);
+        ctx.fillStyle = '#d9a12e'; ctx.fillRect(-0.85, -h, 1.7, h); ctx.fillStyle = '#ffd34d'; ctx.fillRect(-0.85, -h, 1.1, h); ctx.restore();
+      }
+      ctx.fillStyle = '#c9262f'; ctx.beginPath(); ctx.moveTo(-5.8, -4.2); ctx.lineTo(5.8, -4.2); ctx.lineTo(4.2, 6.2); ctx.lineTo(-4.2, 6.2); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#a81d25'; ctx.beginPath(); ctx.moveTo(-5.8, -4.2); ctx.quadraticCurveTo(0, -1.6, 5.8, -4.2); ctx.lineTo(5.6, -3); ctx.quadraticCurveTo(0, -0.4, -5.6, -3); ctx.fill();
+      ctx.fillStyle = '#ffd34d'; ctx.font = `900 6px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('P', 0, 2.4);
+      ctx.restore();
+    } else if (char === 'orki') {                           // Schweißband; Kuschelorca im Arm
+      ctx.fillStyle = '#f4f1ea'; ctx.fillRect(-bw / 2, top + 2.2, bw, 2.2); ctx.fillStyle = '#2f7fd6'; ctx.fillRect(-bw / 2, top + 2.9, bw, 0.8);
+      ctx.save(); ctx.translate(side * (bw / 2 + 2.8), 2.4); ctx.scale(side, 1); ctx.rotate(-0.35 + Math.sin(tick / 10) * 0.08);
+      ctx.fillStyle = '#1c1a24'; ctx.beginPath(); ctx.moveTo(-6, -0.4); ctx.lineTo(-8.6, -3); ctx.lineTo(-8, 0); ctx.lineTo(-8.6, 2.6); ctx.closePath(); ctx.fill();   // Schwanzflosse
+      ctx.beginPath(); ctx.ellipse(0, 0, 6.6, 3.6, 0, 0, 6.2832); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-1.4, -3); ctx.lineTo(0.2, -6.4); ctx.lineTo(1.8, -2.8); ctx.fill();                                                                       // Rückenflosse
+      ctx.fillStyle = '#f4f1ea'; ctx.beginPath(); ctx.ellipse(1.2, 1.6, 4.4, 1.6, 0.05, 0, 6.2832); ctx.fill();                                                          // Bauch
+      ctx.beginPath(); ctx.ellipse(3.6, -1.2, 1.5, 0.8, -0.2, 0, 6.2832); ctx.fill();                                                                                   // Augenfleck
+      ctx.fillStyle = '#1c1a24'; circle(4.6, -0.3, 0.55); ctx.fill();
+      ctx.restore();
     }
     ctx.restore();
     ctx.save(); ctx.translate(x, y + 1); ctx.rotate(aim);
     const kick = o.cooldown > 0 ? Math.min(2, o.cooldown / 4) : 0;
     const held = o.weapon || (CHARACTERS[char] || CHARACTERS.polster).weapon;
-    if (held === 'change' || held === 'beer') {             // Wurfhand statt Waffe; direkt nach dem Wurf ist sie leer
+    if (held === 'change' || held === 'beer' || held === 'fries' || held === 'handball') {   // Wurfhand statt Waffe; direkt nach dem Wurf ist sie leer
       const hx = bw / 2 + 2.5 - kick;
-      if (!(o.cooldown > WEAPONS[held].rate * 0.45)) { if (held === 'beer') bottle(hx + 1.5, 0, 0.9); else { coin(hx + 2, -1.2, 2); coin(hx + 2.6, 1.4, 2); } }
+      if (!(o.cooldown > WEAPONS[held].rate * 0.45)) {
+        if (held === 'beer') bottle(hx + 1.5, 0, 0.9);
+        else if (held === 'fries') { fry(hx + 2.2, -1, 0.3, 0.8); fry(hx + 2.6, 0.8, -0.2, 0.8); }
+        else if (held === 'handball') ball(hx + 2.6, 0, 2.6, tick / 20);
+        else { coin(hx + 2, -1.2, 2); coin(hx + 2.6, 1.4, 2); }
+      }
       ctx.fillStyle = col; circle(hx - 0.8, 0, 1.9); ctx.fill(); ctx.strokeStyle = 'rgba(42,32,48,.5)'; ctx.lineWidth = 0.6; ctx.stroke();
     } else {
       ctx.fillStyle = '#20202c'; rr(bw / 2 - 2.5 - kick, -1.6, 8, 3.2, 1); ctx.fill();
@@ -1047,6 +1089,10 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
         ctx.fillStyle = c1; ctx.beginPath(); ctx.ellipse(b.x, b.y, b.r * k, b.r, 0, 0, 6.2832); ctx.fill();
       } else if (b.weapon === 'beer') {                     // Flasche überschlägt sich
         ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.age * 0.3); bottle(0, 0, b.r / 3.2); ctx.restore();
+      } else if (b.weapon === 'fries') {                    // Pommes trudelt
+        fry(b.x, b.y, Math.atan2(b.vy, b.vx) + Math.sin(b.age * 0.35 + b.id) * 0.6, b.r / 2);
+      } else if (b.weapon === 'handball') {                 // Ball dreht sich
+        ball(b.x, b.y, b.r, b.age * 0.25);
       } else if (b.weapon === 'shard') {
         ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.age * 0.4 + b.id);
         ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(-2, 1.4); ctx.lineTo(2.2, 0.2); ctx.lineTo(-0.4, -1.8); ctx.fill(); ctx.restore();

@@ -194,6 +194,8 @@ export const CHARACTERS = {
   funki:   { name: 'Funki',   desc: 'Rattermax und 15 % mehr Feuerrate. Nur 3 Herzen.', hp: 3, weapon: 'smg', mods: { fireRate: 1.15 } },
   viv:     { name: 'Viv',     desc: 'Kasse unterm Arm, wirft mit Wechselgeld. Startet mit 15 Münzen.', hp: 4, weapon: 'change', coins: 15, mods: {} },
   franz:   { name: 'Franz',   desc: '5 Herzen und ein Kasten Bier: wirft mit Flaschen. Etwas träge.', hp: 5, weapon: 'beer', mods: { speed: 0.92 } },
+  pommes:  { name: 'Mr. Pommes', desc: '5 Herzen und eine Riesentüte Pommes: wirft mit Pommes.', hp: 5, weapon: 'fries', mods: {} },
+  orki:    { name: 'Orki',    desc: 'Kuschelorca im Arm, wirft Handbälle. 20 % schneller.', hp: 4, weapon: 'handball', mods: { speed: 1.2 } },
 };
 
 // Waffen. range = Reichweite in Welt-Einheiten (Raum: 480 breit), rate = Ticks zwischen zwei Schüssen.
@@ -294,6 +296,10 @@ export const WEAPONS = {
   beer:    { name: 'Bierflaschen',      dmg: 4,   rate: 36, speed: 3.3, range: 170, count: 1, spread: 0.05, size: 3.2, color: '#a8672e', split: 'shard', own: true, desc: 'Flasche zerspringt in sechs Scherben',
     how: 'Eine Flasche fliegt geradeaus und zerspringt beim Treffer, an der Wand oder am Ende in sechs Scherben rundum. Zu kaufen gibt es sie nicht.', price: 0 },
   shard:   { name: 'Scherbe',           dmg: 1,   rate: 1,  speed: 3.6, range: 45,  count: 6, spread: 0,    size: 1.5, color: '#c98a45', ring: true, part: true, desc: '', price: 0 },
+  fries:   { name: 'Pommes',            dmg: 1.1, rate: 16, speed: 4.4, range: 170, count: 3, spread: 0.28, size: 2,   color: '#ffd34d', jitter: 0.15, own: true, desc: 'Drei Pommes im Fächer, schnell hintereinander',
+    how: 'Eine Handvoll Pommes fliegt im schmalen Fächer, und das in schneller Folge. Jede einzelne ist leicht. Zu kaufen gibt es sie nicht.', price: 0 },
+  handball: { name: 'Handball',         dmg: 3.4, rate: 30, speed: 4,   range: 230, count: 1, spread: 0.04, size: 3.4, color: '#f4f1ea', bounce: 2, knock: 2, own: true, desc: 'Prallt zweimal ab und stößt Gegner zurück',
+    how: 'Ein harter Wurf geradeaus. Der Ball prallt zweimal von Wänden und Möbeln ab und stößt getroffene Gegner zurück. Zu kaufen gibt es ihn nicht.', price: 0 },
 };
 
 // Verschlechterungen: bringen NUR Nachteile, solange man sie trägt – dafür zahlt der Händler gut.
