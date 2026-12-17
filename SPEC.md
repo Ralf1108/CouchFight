@@ -75,6 +75,11 @@ Je Raum bleibt es bei einem Endgegner. Beim Raum „Ungebetene Gäste" wächst j
 gleichzeitig leben. Feststehende Gegner (Nester, Streuer) wachsen nur halb so stark an, Doppelgänger gibt es ab Schwer zwei und auf Unmöglich drei je Spieler.
 In Labyrinth und Lava ist bei vollem Raum Schluss. Lava kostet immer ein Herz.
 
+**Mehr Spieler, mehr Gegner.** Je weiterer Spieler kommen in Kampf- und Spezialräumen 35 % mehr Gegner dazu (zu zweit × 1,35, zu viert × 2,05),
+auf jeder Stufe zusätzlich zu ihrem Vielfachen. Zusammen höchstens viermal so viele wie allein auf Leicht, aber nie weniger als die Stufe allein
+(Unmöglich zu viert also × 4 statt × 3). Wie bei der Schwierigkeit lassen die zusätzlichen nichts fallen. Endgegner, Doppelgänger (ohnehin einer je Spieler)
+und die Räume, die schon nach Spielern zählen (Schatzkammer, Ungebetene Gäste, Mottenalarm, Nachschub im Labyrinth), bleiben wie bisher.
+
 ### Ultra Couch Mode
 
 Schalter mit Sofa rechts neben dem Fadenkreuz, für alle, die es gemütlich mögen oder nicht so schnell reagieren. Vorgabe ist aus; der Browser merkt sich die Wahl.

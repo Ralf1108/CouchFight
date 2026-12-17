@@ -25,6 +25,19 @@ test('Schwierigkeit: mehr Gegner, aber gleich viele mit Beute', () => {
   assert.equal(room('combat', { seed: 4, floor: 8, diff: 3 }).enemies.length, 3 * room('combat', { seed: 4, floor: 8, diff: 0 }).enemies.length);
 });
 
+test('Mehr Spieler, mehr Gegner: je weiterer Spieler 35 % mehr, gleich viele mit Beute, höchstens viermal so viele', () => {
+  const chars = ['polster', 'flitzi', 'brummer', 'kraemer'];
+  for (const type of ['combat', 'haunt', 'bubble', 'laundry']) for (const floor of [1, 8]) {
+    const list = [1, 2, 4].map(n => room(type, { seed: 4, floor, diff: 0, chars: chars.slice(0, n) }).enemies);
+    assert.ok(list[1].length > list[0].length && list[2].length > list[1].length, type + ' ' + list.map(l => l.length));
+    const loot = list.map(l => l.filter(e => !e.summoned).length);
+    assert.ok(loot.every(n => n === loot[0]), type + ' Beute ' + loot);
+  }
+  const base = room('combat', { seed: 4, floor: 8, diff: 0 }).enemies.length;
+  assert.equal(room('combat', { seed: 4, floor: 8, diff: 0, chars }).enemies.length, Math.round(base * 2.05));
+  assert.equal(room('combat', { seed: 4, floor: 8, diff: 3, chars }).enemies.length, 4 * base, 'Unmöglich zu viert: gedeckelt');
+});
+
 test('Ungebetene Gäste: auf Unmöglich dreimal so viele je Welle, aber gleich viele mit Beute', () => {
   const [easy, hard] = [0, 3].map(diff => { const s = room('waves', { seed: 4, floor: 8, diff }); for (let i = 0; i < 90; i++) step(s, []); return s.enemies; });
   assert.equal(hard.length, easy.length * 3);

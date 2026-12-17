@@ -1,6 +1,6 @@
 // Prozedurale Raum-Erzeugung. Liefert nur Beschreibungen (Kacheln + Spawn-Listen),
 // die game.js dann in den Spielzustand einbaut.
-import { TILE, COLS, ROWS, W, H, T, FOE_APART, WEAPONS, UPGRADES, SHOP_PRICES, ENEMIES, PRACTICE, MAZE, SWARM, WAVES, TREASURE, DANCE, ROOMS_PER_FLOOR, SPECIALS, SECOND_SPECIAL, FLOORS, stageOf, FURNITURE, themeFor, diffOf } from './data.js';
+import { TILE, COLS, ROWS, W, H, T, FOE_APART, WEAPONS, UPGRADES, SHOP_PRICES, ENEMIES, PRACTICE, MAZE, SWARM, WAVES, TREASURE, DANCE, ROOMS_PER_FLOOR, SPECIALS, SECOND_SPECIAL, FLOORS, stageOf, FURNITURE, themeFor, diffOf, PLAYER_ENEMIES } from './data.js';
 import { teamStats, openUpgrades } from './stats.js';
 import { rand, randInt, pick } from './rng.js';
 
@@ -27,8 +27,10 @@ export function planFloor(seed, floor, rooms = ROOMS_PER_FLOOR) {
   plan.push('boss');
   return plan;
 }
-// Wie viele Gegner wegen der Schwierigkeit zu n dazukommen. Sie tragen `summoned`, lassen also nichts fallen.
-const more = (s, n) => Math.round(n * (diffOf(s).enemies - 1));
+// Wie viele Gegner wegen der Schwierigkeit und der Spielerzahl zu n dazukommen. Sie tragen `summoned`, lassen also nichts fallen.
+const MOST_ENEMIES = 4;                                  // höchstens so viel-mal so viele Gegner, sonst wird es zu voll (Netz, Handy)
+export const crowd = s => 1 + PLAYER_ENEMIES * (s.players.filter(p => !p.gone).length - 1);
+const more = (s, n) => { const d = diffOf(s).enemies; return Math.round(n * (Math.max(d, Math.min(MOST_ENEMIES, d * crowd(s))) - 1)); };
 // Wievielter Raum der Ebene ist das? (Laden und Boss zählen nicht mit)
 export const roomNumber = (plan, index) => plan.slice(0, index + 1).filter(t => t !== 'shop' && t !== 'boss').length;
 
