@@ -89,12 +89,12 @@ msedge --headless=new --window-size=1280,720 --virtual-time-budget=3000 \
   `sieg` (Testseite `shots/end.html`: vier Bots spielen einen Lauf bis zum Sieg, zuletzt `?seed=1&t=90000&help=1` mit `--virtual-time-budget=20000`;
   `help=1` füllt ihre Herzen auf, ohne Hilfe schaffen sie die acht Ebenen nicht; der Seed dafür ändert sich mit der Spiellogik),
   `online` (vier eigene Fenster über den lokalen Relay, `&demo=1`, siehe „Mehrspieler prüfen"; Seed 4, Thema `living`, `char` brummer, flitzi, plumeau, funki, im zweiten Raum im Kampf, Bildreihe im Abstand von 1,5 s, das neunte Bild),
-  `meldungen` (dieselbe Runde, kurz nach dem ersten „Raum geschafft!", das dritte Bild), `unmoeglich` (`?demo=1&seed=3&theme=garden&char=brummer&diff=unmoeglich&ff=250`, Wackelkontakt: bei hellem Licht),
+  `meldungen` (dieselbe Runde, kurz nach dem ersten „Raum geschafft!", das dritte Bild), `unmoeglich` (`?demo=1&seed=3&theme=garden&char=brummer&diff=unmoeglich&ff=220`, Wackelkontakt: bei hellem Licht, ab Tick 240 wird es dunkel),
   `lexikon`, `faehigkeiten` und `monster` auch neu aufnehmen, wenn sich Lexikontexte ändern,
   `kinderzimmer` (`?demo=1&seed=4&theme=kids&ff=360`), `dachboden` (`?demo=1&seed=7&theme=attic&ff=250`),
   `garten-boss` und `garage-boss` (`?demo=1&seed=2&theme=garden&boss=1&char=brummer&ff=370`, ebenso `garage`),
   `waschtag` (`?demo=1&seed=6&theme=bath&laundry=1&ff=440`), `schweinejagd` (`?demo=1&seed=6&theme=kids&piggy=1&ff=420`), `gaeste` (`?demo=1&seed=6&theme=garage&char=brummer&waves=1&ff=1520`), `tanzflaeche` (`?demo=1&seed=4&theme=kitchen&dance=1&ff=500`),
-  `c64` (`?demo=1&seed=4&theme=attic&ff=240&c64=1`; headless mit `--use-angle=swiftshader --enable-unsafe-swiftshader`, sonst fehlt WebGL),
+  `c64` (`?demo=1&seed=4&theme=attic&ff=230&c64=1`, ebenfalls Wackelkontakt, vor Tick 240; headless mit `--use-angle=swiftshader --enable-unsafe-swiftshader`, sonst fehlt WebGL),
   `figuren` (Testseite `shots/heroes.html`, 1280×960), `monster` (`?lexikon=monster&ff=300`). Alle Spielbilder 1280×720.
   Ändert sich die Spiellogik, verschieben sich diese Zeitpunkte. Der Countdown am Raumanfang ist schon eingerechnet
   (110 Ticks je Kampfraum, 220 in Spezialräumen). Mit `ff` mitten im Countdown steht „2“/„1“ groß im Bild.
@@ -139,8 +139,10 @@ msedge --headless=new --window-size=1280,720 --virtual-time-budget=3000 \
   gemessen (mit aufgefüllten Herzen über alle acht Ebenen: rund 23 normale, 4 goldene, 7 blaue, 1 Totem je Lauf).
 - Verbesserungen summieren sich, jede höchstens zweimal (Magnetgürtel einmal). Wie stark das bis Ebene 8 macht, hat noch niemand beurteilt.
 - Möbel zum Benutzen: Wirkung und Abgleich sind getestet, Stärke und Nachladezeiten noch nicht von Menschen beurteilt.
-- Mehrspieler online: geprüft mit Bots über den lokalen Relay, auch 2 + 2 und 3 + 3 Spieler, noch nicht von Hand über das Internet.
-  Direkte Leitungen (WebRTC) nur zwischen Fenstern eines Rechners geprüft, nicht zwischen echten Geräten.
+- Mehrspieler online: geprüft mit Bots über den lokalen Relay, auch 2 + 2 und 3 + 3 Spieler. Von Hand gespielt hat Ralf über den echten Relay
+  und im selben WLAN mit Desktop-Firefox und Android-Firefox: Mit Standard-Einstellungen läuft die Leitung dort über die öffentliche Adresse
+  („Internet (direkt)“), erst ohne versteckte Adressen und mit Firefox in der Windows-Firewall freigegeben über das Heimnetz („WLAN (direkt)“).
+  Andere Browser, iPhones und Netze zwischen verschiedenen Orten sind noch nicht von Hand geprüft.
   Weitere Grenzen in MULTIPLAYER.md.
 - Die vier neueren Themen (Kinderzimmer, Garten, Dachboden, Garage) haben eigene Möbel und Endgegner, aber keinen
   Teppich und je nur eine eigene Gegnerart (Garage keine). Auch die Schwierigkeitsstufen hat noch kein Mensch beurteilt. Stärke der neuen Endgegner, Waffen und Fähigkeiten ist von Menschen noch nicht beurteilt.
@@ -149,7 +151,8 @@ msedge --headless=new --window-size=1280,720 --virtual-time-budget=3000 \
 - Musik: Lautheit, Takt und Umschalten sind gemessen, der Klang ist noch nicht von einem Menschen beurteilt (auch der Kampfruf vor dem Endgegner nicht).
 - Tanzfläche: Zeiten und Tempo der Feuerwand sind nur mit dem Bot geprüft (er kommt mit wenigen Treffern durch, wer stehen bleibt, verliert fast jede Runde ein Herz). Ob das für Menschen zu leicht oder zu schwer ist, ist offen.
 - Kleeblätter (Glück ×1,2 je vierblättrigem, ×0,5 beim dreiblättrigen) und die zusätzlichen Räume auf Schwer und Unmöglich sind getestet, aber noch nicht von Menschen beurteilt.
-- Leistung: gemessen nur am PC (`shots/stress.html`, nicht im Repo, mit dem DevTools-Protokoll ausgewertet); Boden und Wände liegen je Raum in einer eigenen Leinwand.
+- Leistung: gemessen nur am PC (`shots/stress.html`, nicht im Repo, mit dem DevTools-Protokoll ausgewertet); Boden und Wände liegen je Raum in einer eigenen Leinwand,
+  im Spiel, im Lexikon und in der Händler-Vorschau (Zahlen in IMPLEMENTATION.md). Auf echten Handys ist das noch nicht gemessen.
 - Gamepads: Einrichtung, Zeiger in den Menüs und Spiel mit zwei nachgebildeten USB-Gamepads geprüft (`navigator.getGamepads` ersetzt), mit echten noch nicht. Schultertasten,
   die ein Gerät nur als Achse meldet, lassen sich nicht belegen.
 - Im Browser geprüft wurde nur per Screenshot im Demo-Modus (Edge). Tastatur, Maus, Gamepad und echte

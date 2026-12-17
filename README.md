@@ -31,7 +31,7 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 - **Vier Schwierigkeiten** von Leicht bis Unmöglich: bis zu dreimal so viele Gegner, härtere Treffer und bis zu fünf Räume je Ebene, die Beute bleibt gleich
 - **Eigene Musik** für Hauptmenü, normale Räume, jeden Spezialraum und jeden Endgegner, live im Browser erzeugt; vor jedem Endgegner ein Kampfruf mit Tuba und Pauken
 - **Münzen werden edler:** Kupfer, Silber, Gold und Rubin, je zwei Ebenen eine Sorte, die mehr zählt
-- **Kombo und Siege:** Oben links zählt jeder Spieler seine besiegten Gegner; zehn in zwei Sekunden lassen dich golden leuchten und schneller laufen
+- **Kombo und Siege:** Unten links zählt jeder Spieler seine besiegten Gegner; zehn in zwei Sekunden lassen dich golden leuchten und schneller laufen
 - **C64-Modus** auf Knopfdruck: grobe Bildpunkte in den 16 Farben des C64, dazu jedes Musikstück in einer eigenen C64-Fassung
 - Die Tür sitzt mal links, mal in der Mitte, mal rechts. Ihr Schild verrät, was dahinter wartet: normaler Raum, Spezialraum, Händler oder Endgegner
 - Räume werden zufällig erzeugt, jede Runde ist anders
@@ -147,9 +147,12 @@ Im Menü bewegen beide Sticks einen Zeiger und jede Taste klickt, so geht es auc
   Mit **+** stellst du dich wieder an. Es gibt einen gemeinsamen Raum für alle.
 - Läuft schon eine Runde und ist noch ein Platz frei, kommst du mit **Einsteigen** dazu. Ab dem nächsten Raum spielst du mit und
   bekommst ein paar Verbesserungen und Münzen als Starthilfe.
-- Geht der Host, übernimmt der nächste Spieler, und ihr spielt weiter.
-- Seid ihr im selben WLAN, laufen die Daten direkt von Gerät zu Gerät statt über den Server im Internet. Oben rechts steht dann
-  „direkt“. Klappt das nicht, läuft es wie bisher über den Server.
+- Geht der Host, übernimmt der nächste Spieler, und ihr spielt weiter. Bricht deine Verbindung kurz ab (Funkloch, App gewechselt),
+  verbindet sich das Spiel bis zu 30 Sekunden lang von selbst neu, und du spielst mit deinen Sachen weiter.
+- Der erste Verbindungsaufbau kann bis zu einer Minute dauern, wenn der Server erst aufwachen muss.
+- Seid ihr im selben WLAN, laufen die Daten direkt von Gerät zu Gerät statt über den Server im Internet. Wie, steht in der
+  Online-Auswahl unter den Knöpfen: „Verbindung: WLAN (direkt)“, „Internet (direkt)“ oder „Internet (über den Server)“.
+  Zeigt sie im selben WLAN nur „Internet“, hilft der Abschnitt zur Fehlersuche in [MULTIPLAYER.md](MULTIPLAYER.md) (Firefox, Firewall).
 
 ### Tipps
 
