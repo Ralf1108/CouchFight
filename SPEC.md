@@ -699,7 +699,7 @@ Der Knopf „Lexikon" im Hauptmenü (Taste L) öffnet ein Nachschlagewerk mit se
 | Fähigkeiten | 15 Verbesserungen und 22 Verschlechterungen, mit Preis bzw. Verkaufswert, dazu 5 Fundstücke (Herzen, Totem und Münzen) |
 | Monster | 15 Gegner mit Leben, Tempo, Fundort und Münzen |
 | Endgegner | die 8 Endgegner mit Angriffen und dem Leben auf ihrer Ebene |
-| Level | die 8 Ebenen, 23 Möbel zum Benutzen, Kampfraum, Trödelladen und 17 Spezialräume |
+| Level | die 8 Ebenen, 23 Möbel zum Benutzen (wer heilt, trägt ein Herz vor dem Namen, wer Münzen gibt, Münzen), Kampfraum, Trödelladen und 17 Spezialräume |
 
 Links neben jedem Eintrag läuft eine kleine Spielszene: Die Waffe schießt auf Staubmäuse, der Gegner jagt eine Figur,
 im Raum spielt ein Bot. Die meisten Fähigkeiten zeigen zwei Spieler, oben ohne, unten mit der Wirkung (beim Sprint mit Ladebalken und Zähler, der alle 10 Sekunden neu beginnt); wo es nichts

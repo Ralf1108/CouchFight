@@ -378,7 +378,9 @@ const themeEntry = (t, i) => ({ id: t.id, name: t.name, text: THEME_TEXT[t.id], 
 const gearHome = kind => THEMES.find(t => [...t.wall, ...t.free, ...t.bossSet.map(b => b[0])].includes(kind));
 const gearEntry = kind => {
   const def = GEAR[kind], t = gearHome(kind);
-  return { id: kind, name: `${def.name}: ${def.does}`, text: def.desc + '.', scene: () => gearScene(kind, t.id), facts: [],
+  // Sinnbild vor dem Namen für Möbel, die heilen (Herz) oder Münzen geben (Münzen): auf einen Blick zu sehen
+  const mark = def.heal ? 'redheart' : def.once === 'piece' ? 'coins' : null;
+  return { id: kind, name: `${def.name}: ${def.does}`, text: def.desc + '.', scene: () => gearScene(kind, t.id), facts: [], ...(mark && { icon: 'find', iconId: mark }),
     tags: [{ text: t.name, tone: 'blue' }, { text: def.once ? 'einmal je Raum' : `alle ${sec(def.cd)} s`, tone: 'gold' }] };
 };
 

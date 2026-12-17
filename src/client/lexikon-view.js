@@ -25,7 +25,7 @@ export function createLexikon(root, onClose, gamepads) {
   function icon(e) {
     const c = el('canvas', 'icon'), size = c.width = c.height = 30 * Math.ceil(Math.min(devicePixelRatio || 1, 3));
     c.setAttribute('aria-hidden', 'true');
-    c.getContext('2d').drawImage(painter.drawIcon(e.icon, e.id, size), 0, 0);
+    c.getContext('2d').drawImage(painter.drawIcon(e.icon, e.iconId || e.id, size), 0, 0);
     return c;
   }
   function head(title, backLabel) {
