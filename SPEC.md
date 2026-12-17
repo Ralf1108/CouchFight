@@ -81,10 +81,10 @@ auf jeder Stufe zusätzlich zu ihrem Vielfachen. Zusammen höchstens viermal so 
 (Unmöglich zu viert also × 4 statt × 3). Wie bei der Schwierigkeit lassen die zusätzlichen nichts fallen. Doppelgänger (ohnehin einer je Spieler)
 und die Räume, die schon nach Spielern zählen (Schatzkammer, Ungebetene Gäste, Mottenalarm, Nachschub im Labyrinth), bleiben wie bisher.
 
-**Endgegner zu mehreren.** Je weiterer Spieler hat der Endgegner 80 % mehr Leben (zu zweit × 1,8, zu viert × 3,4), zusätzlich zur Schwierigkeit;
+**Endgegner zu mehreren.** Je weiterer Spieler hat der Endgegner 40 % mehr Leben (zu zweit × 1,4, zu viert × 2,2), zusätzlich zur Schwierigkeit;
 wer das Spiel verlassen hat, zählt nicht. Dazu kommt ein Nebenangriff: Alle 2 Sekunden (120 Ticks, unter halbem Leben alle 85) schießt er auf jeden
 lebenden Spieler, den er gerade nicht verfolgt, einen Fächer aus drei Kugeln (Tempo 1,35). Allein ändert sich nichts. Mit Bots gemessen
-(Herzen aufgefüllt): zu viert dauert der Kampf fast so lange wie allein, und jeder bekommt ähnlich viel ab.
+(Herzen aufgefüllt): zu viert ist der Endgegner in gut der halben Zeit besiegt (Ebene 9: 39 statt 70 s), und jeder bekommt etwa halb so viel ab.
 
 ### Ultra Couch Mode
 

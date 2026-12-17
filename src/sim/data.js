@@ -190,7 +190,7 @@ export const MAGNET = { pull: 0.85, rage: 1.1 };
 export const PLAYER_ENEMIES = 0.35;
 // Endgegner zu mehreren: je weiterer Spieler hp mehr Leben; dazu ein Nebenangriff alle every Ticks (in Wut rage):
 // ein Fächer aus shots Kugeln auf jeden lebenden Spieler, den der Boss gerade nicht verfolgt. Allein ändert sich nichts.
-export const BOSS_CROWD = { hp: 0.8, every: 120, rage: 85, shots: 3, spread: 0.22, speed: 1.35 };
+export const BOSS_CROWD = { hp: 0.4, every: 120, rage: 85, shots: 3, spread: 0.22, speed: 1.35 };
 export const COUNTDOWN = { step: 55, from: 2, special: 4 };   // in Spezialräumen länger: Zeit, die Erklärung zu lesen
 export const COMBO = { kills: 10, window: 120, time: 300, speed: 1.35 };
 
