@@ -23,21 +23,21 @@ render.js / audio.js (unverändert)
 
 | Datei | Aufgabe |
 |---|---|
-| `src/net/blindswitchclient/` | Kopie der Bibliothek BlindSwitchClient: `connect.js` (wählt den besten Weg), `relay.js` (Relay, Raumkennung, Rechenaufgabe), `direct.js` (WebRTC). Nicht hier ändern, siehe unten |
+| `src/net/blindswitchClient/` | Kopie der Bibliothek BlindSwitchClient: `connect.js` (wählt den besten Weg), `relay.js` (Relay, Raumkennung, Rechenaufgabe), `direct.js` (WebRTC). Nicht hier ändern, siehe unten |
 | `src/net/codec.js` | Binärformat für Eingaben und Schnappschüsse, `NET_VERSION` |
 | `src/net/seats.js` | Warteschlange: wer spielt mit, wer wartet, wer hat welche Figur |
 | `src/net/host.js` | Host: sammelt Ereignisse, verwaltet die Eingaben der Mitspieler, baut Schnappschüsse |
 | `src/net/replica.js` | Mitspieler: Kopie des Zustands, Vorhersage der eigenen Figuren, Glättung |
 | `src/client/main.js` | Raum, Auswahl, Rollen (lokal, Host, Mitspieler) |
 
-`src/net/` ist wie `src/sim/` frei von DOM und läuft in Node (nur `WebSocket` wird gebraucht, das Node kennt; `blindswitchclient/direct.js` nimmt
+`src/net/` ist wie `src/sim/` frei von DOM und läuft in Node (nur `WebSocket` wird gebraucht, das Node kennt; `blindswitchClient/direct.js` nimmt
 `RTCPeerConnection` aus dem Browser, im Test eine Nachbildung).
 
 ## Relay und Raum
 
 [BlindSwitch](https://github.com/Ralf1108/Blindswitch) reicht Nachrichten zwischen den Mitgliedern eines
 Raums weiter und kennt das Spiel nicht. Der Client dazu ist die Bibliothek BlindSwitchClient (`D:\Projects\BlindSwitchClient`,
-https://github.com/Ralf1108/BlindSwitchClient). CouchFight hat eine Kopie in `src/net/blindswitchclient/`: Änderungen dort machen,
+https://github.com/Ralf1108/BlindSwitchClient). CouchFight hat eine Kopie in `src/net/blindswitchClient/`: Änderungen dort machen,
 testen, committen und die drei Dateien herüberkopieren (Stand: `VERSION` in `connect.js`).
 
 - **Adresse:** von `localhost` aus `ws://localhost:8090`, sonst der Relay auf Azure

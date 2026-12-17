@@ -22,7 +22,7 @@ am Genre-Vorbild „Blazing Beaks"; Name, Figuren, Grafik und Level sind eigene 
 - Keine fremden Inhalte übernehmen (Figuren, Grafik, Namen, Level des Vorbilds) – nur die Mechanik.
 - Ändert sich das Datenformat des Mehrspielers oder die Reihenfolge der Listen in `data.js`, `NET_VERSION`
   in `src/net/codec.js` hochzählen (sonst treffen sich unverträgliche Stände im selben Raum).
-- `src/net/blindswitchclient/` ist eine Kopie der Bibliothek BlindSwitchClient (`D:\Projects\BlindSwitchClient`). Nicht hier ändern:
+- `src/net/blindswitchClient/` ist eine Kopie der Bibliothek BlindSwitchClient (`D:\Projects\BlindSwitchClient`). Nicht hier ändern:
   dort ändern, testen, committen und die drei Dateien herüberkopieren.
 - `src/sim/` bleibt frei von DOM, `Math.random()` und Uhrzeit; der Zustand bleibt reines JSON
   (Begründung in IMPLEMENTATION.md, Abschnitt „Regeln für die Spiellogik"). `src/net/` bleibt ebenfalls frei von DOM.
