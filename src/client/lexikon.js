@@ -1,7 +1,7 @@
 // Lexikon: Inhalte und kleine Spielszenen zu jedem Eintrag. Kein DOM (die Ansicht steht in lexikon-view.js).
 // Die Szenen rechnet die echte Spiellogik: Was im Lexikon zu sehen ist, verhält sich wie im Spiel.
 // Werte kommen aus data.js; nur Beschreibungen, die es dort nicht gibt, stehen hier.
-import { TILE, COLS, W, H, T, WEAPONS, ARTIFACTS, UPGRADES, UPGRADE_MAX, ENEMIES, GEAR, FURNITURE, THEMES, altOf, CHARACTERS, MAZE, SWARM, WAVES, TREASURE, BELT, FLICKER, SHOP_PRICES, SPECIALS, PIGGY, LOOT_LIFE, HEARTS, COINS, toughness, FLOORS, PLAYER_ENEMIES } from '../sim/data.js';
+import { TILE, COLS, W, H, T, WEAPONS, ARTIFACTS, UPGRADES, UPGRADE_MAX, ENEMIES, GEAR, FURNITURE, THEMES, altOf, CHARACTERS, MAZE, SWARM, WAVES, TREASURE, BELT, FLICKER, SHOP_PRICES, SPECIALS, PIGGY, LOOT_LIFE, HEARTS, COINS, toughness, FLOORS, PLAYER_ENEMIES, BOSS_CROWD } from '../sim/data.js';
 import { createGame, step, spawnEnemy, newPlayer, DASH_TICKS, DASH_CD } from '../sim/game.js';
 import { weaponStats, weaponDps, playerStats } from '../sim/stats.js';
 import { botInput } from '../sim/bot.js';
@@ -417,7 +417,7 @@ export const PAGES = [
   { id: 'monster', name: 'Monster', sub: 'Wer dir im Weg steht', cover: 'crawler', sections: [
     { intro: `Mit jeder Ebene halten alle mehr aus. Die Werte gelten für Ebene 1 und die Schwierigkeit Leicht. Je weiterer Spieler kommen ${Math.round(PLAYER_ENEMIES * 100)} % mehr Gegner, die aber nichts fallen lassen.`, entries: of(ENEMIES, e => e.boss).map(monsterEntry) }] },
   { id: 'bosse', name: 'Endgegner', sub: 'Am Ende jeder Ebene', cover: 'duck', sections: [
-    { intro: 'Jede Ebene endet mit einem Endgegner. In einem Lauf triffst du auf alle neun; sind sie besiegt, hast du gewonnen. Je zwei tauschen von Lauf zu Lauf die Reihenfolge, der Fischkopf wartet immer zuletzt.', entries: BY_FLOOR.map(bossEntry) }] },
+    { intro: `Jede Ebene endet mit einem Endgegner. In einem Lauf triffst du auf alle neun; sind sie besiegt, hast du gewonnen. Je zwei tauschen von Lauf zu Lauf die Reihenfolge, der Fischkopf wartet immer zuletzt. Zu mehreren halten sie mehr aus (${Math.round(BOSS_CROWD.hp * 100)} % je weiterem Spieler) und schießen zwischendurch auch auf alle, die sie gerade nicht verfolgen.`, entries: BY_FLOOR.map(bossEntry) }] },
   { id: 'level', name: 'Level', sub: 'Ebenen und Räume', cover: 'lava', sections: [
     { title: 'Ebenen', intro: 'Ein Lauf führt durch alle neun Ebenen, jede mit drei Räumen (auf Schwer vier, auf Unmöglich fünf), einem Laden und einem Endgegner. Je zwei benachbarte tauschen von Lauf zu Lauf die Reihenfolge, die Unterwasserwelt kommt immer zuletzt. Das Schild über der Tür zeigt, was dahinter wartet.', entries: BY_FLOOR.map(themeEntry) },
     { title: 'Räume', entries: ['combat', 'shop'].map(t => roomEntry(t, 1)) },

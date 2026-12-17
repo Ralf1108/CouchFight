@@ -78,8 +78,13 @@ In Labyrinth und Lava ist bei vollem Raum Schluss. Lava kostet immer ein Herz.
 
 **Mehr Spieler, mehr Gegner.** Je weiterer Spieler kommen in Kampf- und Spezialräumen 35 % mehr Gegner dazu (zu zweit × 1,35, zu viert × 2,05),
 auf jeder Stufe zusätzlich zu ihrem Vielfachen. Zusammen höchstens viermal so viele wie allein auf Leicht, aber nie weniger als die Stufe allein
-(Unmöglich zu viert also × 4 statt × 3). Wie bei der Schwierigkeit lassen die zusätzlichen nichts fallen. Endgegner, Doppelgänger (ohnehin einer je Spieler)
+(Unmöglich zu viert also × 4 statt × 3). Wie bei der Schwierigkeit lassen die zusätzlichen nichts fallen. Doppelgänger (ohnehin einer je Spieler)
 und die Räume, die schon nach Spielern zählen (Schatzkammer, Ungebetene Gäste, Mottenalarm, Nachschub im Labyrinth), bleiben wie bisher.
+
+**Endgegner zu mehreren.** Je weiterer Spieler hat der Endgegner 80 % mehr Leben (zu zweit × 1,8, zu viert × 3,4), zusätzlich zur Schwierigkeit;
+wer das Spiel verlassen hat, zählt nicht. Dazu kommt ein Nebenangriff: Alle 2 Sekunden (120 Ticks, unter halbem Leben alle 85) schießt er auf jeden
+lebenden Spieler, den er gerade nicht verfolgt, einen Fächer aus drei Kugeln (Tempo 1,35). Allein ändert sich nichts. Mit Bots gemessen
+(Herzen aufgefüllt): zu viert dauert der Kampf fast so lange wie allein, und jeder bekommt ähnlich viel ab.
 
 ### Ultra Couch Mode
 

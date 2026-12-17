@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createGame, step, spawnEnemy } from '../src/sim/game.js';
 import { botInput } from '../src/sim/bot.js';
-import { DIFFS, SPECIALS, ENEMIES, T } from '../src/sim/data.js';
+import { DIFFS, SPECIALS, ENEMIES, T, BOSS_CROWD } from '../src/sim/data.js';
 import { createHost, packState, unpackState } from '../src/net/host.js';
 import { createReplica } from '../src/net/replica.js';
 
@@ -108,4 +108,20 @@ test('Ultra Couch Mode: alle Räume und Endgegner laufen fehlerfrei, niemand ste
   const s = createGame({ seed: 1, couch: true, chars: ['polster', 'flitzi'] }), h = createHost(s), r = createReplica({ chars: ['polster', 'flitzi'], localPid: 1 });
   h.collect(); h.resync(); r.apply(h.snapshot());
   assert.equal(r.state.couch, true);
+});
+
+test('Endgegner zu mehreren: 60 % mehr Leben je weiterem Spieler und ein Nebenangriff auf alle, die er nicht verfolgt', () => {
+  const boss = n => { const s = room('boss', { seed: 4, players: n }); return { s, e: s.enemies.find(q => ENEMIES[q.kind].boss) }; };
+  const one = boss(1), four = boss(4);
+  assert.ok(Math.abs(four.e.maxHp / one.e.maxHp - (1 + 3 * BOSS_CROWD.hp)) < 0.02, `${four.e.maxHp} / ${one.e.maxHp}`);
+  // Wie viele Kugeln fliegen in 300 Ticks? Spieler sind unverwundbar und stehen still.
+  const shots = ({ s }) => {
+    let n = 0;
+    for (let i = 0; i < 300; i++) { s.players.forEach(p => { p.invuln = 99; }); step(s, []); n += s.events.filter(ev => ev.t === 'eb').length; }
+    return n;
+  };
+  const alone = boss(1), two = boss(2);
+  two.s.players[1].x = alone.s.players[0].x + 120;                 // der zweite steht woanders
+  const a = shots(alone), b = shots(two);
+  assert.ok(b >= a + 2 * BOSS_CROWD.shots, `allein ${a}, zu zweit ${b}`);
 });

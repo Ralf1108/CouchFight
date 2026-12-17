@@ -29,7 +29,8 @@ Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim
 - **Sanfter Einstieg:** Im ersten Raum bleiben alle Gegner stehen und schießen nur langsam, zum Reinkommen
 - **Ultra Couch Mode:** Auf Wunsch sind alle Gegner halb so schnell und ihre Schüsse 30 % langsamer, für gemütliche Runden ohne schnelle Reaktionen
 - **Vier Schwierigkeiten** von Leicht bis Unmöglich: bis zu dreimal so viele Gegner, härtere Treffer und bis zu fünf Räume je Ebene, die Beute bleibt gleich
-- **Zu mehreren mehr los:** Je weiterer Spieler kommen 35 % mehr Gegner (zu viert gut doppelt so viele, mit der Schwierigkeit zusammen höchstens viermal so viele)
+- **Zu mehreren mehr los:** Je weiterer Spieler kommen 35 % mehr Gegner (zu viert gut doppelt so viele, mit der Schwierigkeit zusammen höchstens viermal so viele).
+  Endgegner haben je weiterem Spieler 80 % mehr Leben und schießen zwischendurch auf alle, die sie gerade nicht verfolgen
 - **Eigene Musik** für Hauptmenü, normale Räume, jeden Spezialraum und jeden Endgegner, live im Browser erzeugt; vor jedem Endgegner ein Kampfruf mit Tuba und Pauken
 - **Münzen werden edler:** Kupfer, Silber, Gold und Rubin, je zwei Ebenen eine Sorte, die mehr zählt
 - **Münzen für alle:** Wer eine Münze aufhebt, bringt sie jedem Mitspieler, der gerade lebt; ausgeben kann jeder seine eigenen

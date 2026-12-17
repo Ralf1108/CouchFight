@@ -2,7 +2,7 @@
 //   createGame({seed, players})  -> state (reines JSON, serialisierbar)
 //   step(state, inputs)          -> ein fester Tick (1/60 s); inputs[i] gehört zu players[i]
 // state.events enthält die Ereignisse des letzten Ticks (für Partikel, Ton, Meldungen).
-import { TILE, COLS, ROWS, W, H, T, WEAPONS, SOUL, ARTIFACTS, UPGRADES, ENEMIES, PRACTICE, COUCH, CHARACTERS, MAZE, SWARM, WAVES, TREASURE, DANCE, BELT, isRun, themeFor, FLOORS, PAIRS, stageOf, rise, toughness, GEAR, MAGNET, COMBO, COUNTDOWN, FOE_APART, SPECIALS, coinOf, PIGGY, LOOT_LIFE, HEARTS, GOLD_HEART, BLUE_HEART, BURN, AUTO_TAKE, REVIVE_SAFE, diffOf, NEST } from './data.js';
+import { TILE, COLS, ROWS, W, H, T, WEAPONS, SOUL, ARTIFACTS, UPGRADES, ENEMIES, PRACTICE, COUCH, CHARACTERS, MAZE, SWARM, WAVES, TREASURE, DANCE, BELT, isRun, themeFor, FLOORS, PAIRS, stageOf, rise, toughness, GEAR, MAGNET, COMBO, COUNTDOWN, FOE_APART, SPECIALS, coinOf, PIGGY, LOOT_LIFE, HEARTS, GOLD_HEART, BLUE_HEART, BURN, AUTO_TAKE, REVIVE_SAFE, diffOf, NEST, BOSS_CROWD } from './data.js';
 import { findGear, gearSpot, startGear, tickGear } from './gear.js';
 import { playerStats, sellValue, priceFor, teamStats, maxedUpgrade, openUpgrades, canTake } from './stats.js';
 import { rand, randInt, pick } from './rng.js';
@@ -196,7 +196,7 @@ function openDoor(s) {
 export function spawnEnemy(s, kind, x, y, extra) {
   const def = ENEMIES[kind], rim = TILE + def.r + 0.5;
   x = Math.max(rim, Math.min(W - rim, x)); y = Math.max(rim, Math.min(H - rim, y));   // wer am Rand schlüpft, darf nicht in der Wand feststecken
-  const hp = Math.round(def.hp * toughness(s.floor) * (def.boss ? diffOf(s).boss : 1));
+  const hp = Math.round(def.hp * toughness(s.floor) * (def.boss ? diffOf(s).boss * bossCrowd(s) : 1));
   const e = {
     id: s.nextId++, kind, x, y, hx: x, hy: y, wx: x, wy: y, roam: 0, back: false, r: def.r, hp, maxHp: hp, spawnT: 50, flash: 0,
     cd: randInt(s, 40, 100), cd2: 70, cd3: 240, mode: 'idle', t: 0, dx: 0, dy: 0,
@@ -709,6 +709,21 @@ function explode(s, x, y, rad, dmg, owner, pid, soul) {
 
 // ---------------------------------------------------------------- Gegner
 
+// Endgegner zu mehreren: mehr Leben je weiterem Spieler (wer das Spiel verlassen hat, zählt nicht)
+export const bossCrowd = s => 1 + BOSS_CROWD.hp * Math.max(0, s.players.filter(p => !p.gone).length - 1);
+// Nebenangriff: Wen der Boss gerade nicht verfolgt, den beschießt er regelmäßig mit einem kleinen Fächer.
+// Der Takt hängt an der Uhr und der Gegner-Nummer, so braucht es kein neues Feld im Zustand.
+function sideAttack(s, e, tg) {
+  const others = s.players.filter(p => p.alive && p !== tg);
+  if (!others.length) return;
+  const every = e.hp < e.maxHp / 2 ? BOSS_CROWD.rage : BOSS_CROWD.every;
+  if ((s.tick + e.id) % every >= (s.couch ? 2 : 1)) return;      // im Ultra Couch Mode handeln Gegner nur jeden zweiten Tick
+  for (const q of others) {
+    const a = Math.atan2(q.y - e.y, q.x - e.x);
+    for (let k = 0; k < BOSS_CROWD.shots; k++) enemyShot(s, e, a + (k - (BOSS_CROWD.shots - 1) / 2) * BOSS_CROWD.spread, BOSS_CROWD.speed);
+  }
+}
+
 function enemyShot(s, e, ang, speed) {
   speed *= teamStats(s).enemyBullet * (s.couch ? COUCH.shot : 1);
   const id = s.nextId++ & 0xFFFF;
@@ -986,6 +1001,7 @@ function updateEnemies(s) {
     }
     const tg = nearestPlayer(s, e.x, e.y);
     if (!tg) continue;
+    if (def.boss) sideAttack(s, e, tg);
     let dx = tg.x - e.x, dy = tg.y - e.y;
     let d = Math.hypot(dx, dy) || 1;
     dx /= d; dy /= d;
