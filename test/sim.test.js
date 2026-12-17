@@ -318,13 +318,13 @@ test('Münzsorten: Kupfer, Silber, Gold, Rubin je zwei Ebenen zählen 1 bis 4', 
   }
 });
 
-test('Münzen gehören allen: Wer eine aufhebt, bringt sie jedem Spieler, auch wer gerade am Boden liegt', () => {
+test('Münzen gehören allen, die leben: Wer eine aufhebt, bringt sie jedem lebenden Spieler, Ausgeknockte gehen leer aus', () => {
   const s = createGame({ seed: 3, players: 3 }), [a, b, c] = s.players;
   s.enemies = []; b.x = a.x + 120; c.x = a.x - 120; c.alive = false;
   s.pickups = [{ id: s.nextId++, kind: 'coin', x: a.x, y: a.y, vx: 0, vy: 0 }];
   const before = s.players.map(p => p.coins), idle = { mx: 0, my: 0, aim: 0, fire: false, dash: false, interact: false };
   step(s, [idle, idle, idle]);
-  assert.deepEqual(s.players.map((p, i) => p.coins - before[i]), [1, 1, 1]);
+  assert.deepEqual(s.players.map((p, i) => p.coins - before[i]), [1, 1, 0]);
   assert.equal(s.pickups.filter(k => k.kind === 'coin').length, 0, 'die Münze ist einmal weg, nicht dreimal da');
   assert.deepEqual(s.stats.players.map(q => q.coins), [1, 0, 0], 'die Statistik zählt sie dem, der sie aufgehoben hat');
 });

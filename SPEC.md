@@ -254,7 +254,7 @@ Technik und Datenformat: [MULTIPLAYER.md](MULTIPLAYER.md).
 
 Jeder Treffer kostet ein Herz, auf Schwer zwei, auf Unmöglich drei. Im Koop steht ein ausgeknockter Spieler im nächsten Raum mit einem Herz
 wieder auf. Schlüssel, Waffe und Verbesserungen hat jeder Spieler für sich, Verschlechterungen gehören dem ganzen Team.
-Münzen am Boden sammelt man für alle: Wer eine aufhebt, bringt jedem Spieler ihren vollen Wert, auch wer gerade ausgeknockt ist.
+Münzen am Boden sammelt man für alle, die leben: Wer eine aufhebt, bringt jedem lebenden Spieler ihren vollen Wert. Wer gerade ausgeknockt ist, bekommt nichts.
 Ausgegeben wird aber jeder für sich, und Startgeld, Türzoll und Münzschwund gelten weiter nur für den eigenen Beutel. In der Statistik zählt eine Münze für den, der sie aufgehoben hat.
 
 ### Steuerung
@@ -368,8 +368,8 @@ Wirkungen im Einzelnen:
 Sie liegen als Sinnbild im roten Kreis am Boden, jede mit einem eigenen Bild (Verbesserungen: grüner Kreis). Steht man davor,
 zeigt das Schild oben rechts zusätzlich ein rotes Minus bzw. ein grünes Plus.
 Jede Verschlechterung wirkt, solange sie getragen wird. Zu mehreren gehört sie dem Team: Egal wer sie aufhebt, der Nachteil
-trifft **alle**. Verkaufen kann jeder; der Trödler kauft alle auf einmal, und **jeder** Spieler bekommt den vollen
-Betrag. Ist ein Krämer dabei, steigt der Preis für alle um 25 % (auch zwei Krämer bringen nicht mehr). Wer das Spiel
+trifft **alle**. Verkaufen kann jeder; der Trödler kauft alle auf einmal, und **jeder** lebende Spieler bekommt den vollen
+Betrag (Ausgeknockte nicht). Ist ein Krämer dabei, steigt der Preis für alle um 25 % (auch zwei Krämer bringen nicht mehr). Wer das Spiel
 verlassen hat, bekommt nichts, seine Verschlechterungen bleiben beim Team.
 
 | Verschlechterung | Nachteil | Wert |
