@@ -301,7 +301,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
   // Neu gemalt wird bei neuem Raum (anderes tiles-Feld), anderem Thema oder anderer Vergrößerung. Vorher kosteten die
   // gut 500 Felder je Bild fast die Hälfte der Zeichenzeit. Im Lexikon (offscreen) malt ein Renderer viele Räume je Bild: Dort bekommt
   // jeder Raum seine eigene Leinwand, höchstens GROUND_KEEP Stück (die zuletzt gezeigten), damit der Speicher nicht anwächst.
-  const GROUND_KEEP = 16;
+  const GROUND_KEEP = 48;   // mehr als auf einen großen Bildschirm passen (Möbel: 21 Szenen bei 1920×1080), sonst verdrängen sie sich gegenseitig
   const grounds = new Map();                                // state.room.tiles -> { canvas, ctx, deco, key }
   function groundFor(t) {
     let g = grounds.get(t);
