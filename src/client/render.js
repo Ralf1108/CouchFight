@@ -919,13 +919,17 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       ctx.fillStyle = '#fffaf0'; rr(-2.8, 2.2, 5.6, 2.2, 1); ctx.fill();                                                 // Grinsen
       ctx.strokeStyle = '#9aa3b2'; ctx.lineWidth = 0.5; ctx.beginPath(); ctx.moveTo(-2.5, 3.3); ctx.lineTo(2.5, 3.3); ctx.stroke();   // Draht
       ctx.fillStyle = '#c9ced6'; for (const a of [-1.8, -0.6, 0.6, 1.8]) { ctx.fillRect(a - 0.35, 2.95, 0.7, 0.7); }   // Brackets
-      // zugeklappter Laptop unterm Arm, das Lämpchen blinkt
-      ctx.save(); ctx.translate(side * (bw / 2 + 3), 2.2); ctx.rotate(side * 0.12);
-      ctx.fillStyle = '#2a2030'; rr(-3.9, -7.6, 7.8, 15.2, 1.8); ctx.fill();                                            // dunkler Rand
-      ctx.fillStyle = '#6b7487'; rr(-3.2, -6.9, 6.4, 13.8, 1.3); ctx.fill();                                            // Unterteil
-      ctx.fillStyle = '#c3cad6'; rr(-3.2, -6.9, 4.6, 13.8, 1.3); ctx.fill();                                            // Deckel
-      ctx.fillStyle = '#39d0ff'; ctx.fillRect(1.4, -6.2, 0.7, 12.4);                                                   // Bildschirm leuchtet durch den Spalt
-      ctx.fillStyle = Math.floor(tick / 20) % 2 ? '#7dfc9a' : '#2f8a4a'; circle(-1, 5.2, 0.7); ctx.fill();               // Lämpchen
+      // Desktop-PC vorn am Arm wie Vivs Kasse: Bildschirm mit Codezeilen und blinkendem Cursor, darunter das Gehäuse
+      ctx.save(); ctx.translate(side * (bw / 2 + 2.4), 2.4);
+      ctx.fillStyle = '#2a2030'; rr(-5.6, -7.6, 11.2, 8.4, 1.2); ctx.fill();                                            // Bildschirmrahmen
+      ctx.fillStyle = '#123a4d'; rr(-4.6, -6.7, 9.2, 6.4, 0.6); ctx.fill();                                             // Bildschirm
+      ctx.fillStyle = '#39d0ff'; for (const [a, w, b] of [[-3.8, 4.6, -5.6], [-3, 5.4, -4.3], [-3, 3.2, -3]]) ctx.fillRect(a, b, w, 0.7);
+      if (Math.floor(tick / 15) % 2) { ctx.fillStyle = '#7dfc9a'; ctx.fillRect(0.6, -3.1, 1, 0.9); }                    // Cursor
+      ctx.fillStyle = '#2a2030'; ctx.fillRect(-1.1, 0.6, 2.2, 1.2);                                                     // Fuß
+      ctx.fillStyle = '#2a2030'; rr(-5.8, 1.6, 11.6, 4.6, 1); ctx.fill();
+      ctx.fillStyle = '#c3cad6'; rr(-5.2, 2.1, 10.4, 3.6, 0.8); ctx.fill();                                             // Gehäuse
+      ctx.fillStyle = '#6b7487'; ctx.fillRect(-4.2, 3.1, 5, 0.7);                                                       // Laufwerk
+      ctx.fillStyle = Math.floor(tick / 20) % 2 ? '#7dfc9a' : '#2f8a4a'; circle(3.4, 3.9, 0.7); ctx.fill();             // Lämpchen
       ctx.restore();
     } else if (char === 'flora') {                          // Blüte auf dem Kopf
       const sw = Math.sin(tick / 12) * 0.8;

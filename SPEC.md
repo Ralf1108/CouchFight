@@ -180,7 +180,7 @@ Die Farbe gehört zum Spielerplatz, die Form zum Charakter.
 | Franz | 5 | Bierflaschen | trägt einen Bierkasten, 8 % langsamer |
 | Mr. Pommes | 5 | Pommes | trägt eine riesige rote Pommestüte mit eigenem Logo (gelbes „P“) und eine Papiermütze |
 | Orki | 4 | Handball | trägt einen Kuschelorca im Arm und ein Schweißband, 20 % schneller |
-| Klicki | 4 | Computermaus | trägt einen zugeklappten Laptop unterm Arm, ein Headset mit Mikrofon und eine Zahnspange |
+| Klicki | 4 | Computermaus | trägt einen Desktop-PC (Bildschirm mit Codezeilen, Gehäuse) vorn am Arm, ein Headset mit Mikrofon und eine Zahnspange |
 
 Viv, Franz, Mr. Pommes, Orki und Klicki sind Spaßfiguren: Ihre Startwaffen gibt es weder im Laden noch in Truhen oder in der Kissenschlacht. Wer sie gegen eine andere
 Waffe tauscht, bekommt sie nicht wieder – sie fällt nicht zu Boden, sondern ist weg. Der Hinweis-Kasten warnt vor dem Tausch.
