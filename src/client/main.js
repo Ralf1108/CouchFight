@@ -868,9 +868,12 @@ if (params.has('start') && !demo && !params.has('mp')) {
   startLocal();
 }
 // ?lobby=3 füllt drei Plätze vor (nur zum Prüfen der Auswahl-Ansicht)
-if (params.has('lobby'))
+// Der erste Platz (Tastatur oder Touch) ist schon vorausgewählt; dazu kommen Gamepads mit den nächsten Charakteren.
+if (params.has('lobby')) {
+  devices.length = 0;
   for (let i = 0; i < Math.min(MAX_PLAYERS, Number(params.get('lobby')) || 1); i++)
     devices.push(i === 0 ? { type: params.has('touch') ? 'touch' : 'kb', char: CHAR_IDS[0] } : { type: 'pad', index: i - 1, char: CHAR_IDS[i] });
+}
 // ?lexikon=waffen öffnet diese Seite (leer: Übersicht), &at=rocket springt zu einem Eintrag, &cat=nahkampf wählt die Kategorie, &ff=300 spult die Szenen vor
 if (params.has('lexikon')) openBook(params.get('lexikon'), params.get('at'), Number(params.get('ff')), params.get('cat'));
 const autostart = Number(params.get('autostart')) || 0;
