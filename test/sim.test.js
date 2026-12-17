@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createGame, step, playerStats, findInteractable } from '../src/sim/game.js';
-import { removePlayer, rejoinPlayer, addPlayer } from '../src/sim/game.js';
+import { removePlayer, rejoinPlayer, addPlayer, atDoor } from '../src/sim/game.js';
+import { doorPos } from '../src/sim/level.js';
 import { teamStats } from '../src/sim/stats.js';
 import { botInput } from '../src/sim/bot.js';
-import { ARTIFACTS, T } from '../src/sim/data.js';
+import { ARTIFACTS, T, TILE } from '../src/sim/data.js';
 
 function run(seed, ticks, players = 1) {
   const s = createGame({ seed, players });
@@ -390,4 +391,21 @@ test('Wieder einsteigen: wer rausfliegt und zurückkommt, hat alles wieder, ein 
   removePlayer(s, 2);
   const fresh = addPlayer(s, 'brummer', 2, true);
   assert.equal(fresh.kills, 0); assert.deepEqual(fresh.upgrades, []);
+});
+
+test('Tür: Wer knapp davor oder daneben steht, zählt mit; wer weit weg steht, nicht', () => {
+  const s = createGame({ seed: 3, chars: ['polster', 'flitzi', 'brummer', 'knopf'] });
+  s.enemies = []; s.room.cleared = true; s.room.left = 0;
+  const d = doorPos(s.room.tiles);
+  assert.equal(d.side, false);
+  // vier Spieler nebeneinander vor der Öffnung, keiner steht in der Wand selbst
+  s.players.forEach((p, i) => { p.x = d.x - 24 + i * 16; p.y = TILE * 2; p.invuln = 99; });
+  for (const p of s.players) assert.ok(atDoor(s, p), `Spieler ${p.id} bei x ${p.x} zählt nicht`);
+  s.players[3].y = TILE * 5;                             // einer hängt hinterher
+  assert.equal(atDoor(s, s.players[3]), false);
+  s.players[3].y = TILE * 2; s.players[3].x = d.x + TILE * 4;   // oder steht weit seitlich
+  assert.equal(atDoor(s, s.players[3]), false);
+  s.players[3].x = d.x;
+  const i = s.roomIndex; step(s, []);
+  assert.notEqual(s.roomIndex, i, 'alle vier stehen an der Tür, es geht weiter');
 });

@@ -330,8 +330,24 @@ function updatePlayer(s, p, raw) {
   return atDoor(s, p);
 }
 
-// Steht der Spieler in der offenen Tür? Weiter geht es erst, wenn alle lebenden Spieler dort stehen.
-export const atDoor = (s, p) => p.alive && s.room.cleared && (p.y < TILE * 0.8 || p.x > W - TILE * 0.8);
+// Steht der Spieler an der offenen Tür? Weiter geht es erst, wenn alle lebenden Spieler dort stehen.
+// Es zählt nicht nur die Tür selbst, sondern ein Feld davor: bis DOOR_ZONE.depth von der Wand weg und
+// DOOR_ZONE.side über jede Seite der Tür hinaus. So müssen sich zu viert nicht alle in die Öffnung drängen.
+export const DOOR_ZONE = { depth: TILE * 2.5, side: TILE };
+export function atDoor(s, p) {
+  if (!p.alive || !s.room.cleared) return false;
+  if (p.y < TILE * 0.8 || p.x > W - TILE * 0.8) return true;   // in der Öffnung selbst (die Wand lässt sonst niemanden so weit)
+  const d = doorPos(s.room.tiles);
+  return d.side
+    ? p.x > W - DOOR_ZONE.depth && Math.abs(p.y - d.y) < doorHalf(s.room.tiles, true) + DOOR_ZONE.side
+    : p.y < DOOR_ZONE.depth && Math.abs(p.x - d.x) < doorHalf(s.room.tiles, false) + DOOR_ZONE.side;
+}
+// halbe Breite der Türöffnung (zwei Kacheln oben, zwei oder drei rechts im Labyrinth und auf der Lava)
+function doorHalf(tiles, side) {
+  let n = 0;
+  for (const t of tiles) if (t === T.DOOR || t === T.DOOR_OPEN) n++;
+  return (n || 2) * TILE / 2;
+}
 
 // Baut die Geschosse eines Schusses. Die Streuung kommt aus dem kleinen Zufallswert seed und nicht aus dem
 // Zufall des Spiels: So genügt im Netz eine kurze Nachricht (Ort, Winkel, seed), und Host und Mitspieler

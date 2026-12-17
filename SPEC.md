@@ -39,7 +39,8 @@ Grafik und Räume sind eigene: Sofakissen-Helden räumen eine Wohnung auf.
    Gästewellen, wenn nötig 78) bzw. 110 (Schatzkammer) von jedem Spieler. Im Labyrinth mindestens 13 Kacheln Weg, bei Lava nicht auf den beiden Inselreihen am Start. Die Tür sitzt in der oberen Wand,
    zufällig links, in der Mitte oder rechts, und
    öffnet sich, wenn kein Gegner mehr lebt (Ausnahmen: siehe Spezialräume). Das Schild auf der
-   Tür zeigt schon vorher, was dahinter liegt. Weiter geht es erst, wenn alle lebenden Spieler in der Tür stehen; bis dahin zeigt ein
+   Tür zeigt schon vorher, was dahinter liegt. Weiter geht es erst, wenn alle lebenden Spieler an der Tür stehen. Dazu zählt nicht nur die Öffnung, sondern ein Feld davor:
+   bis 2,5 Kacheln (40 Einheiten) von der Wand weg und eine Kachel über jede Seite der Öffnung hinaus. Bis dahin zeigt ein
    Hinweis an der Tür, wie viele schon da sind („1/3 an der Tür"). Gefallene müssen nicht hin und kommen mit.
    Liegen gebliebene Beute verfällt.
    | Schild | Farbe | Dahinter |
@@ -480,7 +481,7 @@ man so lange geschützt wie nach einem echten Treffer, und ein geladener Kissenp
 ## Spezialräume
 
 Siebzehn Arten. Jeder Lauf hat eine eigene zufällige Reihenfolge, in einem Lauf kommt keine doppelt vor.
-Im Labyrinth und bei Lava ist der Ausgang rechts von Anfang an offen. Auch dort geht es erst weiter, wenn alle lebenden Spieler darin stehen.
+Im Labyrinth und bei Lava ist der Ausgang rechts von Anfang an offen. Auch dort geht es erst weiter, wenn alle lebenden Spieler an der Tür stehen (dasselbe Feld davor, nur an der rechten Wand).
 
 ### Der Boden ist Lava
 

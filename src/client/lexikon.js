@@ -353,7 +353,7 @@ Object.assign(THEME_TEXT, {
   sea: 'Die letzte Ebene, immer als neunte: Sand, Korallen, Seetang, ein Schiffswrack und eine Riesenmuschel, die heilt. Seifenblasen treiben zwischen den zähesten Gegnern des Laufs.',
 });
 export const ROOM_TEXT = {
-  combat: ['Kampfraum', `Besiege alle Gegner, dann öffnet sich die Tür. Weiter geht es, wenn alle Spieler darin stehen. Kleine Sachen wie Kartons, Mehlsäcke oder Klopapier kannst du zerschießen, Truhen brauchen einen Schlüssel. Heb Münzen schnell auf: Sie verschwinden nach ${sec(LOOT_LIFE.coin.time)} Sekunden.`],
+  combat: ['Kampfraum', `Besiege alle Gegner, dann öffnet sich die Tür. Weiter geht es, wenn alle Spieler an der Tür stehen; direkt davor reicht. Kleine Sachen wie Kartons, Mehlsäcke oder Klopapier kannst du zerschießen, Truhen brauchen einen Schlüssel. Heb Münzen schnell auf: Sie verschwinden nach ${sec(LOOT_LIFE.coin.time)} Sekunden.`],
   shop: ['Trödelladen', `Einmal je Ebene. Links liegen sechs Waffen, in der Mitte sechs Verbesserungen, jedes Mal andere. Rechts gibt es zwei Herzen (je ${SHOP_PRICES.heart} Münzen) und einen Schlüssel (${SHOP_PRICES.key}). Der Händler kauft dem Team alle Verschlechterungen ab: Jeder, der lebt, bekommt den vollen Betrag.`],
   maze: ['Labyrinth', `Im Dunkeln siehst du nur dein Umfeld. Finde den Ausgang auf der rechten Seite. Jeder Gegner bewacht sein Revier und lässt dich in Ruhe, wenn du Abstand hältst. Höchstens ${MAZE.maxHearts} Herzen tauchen unterwegs auf.`],
   lava: ['Der Boden ist Lava', 'Bleib auf den Inseln und Stegen. Mit dem Sprint kommst du über die Lava, wer darin steht, verliert ein Herz. Der Ausgang rechts ist offen.'],
