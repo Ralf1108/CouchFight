@@ -1941,7 +1941,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     const bigW = Math.min(w - 24, Math.max(2 * bw + bgap, 300));
     if (bigs.some(b => b.at !== undefined)) place = [...small, ...bigs].map(b => ({ b, x: b.at, y: by, w: b.ww, h: bh }));
     else if (bigs.length) { const y = small.length ? by + bh + 10 : by, hh = small.length ? BIG_H : bh; bigs.forEach(b => place.push({ b, x: cx - bigW / 2, y, w: bigW, h: hh })); }
-    const lastY = Math.max(...place.map(p => p.y + p.h));
+    const lastY = place.length ? Math.max(...place.map(p => p.y + p.h)) : by;   // ohne Knöpfe: dort, wo sie stünden
     for (const { b, x: px, y: py, w: pw, h: ph } of place) {
       bx = px; const by = py, bw = pw, bh = ph;
       ctx.globalAlpha = b.off ? 0.35 : b.primary ? 0.85 + Math.sin(t / 300) * 0.15 : 1;   // off: grau, nicht anklickbar
