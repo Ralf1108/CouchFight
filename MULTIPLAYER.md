@@ -23,7 +23,7 @@ render.js / audio.js (unverändert)
 
 | Datei | Aufgabe |
 |---|---|
-| `src/net/blindswitchClient/` | Kopie der Bibliothek BlindSwitchClient: `connect.js` (wählt den besten Weg), `relay.js` (Relay, Raumkennung, Rechenaufgabe), `direct.js` (WebRTC). Nicht hier ändern, siehe unten |
+| `src/net/blindswitchClient/` | Kopie der Bibliothek BlindSwitchClient: `connect.js` (wählt den besten Weg), `relay.js` (Relay, Raumkennung, Rechenaufgabe), `direct.js` (WebRTC), `secure.js` (Verschlüsselung). Nicht hier ändern, siehe unten |
 | `src/net/codec.js` | Binärformat für Eingaben und Schnappschüsse, `NET_VERSION` |
 | `src/net/seats.js` | Warteschlange: wer spielt mit, wer wartet, wer hat welche Figur |
 | `src/net/host.js` | Host: sammelt Ereignisse, verwaltet die Eingaben der Mitspieler, baut Schnappschüsse |
@@ -38,16 +38,22 @@ render.js / audio.js (unverändert)
 [BlindSwitch](https://github.com/Ralf1108/Blindswitch) reicht Nachrichten zwischen den Mitgliedern eines
 Raums weiter und kennt das Spiel nicht. Der Client dazu ist die Bibliothek BlindSwitchClient (`D:\Projects\BlindSwitchClient`,
 https://github.com/Ralf1108/BlindSwitchClient). CouchFight hat eine Kopie in `src/net/blindswitchClient/`: Änderungen dort machen,
-testen, committen und die drei Dateien herüberkopieren (Stand: `VERSION` in `connect.js`).
+testen, committen und die vier Dateien herüberkopieren (Stand: `VERSION` in `connect.js`).
 
 - **Adresse:** von `localhost` aus `ws://localhost:8090`, sonst der Relay auf Azure
   (`wss://blindswitch.calmbush-df741883.swedencentral.azurecontainerapps.io`). `?relay=` überschreibt beides.
   Der Azure-Relay nimmt nur Seiten von `ralf1108.github.io` an; lokal braucht man deshalb den eigenen Relay.
-- **Raum:** Es gibt einen gemeinsamen Raum. Die Kennung ist
-  `sha256("CouchFight v<NET_VERSION>" + "\n" + Passwort)`, davon 32 Hexziffern. Raumname und Passwort stehen
-  offen im Quelltext – der Raum ist öffentlich gemeint. `?room=` setzt einen anderen Namen (für Tests,
+- **Raum:** Es gibt einen gemeinsamen Raum: Name `CouchFight v<NET_VERSION>` und Passwort `PASSWORD` in `main.js`. Beide
+  stehen offen im Quelltext – der Raum ist öffentlich gemeint. `?room=` setzt einen anderen Namen (für Tests,
   damit man nicht in ein echtes Spiel gerät).
-- **Version:** `NET_VERSION` steckt in der Raumkennung. Stände mit anderem Datenformat landen so in
+- **Verschlüsselung (ab BlindSwitchClient 1.6.0):** Weil `connect()` ein Passwort bekommt, ist alles Ende zu Ende
+  verschlüsselt (`secure.js`). Der Relay sieht statt Name und Passwort nur eine abgeleitete Kennung (PBKDF2, 2 × 600 000
+  Runden, auf dem Handy ein, zwei Sekunden beim ersten Betreten; Anzeige „Verschlüssele …“) und nur versiegelte Bytes; jede
+  Verbindung hat eigene Schlüssel. Da das Passwort öffentlich ist, schützt das vor dem Mitlesen durch Betreiber und
+  Netz, nicht vor jemandem, der den Quelltext liest und sich dazwischen setzt. Ein Mitglied erscheint in `members` erst,
+  wenn die Schlüssel getauscht sind (einen Moment nach dem Relay). Packen geschieht jetzt vor dem Versiegeln, lange
+  Nachrichten gehen in Teilen.
+- **Version:** `NET_VERSION` steckt im Raumnamen und damit in der Kennung. Stände mit anderem Datenformat landen so in
   verschiedenen Räumen. Bei jeder Änderung am Format oder an der Reihenfolge der Listen in `data.js`
   (Waffen, Gegner, Verschlechterungen, Verbesserungen werden als Nummer übertragen) hochzählen.
 - **Neuer Raum:** Ist der Raum leer, verlangt der Relay eine Rechenaufgabe (etwa 2^18 Hashes). `relay.js`

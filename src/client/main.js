@@ -6,7 +6,7 @@ import { createGame, step, removePlayer, addPlayer, rejoinPlayer, freeSlot, play
 import { botInput } from '../sim/bot.js';
 import { TICK_RATE, DIFFS, COUCH, SPECIALS, CHARACTERS, WEAPONS, UPGRADES, ARTIFACTS, THEMES, altOf } from '../sim/data.js';
 import { altFor } from '../sim/level.js';
-import { connect, roomId, STUN } from '../net/blindswitchClient/connect.js';   // Kopie der Bibliothek BlindSwitchClient
+import { connect, STUN } from '../net/blindswitchClient/connect.js';   // Kopie der Bibliothek BlindSwitchClient
 import { createHost, packState, unpackState } from '../net/host.js';
 import { createReplica } from '../net/replica.js';
 import { encodeInputs, inputPid, NET_VERSION, MSG_INPUT, MSG_SNAP } from '../net/codec.js';
@@ -93,7 +93,10 @@ const RELAY_URL = params.get('relay') || (isLocal ? 'ws://localhost:8090' : RELA
 const WHO = (() => { try { return sessionStorage.getItem('couchfight.who') || (sessionStorage.setItem('couchfight.who', Math.random().toString(36).slice(2, 12)), sessionStorage.getItem('couchfight.who')) || ''; } catch { return ''; } })();
 const keyFor = id => (WHO ? `${WHO}:${id}` : '');
 const DIRECT = params.get('direct') !== '0';               // ?direct=0: alles über den Relay wie früher
-const ROOM = roomId((params.get('room') || 'CouchFight') + ' v' + NET_VERSION, 'bestGameEver!');
+// Raumname und Passwort: Mit dem Passwort verschlüsselt die Bibliothek alles Ende zu Ende (secure.js), der Relay sieht nur eine
+// abgeleitete Raumkennung und versiegelte Bytes. Beides steht offen im Quelltext, der Raum ist öffentlich gemeint.
+const ROOM = (params.get('room') || 'CouchFight') + ' v' + NET_VERSION;
+const PASSWORD = 'bestGameEver!';
 const SNAP_EVERY = 3;        // Schnappschuss alle 3 Ticks (20 je Sekunde)
 const CROWD = 28;            // bei mehr Gegnern nur halb so oft, sonst wird es für den Relay zu viel
 const JOIN_MAX = 60000;      // so lange kann Verbinden oder Einsteigen dauern, wenn der Server erst aufwacht (ms); der Wartebalken zeigt es
@@ -252,7 +255,7 @@ function openRoom() {
   net.status = 'connect'; net.me = 0; net.hostPeer = 0; net.members = []; net.roster.clear(); net.seats = []; net.busy = false; net.role = null;
   net.c = connect({                                         // wählt selbst: direkt im WLAN, direkt übers Internet oder über den Relay
     direct: DIRECT, stun: params.get('stun') === '0' ? [] : STUN,
-    url: RELAY_URL, room: ROOM, name: 'Player',
+    url: RELAY_URL, room: ROOM, password: PASSWORD, name: 'Player',
     status: code => { net.status = code; },
     joined: c => { net.me = c.peer; net.status = ''; },
     members: onMembers, msg: onMsg, bin: onBin, closed: onClosed,
@@ -794,6 +797,7 @@ function lobbyUi() {
     : net.rejoin && !net.me ? 'Verbindung kurz weg – verbinde neu …'
     : !net.me && waited > CONNECT_SLOW ? 'Der Server wacht wohl gerade erst auf … Du kannst weiter warten oder zurück ins Hauptmenü.'
     : net.status === 'connect' ? 'Verbinde mit dem Server …'
+    : net.status === 'keys' ? 'Verschlüssele …'
     : net.status === 'enter' ? 'Betrete den Raum …'
     : net.status === 'proof' ? 'Eröffne einen neuen Raum …'
     : !joined ? 'Betrete den Raum …'
