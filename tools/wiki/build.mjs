@@ -1,4 +1,4 @@
-// Baut das GitHub-Wiki aus dem Lexikon: eine Seite je Lexikon-Seite, zu jedem Eintrag ein GIF der Spielszene.
+// Baut das GitHub-Wiki aus dem Lexikon: Übersicht und acht Seiten, zu jedem Eintrag ein GIF der Spielszene.
 //   node tools/wiki/build.mjs [Zielordner] [--gifs] [--only=waffen/rocket,…]
 // Zielordner (Vorgabe: wiki) ist ein Klon von https://github.com/Ralf1108/CouchFight.wiki.git.
 // --gifs nimmt die Szenen neu auf: braucht den Dev-Server (npm start), Edge und ffmpeg.
@@ -20,22 +20,14 @@ const GIF_OF = page => page === 'level' ? { ...GIF, w: 260, h: 156, frames: 40, 
 
 // ---------------------------------------------------------------- Texte
 
-const TITLE = { charaktere: 'Charaktere', waffen: 'Waffen', faehigkeiten: 'Fähigkeiten', monster: 'Monster', bosse: 'Endgegner', level: 'Level' };
-const html = t => String(t).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('\u00a0', '&nbsp;');
-const img = (page, id, alt, w = GIF_OF(page).w) => `<img src="bilder/${page}/${id}.gif" width="${w}" alt="${html(alt)}">`;
-
-// Ein Eintrag: Überschrift (für Sprungmarken), darunter das GIF, dann Text, Werte und Merkmale.
-// Untereinander statt in einer Tabelle nebeneinander: Am Handy quetscht GitHub sonst den Text aus dem Bild.
-function entryMd(page, e) {
-  const facts = e.facts.length ? `\n\n${e.facts.map(([k, v]) => `**${k}:** ${v}`).join(' · ')}` : '';
-  const tags = e.tags.length ? `\n\n${e.tags.map(t => '`' + t.text + '`').join(' ')}` : '';
-  return `### ${e.name}\n\n${img(page.id, e.id, e.name)}\n\n${e.text}${facts}${tags}\n`;
-}
+const REPO = 'https://github.com/Ralf1108/CouchFight';
+const lex = id => PAGES.find(p => p.id === id);
+const section = (id, ...titles) => lex(id).sections.filter(s => titles.includes(s.title)).map(s => ({ title: s.title, intro: s.intro, entries: s.entries }));
+const plain = id => lex(id).sections.map(s => ({ title: s.title, intro: s.intro, entries: s.entries }));
 
 // Waffen nach den Knöpfen des Lexikons gliedern (ohne „Fernkampf“, das nur die drei Gruppen danach zusammenfasst)
-function groups(page) {
-  if (!page.filters || page.id !== 'waffen') return page.sections.map(s => ({ title: s.title, intro: s.intro, entries: s.entries }));
-  const all = entriesOf(page), used = new Set();
+function weaponGroups() {
+  const page = lex('waffen'), all = entriesOf(page), used = new Set();
   const out = [{ title: null, intro: page.sections[0].intro, entries: [] }];
   for (const f of page.filters.filter(f => f.id !== 'fernkampf')) {
     const entries = f.ids.map(id => all.find(e => e.id === id)).filter(Boolean);
@@ -47,42 +39,90 @@ function groups(page) {
   return out;
 }
 
-function pageMd(page) {
-  const parts = groups(page), toc = parts.filter(p => p.title && p.entries.length);
-  let md = `*${page.sub}.* So steht es auch im Lexikon im Hauptmenü des Spiels. Alle Bilder sind echte Spielszenen.\n\n`;
-  if (toc.length > 1) md += toc.map(p => `[${p.title}](#${slug(p.title)})`).join(' · ') + '\n\n';
-  for (const p of parts) {
-    if (p.title) md += `## ${p.title}\n\n`;
-    if (p.intro) md += `${p.intro}\n\n`;
-    md += p.entries.map(e => entryMd(page, e)).join('\n') + '\n';
-  }
-  return md + `---\n[Zurück zur Übersicht](Home) · [Jetzt spielen](${PLAY})\n`;
+// Die Seiten des Wikis. Die Lexikon-Seite „Level“ ist auf drei verteilt, sonst lädt sie über 50 GIFs auf einmal.
+// lex: Ordner der Bilder (Kennung der Lexikon-Seite), cover: Eintrag fürs Vorschaubild auf der Übersicht
+const WIKI = [
+  { title: 'Charaktere', lex: 'charaktere', sub: lex('charaktere').sub, cover: lex('charaktere').cover, groups: plain('charaktere') },
+  { title: 'Waffen', lex: 'waffen', sub: lex('waffen').sub, cover: lex('waffen').cover, groups: weaponGroups() },
+  { title: 'Fähigkeiten', lex: 'faehigkeiten', sub: lex('faehigkeiten').sub, cover: lex('faehigkeiten').cover, groups: plain('faehigkeiten') },
+  { title: 'Monster', lex: 'monster', sub: lex('monster').sub, cover: lex('monster').cover, groups: plain('monster') },
+  { title: 'Endgegner', lex: 'bosse', sub: lex('bosse').sub, cover: lex('bosse').cover, groups: plain('bosse') },
+  { title: 'Ebenen', lex: 'level', sub: 'Neun Welten vom Wohnzimmer bis unter Wasser', cover: 'sea', groups: section('level', 'Ebenen').map(g => ({ ...g, title: null })) },
+  { title: 'Räume', lex: 'level', sub: 'Kampfraum, Laden und alle Spezialräume', cover: 'lava', groups: section('level', 'Räume', 'Spezialräume').map(g => g.title === 'Räume' ? { ...g, title: 'Kampfraum und Laden' } : g) },
+  { title: 'Möbel', lex: 'level', sub: 'Was leuchtet, kannst du benutzen', cover: 'stove', groups: section('level', 'Möbel zum Benutzen').map(g => ({ ...g, title: null })) },
+];
+const count = w => w.groups.reduce((n, g) => n + g.entries.length, 0);
+
+const html = t => String(t).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+const img = (page, id, alt, w = GIF_OF(page).w) => `<img src="bilder/${page}/${id}.gif" width="${w}" alt="${html(alt)}">`;
+// Sprungmarke, wie GitHub sie aus einer Überschrift macht; gleiche Namen auf einer Seite bekommen -1, -2 …
+const slug = t => t.toLowerCase().replaceAll(' ', '-').replace(/[^\p{L}\p{N}_-]/gu, '');
+function anchors() {
+  const seen = new Map();
+  return t => { const s = slug(t), n = seen.get(s) || 0; seen.set(s, n + 1); return n ? `${s}-${n}` : s; };
 }
-const slug = t => t.toLowerCase().replaceAll(' ', '-').replace(/[^\p{L}\p{N}-]/gu, '');
+
+// Ein Eintrag: Überschrift (für Sprungmarken), darunter das GIF, dann Text, Werte und Merkmale.
+// Untereinander statt in einer Tabelle nebeneinander: Am Handy quetscht GitHub sonst den Text aus dem Bild.
+function entryMd(w, e) {
+  const facts = e.facts.length ? `\n\n${e.facts.map(([k, v]) => `**${k}:** ${v}`).join(' · ')}` : '';
+  const tags = e.tags.length ? `\n\n${e.tags.map(t => '`' + t.text + '`').join(' ')}` : '';
+  return `### ${e.name}\n\n${img(w.lex, e.id, e.name)}\n\n${e.text}${facts}${tags}\n`;
+}
+
+function pageMd(w, i) {
+  const mark = anchors(), toc = w.groups.filter(g => g.title && g.entries.length);
+  // erst alle Sprungmarken in der Reihenfolge der Seite vergeben, damit doppelte Namen stimmen
+  const marks = w.groups.map(g => ({ g, at: g.title ? mark(g.title) : null, entries: g.entries.map(e => [e, mark(e.name)]) }));
+  let md = `*${w.sub}.* ${count(w)} Einträge, so wie im Lexikon im Hauptmenü des Spiels. Jedes Bild ist eine echte Spielszene.\n\n`;
+  if (toc.length > 1) md += '**Abschnitte:** ' + marks.filter(m => m.at && m.g.entries.length).map(m => `[${m.g.title}](#${m.at}) (${m.g.entries.length})`).join(' · ') + '\n\n';
+  for (const m of marks) {
+    if (m.g.title) md += `## ${m.g.title}\n\n`;
+    if (m.g.intro) md += `${m.g.intro}\n\n`;
+    if (m.entries.length > 3) md += `> ${m.entries.map(([e, at]) => `[${e.name.split(':')[0]}](#${at})`).join(' · ')}\n\n`;   // Schnellwahl
+    md += m.entries.map(([e]) => entryMd(w, e)).join('\n') + (m.entries.length ? '\n' : '');
+  }
+  const prev = WIKI[i - 1], next = WIKI[i + 1];
+  return md + `---\n${[prev && `[← ${prev.title}](${prev.title})`, '[Übersicht](Home)', next && `[${next.title} →](${next.title})`].filter(Boolean).join(' · ')} · [▶ Jetzt spielen](${PLAY})\n`;
+}
 
 function homeMd() {
-  const n = id => entriesOf(PAGES.find(p => p.id === id)).length;
-  const rows = PAGES.map(p => `### [${TITLE[p.id]}](${TITLE[p.id]})\n\n[${img(p.id, p.cover, TITLE[p.id])}](${TITLE[p.id]})\n\n${p.sub} (${entriesOf(p).length} Einträge)\n`).join('\n');
-  return `**CouchFight** ist ein Browserspiel: ein Twin-Stick-Roguelite für bis zu vier Spieler auf dem Sofa oder online, quer durch eine Wohnung.
-Du kämpfst dich durch ${FLOORS} Ebenen vom Wohnzimmer bis zur Unterwasserwelt und entscheidest bei jeder Beute, ob sich die Verschlechterung lohnt.
+  const n = id => entriesOf(lex(id)).length;
+  const rows = WIKI.map(w => `### [${w.title}](${w.title})\n\n[${img(w.lex, w.cover, w.title)}](${w.title})\n\n${w.sub} · [${count(w)} Einträge ansehen](${w.title})\n`).join('\n');
+  return `**CouchFight** ist ein Browserspiel für die Couch: Bis zu vier Sofakissen-Helden räumen Zimmer für Zimmer eine Wohnung auf, an einem Gerät oder online.
+Du kämpfst dich durch ${FLOORS} Ebenen vom Wohnzimmer bis zur Unterwasserwelt. Gegner lassen Verschlechterungen fallen: Wer sie trägt, kämpft schwächer, bekommt im Laden aber gutes Geld dafür.
 
-**[Jetzt spielen](${PLAY})** · [Quellcode und Anleitung](https://github.com/Ralf1108/CouchFight)
+**[▶ Jetzt spielen](${PLAY})** – läuft sofort im Browser, am Rechner und am Handy, ohne Anmeldung.
 
-Dieses Wiki ist das Lexikon aus dem Spiel: ${n('charaktere')} Charaktere, ${n('waffen')} Waffen, ${n('monster')} Monster, ${n('bosse')} Endgegner und alles, was du unterwegs findest.
-Jedes Bild ist eine kurze Szene, die die echte Spiellogik rechnet.
+Dieses Wiki ist das Lexikon aus dem Spiel zum Nachschlagen: ${n('charaktere')} Charaktere, ${n('waffen')} Waffen, ${n('monster')} Monster, ${n('bosse')} Endgegner und alles, was du unterwegs findest.
+
+**Schnell zu:** ${WIKI.map(w => `[${w.title}](${w.title})`).join(' · ')}
+
+## So spielst du
+
+1. Spiel öffnen, Charakter und Schwierigkeit wählen, starten.
+2. Alle Gegner im Raum besiegen, dann durch die Tür. Zu mehreren geht es weiter, sobald alle an der Tür stehen.
+3. Das Schild über der Tür zeigt, was kommt: Schwerter = Kampfraum, Stern = Spezialraum, Münze = Laden, Totenkopf = Endgegner.
+4. Im Laden Verschlechterungen verkaufen und Waffen, Verbesserungen und Herzen kaufen.
+5. Nach dem Endgegner kommt die nächste Ebene. Nach allen ${FLOORS} hast du gewonnen.
+
+Steuerung, Mehrspieler und Tipps stehen in der [Anleitung auf der Startseite](${REPO}#so-gehts-los).
+
+## Nachschlagen
 
 ${rows}
-
-*Erzeugt aus dem Spiel mit \`node tools/wiki/build.mjs\`. Änderungen bitte im Spiel (\`src/client/lexikon.js\`), nicht hier.*
 `;
 }
 
-const sidebar = () => `**[Übersicht](Home)**\n\n${PAGES.map(p => `- [${TITLE[p.id]}](${TITLE[p.id]})`).join('\n')}\n\n[Jetzt spielen](${PLAY})\n`;
+const sidebar = () => `**[CouchFight-Wiki](Home)**\n\n${WIKI.map(w => `- [${w.title}](${w.title})` + w.groups.filter(g => g.title && w.groups.length > 1 && g.entries.length).map(g => `\n  - [${g.title}](${w.title}#${slug(g.title)})`).join('')).join('\n')}\n\n**[▶ Jetzt spielen](${PLAY})**\n\n[Anleitung](${REPO}#readme)\n`;
+const footer = () => `Erzeugt aus dem Lexikon des Spiels (\`node tools/wiki/build.mjs\`). Änderungen bitte im Spiel, nicht hier. · [Spiel](${PLAY}) · [Quellcode](${REPO})\n`;
 
 mkdirSync(dir, { recursive: true });
+rmSync(join(dir, 'Level.md'), { force: true });           // frühere Fassung: alles auf einer Seite
 writeFileSync(join(dir, 'Home.md'), homeMd());
 writeFileSync(join(dir, '_Sidebar.md'), sidebar());
-for (const p of PAGES) writeFileSync(join(dir, TITLE[p.id] + '.md'), pageMd(p));
+writeFileSync(join(dir, '_Footer.md'), footer());
+WIKI.forEach((w, i) => writeFileSync(join(dir, w.title + '.md'), pageMd(w, i)));
 console.log('Seiten geschrieben:', dir);
 
 // ---------------------------------------------------------------- GIFs
