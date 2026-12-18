@@ -24,11 +24,12 @@ const TITLE = { charaktere: 'Charaktere', waffen: 'Waffen', faehigkeiten: 'Fähi
 const html = t => String(t).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('\u00a0', '&nbsp;');
 const img = (page, id, alt, w = GIF_OF(page).w) => `<img src="bilder/${page}/${id}.gif" width="${w}" alt="${html(alt)}">`;
 
-// Ein Eintrag: Überschrift (für Sprungmarken), links das GIF, rechts Text, Werte und Merkmale
+// Ein Eintrag: Überschrift (für Sprungmarken), darunter das GIF, dann Text, Werte und Merkmale.
+// Untereinander statt in einer Tabelle nebeneinander: Am Handy quetscht GitHub sonst den Text aus dem Bild.
 function entryMd(page, e) {
-  const facts = e.facts.length ? `<br><br>${e.facts.map(([k, v]) => `<b>${html(k)}:</b>&nbsp;${html(v)}`).join(' · ')}` : '';
-  const tags = e.tags.length ? `<br><br>${e.tags.map(t => `<code>${html(t.text)}</code>`).join(' ')}` : '';
-  return `### ${e.name}\n\n<table><tr><td width="${GIF_OF(page.id).w + 10}">${img(page.id, e.id, e.name)}</td><td>${html(e.text)}${facts}${tags}</td></tr></table>\n`;
+  const facts = e.facts.length ? `\n\n${e.facts.map(([k, v]) => `**${k}:** ${v}`).join(' · ')}` : '';
+  const tags = e.tags.length ? `\n\n${e.tags.map(t => '`' + t.text + '`').join(' ')}` : '';
+  return `### ${e.name}\n\n${img(page.id, e.id, e.name)}\n\n${e.text}${facts}${tags}\n`;
 }
 
 // Waffen nach den Knöpfen des Lexikons gliedern (ohne „Fernkampf“, das nur die drei Gruppen danach zusammenfasst)
@@ -61,7 +62,7 @@ const slug = t => t.toLowerCase().replaceAll(' ', '-').replace(/[^\p{L}\p{N}-]/g
 
 function homeMd() {
   const n = id => entriesOf(PAGES.find(p => p.id === id)).length;
-  const rows = PAGES.map(p => `<tr><td>${img(p.id, p.cover, TITLE[p.id], 200)}</td><td><b><a href="${TITLE[p.id]}">${TITLE[p.id]}</a></b><br>${html(p.sub)} (${entriesOf(p).length} Einträge)</td></tr>`).join('\n');
+  const rows = PAGES.map(p => `### [${TITLE[p.id]}](${TITLE[p.id]})\n\n[${img(p.id, p.cover, TITLE[p.id])}](${TITLE[p.id]})\n\n${p.sub} (${entriesOf(p).length} Einträge)\n`).join('\n');
   return `**CouchFight** ist ein Browserspiel: ein Twin-Stick-Roguelite für bis zu vier Spieler auf dem Sofa oder online, quer durch eine Wohnung.
 Du kämpfst dich durch ${FLOORS} Ebenen vom Wohnzimmer bis zur Unterwasserwelt und entscheidest bei jeder Beute, ob sich die Verschlechterung lohnt.
 
@@ -70,9 +71,7 @@ Du kämpfst dich durch ${FLOORS} Ebenen vom Wohnzimmer bis zur Unterwasserwelt u
 Dieses Wiki ist das Lexikon aus dem Spiel: ${n('charaktere')} Charaktere, ${n('waffen')} Waffen, ${n('monster')} Monster, ${n('bosse')} Endgegner und alles, was du unterwegs findest.
 Jedes Bild ist eine kurze Szene, die die echte Spiellogik rechnet.
 
-<table>
 ${rows}
-</table>
 
 *Erzeugt aus dem Spiel mit \`node tools/wiki/build.mjs\`. Änderungen bitte im Spiel (\`src/client/lexikon.js\`), nicht hier.*
 `;
