@@ -109,6 +109,14 @@ msedge --headless=new --window-size=1280,720 --virtual-time-budget=3000 \
 - `--screenshot` von Edge wartet nicht auf das Netz. Für Bilder Edge mit `--headless=new
   --remote-debugging-port=9333` starten und die Fenster über das DevTools-Protokoll öffnen und aufnehmen.
 
+### Wiki
+
+- Das GitHub-Wiki (https://github.com/Ralf1108/CouchFight/wiki) ist das Lexikon als Webseiten, mit einem GIF je Eintrag.
+  Es wird erzeugt, nicht von Hand geschrieben: `node tools/wiki/build.mjs wiki --gifs` (Dev-Server muss laufen, braucht Edge und ffmpeg;
+  `--only=waffen/rocket,…` nimmt nur einzelne GIFs neu auf, ohne `--gifs` nur die Texte).
+- `wiki/` ist ein Klon von `https://github.com/Ralf1108/CouchFight.wiki.git` und steht in `.gitignore`. Dort committen und pushen
+  (auch das nur auf Ansage). Ändern sich Lexikontexte, Werte oder Szenen, das Wiki neu erzeugen.
+
 ## Hosting
 
 - Repo: https://github.com/Ralf1108/CouchFight (Zweig `main`)

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="de">
+<head><meta charset="utf-8"><title>Wiki-Bilder</title></head>
+<body>
+<script type="module">
+// Rechnet eine Lexikon-Szene Bild für Bild und gibt die Bilder als PNG zurück. Aufgerufen von build.mjs über das DevTools-Protokoll.
+import { PAGES, entriesOf } from '../../src/client/lexikon.js';
+import { createRenderer } from '../../src/client/render.js';
+
+const painter = createRenderer(document.createElement('canvas'), { offscreen: true });
+const out = document.createElement('canvas');
+
+window.capture = (pageId, entryId, { w = 300, h = 180, frames = 60, every = 4, warm = 75 } = {}) => {
+  const entry = entriesOf(PAGES.find(p => p.id === pageId)).find(e => e.id === entryId);
+  const v = { entry, scene: entry.scene(), fx: [], ready: false };
+  let t = 0;
+  const run = n => { for (let k = 0; k < n; k++) { v.scene.tick(); t++; if (v.scene.s) painter.sceneEvents(v, v.scene.s.events); } };
+  run(warm);                                                // wie im Lexikon ein Stück vorspulen
+  out.width = w; out.height = h;
+  const ctx = out.getContext('2d'), list = [];
+  for (let i = 0; i < frames; i++) {
+    run(every);
+    ctx.drawImage(painter.drawScene(v, w, h, t * 1000 / 60), 0, 0);
+    list.push(out.toDataURL('image/png').slice(22));
+  }
+  return list;
+};
+window.ready = true;
+</script>
+</body>
+</html>
