@@ -244,7 +244,7 @@ Das Wiki wird aus dem Lexikon des Spiels erzeugt (`node tools/wiki/build.mjs wik
 
 ## Hinweise
 
-Die Risiko-Mechanik mit den Verschlechterungen ist vom Spiel „Blazing Beaks“ inspiriert. Charaktere, Grafik, Namen und
+Die Risiko-Mechanik mit den Verschlechterungen ist vom Spiel [„Blazing Beaks“](https://www.gog.com/en/game/blazing_beaks) inspiriert. Charaktere, Grafik, Namen und
 Räume sind eigene. Lizenz: [MIT](LICENSE).
 
 Die Seite zählt Besuche anonym und ohne Cookies mit [GoatCounter](https://www.goatcounter.com). Das Spiel selbst lädt nichts von fremden Servern und
