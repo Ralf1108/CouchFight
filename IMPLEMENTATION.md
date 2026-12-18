@@ -160,6 +160,8 @@ Die Kopie des Mitspielers nullt dieselben Eingaben, solange ihr `room.count` lä
 6. Tote Objekte entfernen.
 7. Kein Gegner mehr → Raum gilt als geschafft, Tür-Kacheln werden zu `DOOR_OPEN`.
 8. Stehen alle lebenden Spieler in der Tür (`atDoor`) → nächster Raum (`enterRoom`), nach dem letzten die nächste Ebene.
+   `atDoor` ist die einzige Prüfung dafür (auch Labyrinth, Lava, Schatzkammer, Anzeige „2/3 an der Tür“): Es zählt die Öffnung selbst
+   oder das Feld davor, `DOOR_ZONE.depth` (2,5 Kacheln) tief und `DOOR_ZONE.side` (1 Kachel) breiter als die Öffnung (`doorHalf`).
 
 ### Kollision
 
@@ -224,7 +226,15 @@ Meldung, und jeder Mitspieler baut dieselben Geschosse. Die Lebensdauer ergibt s
 `updateEnemies` hat je Art einen Zweig. Gemeinsame Bausteine: `chase()` läuft auf das Ziel zu und weicht
 seitlich aus, wenn der Gegner nicht vorankommt. Wegsuche gibt es nur im Labyrinth (siehe dort). `enemyShot()` erzeugt eine
 Gegnerkugel. Neue Gegner erscheinen mit `spawnT` > 0 und sind so lange unverwundbar und harmlos.
-Bosse tragen `boss: true` und steuern sich über `mode` und Zeitgeber.
+Bosse tragen `boss: true` und steuern sich über `mode` und Zeitgeber. Ihr Leben wächst mit `bossCrowd(s)` (`BOSS_CROWD.hp` je weiterem
+Spieler, der nicht gegangen ist). Nach `nearestPlayer` ruft die Schleife für jeden Boss `sideAttack(s, e, ziel)`: alle `BOSS_CROWD.every`
+Ticks (unter halbem Leben `rage`) ein Fächer aus `shots` Kugeln über `enemyShot` auf jeden lebenden Spieler außer dem Ziel; allein passiert nichts.
+
+Wie viele Gegner ein Raum bekommt, multipliziert `level.js` mit `crowd(s)` (`PLAYER_ENEMIES` je weiterem Spieler), gedeckelt auf das
+Vierfache (`MOST_ENEMIES`). Die zusätzlichen Gegner lassen keine Beute fallen.
+
+Eine aufgehobene Münze (`pk.kind === 'coin'`) bekommt jeder Spieler mit `alive && !gone`; `stats` zählt sie nur dem Sammler.
+Das Verkaufsgeld beim Händler geht ebenso an alle Lebenden.
 
 ### Raum-Erzeugung (`level.js`)
 
