@@ -46,7 +46,7 @@ testen, committen und die vier Dateien herüberkopieren (Stand: `VERSION` in `co
 - **Raum:** Es gibt einen gemeinsamen Raum: Name `CouchFight v<NET_VERSION>` und Passwort `PASSWORD` in `main.js`. Beide
   stehen offen im Quelltext – der Raum ist öffentlich gemeint. `?room=` setzt einen anderen Namen (für Tests,
   damit man nicht in ein echtes Spiel gerät).
-- **Verschlüsselung (ab BlindSwitchClient 1.6.0, neue Schlüssel auch beim Eintritt ab 1.7.0):** Weil `connect()` ein Passwort bekommt, ist alles Ende zu Ende
+- **Verschlüsselung (ab BlindSwitchClient 1.6.0; neue Schlüssel bei jedem Ein- und Austritt):** Weil `connect()` ein Passwort bekommt, ist alles Ende zu Ende
   verschlüsselt (`secure.js`). Der Relay sieht statt Name und Passwort nur eine abgeleitete Kennung (PBKDF2, 2 × 600 000
   Runden, auf dem Handy ein, zwei Sekunden beim ersten Betreten; Anzeige „Verschlüssele …“) und nur versiegelte Bytes; jede
   Verbindung hat eigene Schlüssel. Da das Passwort öffentlich ist, schützt das vor dem Mitlesen durch Betreiber und
