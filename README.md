@@ -218,7 +218,7 @@ und die Tanzfläche ohne Gegner: aufs richtige Farbfeld laufen und über Feuerw�
 ## Für Entwickler
 
 Es gibt keinen Build-Schritt und keine Abhängigkeiten. Node wird nur für den kleinen Entwicklungs-Server und die Tests gebraucht.
-Das ganze Spiel lädt beim ersten Besuch rund 220 KB (gzip, ohne Bild-, Ton- oder Schriftdateien – Grafik und Musik erzeugt der Code selbst).
+Das ganze Spiel lädt beim ersten Besuch rund 230 KB (gzip, ohne Bild-, Ton- oder Schriftdateien – Grafik und Musik erzeugt der Code selbst).
 
 ```
 npm start     # http://localhost:5173

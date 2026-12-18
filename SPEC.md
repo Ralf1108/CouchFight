@@ -1,6 +1,6 @@
 # CouchFight – Spezifikation
 
-Stand: Version 0.2. Diese Datei beschreibt, was das Spiel tut: Regeln, Inhalte und Werte. Die Technik
+Stand: Version 1.0. Diese Datei beschreibt, was das Spiel tut: Regeln, Inhalte und Werte. Die Technik
 steht in [IMPLEMENTATION.md](IMPLEMENTATION.md), der Netz-Mehrspieler in [MULTIPLAYER.md](MULTIPLAYER.md), die Arbeitsweise in
 [CLAUDE.md](CLAUDE.md). Alle Zahlen liegen in `src/sim/data.js` oder oben in `src/sim/game.js`; weicht diese Datei davon ab, gilt der Code.
 
