@@ -1,163 +1,111 @@
 # CouchFight
 
-Ein Twin-Stick-Roguelite für den Browser: Sofakissen-Helden räumen Zimmer für Zimmer eine Wohnung auf –
-allein oder mit bis zu vier Leuten, an einem Gerät, online oder gemischt.
+**Sofakissen-Helden räumen eine Wohnung auf.** Ein Action-Spiel für den Browser: allein oder mit bis zu vier Leuten,
+an einem Gerät, online oder gemischt. Ohne Anmeldung, ohne Installation, am Rechner und am Handy.
 
-**▶ Jetzt spielen: https://ralf1108.github.io/CouchFight/**
+### [▶ Jetzt spielen](https://ralf1108.github.io/CouchFight/) &nbsp;·&nbsp; [📖 Wiki: alle Charaktere, Waffen und Gegner](https://github.com/Ralf1108/CouchFight/wiki)
 
 ![Kampf im Wohnzimmer](docs/screenshots/wohnzimmer.png)
 
+**Inhalt:** [Worum es geht](#worum-es-geht) · [So geht's los](#so-gehts-los) · [Steuerung](#steuerung) · [Zu mehreren](#zu-mehreren) ·
+[Was drin ist](#was-drin-ist) · [Tipps](#tipps) · [Für Entwickler](#für-entwickler)
+
 ## Worum es geht
 
-Gegner lassen **Verschlechterungen** fallen. Eine Verschlechterung bringt nur einen Nachteil, solange du sie trägst –
-langsamer laufen, weniger Schaden, eingeschränkte Sicht. Der Trödler im Laden zahlt dafür aber gutes Geld.
-Wer gierig sammelt, kämpft geschwächt bis zum nächsten Laden. Wer nichts nimmt, kann sich dort nichts leisten.
-Zu mehreren trefft ihr die Wahl gemeinsam: Der Nachteil gilt für alle, und beim Verkauf bekommt jeder, der gerade lebt, das volle Geld.
+Du kämpfst dich Raum für Raum durch **neun Ebenen**, vom Wohnzimmer bis zur Unterwasserwelt. Am Ende jeder Ebene wartet ein Endgegner.
 
-- **17 Charaktere** mit eigenen Startwerten, vom ausgewogenen Polster über die winzige Knöpfchen bis zum Smutje mit der Bratpfanne, Mr. Pommes mit der Riesentüte und Klicki, der Computermäuse wirft
-- **44 Waffen** mit eigener Reichweite und Schussart – Bumerang, Flammenstrahl, Blitzketten, Minen, kreisende
-  Schlüssel, Kleber, Bratpfanne …
-- **22 Verschlechterungen**, 15 Verbesserungen (je bis zu zweimal), jede mit eigenem Sinnbild, Truhen mit Glück oder Pech, Kleeblätter für mehr oder weniger Beute
-- **Seltene Funde:** goldene Herzen heilen drei auf einmal (der Überschuss wird blau), blaue fangen je einen Treffer ab, und ein gelbes Totem belebt dich einmal wieder
-- **15 Gegnerarten**, vom Stachelkaktus über das Staubgespenst bis zum fliehenden Sparschwein
-- **9 Ebenen, 9 Endgegner:** Ein Lauf führt durch Wohnzimmer, Kinderzimmer, Küche, Garten, Badezimmer, Dachboden, Keller und
-  Garage; benachbarte Ebenen tauschen von Lauf zu Lauf die Reihenfolge. Zum Schluss geht es immer in die Unterwasserwelt.
-  Jede hat eigene Möbel und einen eigenen Endgegner, vom Wollmaus-König bis zu Fischkopf Flossbert – am Ende wartet der Siegbildschirm mit Statistik
-- **17 Spezialräume**: dunkles Labyrinth, Der Boden ist Lava, Rutschpartie, Mottenalarm, Schatzkammer, Fließband,
-  Kissenschlacht, Wackelkontakt, Doppelgänger, Mottennester, Geisterstunde, Schaumparty, Pfefferregen, Waschtag, Schweinejagd,
-  Ungebetene Gäste, die in Wellen von allen Seiten kommen, und die Tanzfläche ohne Gegner: aufs richtige Farbfeld laufen und über Feuerwände sprinten
-- **Sanfter Einstieg:** Im ersten Raum bleiben alle Gegner stehen und schießen nur langsam, zum Reinkommen
-- **Ultra Couch Mode:** Auf Wunsch sind alle Gegner halb so schnell und ihre Schüsse 30 % langsamer, für gemütliche Runden ohne schnelle Reaktionen
-- **Vier Schwierigkeiten** von Leicht bis Unmöglich: bis zu dreimal so viele Gegner, härtere Treffer und bis zu fünf Räume je Ebene, die Beute bleibt gleich
-- **Zu mehreren mehr los:** Je weiterer Spieler kommen 35 % mehr Gegner (zu viert gut doppelt so viele, mit der Schwierigkeit zusammen höchstens viermal so viele).
-  Endgegner haben je weiterem Spieler 40 % mehr Leben und schießen zwischendurch auf alle, die sie gerade nicht verfolgen
-- **Eigene Musik** für Hauptmenü, normale Räume, jeden Spezialraum und jeden Endgegner, live im Browser erzeugt; vor jedem Endgegner ein Kampfruf mit Tuba und Pauken
-- **Münzen werden edler:** Kupfer, Silber, Gold und Rubin, je zwei Ebenen eine Sorte, die mehr zählt
-- **Münzen für alle:** Wer eine Münze aufhebt, bringt sie jedem Mitspieler, der gerade lebt; ausgeben kann jeder seine eigenen
-- **Kombo und Siege:** Unten links zählt jeder Spieler seine besiegten Gegner; zehn in zwei Sekunden lassen dich golden leuchten und schneller laufen
-- **C64-Modus** auf Knopfdruck: grobe Bildpunkte in den 16 Farben des C64, dazu jedes Musikstück in einer eigenen C64-Fassung
-- Die Tür sitzt mal links, mal in der Mitte, mal rechts. Ihr Schild verrät, was dahinter wartet: normaler Raum, Spezialraum, Händler oder Endgegner
-- Räume werden zufällig erzeugt, jede Runde ist anders
-- **Jeder Laden ist anders:** Links sechs zufällige Waffen, in der Mitte sechs zufällige Verbesserungen, rechts Herzen und ein Schlüssel. Jede Waffe trägt ihr Schussbild, jede Verbesserung ein Sinnbild; im Schild läuft eine kleine Vorschau
-- **Möbel helfen mit:** Was leuchtet, kannst du benutzen. Der Herd spuckt Flammen, die Toilette läuft über, der Kühlschrank friert Gegner ein
-- **Meldungen dort, wo etwas passiert:** Sprechblasen direkt bei der Figur, der Truhe oder dem Möbel, damit zu mehreren jeder sieht, was gemeint ist. Was alle betrifft, steht in einer Zeile ganz unten in der Wand
-- **Lexikon** im Hauptmenü: alle Charaktere, Waffen, Fähigkeiten, Monster, Endgegner und Räume, jeweils mit kleiner Spielszene und den Sinnbildern, die am Boden liegen; Waffen, Fähigkeiten und Level lassen sich nach Kategorien filtern
-- Läuft am Rechner und am Handy, hoch wie quer
+Der Kniff: Gegner lassen **Verschlechterungen** fallen. Wer eine trägt, hat einen Nachteil – langsamer laufen, weniger Schaden,
+eingeschränkte Sicht. Der Trödler im Laden zahlt dafür aber gutes Geld.
 
-![Kampf in der Küche](docs/screenshots/kueche.png)
+- Wer gierig sammelt, kämpft geschwächt bis zum nächsten Laden.
+- Wer nichts nimmt, kann sich dort nichts leisten.
+- Zu mehreren entscheidet ihr gemeinsam: Der Nachteil gilt für alle, und beim Verkauf bekommt jeder, der gerade lebt, das volle Geld.
 
 | Charakter wählen | Beim Trödler |
 |---|---|
 | ![Auswahl](docs/screenshots/auswahl.png) | ![Laden](docs/screenshots/laden.png) |
 
-| Meldungen direkt am Ort | Garten auf „Unmöglich" |
-|---|---|
-| ![Sprechblasen im Raum und Meldungszeile am unteren Rand](docs/screenshots/meldungen.png) | ![Sehr viele Gegner im Garten](docs/screenshots/unmoeglich.png) |
-
-### C64-Modus
-
-![Dachboden im C64-Modus](docs/screenshots/c64.png)
-
-### Siebzehn Charaktere
-
-![Alle siebzehn Charaktere](docs/screenshots/figuren.png)
-
-### Neun Ebenen
-
-| Kinderzimmer | Dachboden |
-|---|---|
-| ![Kinderzimmer](docs/screenshots/kinderzimmer.png) | ![Dachboden](docs/screenshots/dachboden.png) |
-
-| Unterwasserwelt |
-|---|
-| ![Unterwasserwelt](docs/screenshots/unterwasser.png) |
-
-### Neun Endgegner
-
-| Quietsche-Admiral im Badezimmer | Zwergenkönig Zipfel im Garten | Magnet-Magnus in der Garage |
-|---|---|---|
-| ![Quietsche-Admiral](docs/screenshots/bad-boss.png) | ![Zwergenkönig Zipfel](docs/screenshots/garten-boss.png) | ![Magnet-Magnus](docs/screenshots/garage-boss.png) |
-
-| Fischkopf Flossbert in der Unterwasserwelt |
-|---|
-| ![Fischkopf Flossbert](docs/screenshots/fischkopf.png) |
-
-### Siebzehn Spezialräume
-
-| Im Labyrinth | Der Boden ist Lava |
-|---|---|
-| ![Labyrinth](docs/screenshots/labyrinth.png) | ![Lava](docs/screenshots/lava.png) |
-
-| Waschtag | Schweinejagd | Ungebetene Gäste |
-|---|---|---|
-| ![Waschtag](docs/screenshots/waschtag.png) | ![Schweinejagd](docs/screenshots/schweinejagd.png) | ![Ungebetene Gäste](docs/screenshots/gaeste.png) |
-
-| Tanzfläche: „Nur Grün ist sicher!“ |
-|---|
-| ![Tanzfläche](docs/screenshots/tanzflaeche.png) |
-
-### Zu viert online
-
-![Online-Runde mit vier Spielern im Wohnzimmer](docs/screenshots/online.png)
-
-### Lexikon und Sieg
-
-| Alle Waffen | Alle Gegner |
-|---|---|
-| ![Lexikon mit allen Waffen](docs/screenshots/lexikon.png) | ![Lexikon mit allen Gegnern](docs/screenshots/monster.png) |
-
-| Fähigkeiten mit ihren Sinnbildern | Geschafft! |
-|---|---|
-| ![Lexikon mit den Verschlechterungen](docs/screenshots/faehigkeiten.png) | ![Siegbildschirm](docs/screenshots/sieg.png) |
-
 ## So geht's los
 
-1. Seite öffnen: Du bist schon dabei, am PC mit Tastatur und Maus, am Handy mit Touch. Weitere Spieler treten mit **einer Taste** am Gamepad bei.
-2. Charakter wählen: **◄ ►** oder A/D, Steuerkreuz, oder auf die Karte tippen.
-3. Schwierigkeit wählen (**▲ ▼** oder antippen): Leicht, Mittel, Schwer oder Unmöglich. Je höher, desto mehr Gegner, härtere Treffer und mehr Räume, aber gleiche Beute. Online bestimmt sie der Host.
-4. Starten mit **Enter**, dem Knopf **Starten (Lokal)** oder am Gamepad mit **einer Taste**.
-5. Alle Gegner im Raum besiegen, dann durch die Tür – zu mehreren erst, wenn alle dort stehen. In Spezialräumen gilt, was die Zeile am Anfang unten sagt.
-6. Nach drei Räumen kommt der Endgegner (auf Schwer nach vier, auf Unmöglich nach fünf). Irgendwo dazwischen wartet der Trödler: Verschlechterungen verkaufen, Waffen,
-   Verbesserungen, Herzen und Schlüssel kaufen.
-7. Türschilder: Schwerter = normaler Raum, Stern = Spezialraum, Münze = Händler, Totenkopf = Endgegner.
-8. Nach dem Endgegner kommt die nächste Ebene mit neuem Thema. Nach allen neun Ebenen hast du gewonnen.
+1. **[Spiel öffnen](https://ralf1108.github.io/CouchFight/).** Du bist sofort dabei: am PC mit Tastatur und Maus, am Handy mit Touch.
+   Weitere Spieler treten mit einer Taste am Gamepad bei.
+2. **Charakter wählen:** ◄ ► oder A/D, Steuerkreuz, oder auf die Karte tippen.
+3. **Schwierigkeit wählen** (▲ ▼ oder antippen): Leicht, Mittel, Schwer oder Unmöglich.
+4. **Starten** mit Enter, dem Knopf „Starten (Lokal)“ oder einer Taste am Gamepad.
+5. **Alle Gegner im Raum besiegen, dann durch die Tür.** Zu mehreren geht es weiter, sobald alle an der Tür stehen.
+   In Spezialräumen gilt, was die Zeile unten am Anfang sagt.
+6. **Im Laden** verkaufst du Verschlechterungen und kaufst Waffen, Verbesserungen, Herzen und Schlüssel.
+7. **Nach drei Räumen kommt der Endgegner** (auf Schwer nach vier, auf Unmöglich nach fünf), danach die nächste Ebene.
+   Nach allen neun Ebenen hast du gewonnen.
 
-### Steuerung
+Das Schild über der Tür verrät, was dahinter wartet:
+
+| Schwerter | Stern | Münze | Totenkopf |
+|---|---|---|---|
+| normaler Raum | Spezialraum | Laden | Endgegner |
+
+## Steuerung
 
 | | Laufen | Zielen | Schießen | Sprint | Benutzen |
 |---|---|---|---|---|---|
-| Tastatur + Maus | WASD / Pfeile | Maus | linke Maustaste | Leertaste | E |
-| Gamepad | linker Stick | rechter Stick | automatisch bei Gegnern, sonst eigene Taste | eigene Taste | eigene Taste |
-| Handy | linker Daumen | rechter Daumen | automatisch beim Zielen | Knopf „Sprint" | Knopf „Benutzen" |
+| **Tastatur + Maus** | WASD / Pfeile | Maus | linke Maustaste | Leertaste | E |
+| **Gamepad** | linker Stick | rechter Stick | automatisch bei Gegnern, sonst eigene Taste | eigene Taste | eigene Taste |
+| **Handy** | linker Daumen | rechter Daumen | automatisch beim Zielen | Knopf „Sprint“ | Knopf „Benutzen“ |
 
-- **Sprint:** Der blaue Balken unter deiner Figur zeigt, wie er lädt. Funkelt es, kannst du wieder sprinten.
+- **Sprint** macht kurz unverwundbar. Der blaue Balken unter deiner Figur zeigt, wie er lädt; funkelt es, kannst du wieder sprinten.
+- **Benutzen** hebt Waffen auf, öffnet Truhen und bedient Möbel, die leuchten.
+- **Esc** oder der Knopf mit der Tür: Pause und zurück ins Hauptmenü.
+
+<details>
+<summary><b>Mehr zur Bedienung</b> (Gamepads, Vollbild, Musik, Einstellungen)</summary>
+
+- **Gamepads** sind verschieden belegt. Darum fragt das Spiel beim ersten Tastendruck ab, welche Taste Schießen, Sprint und Benutzen ist,
+  und bei einfachen Gamepads auch den Ziel-Stick. Die Belegung gilt, bis du die Seite neu lädst. Vertippt? **Tasten** oben links auf deiner Karte fragt neu ab.
+- Sind Gegner da, schießt die Figur am Gamepad von selbst; hältst du die Schuss-Taste, macht sie Pause. Ohne Gegner, etwa beim Händler, schießt sie nur mit der Taste.
+- Im Menü bewegen beide Sticks einen Zeiger und jede Taste klickt, so geht es auch ganz ohne Maus.
 - **Fadenkreuz:** Unter den Charakteren blätterst du durch zehn Formen. Am Handy siehst du es beim Zielen.
 - **Vollbild:** Knopf oben rechts, Taste **V** oder direkt vor dem Start im Bereit-Kasten (nicht auf dem iPhone).
-- **Musik:** Der Knopf mit der Note schaltet sie aus und an. 
+- **Musik:** Der Knopf mit der Note schaltet sie aus und an.
 - **C64-Modus:** Der Knopf im Hauptmenü stellt Grafik und Musik auf C64 um und wieder zurück.
 - **Einstellungen:** Das Zahnrad im Hauptmenü öffnet sie; dort lässt sich die Anzeige der Bilder je Sekunde (FPS) einschalten.
+- **Countdown:** Jeder Raum mit Gegnern beginnt mit „2, 1, Los geht's!“. Bis dahin stehen alle still, Gegner wie Spieler; du kannst dich nur schon umschauen.
+  In Spezialräumen zählt er ab 4 und erklärt, was dich erwartet; die Spezialräume der ersten Ebene stehen schon in der Bereit-Runde.
+- **Verlassen:** Allein oder zu mehreren an einem Gerät ist **Esc** zugleich die Pause. Online beendet der Host so die Runde für alle:
+  Alle landen wieder in der Auswahl desselben Raums und können neu starten.
 - **Neue Version:** Gibt es auf der Seite eine neuere Fassung, lädt das Spiel im Hauptmenü von selbst neu.
-- **Bereit (online):** Jeder Mitspieler wählt seinen Charakter und drückt „Bereit“, erst dann kann der Host starten.
-- **Countdown:** Jeder Raum mit Gegnern beginnt mit „2, 1, Los geht's!“. Bis dahin stehen alle still, Gegner wie Spieler; du kannst dich nur schon umschauen. In Spezialräumen zählt er ab 4 und erklärt, was dich erwartet; die Spezialräume der ersten Ebene stehen schon in der Bereit-Runde.
-- **Verlassen:** Der Knopf mit der Tür oder **Esc** bringt dich nach einer Abfrage zurück ins Hauptmenü. Allein oder zu mehreren an einem Gerät ist **Esc** zugleich die Pause. Online beendet der Host so die Runde für alle: Alle landen wieder in der Auswahl desselben Raums und können neu starten.
 
-Für mehrere Spieler an einem Gerät: Jedes weitere Gamepad tritt in der Auswahl mit einem Tastendruck bei.
+</details>
 
-**Gamepads** sind verschieden belegt, darum fragt das Spiel beim ersten Tastendruck ab, welche Taste Schießen, Sprint und Benutzen ist,
-und bei einfachen Gamepads auch den Ziel-Stick. Sind Gegner da, schießt die Figur von selbst; hältst du die Schuss-Taste, macht sie Pause. Ohne Gegner, etwa beim Händler, schießt sie nur mit der Taste.
-Die Belegung gilt, bis du die Seite neu lädst. Vertippt? **Tasten** oben links auf deiner Karte fragt sie neu ab.
-Im Menü bewegen beide Sticks einen Zeiger und jede Taste klickt, so geht es auch ganz ohne Maus.
+## Zu mehreren
 
-### Mehrspieler online
+**An einem Gerät:** Jedes weitere Gamepad tritt in der Auswahl mit einem Tastendruck bei. Bis zu vier Spieler.
 
-- In der Auswahl auf **Online (Mehrspieler)** klicken (Taste **M**).
-- Wer zuerst da ist, ist der **Host** – erkennbar an der gelben Marke auf seiner Karte. Der Host startet.
-- Jeder Mitspieler wählt seinen Charakter und drückt **Bereit**. Erst dann kann der Host starten, und es geht gleich mit dem Countdown los.
-- Bis zu vier Spieler, beliebig gemischt: jeder an seinem Gerät, zwei hier und zwei dort oder drei und einer. Weitere Gamepads treten auch im Raum mit einem Tastendruck bei.
+**Online:**
+
+1. In der Auswahl auf **Online (Mehrspieler)** klicken (Taste **M**). Es gibt einen gemeinsamen Raum für alle.
+2. Wer zuerst da ist, ist der **Host** – erkennbar an der gelben Marke auf seiner Karte.
+3. Jeder wählt seinen Charakter und drückt **Bereit**. Dann startet der Host.
+
+Bis zu vier Spieler, beliebig gemischt: jeder an seinem Gerät, zwei hier und zwei dort oder drei und einer.
+
+![Online-Runde mit vier Spielern im Wohnzimmer](docs/screenshots/online.png)
+
+**Was sich zu mehreren ändert:**
+
+- **Münzen für alle:** Wer eine Münze aufhebt, bringt sie jedem Mitspieler, der gerade lebt. Ausgeben kann jeder seine eigenen.
+- **Mehr Gegner:** Je weiterer Spieler kommen 35 % mehr (zu viert gut doppelt so viele, mit der Schwierigkeit zusammen höchstens viermal so viele).
+- **Stärkere Endgegner:** Je weiterer Spieler haben sie 40 % mehr Leben und schießen zwischendurch auf alle, die sie gerade nicht verfolgen.
+- **Meldungen dort, wo etwas passiert:** Sprechblasen stehen direkt bei der Figur, der Truhe oder dem Möbel. Was alle betrifft, steht in einer Zeile ganz unten in der Wand.
+
+<details>
+<summary><b>Mehr zum Online-Spiel</b> (Warteliste, Einsteigen, Verbindung)</summary>
+
 - Sind es mehr als vier, warten die Letzten, rot markiert. **Aus dem Spiel nehmen** auf deiner Karte macht Platz, dann rückt der Nächste nach.
-  Mit **+** stellst du dich wieder an. Es gibt einen gemeinsamen Raum für alle.
+  Mit **+** stellst du dich wieder an.
+- Weitere Gamepads treten auch im Online-Raum mit einem Tastendruck bei.
 - Läuft schon eine Runde und ist noch ein Platz frei, kommst du mit **Einsteigen** dazu. Ab dem nächsten Raum spielst du mit und
   bekommst ein paar Verbesserungen und Münzen als Starthilfe.
+- Die Schwierigkeit bestimmt online der Host.
 - Geht der Host, übernimmt der nächste Spieler, und ihr spielt weiter. Bricht deine Verbindung kurz ab (Funkloch, App gewechselt),
   verbindet sich das Spiel bis zu 30 Sekunden lang von selbst neu, und du spielst mit deinen Sachen weiter.
 - Der erste Verbindungsaufbau kann bis zu einer Minute dauern, wenn der Server erst aufwachen muss.
@@ -165,24 +113,111 @@ Im Menü bewegen beide Sticks einen Zeiger und jede Taste klickt, so geht es auc
   Online-Auswahl unter den Knöpfen: „Verbindung: WLAN (direkt)“, „Internet (direkt)“ oder „Internet (über den Server)“.
   Zeigt sie im selben WLAN nur „Internet“, hilft der Abschnitt zur Fehlersuche in [MULTIPLAYER.md](MULTIPLAYER.md) (Firefox, Firewall).
 
-### Tipps
+</details>
 
-- Im **Lexikon** (Knopf im Hauptmenü oder Taste **L**) siehst du vorab, was jede Waffe, jede Verschlechterung und jeder Gegner tut.
-- Der Sprint macht kurz unverwundbar – damit kommst du durch Kugelkränze.
+## Was drin ist
+
+Alles zum Nachschlagen steht im **[Wiki](https://github.com/Ralf1108/CouchFight/wiki)** – dasselbe Lexikon wie im Hauptmenü des Spiels (Taste **L**),
+mit einer kurzen Spielszene zu jedem Eintrag.
+
+| [17 Charaktere](https://github.com/Ralf1108/CouchFight/wiki/Charaktere) | [44 Waffen](https://github.com/Ralf1108/CouchFight/wiki/Waffen) | [9 Endgegner](https://github.com/Ralf1108/CouchFight/wiki/Endgegner) |
+|---|---|---|
+| [![Mr. Pommes wirft Pommes](https://raw.githubusercontent.com/wiki/Ralf1108/CouchFight/bilder/charaktere/pommes.gif)](https://github.com/Ralf1108/CouchFight/wiki/Charaktere) | [![Silvesterrakete](https://raw.githubusercontent.com/wiki/Ralf1108/CouchFight/bilder/waffen/rocket.gif)](https://github.com/Ralf1108/CouchFight/wiki/Waffen) | [![Fischkopf Flossbert](https://raw.githubusercontent.com/wiki/Ralf1108/CouchFight/bilder/bosse/fishhead.gif)](https://github.com/Ralf1108/CouchFight/wiki/Endgegner) |
+
+| Im Wiki | Was du dort findest |
+|---|---|
+| [Charaktere](https://github.com/Ralf1108/CouchFight/wiki/Charaktere) | 17 Figuren mit eigenen Startwerten: vom ausgewogenen Polster über die winzige Knöpfchen bis zu Mr. Pommes mit der Riesentüte und Klicki, der Computermäuse wirft |
+| [Waffen](https://github.com/Ralf1108/CouchFight/wiki/Waffen) | 44 Waffen mit eigener Reichweite und Schussart: Bumerang, Flammenstrahl, Blitzketten, Minen, kreisende Schlüssel, Kleber, Bratpfanne … |
+| [Fähigkeiten](https://github.com/Ralf1108/CouchFight/wiki/Fähigkeiten) | 15 Verbesserungen (je bis zu zweimal), 22 Verschlechterungen und die Fundstücke: goldene und blaue Herzen, Totem, Kleeblätter |
+| [Monster](https://github.com/Ralf1108/CouchFight/wiki/Monster) | 15 Gegnerarten, vom Stachelkaktus über das Staubgespenst bis zum fliehenden Sparschwein |
+| [Endgegner](https://github.com/Ralf1108/CouchFight/wiki/Endgegner) | Neun Endgegner, vom Wollmaus-König bis zu Fischkopf Flossbert |
+| [Ebenen](https://github.com/Ralf1108/CouchFight/wiki/Ebenen) | Wohnzimmer, Kinderzimmer, Küche, Garten, Badezimmer, Dachboden, Keller, Garage und zum Schluss die Unterwasserwelt |
+| [Räume](https://github.com/Ralf1108/CouchFight/wiki/Räume) | 17 Spezialräume: dunkles Labyrinth, Der Boden ist Lava, Rutschpartie, Schatzkammer, Tanzfläche … |
+| [Möbel](https://github.com/Ralf1108/CouchFight/wiki/Möbel) | Was leuchtet, kannst du benutzen: Der Herd spuckt Flammen, die Toilette läuft über, der Kühlschrank friert Gegner ein |
+
+### Neun Ebenen, neun Endgegner
+
+Benachbarte Ebenen tauschen von Lauf zu Lauf die Reihenfolge, zum Schluss geht es immer in die Unterwasserwelt.
+Jede hat eigene Möbel und einen eigenen Endgegner. Räume werden zufällig erzeugt, jede Runde ist anders.
+
+| Küche | Kinderzimmer | Dachboden |
+|---|---|---|
+| ![Kampf in der Küche](docs/screenshots/kueche.png) | ![Kinderzimmer](docs/screenshots/kinderzimmer.png) | ![Dachboden](docs/screenshots/dachboden.png) |
+
+| Quietsche-Admiral im Badezimmer | Zwergenkönig Zipfel im Garten | Magnet-Magnus in der Garage |
+|---|---|---|
+| ![Quietsche-Admiral](docs/screenshots/bad-boss.png) | ![Zwergenkönig Zipfel](docs/screenshots/garten-boss.png) | ![Magnet-Magnus](docs/screenshots/garage-boss.png) |
+
+| Unterwasserwelt | Fischkopf Flossbert |
+|---|---|
+| ![Unterwasserwelt](docs/screenshots/unterwasser.png) | ![Fischkopf Flossbert](docs/screenshots/fischkopf.png) |
+
+### Siebzehn Spezialräume
+
+Labyrinth, Der Boden ist Lava, Rutschpartie, Mottenalarm, Schatzkammer, Fließband, Kissenschlacht, Wackelkontakt, Doppelgänger,
+Mottennester, Geisterstunde, Schaumparty, Pfefferregen, Waschtag, Schweinejagd, Ungebetene Gäste, die in Wellen von allen Seiten kommen,
+und die Tanzfläche ohne Gegner: aufs richtige Farbfeld laufen und über Feuerwände sprinten.
+
+| Im Labyrinth | Der Boden ist Lava | Tanzfläche: „Nur Grün ist sicher!“ |
+|---|---|---|
+| ![Labyrinth](docs/screenshots/labyrinth.png) | ![Lava](docs/screenshots/lava.png) | ![Tanzfläche](docs/screenshots/tanzflaeche.png) |
+
+| Waschtag | Schweinejagd | Ungebetene Gäste |
+|---|---|---|
+| ![Waschtag](docs/screenshots/waschtag.png) | ![Schweinejagd](docs/screenshots/schweinejagd.png) | ![Ungebetene Gäste](docs/screenshots/gaeste.png) |
+
+### Siebzehn Charaktere
+
+![Alle siebzehn Charaktere](docs/screenshots/figuren.png)
+
+### Für jeden das passende Tempo
+
+- **Sanfter Einstieg:** Im ersten Raum bleiben alle Gegner stehen und schießen nur langsam, zum Reinkommen.
+- **Vier Schwierigkeiten** von Leicht bis Unmöglich: bis zu dreimal so viele Gegner, härtere Treffer und bis zu fünf Räume je Ebene. Die Beute bleibt gleich.
+- **Ultra Couch Mode:** Auf Wunsch sind alle Gegner halb so schnell und ihre Schüsse 30 % langsamer, für gemütliche Runden ohne schnelle Reaktionen.
+
+| Meldungen direkt am Ort | Garten auf „Unmöglich“ |
+|---|---|
+| ![Sprechblasen im Raum und Meldungszeile am unteren Rand](docs/screenshots/meldungen.png) | ![Sehr viele Gegner im Garten](docs/screenshots/unmoeglich.png) |
+
+### Und sonst
+
+- **Jeder Laden ist anders:** links sechs zufällige Waffen, in der Mitte sechs zufällige Verbesserungen, rechts Herzen und ein Schlüssel.
+  Jede Waffe trägt ihr Schussbild, jede Verbesserung ein Sinnbild; im Schild läuft eine kleine Vorschau.
+- **Münzen werden edler:** Kupfer, Silber, Gold und Rubin, je zwei Ebenen eine Sorte, die mehr zählt.
+- **Truhen** mit Glück oder Pech, **Kleeblätter** für mehr oder weniger Beute.
+- **Kombo:** Unten links zählt jeder Spieler seine besiegten Gegner; zehn in zwei Sekunden lassen dich golden leuchten und schneller laufen.
+- **Eigene Musik** für Hauptmenü, normale Räume, jeden Spezialraum und jeden Endgegner, live im Browser erzeugt; vor jedem Endgegner ein Kampfruf mit Tuba und Pauken.
+- **C64-Modus** auf Knopfdruck: grobe Bildpunkte in den 16 Farben des C64, dazu jedes Musikstück in einer eigenen C64-Fassung.
+- **Lexikon** im Hauptmenü: alles aus dem Wiki direkt im Spiel, nach Kategorien filterbar.
+- Am Ende wartet der **Siegbildschirm** mit Statistik.
+
+![Dachboden im C64-Modus](docs/screenshots/c64.png)
+
+| Lexikon: alle Waffen | Lexikon: alle Gegner |
+|---|---|
+| ![Lexikon mit allen Waffen](docs/screenshots/lexikon.png) | ![Lexikon mit allen Gegnern](docs/screenshots/monster.png) |
+
+| Fähigkeiten mit ihren Sinnbildern | Geschafft! |
+|---|---|
+| ![Lexikon mit den Verschlechterungen](docs/screenshots/faehigkeiten.png) | ![Siegbildschirm](docs/screenshots/sieg.png) |
+
+## Tipps
+
+- **Erst nachschlagen:** Im Lexikon (Taste **L**) oder im [Wiki](https://github.com/Ralf1108/CouchFight/wiki) siehst du vorab, was jede Waffe, jede Verschlechterung und jeder Gegner tut.
+- **Sprint durch Kugeln:** Er macht kurz unverwundbar – damit kommst du durch Kugelkränze.
+- **Kasten lesen:** Steht ein Kasten über einem Gegenstand, steht dort, was eine Verschlechterung kostet und was sie bringt.
+- **Schnell bei den Münzen sein:** Sie verschwinden nach 7 Sekunden, vorher blinken sie. Alles andere bleibt liegen.
+- **Schlüssel lohnen sich:** Sie öffnen Truhen. Münzen sind stets dabei, meist auch eine Waffe oder Verbesserung. Fliegen Knallmotten heraus, hast du eine gute Sekunde zum Weglaufen.
+- **Waffe wechseln:** Eine Waffe am Boden nimmst du erst, wenn du darauf stehst und „Benutzen“ drückst.
+- **Auf die Reichweite achten:** Sie entscheidet, wie nah du ran musst. Der Glutpuster trifft nur aus nächster Nähe.
 - **Kombo:** Besiegst du 10 Gegner in 2 Sekunden, leuchtest du golden und läufst 5 Sekunden lang schneller.
-- Steht ein Kasten über einem Gegenstand, lies ihn: Dort steht, was eine Verschlechterung kostet und was sie bringt.
-- Der **Vierblättrige Klee** bringt dir mehr und bessere Beute von allem, was du besiegst oder öffnest; der dreiblättrige halbiert sie fürs ganze Team.
-- Halte Ausschau nach dem seltenen goldenen Herz: Es heilt drei Herzen auf einmal. Blaue Herzen fangen je einen Treffer ab, und ein gelbes Totem belebt dich einmal wieder.
-- Beeil dich mit den Münzen: Sie verschwinden nach 7 Sekunden, vorher blinken sie. Alles andere bleibt liegen.
-- Schlüssel öffnen Truhen. Es lohnt sich fast immer: Münzen sind stets dabei, meist auch eine Waffe oder Verbesserung. Fliegen Knallmotten heraus, hast du eine gute Sekunde zum Weglaufen.
-- Eine Waffe am Boden nimmst du erst, wenn du darauf stehst und „Benutzen" drückst.
-- Die Reichweite der Waffe entscheidet, wie nah du ran musst. Der Glutpuster trifft nur aus nächster Nähe.
+- **Kleeblätter:** Der Vierblättrige Klee bringt dir mehr und bessere Beute von allem, was du besiegst oder öffnest; der dreiblättrige halbiert sie fürs ganze Team.
+- **Seltene Funde:** Das goldene Herz heilt drei Herzen auf einmal (der Überschuss wird blau). Blaue Herzen fangen je einen Treffer ab, und ein gelbes Totem belebt dich einmal wieder.
 
-## Lokal starten
+## Für Entwickler
 
-Es gibt keinen Build-Schritt und keine Abhängigkeiten. Node wird nur für den kleinen Entwicklungs-Server
-und die Tests gebraucht.
-
+Es gibt keinen Build-Schritt und keine Abhängigkeiten. Node wird nur für den kleinen Entwicklungs-Server und die Tests gebraucht.
 Das ganze Spiel lädt beim ersten Besuch rund 220 KB (gzip, ohne Bild-, Ton- oder Schriftdateien – Grafik und Musik erzeugt der Code selbst).
 
 ```
@@ -190,23 +225,26 @@ npm start     # http://localhost:5173
 npm test      # Tests von Spiellogik, Mehrspieler, Lexikon und Musik
 ```
 
-Praktisch zum Ausprobieren: `?theme=garden` startet im Garten (`living`, `kids`, `kitchen`, `garden`, `bath`, `attic`, `cellar`, `garage`), `?boss=1` dazu beim Endgegner, `?maze=1`, `?lava=1`, `?ice=1` usw. in einem Spezialraum (alle in CLAUDE.md), `?diff=schwer` wählt die Schwierigkeit, `?demo=1` lässt einen Bot spielen,
-`?seed=7` erzeugt immer dieselben Räume.
+Praktisch zum Ausprobieren: `?theme=garden` startet im Garten (`living`, `kids`, `kitchen`, `garden`, `bath`, `attic`, `cellar`, `garage`, `sea`),
+`?boss=1` dazu beim Endgegner, `?maze=1`, `?lava=1`, `?ice=1` usw. in einem Spezialraum, `?diff=schwer` wählt die Schwierigkeit,
+`?demo=1` lässt einen Bot spielen, `?seed=7` erzeugt immer dieselben Räume. Alle Parameter stehen in [CLAUDE.md](CLAUDE.md).
 
-## Mehr dazu
-
-- [SPEC.md](SPEC.md) – Spielregeln, alle Waffen, Verschlechterungen, Gegner und Werte
-- [IMPLEMENTATION.md](IMPLEMENTATION.md) – Aufbau des Codes und wie man Inhalte ergänzt
-- [MULTIPLAYER.md](MULTIPLAYER.md) – wie der Mehrspieler online funktioniert
-- [CLAUDE.md](CLAUDE.md) – Arbeitsregeln für die Entwicklung mit Claude Code
+| Datei | Inhalt |
+|---|---|
+| [SPEC.md](SPEC.md) | Spielregeln, alle Waffen, Verschlechterungen, Gegner und Werte |
+| [IMPLEMENTATION.md](IMPLEMENTATION.md) | Aufbau des Codes und wie man Inhalte ergänzt |
+| [MULTIPLAYER.md](MULTIPLAYER.md) | Wie der Mehrspieler online funktioniert |
+| [CLAUDE.md](CLAUDE.md) | Arbeitsregeln für die Entwicklung mit Claude Code |
 
 Die Spiellogik ist von der Darstellung getrennt und rechnet reproduzierbar. Im Mehrspieler rechnet der Host
 das Spiel; die Geräte finden sich über das Relay [BlindSwitch](https://github.com/Ralf1108/Blindswitch) und verbinden sich dann
 möglichst direkt (WebRTC), sonst bleibt es beim Relay.
 
+Das Wiki wird aus dem Lexikon des Spiels erzeugt (`node tools/wiki/build.mjs wiki --gifs`), nicht von Hand geschrieben.
+
 ## Hinweise
 
-Die Risiko-Mechanik mit den Verschlechterungen ist vom Spiel „Blazing Beaks" inspiriert. Charaktere, Grafik, Namen und
+Die Risiko-Mechanik mit den Verschlechterungen ist vom Spiel „Blazing Beaks“ inspiriert. Charaktere, Grafik, Namen und
 Räume sind eigene. Lizenz: [MIT](LICENSE).
 
 Die Seite zählt Besuche anonym und ohne Cookies mit [GoatCounter](https://www.goatcounter.com). Das Spiel selbst lädt nichts von fremden Servern und
