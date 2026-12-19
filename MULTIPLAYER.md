@@ -40,8 +40,8 @@ Raums weiter und kennt das Spiel nicht. Der Client dazu ist die Bibliothek Blind
 https://github.com/Ralf1108/BlindSwitchClient). CouchFight hat eine Kopie in `src/net/blindswitchClient/`: Änderungen dort machen,
 testen, committen und die vier Dateien herüberkopieren (Stand: `VERSION` in `connect.js`).
 
-- **Adresse:** von `localhost` aus `ws://localhost:8090`, sonst der Relay auf Azure
-  (`wss://blindswitch.calmbush-df741883.swedencentral.azurecontainerapps.io`). `?relay=` überschreibt beides.
+- **Adresse:** von `localhost` aus `ws://localhost:8090`, sonst der Relay auf Azure in Frankfurt (Germany West Central, bis 19.12.2026 Schweden)
+  (`wss://blindswitch.icyfield-924dbacc.germanywestcentral.azurecontainerapps.io`). `?relay=` überschreibt beides.
   Der Azure-Relay nimmt nur Seiten von `ralf1108.github.io` an; lokal braucht man deshalb den eigenen Relay.
 - **Raum:** Es gibt einen gemeinsamen Raum: Name `CouchFight v<NET_VERSION>` und Passwort `PASSWORD` in `main.js`. Beide
   stehen offen im Quelltext – der Raum ist öffentlich gemeint. `?room=` setzt einen anderen Namen (für Tests,

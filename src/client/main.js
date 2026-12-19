@@ -86,7 +86,7 @@ const SUBTITLE = 'Räum Zimmer für Zimmer auf.';
 // Raumname und Passwort stehen offen im Quelltext: Der Raum ist öffentlich gemeint, das Passwort verhindert nur,
 // dass die Kennung mit anderen Anwendungen auf dem Relay zusammenfällt. Die Version sorgt dafür, dass sich
 // nur Stände mit gleichem Datenformat treffen.
-const RELAY_PROD = 'wss://blindswitch.calmbush-df741883.swedencentral.azurecontainerapps.io';
+const RELAY_PROD = 'wss://blindswitch.icyfield-924dbacc.germanywestcentral.azurecontainerapps.io';
 const isLocal = ['localhost', '127.0.0.1', ''].includes(location.hostname);
 const RELAY_URL = params.get('relay') || (isLocal ? 'ws://localhost:8090' : RELAY_PROD);
 // Feste Kennung dieses Tabs: übersteht Neuladen und den Wechsel aus der App, ein neuer Tab oder Browser ist ein neuer Spieler
