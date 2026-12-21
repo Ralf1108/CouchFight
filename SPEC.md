@@ -981,6 +981,12 @@ Vor dem Verlassen (Tür-Knopf, Esc oder Select am Gamepad) fragt ein Fenster „
 „Weiterspielen“ und „Zum Hauptmenü“; ein zweites Esc heißt weiterspielen. Im Vollbild beendet Esc auch das Vollbild. Ein lokales Spiel ist so lange
 angehalten, online läuft es weiter und die eigene Figur steht still. Nach dem Ende des Laufs kommt keine Abfrage.
 
+- **Online, Mitspieler:** Er kommt zurück in die Online-Auswahl desselben Raums, seine Figur verschwindet aus der Runde, die anderen spielen
+  weiter. Dort steht „Es läuft gerade eine Runde“ mit „Einsteigen“ (im nächsten Raum wieder dabei) und „Zum Hauptmenü“; erst damit
+  verlässt er den Raum wirklich.
+- **Online, Host mit Mitspielern:** Die Runde endet für alle, alle landen in der Online-Auswahl desselben Raums und können neu starten.
+- **Allein oder lokal:** zurück ins Hauptmenü.
+
 ### Einstellungen und FPS
 
 - **Einstellungen:** Das Zahnrad im Hauptmenü (in der zweiten Knopfreihe oben rechts, hochkant unter GitHub) öffnet das Fenster

@@ -246,6 +246,10 @@ Geht der Host über „Zum Hauptmenü“, während Mitspieler im Raum sind, gibt
 `lobby` (`quit: true`) für alle und bleibt selbst Host in der Auswahl (`endNetGame`), so kann gleich eine neue Runde beginnen.
 Der Wechsel unten gilt, wenn er den Tab schließt oder die Verbindung verliert.
 
+Geht ein Mitspieler über „Zum Hauptmenü“, bleibt er verbunden: Er schickt dem Host `quit` und landet in der Online-Auswahl
+(`quitNetGame`, mit `busy` wie ein Nachzügler). Der Host nimmt seine Figuren heraus (`dropPlayers(peer)`) und gibt die Plätze frei.
+Den Raum verlässt der Mitspieler erst mit „Zum Hauptmenü“ in der Auswahl; bis dahin kann er wie jeder Nachzügler wieder einsteigen.
+
 Mitspieler kennen nur eine Kopie ohne Innenleben (Zufall, Zeitgeber, Raumfolge). Deshalb schickt der Host seinem
 Nachfolger den vollen Stand (`packState`, im Mittel 4 kB, immer unter 15 kB; Felder der Gegner, die auf ihrem Ruhewert stehen, bleiben weg, siehe `REST`): jede Sekunde, bei jedem Raumwechsel und noch
 einmal, wenn er das Spiel verlässt oder den Tab schließt. Geschosse sind nicht dabei.

@@ -342,11 +342,11 @@ function onMembers(list, host) {
   net.pids = net.pids.map(p => (present(p) ? p : 0));       // verlassene Plätze kann ein Neuer bekommen
 }
 
-// Figuren entfernen, deren Spieler nicht mehr im Raum sind (nur beim Host)
-function dropPlayers() {
+// Figuren entfernen, deren Spieler nicht mehr im Raum sind oder (peer) die Runde verlassen haben (nur beim Host)
+function dropPlayers(peer) {
   const sent = state.events;                               // die des letzten Ticks sind schon verschickt
   state.events = [];
-  net.pids.forEach((peer, pid) => { if (!net.members.some(m => m.peer === peer)) removePlayer(state, pid); });
+  net.pids.forEach((p, pid) => { if (peer ? p === peer : !net.members.some(m => m.peer === p)) removePlayer(state, pid); });
   net.host.collect();
   state.events = [...sent, ...state.events];
   if (state.status !== 'playing') overAt = renderer.now();
@@ -439,6 +439,12 @@ function onMsg(from, d) {
                                    // Bots steigen von selbst ein
   } else if (d.t === 'join') {
     if (mode === 'game' && net.role === 'host') admit(from, cleanPlayers(d.players));
+  } else if (d.t === 'quit') {                              // ein Mitspieler geht zurück in die Auswahl, bleibt aber im Raum
+    if (mode === 'game' && net.role === 'host' && net.pids.includes(from)) {
+      dropPlayers(from);
+      net.pids = net.pids.map(p => (p === from ? 0 : p));
+      if (net.ready) checkReady();
+    }
   } else if (d.t === 'joined') {
     if (mode !== 'game' || net.role !== 'client' || from !== net.gameHost || !(d.pid >= 0 && d.pid < MAX_PLAYERS) || d.peer === net.me) return;
     net.pids[d.pid] = d.peer; net.ids[d.pid] = d.id;
@@ -733,15 +739,26 @@ function gameAct(a) {
 // Zurück zum Hauptmenü (Esc, Select am Gamepad, Knopf oben rechts): erst nachfragen. Ein lokales Spiel steht so lange still,
 // online geht es weiter und die eigene Figur bleibt stehen. HTML statt Canvas, damit die Knöpfe auch ohne Mauszeiger-Umrechnung gehen.
 // Der Host beendet die laufende Runde für alle: Alle landen wieder in der Auswahl desselben Raums und können neu starten
+// Ein Mitspieler (Client) kommt in die Online-Auswahl des Raums zurück; die anderen spielen weiter. Den Raum verlässt er dort erst mit
+// „Raum verlassen“ (also noch einmal bestätigt); bis dahin kann er auch wieder einsteigen.
 const toMenu = () => {
   if (net.role === 'host' && state.status === 'playing' && net.members.length > 1) endNetGame('Runde beendet. Alle sind wieder im Raum und können neu starten.', true);
+  else if (net.role === 'client') quitNetGame();
   else if (net.role) leaveOnline(); else { net.ready = null; mode = 'lobby'; }
 };
+function quitNetGame() {
+  if (net.c && net.gameHost) net.c.send({ t: 'quit' }, net.gameHost);   // der Host nimmt meine Figuren heraus
+  net.role = null; state = null; net.ready = null; net.busy = true; net.open = false;
+  net.note = 'Du hast die Runde verlassen, die anderen spielen weiter. Du kannst wieder einsteigen oder den Raum verlassen.';
+  for (const d of devices) d.ready = false;
+  mode = 'online';
+  hello();                                                  // der Host antwortet mit „busy“: was läuft und was frei ist
+}
 function askLeave() {
   if (state.status !== 'playing') return toMenu();          // nach dem Ende gibt es nichts zu verlieren
   const others = net.role && net.members.length > 1;
   askBox.querySelector('p').textContent = others && net.role === 'host' ? 'Du bist Host. Gehst du, endet die Runde für alle, und alle kommen zurück in die Auswahl dieses Raums.'
-    : others ? 'Das Spiel läuft weiter. Gehst du, spielen die anderen ohne dich.'
+    : others ? 'Das Spiel läuft weiter. Gehst du, spielen die anderen ohne dich, und du kommst zurück in die Auswahl dieses Raums.'
     : net.role ? 'Das Spiel läuft weiter. Gehst du, ist dieser Lauf vorbei.' : 'Das Spiel ist angehalten. Gehst du, ist dieser Lauf vorbei.';
   askBox.hidden = false; askAt = performance.now();
   stayBtn.focus();
