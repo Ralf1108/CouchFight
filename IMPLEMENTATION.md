@@ -212,7 +212,7 @@ Kachel am Zielort; beim Abprallen wird je Achse geprüft, welche Seite getroffen
 Im Code heißen die Verschlechterungen weiter `artifact` (`ARTIFACTS`, `p.artifacts`), das ist ihr alter Name.
 
 Verschlechterungen gehören dem Team. Trotzdem führt jeder Spieler dieselbe Liste in `p.artifacts`: So genügt `playerStats(p)` für
-alle Werte, auch beim Mitspieler im Netz. Geändert wird sie nur in `interact()` (aufheben, verkaufen), immer für alle
+alle Werte, auch beim Mitspieler im Netz. Geändert wird sie nur in `interact()` (aufheben, verkaufen) und in `sellAll()` beim Betreten des Ladens (merkt sich `room.sold` für den Hinweis am Trödler; geht im Raum-Ereignis an die Mitspieler), immer für alle
 zugleich. `sellValue(s)` ist der Betrag, den **jeder** bekommt, der lebt (`alive && !gone`). Ebenso eine aufgehobene Münze
 (`pk.kind === 'coin'`): Jeder Lebende bekommt sie, `stats` zählt sie nur dem Sammler.
 

@@ -275,7 +275,7 @@ test('Neue Skills: Bohrspitze, Knallkissen, Turnschuhe, Volle Taschen, Türzoll,
   const t = createGame({ seed: 5, chars: ['polster', 'polster'] });
   t.players[0].artifacts = ['toll', 'hyper']; t.players[0].coins = 12; t.players[1].coins = 3;
   assert.equal(teamStats(t).enemySpeed, 1.25);
-  t.enemies = []; t.room.left = 0;
+  t.enemies = []; t.room.left = 0; t.plan[1] = 'combat';   // im Laden würde der Türzoll gleich mitverkauft
   for (let i = 0; i < 400 && t.roomIndex === 0; i++) { for (const q of t.players) { q.x = 240; q.y = 0; } step(t, [{}, {}]); }
   assert.equal(t.roomIndex, 1);
   assert.equal(t.players[0].coins, 7);

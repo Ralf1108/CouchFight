@@ -174,8 +174,31 @@ function enterRoom(s) {
     p.shield = playerStats(p).shield; p.ramHit = [];          // Kissenpanzer lädt je Raum neu
   });
   s.events.push({ t: 'room', type: g.type, theme: g.theme, floor: s.floor, index: s.roomIndex, nr: s.room.nr, weapon: s.room.weapon });
+  if (g.type === 'shop') {                                   // im Laden: Verschlechterungen gleich verkaufen, niemand muss zum Trödler laufen (nach dem Raum-Ereignis, das die Meldungen leert)
+    const owner = s.players.find(p => p.artifacts.length), pr = s.props.find(q => q.kind === 'merchant');
+    if (owner && pr) sellAll(s, owner, pr, true);
+  }
   const special = SPECIALS.includes(g.type), from = special ? COUNTDOWN.special : COUNTDOWN.from;
   if (s.countdown && (!s.room.cleared || special)) { s.room.count = COUNTDOWN.step * from; s.events.push({ t: 'count', n: from }); }   // 2, 1, los (Spezialräume ab 4)
+}
+
+// Der Trödler kauft alle Verschlechterungen des Teams. auto: gleich beim Betreten des Ladens (dann merkt sich der Raum, was verkauft
+// wurde, für den Hinweis am Trödler). Wer lebt, bekommt den vollen Betrag.
+function sellAll(s, p, pr, auto) {
+  const sum = sellValue(s), team = s.players.filter(q => !q.gone && q.alive), arts = [...p.artifacts];
+  s.events.push({ t: 'sell', pid: p.id, count: arts.length, coins: sum, team: team.length, x: pr.x, y: pr.y, auto });
+  for (const q of team) q.coins += sum;
+  const sold = s.room.sold ||= { arts: [], coins: 0 };
+  sold.arts.push(...arts); sold.coins += sum;
+  // Preis-Verschlechterungen (Wucherzins) wirken in diesem Laden weiter, sonst wäre Verkaufen ein Ausweg ohne Nachteil:
+  // Ihr Aufschlag wandert fest in die Preise der Ware, die noch daliegt.
+  const markup = arts.reduce((m, a) => m * (ARTIFACTS[a].mods.priceMul || 1), 1);
+  if (markup !== 1) for (const pk of s.pickups) if (pk.price) pk.price = Math.round(pk.price * markup);
+  for (const q of s.players) {                         // das Herz vom Glasherz kommt gefüllt zurück
+    const before = playerStats(q).maxHp;
+    q.artifacts = [];
+    if (q.alive) q.hp += playerStats(q).maxHp - before;
+  }
 }
 
 // Nächster Platz, an dem die Figur nicht in der Wand oder in der Lava steckt und niemandem auf den Füßen steht.
@@ -408,18 +431,7 @@ function interact(s, p, it) {
       openChest(s, pr, luckOf(s, p.id));
     } else if (pr.kind === 'merchant') {
       if (!p.artifacts.length) return msg('noart');
-      const sum = sellValue(s), team = s.players.filter(q => !q.gone && q.alive);   // nur wer lebt
-      s.events.push({ t: 'sell', pid: p.id, count: p.artifacts.length, coins: sum, team: team.length, x: pr.x, y: pr.y });
-      for (const q of team) q.coins += sum;              // jeder bekommt den vollen Betrag
-      // Preis-Verschlechterungen (Wucherzins) wirken in diesem Laden weiter, sonst wäre Verkaufen ein Ausweg ohne Nachteil:
-      // Ihr Aufschlag wandert fest in die Preise der Ware, die noch daliegt.
-      const markup = p.artifacts.reduce((m, a) => m * (ARTIFACTS[a].mods.priceMul || 1), 1);
-      if (markup !== 1) for (const pk of s.pickups) if (pk.price) pk.price = Math.round(pk.price * markup);
-      for (const q of s.players) {                         // das Herz vom Glasherz kommt gefüllt zurück
-        const before = playerStats(q).maxHp;
-        q.artifacts = [];
-        if (q.alive) q.hp += playerStats(q).maxHp - before;
-      }
+      sellAll(s, p, pr, false);
     }
     return;
   }

@@ -172,7 +172,11 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
         case 'msg': if (e.x === undefined) banner(MSG[e.code] || e.code); else say(e, MSG[e.code] || e.code, '#ffb3a8'); break;
         case 'sell':
           burst(e.x, e.y, 20, '#f7d154', 2, 2);
-          say(e, `+${e.coins} Münzen${e.team > 1 ? ' für jeden' : ''}`, '#f7d154', `${e.count} Verschlechterung${e.count > 1 ? 'en' : ''} verkauft`);
+          if (e.auto) {                                     // beim Betreten: für alle (die Lampe ist hochkant oft nicht im Bild), vor dem Namen des Raums
+            banner(`+${e.coins} Münzen${e.team > 1 ? ' für jeden' : ''}`, `${e.count} Verschlechterung${e.count > 1 ? 'en' : ''} verkauft`);
+            banners.unshift(banners.pop());
+          }
+          else say(e, `+${e.coins} Münzen${e.team > 1 ? ' für jeden' : ''}`, '#f7d154', `${e.count} Verschlechterung${e.count > 1 ? 'en' : ''} verkauft`);
           break;
         case 'chest':
           burst(e.x, e.y, 14, '#f7d154', 1.8, 2);
@@ -1315,12 +1319,15 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
   function tooltipContent(state, p, it, dev) {
     const o = it.ref;
     if (it.type === 'prop' && o.kind === 'chest')
-      return { setNear, title: 'Truhe', desc: 'Glück oder Pech – kostet 1 Schlüssel', act: actionLabel(dev, 'Öffnen'), col: '#ffe9a8' };
+      return { title: 'Truhe', desc: 'Glück oder Pech – kostet 1 Schlüssel', act: actionLabel(dev, 'Öffnen'), col: '#ffe9a8' };
     if (it.type === 'prop') {
-      const n = p.artifacts.length, sum = sellValue(state), team = state.players.filter(q => !q.gone).length > 1;
+      const n = p.artifacts.length, sum = sellValue(state), team = state.players.filter(q => !q.gone).length > 1, sold = state.room.sold;
+      if (!n && sold && sold.arts.length)                   // schon beim Betreten verkauft: was und für wie viel
+        return { title: 'Trödler', col: '#f7d154', act: `Eingenommen: ${sold.coins} Münzen${team ? ' für jeden' : ''}`,
+          desc: `Hat ${team ? 'euch' : 'dir'} beim Betreten abgekauft: ${sold.arts.map(a => ARTIFACTS[a].name).join(', ')}` };
       return {
-        title: 'Trödler', col: '#f7d154', act: actionLabel(dev, 'Verkaufen'),
-        desc: n ? `Kauft ${team ? 'eure' : 'deine'} ${n} Verschlechterung${n > 1 ? 'en' : ''} für ${sum} Münzen${team ? ' – jeder bekommt den vollen Betrag' : ''}` : 'Kauft Verschlechterungen für gutes Geld',
+        title: 'Trödler', col: '#f7d154', act: n ? actionLabel(dev, 'Verkaufen') : 'Nichts zu verkaufen',
+        desc: n ? `Kauft ${team ? 'eure' : 'deine'} ${n} Verschlechterung${n > 1 ? 'en' : ''} für ${sum} Münzen${team ? ' – jeder bekommt den vollen Betrag' : ''}` : 'Kauft Verschlechterungen, gleich wenn ihr den Laden betretet',
       };
     }
     const buy = verb => actionLabel(dev, o.price ? `Kaufen (${priceFor(p, o)} Münzen)` : verb);

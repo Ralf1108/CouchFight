@@ -264,6 +264,20 @@ test('Wucherzins: nach dem Verkauf beim Trödler bleibt die Ware dieses Ladens d
   assert.equal(priceFor(p, ware), base * 2);
 });
 
+test('Laden: Verschlechterungen werden beim Betreten verkauft, der Trödler merkt sich was', () => {
+  const s = createGame({ seed: 6, chars: ['polster', 'flitzi'] });
+  s.plan[1] = 'shop'; s.enemies = []; s.room.cleared = true; s.room.left = 0;
+  for (const x of s.players) { x.artifacts.push('usury', 'cramp'); x.coins = 0; }
+  const value = sellValue(s);
+  s.players.forEach(q => { q.y = 0; }); step(s, []);
+  assert.equal(s.room.type, 'shop');
+  assert.ok(value > 0);
+  for (const x of s.players) { assert.deepEqual(x.artifacts, []); assert.equal(x.coins, value); }
+  assert.deepEqual(s.room.sold, { arts: ['usury', 'cramp'], coins: value });
+  const ware = s.pickups.find(k => k.price);
+  assert.equal(priceFor(s.players[0], ware), ware.price);   // Wucherzins steckt im Preis
+});
+
 test('Truhe: immer Münzen, dazu Waffe, Verbesserung, Münzregen mit Herz oder Motten', () => {
   const seen = {};
   for (let seed = 1; seed <= 60; seed++) {

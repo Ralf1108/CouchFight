@@ -34,7 +34,7 @@ eingeschränkte Sicht. Der Trödler im Laden zahlt dafür aber gutes Geld.
 4. **Starten** mit Enter, dem Knopf „Starten (Lokal)“ oder einer Taste am Gamepad.
 5. **Alle Gegner im Raum besiegen, dann durch die Tür.** Zu mehreren geht es weiter, sobald alle an der Tür stehen.
    In Spezialräumen gilt, was die Zeile unten am Anfang sagt.
-6. **Im Laden** verkaufst du Verschlechterungen und kaufst Waffen, Verbesserungen, Herzen und Schlüssel.
+6. **Im Laden** kauft der Trödler deine Verschlechterungen gleich beim Betreten. Vom Erlös kaufst du Waffen, Verbesserungen, Herzen und Schlüssel.
 7. **Nach drei Räumen kommt der Endgegner** (auf Schwer nach vier, auf Unmöglich nach fünf), danach die nächste Ebene.
    Nach allen neun Ebenen hast du gewonnen.
 

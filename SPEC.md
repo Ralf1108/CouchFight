@@ -334,7 +334,10 @@ zeigt das Schild oben rechts zusätzlich ein rotes Minus bzw. ein grünes Plus.
 
 - Jede Verschlechterung wirkt, solange sie getragen wird.
 - Zu mehreren gehört sie dem Team: Egal wer sie aufhebt, der Nachteil trifft **alle**.
-- Verkaufen kann jeder; der Trödler kauft alle auf einmal, und **jeder** lebende Spieler bekommt den vollen Betrag (Ausgeknockte nicht).
+- Verkauft wird automatisch beim Betreten des Ladens: Der Trödler kauft alle auf einmal, und **jeder** lebende Spieler bekommt den
+  vollen Betrag (Ausgeknockte nicht). Eine Zeile unten nennt den Erlös („+140 Münzen · 3 Verschlechterungen verkauft“), noch vor dem
+  Namen des Raums. Steht man danach am Trödler, zeigt sein Hinweis-Kasten, was er abgekauft hat und wie viel es gebracht hat.
+  Kommt im Laden doch noch eine Verschlechterung dazu, verkauft man sie wie früher mit „Benutzen“ am Trödler.
 - Ist ein Krämer dabei, steigt der Preis für alle um 25 % (auch zwei Krämer bringen nicht mehr).
 - Wer das Spiel verlassen hat, bekommt nichts, seine Verschlechterungen bleiben beim Team.
 - Mit dem Löchrigen Beutel bekommt man beim Verkauf trotzdem Geld.
@@ -487,7 +490,7 @@ Truhen stehen in 40 % der Kampfräume und kosten einen Schlüssel. Münzen gibt 
 
 ## Laden
 
-Der Laden (im Lexikon „Trödelladen“) kommt einmal je Ebene an zufälliger Stelle zwischen den Räumen. Keine Gegner, die Tür ist offen. Der Trödler kauft Verschlechterungen
+Der Laden (im Lexikon „Trödelladen“) kommt einmal je Ebene an zufälliger Stelle zwischen den Räumen. Keine Gegner, die Tür ist offen. Der Trödler kauft beim Betreten alle Verschlechterungen
 (siehe [Verschlechterungen](#verschlechterungen)).
 
 - **Plätze:** Die 15 Plätze sind in fünf Spalten zu je drei sortiert: zwei Spalten Waffen, zwei Spalten Verbesserungen, ganz rechts
