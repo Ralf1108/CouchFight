@@ -9,6 +9,8 @@ Was noch nicht geht, noch nicht gemessen oder noch nicht von Menschen beurteilt 
 - Die Kamera im Hochformat folgt dem Mittelpunkt aller Spieler; für mehrere Spieler ist das Querformat gedacht. Mit „Nah ran“ gilt das
   auch quer: Laufen Spieler an einem Gerät weit auseinander, kann einer oben oder unten aus dem Bild geraten.
 - „Nah ran“, die Pfeile am Rand und die größeren Knöpfe sind nur in Handygröße im Browser geprüft, nicht auf echten Geräten.
+- Die Bereit-Runde vor Spezialräumen ist lokal geprüft, online nicht mit mehreren Geräten. Das Verlassen eines Mitspielers zurück in die
+  Auswahl ist mit zwei Tabs geprüft, das Wieder-Einsteigen danach nicht.
 - Beute kann unter einem Möbelstück landen, wenn ein fliegender Gegner dort stirbt. Münzen, Herzen und
   Schlüssel zieht der Magnet heraus, der Rest ist vom Nachbarfeld aus greifbar.
 

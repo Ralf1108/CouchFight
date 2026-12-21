@@ -556,7 +556,9 @@ Vollbild, Musik, C64-Modus, Einstellungen und Verlassen sind neben dem Lexikon d
 - **Esc:** Esc im Vollbild meldet der Browser der Seite nicht als Taste; endet das Vollbild ohne unsere Knöpfe, öffnet `onEsc` deshalb
   die Abfrage vor dem Verlassen (`#ask`, `askLeave` in `main.js`).
 - **Bereit-Runde:** Ein zweiter Knopf (`fsready`) liegt in der Bereit-Runde über dem gezeichneten Kasten; seinen Platz gibt `drawReady`
-  in `view.fsReady` vor, `main.js` setzt ihn je Bild.
+  in `view.fsReady` vor, `main.js` setzt ihn je Bild. Vor einem Spezialraum (`net.ready.room`, gesetzt in `tickGame` nach dem Raum-Ereignis)
+  fehlt er; `drawReady` setzt dann die Erklärung des Raums oben in den Kasten und verkleinert die Schrift, bis alles passt. Die Ereignisse
+  des Raumwechsels zeigt der Renderer wie beim Spielstart erst, wenn alle bereit sind.
 - `FS_PAD` ist der Platz, den `render.js` oben rechts für den Knopf frei lässt. Kann der Browser kein Vollbild, bleibt der Knopf
   versteckt und der Musik-Knopf rückt an seine Stelle.
 

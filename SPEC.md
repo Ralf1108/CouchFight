@@ -883,7 +883,8 @@ Technik und Datenformat stehen in [MULTIPLAYER.md](MULTIPLAYER.md). Hier stehen 
 - **Runde:** Alle spielen denselben Lauf gemeinsam, mit den Regeln des lokalen Koop. Die Kamera, die
   Dunkelheit der Trüben Linse und die Hinweis-Kästen richten sich nach den Figuren am eigenen Gerät.
 - **Bereit-Runde:** Online gibt es sie beim Start nicht, weil in der Auswahl schon alle „Bereit“ gedrückt haben: Es geht gleich mit dem
-  Countdown des ersten Raums los. Sie kommt online nur für einen, der in eine laufende Runde einsteigt (siehe „Einsteigen“). Dann steht das Level still,
+  Countdown des ersten Raums los. Sie kommt online für einen, der in eine laufende Runde einsteigt (siehe „Einsteigen“), und für alle vor
+  jedem Spezialraum (mit dessen Erklärung oben im Kasten, siehe Countdown). Dann steht das Level still,
   bis jeder etwa eine Dreiviertelsekunde den Finger auf dem Display, die Maus, die Leertaste oder (A) gedrückt hält; ein Kasten
   zeigt, auf wen noch gewartet wird. Im lokalen Spiel beginnt jeder Lauf damit, auch allein: Dort bestätigt jeder Spieler an seinem
   eigenen Gerät (Tastatur und Maus, sein Gamepad oder Touch).

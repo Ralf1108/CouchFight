@@ -30,6 +30,8 @@ am Genre-Vorbild „Blazing Beaks"; Name, Figuren, Grafik und Level sind eigene 
   in `src/net/codec.js` hochzählen (sonst treffen sich unverträgliche Stände im selben Raum).
 - `src/net/blindswitchClient/` ist eine Kopie der Bibliothek BlindSwitchClient (`D:\Projects\BlindSwitchClient`). Nicht hier ändern:
   dort ändern, testen, committen und die vier Dateien herüberkopieren.
+- Neue Nachrichten im Mehrspieler (zuletzt `hold` vor Spezialräumen, `quit` beim Verlassen eines Mitspielers) in MULTIPLAYER.md eintragen
+  und `NET_VERSION` hochzählen.
 - `src/sim/` bleibt frei von DOM, `Math.random()` und Uhrzeit; der Zustand bleibt reines JSON
   (Begründung in IMPLEMENTATION.md, Abschnitt „Regeln für die Spiellogik"). `src/net/` bleibt ebenfalls frei von DOM.
 

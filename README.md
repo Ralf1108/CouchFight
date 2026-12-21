@@ -33,7 +33,7 @@ eingeschränkte Sicht. Der Trödler im Laden zahlt dafür aber gutes Geld.
 3. **Schwierigkeit wählen** (▲ ▼ oder antippen): Leicht, Mittel, Schwer oder Unmöglich.
 4. **Starten** mit Enter, dem Knopf „Starten (Lokal)“ oder einer Taste am Gamepad.
 5. **Alle Gegner im Raum besiegen, dann durch die Tür.** Zu mehreren geht es weiter, sobald alle an der Tür stehen.
-   In Spezialräumen gilt, was die Zeile unten am Anfang sagt.
+   Vor jedem Spezialraum steht seine Erklärung im Bereit-Kasten; weiter geht es, wenn alle bereit sind.
 6. **Im Laden** kauft der Trödler deine Verschlechterungen gleich beim Betreten. Vom Erlös kaufst du Waffen, Verbesserungen, Herzen und Schlüssel.
 7. **Nach drei Räumen kommt der Endgegner** (auf Schwer nach vier, auf Unmöglich nach fünf), danach die nächste Ebene.
    Nach allen neun Ebenen hast du gewonnen.
@@ -70,9 +70,10 @@ Das Schild über der Tür verrät, was dahinter wartet:
 - **Einstellungen:** Das Zahnrad im Hauptmenü öffnet sie. „Nah ran“ (am Handy schon an) zeigt den Raum größer, rote Pfeile am Rand
   zeigen dann, wo Gegner außerhalb des Bildes sind. Außerdem lässt sich die Anzeige der Bilder je Sekunde (FPS) einschalten.
 - **Countdown:** Jeder Raum mit Gegnern beginnt mit „2, 1, Los geht's!“. Bis dahin stehen alle still, Gegner wie Spieler; du kannst dich nur schon umschauen.
-  In Spezialräumen zählt er ab 4 und erklärt, was dich erwartet; die Spezialräume der ersten Ebene stehen schon in der Bereit-Runde.
+  In Spezialräumen zählt er ab 4. Davor wartet das Spiel, bis jeder seine Bereit-Taste gehalten hat; so liest jeder die Erklärung in Ruhe.
 - **Verlassen:** Allein oder zu mehreren an einem Gerät ist **Esc** zugleich die Pause. Online beendet der Host so die Runde für alle:
-  Alle landen wieder in der Auswahl desselben Raums und können neu starten.
+  Alle landen wieder in der Auswahl desselben Raums und können neu starten. Ein Mitspieler kommt so in die Auswahl des Raums zurück,
+  die anderen spielen weiter; dort kann er wieder einsteigen oder mit „Zum Hauptmenü“ den Raum verlassen.
 - **Neue Version:** Gibt es auf der Seite eine neuere Fassung, lädt das Spiel im Hauptmenü von selbst neu.
 
 </details>
