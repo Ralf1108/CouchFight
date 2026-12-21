@@ -449,7 +449,13 @@ zwischen lokal und online nicht. Im Netzspiel nennt `ui.locals` die Plätze der 
 
 - **Maßstab:** Im Querformat wird der ganze Raum eingepasst. Im Hochformat wäre er zu klein; dort wird
   vergrößert (Raum füllt etwa die obere Bildschirmhälfte), die Kamera folgt dem Spieler und unten bleibt
-  Platz für die Daumen.
+  Platz für die Daumen. `view.near` („Nah ran“, `setNear()`, aus `main.js` mit der Einstellung `cf-near` bzw. `?near=1/0`) vergrößert
+  weiter: quer auf volle Breite (die Kamera folgt dann auch senkrecht), hochkant auf 60 % der Höhe. Was oben an der Wand stand
+  (Restzeit, Welle, Tanzfläche), wird dafür an den Bildrand geklemmt, ebenso die Marken der Verschlechterungen an die Zeile der Spielerwerte.
+- **Außerhalb des Bildes:** `drawOffscreen` zeichnet rote Pfeile am Rand zu Gegnern außerhalb (nicht zu solchen, die erst erscheinen),
+  `drawDoorHint` das Türschild am linken, rechten, oberen oder unteren Rand.
+- **Touch-Gerät:** `markTouch()` (`input.js`) setzt die CSS-Klasse `touch` (Knöpfe oben rechts über `--b`/`--s` größer) und `FS_PAD` auf 48;
+  `minText()` in `render.js` hebt daran die kleinste Schrift von Hinweisen und Sprechblasen auf 13.
 - **Reihenfolge:** Kacheln, Gefahrenfelder, Beute, Gegner, Spieler, Geschosse, Partikel, Dunkelheit
   (Verschlechterung „Trübe Linse", Labyrinth und Wackelkontakt, über eine zweite Zeichenfläche als Maske), dann in Bildschirm-Pixeln:
   Hinweis-Kasten, Anzeige, Touch-Flächen.

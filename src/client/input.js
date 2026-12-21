@@ -11,6 +11,7 @@ export function createInput(canvas, { forceTouch = false } = {}) {
     enabled: forceTouch || 'ontouchstart' in window || navigator.maxTouchPoints > 0,
     left: null, right: null, held: {}, buttons: [],
   };
+  if (touch.enabled) markTouch();
 
   function layoutButtons() {
     // Ziel-Stick ruht bei (w - 78, h - 96), Radius 46: Sprint unten links daneben, Benutzen darüber
@@ -44,7 +45,7 @@ export function createInput(canvas, { forceTouch = false } = {}) {
 
   canvas.addEventListener('touchstart', e => {
     e.preventDefault();
-    touch.enabled = true;
+    touch.enabled = true; markTouch();
     acts.push({ dev: { type: 'touch' }, act: 'tap', x: e.changedTouches[0].clientX, y: e.changedTouches[0].clientY });
     for (const t of e.changedTouches) {
       const b = touch.buttons.find(b => Math.hypot(t.clientX - b.x, t.clientY - b.y) < b.r + 12);
@@ -136,7 +137,12 @@ const active = () => !!(document.fullscreenElement || document.webkitFullscreenE
 const f11 = matchMedia('(display-mode: fullscreen)');
 
 // Platz, den die Anzeige oben rechts für den Knopf frei lässt. Ohne Vollbild (iPhone) sitzt dort der Musik-Knopf.
-export const FS_PAD = 40;
+export let FS_PAD = 40;
+// Touch-Gerät: Knöpfe oben rechts größer (CSS-Klasse touch, Größe 42 statt 34 px), die Anzeige lässt entsprechend mehr Platz
+export function markTouch() {
+  if (typeof document === 'undefined' || document.documentElement.classList.contains('touch')) return;
+  document.documentElement.classList.add('touch'); FS_PAD = 48;
+}
 
 const ICON_ENTER = 'M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5';
 const ICON_EXIT = 'M8 3v5H3M21 8h-5V3M16 21v-5h5M3 16h5v5';

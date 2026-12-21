@@ -408,7 +408,7 @@ export const PAGES = [
     { intro: 'Vor dem Start wählt jeder seinen Charakter. Sie unterscheiden sich in Herzen, Startwaffe und einer Besonderheit. Die Farbe hängt vom Spielerplatz ab.', entries: of(CHARACTERS).map(heroEntry) }] },
   { id: 'waffen', name: 'Waffen', sub: 'Womit du kämpfst', cover: 'rocket', filters: WEAPON_FILTERS, sections: [
     { intro: 'Du trägst immer eine Waffe. Neue gibt es beim Händler und in Truhen. Zur Reichweite: Ein Raum ist 480 breit. Schaden/s gilt für einen einzelnen Gegner aus der Nähe; wer rundum oder durch Gegner hindurch trifft, schafft gegen Gruppen mehr.', entries: of(WEAPONS, w => w.part).map(weaponEntry) }] },
-  { id: 'faehigkeiten', name: 'Fähigkeiten', sub: 'Verbesserungen, Verschlechterungen und Fundstücke', cover: 'extra', sections: [
+  { id: 'faehigkeiten', name: 'Fähigkeiten', sub: 'Verbesserungen, Verschlech\u00adterungen und Fundstücke', cover: 'extra', sections: [
     { title: 'Verbesserungen', intro: `Helfen dir bis zum Ende des Laufs. Jede kannst du bis zu ${UPGRADE_MAX}× haben, dann summiert sich die Wirkung (${Object.values(UPGRADES).filter(u => u.max).map(u => u.name + ' nur ' + u.max + '×').join(', ')}). Es gibt sie beim Händler, in Truhen und vom Endgegner.`,
       entries: of(UPGRADES).map(id => skillEntry(id, UPGRADES[id], { text: UPGRADES[id].price + ' Münzen', tone: 'green' })) },
     { title: 'Verschlechterungen', intro: `Schwächen das ganze Team, solange ihr sie tragt. Beim Händler werden sie zu Geld, und zwar für jeden Spieler, der lebt. Liegt eine am Boden, bleibt sie dort, bis jemand sie aufhebt.`,

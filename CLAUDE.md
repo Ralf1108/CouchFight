@@ -59,6 +59,7 @@ URL-Parameter zum Prüfen:
 | `?boss=1` | startet beim Endgegner der Ebene (mit `floor`) |
 | `?win=1` | geht (nach `ff`) durch die letzte Tür und zeigt den Siegbildschirm |
 | `?diff=schwer` | Schwierigkeit: `leicht`, `mittel`, `schwer`, `unmoeglich` (sonst gilt die gespeicherte) |
+| `?near=1` | Bildausschnitt „Nah ran“ an, `0` aus; sonst gilt die gespeicherte Wahl (Vorgabe am Handy an) |
 | `?couch=1` | Ultra Couch Mode an, `0` aus; sonst gilt die gespeicherte Wahl |
 | `?c64=1` | C64-Modus (Bild und Musik) an, `0` aus; sonst gilt die gespeicherte Wahl |
 | `?floor=2` | startet in dieser Ebene (1 bis 9); welches der beiden Themen der Stufe kommt, entscheidet der Seed (Ebene 9 ist immer die Unterwasserwelt) |

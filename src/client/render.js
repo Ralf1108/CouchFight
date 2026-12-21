@@ -56,6 +56,7 @@ const themeName = id => (THEMES.find(t => t.id === id) || THEMES[0]).name;
 const SANS = 'system-ui, "Segoe UI", Roboto, sans-serif';
 let FONT = SANS;                                           // im C64-Modus eine Schreibmaschinenschrift
 const backdrop = () => { FONT = retro.on ? MONO : SANS; return retro.on ? '#2e2c9b' : '#16121c'; };   // Farbe um den Raum herum
+const minText = () => (FS_PAD > 40 ? 13 : 11);   // kleinste Schrift für Hinweise: am Touch-Gerät (größere Knöpfe, FS_PAD 48) größer
 const HUD_TOP = 52; // Platz für die Anzeige über dem Raum im Hochformat (CSS-Pixel)
 
 // offscreen: zeichnet nur einzelne Szenen fürs Lexikon (drawScene), ohne Fenstergröße
@@ -65,7 +66,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
   const mask = document.createElement('canvas'), mctx = mask.getContext('2d');
   mask.width = mask.height = 0;
   const deco = createFurniture(ctx), fx = createEffects(ctx);
-  const view = { scale: 1, camX: 0, camY: 0, w: 0, h: 0, dpr: 1, portrait: false };
+  const view = { scale: 1, camX: 0, camY: 0, w: 0, h: 0, dpr: 1, portrait: false, near: false };   // near: Bildausschnitt „Nah“ (Einstellung)
   let particles = [], bubbles = [], banners = [], shake = 0, late = [];
   const layers = createLayers(ctx);
   const snap = snapper(ctx);
@@ -79,9 +80,12 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     canvas.width = Math.round(view.w * view.dpr);
     canvas.height = Math.round(view.h * view.dpr);
     const fit = Math.min(view.w / W, view.h / H);
-    // Hochformat: Raum füllt die obere Hälfte, Kamera folgt dem Spieler; unten bleibt Platz für die Daumen
-    view.scale = view.portrait ? Math.max(fit, Math.min(1.7, (view.h * 0.52) / H)) : fit;
+    // Hochformat: Raum füllt die obere Hälfte (nah: 60 %), Kamera folgt dem Spieler; unten bleibt Platz für die Daumen.
+    // Querformat: ganzer Raum; nah: volle Breite, die Kamera folgt dann nach oben und unten (mindestens 70 % der Raumhöhe bleiben sichtbar)
+    if (view.portrait) view.scale = Math.max(fit, view.near ? Math.min(2, (view.h * 0.6) / H) : Math.min(1.7, (view.h * 0.52) / H));
+    else view.scale = view.near ? Math.max(fit, Math.min(view.w / W, view.h / (H * 0.7))) : fit;
   }
+  function setNear(on) { view.near = !!on; if (!offscreen) resize(); }
   if (!offscreen) { resize(); addEventListener('resize', resize); }
 
   function updateCamera(state, ui) {
@@ -509,8 +513,9 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     else if (pk.kind === 'upgrade') upgradeIcon(pk.ref, x, y);
     else if (pk.kind === 'weapon') { weaponGlyph(pk.ref, x, y, tick + pk.id * 7); ctx.globalAlpha = 1; }
     if (pk.price) crisp(() => {
-      ctx.font = `600 6px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#f7d154';
-      ctx.fillText(shopper ? priceFor(shopper, pk) : pk.price, pk.x + 3, pk.y + 17.5); coin(pk.x - 6, pk.y + 17, 2);
+      const fs = Math.max(6, 10 / view.scale), k = fs / 6;      // mindestens 10 Bildpunkte hoch, sonst am Handy kaum lesbar
+      ctx.font = `600 ${fs}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#f7d154';
+      ctx.fillText(shopper ? priceFor(shopper, pk) : pk.price, pk.x + 3 * k, pk.y + 17.5); coin(pk.x - 6 * k, pk.y + 17, 2 * k);
     });
     ctx.globalAlpha = 1;
   }
@@ -1310,7 +1315,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
   function tooltipContent(state, p, it, dev) {
     const o = it.ref;
     if (it.type === 'prop' && o.kind === 'chest')
-      return { title: 'Truhe', desc: 'Glück oder Pech – kostet 1 Schlüssel', act: actionLabel(dev, 'Öffnen'), col: '#ffe9a8' };
+      return { setNear, title: 'Truhe', desc: 'Glück oder Pech – kostet 1 Schlüssel', act: actionLabel(dev, 'Öffnen'), col: '#ffe9a8' };
     if (it.type === 'prop') {
       const n = p.artifacts.length, sum = sellValue(state), team = state.players.filter(q => !q.gone).length > 1;
       return {
@@ -1369,7 +1374,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
   }
 
   function drawTooltips(state, ui) {
-    const seen = new Set(), u = Math.max(11, Math.min(15, view.w / 34));
+    const seen = new Set(), u = Math.max(minText(), Math.min(15, view.w / 34));
     state.players.forEach((p, i) => {
       if (!p.alive || (ui.locals && !ui.locals.includes(i))) return;
       const it = findInteractable(state, p);
@@ -1466,22 +1471,26 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       text(WEAPONS[p.weapon].name, x - u * 0.2, y, u * 0.9, '#fff');
     });
     // Ortsangabe oben rechts; schmal (Handy hochkant): Name und Ebene untereinander
-    const px = view.w - 10 - FS_PAD, two = view.w < wide + 20, low = false;
+    // auf dunklem Grund, sonst ist sie über der Wand kaum lesbar
+    const px = view.w - 10 - FS_PAD, two = view.w < wide + 20;
+    ctx.font = `600 ${u * 0.9}px ${FONT}`;
+    const locW = two ? Math.max(ctx.measureText(place).width, (ctx.font = `600 ${u * 0.8}px ${FONT}`, ctx.measureText(at).width)) : ctx.measureText(`${place} · ${at}`).width;
+    ctx.fillStyle = 'rgba(22,18,28,.72)'; rr(px - locW - u * 0.5, two ? 6 - u * 0.15 : 8 + u * 0.35, locW + u, two ? u * 2.4 : u * 1.3, u * 0.6); ctx.fill();
     if (two) { text(place, px, 8 + u * 0.5, u * 0.9, '#ffe9a8', 'right'); text(at, px, 8 + u * 1.6, u * 0.8, '#ffe9a8', 'right'); }
     else text(`${place} · ${at}`, px, 8 + u, u * 0.9, '#ffe9a8', 'right');
 
     const roomBottom = view.portrait ? HUD_TOP + H * view.scale : view.h;
     if (state.room.left > 0) {                               // Restzeit: Mottenalarm und Schatzkammer
-      const trap = state.room.type === 'treasure', sec = Math.ceil(state.room.left / 60), ty = worldToScreen(0, TILE * 2.6).y;
+      const trap = state.room.type === 'treasure', sec = Math.ceil(state.room.left / 60), ty = Math.max(u * 2.8, worldToScreen(0, TILE * 2.6).y);
       text(trap ? `Tür schließt in ${sec} s` : `Noch ${sec} s`, view.w / 2, ty, u * (trap ? 1.4 : 1.7), sec > 5 ? '#ffffff' : trap ? '#ff5d73' : '#9be564', 'center', 800);
     }
     if (state.room.type === 'waves' && !state.room.cleared) {   // Ungebetene Gäste: welche Welle, und woher sie kommt
-      const { wave, waves, from } = state.room, y = worldToScreen(0, TILE * 2.6).y, wait = wave < waves && !state.enemies.length;
+      const { wave, waves, from } = state.room, y = Math.max(u * 2.8, worldToScreen(0, TILE * 2.6).y), wait = wave < waves && !state.enemies.length;
       text(wait ? (wave + 1 === waves ? 'Gleich: die letzte Welle' : `Gleich: Welle ${wave + 1} von ${waves}`) : `Welle ${wave}/${waves} · ${WAVE_FROM[from]}`, view.w / 2, y, u * 1.4, wait ? '#9be564' : '#ffffff', 'center', 800);
     }
     const dd = state.room.dance;
     if (dd && dd.phase !== 'done' && state.status === 'playing') {   // Tanzfläche: was zu tun ist, mit Countdown
-      const y = worldToScreen(0, TILE * 2.6).y, sec = Math.ceil(dd.t / 60), act = dd.phase === 'warn' || dd.phase === 'fire';
+      const y = Math.max(u * 2.8, worldToScreen(0, TILE * 2.6).y), sec = Math.ceil(dd.t / 60), act = dd.phase === 'warn' || dd.phase === 'fire';
       let line = dd.round ? `Geschafft! Gleich Runde ${dd.round + 1} von ${dd.rounds}` : `Gleich geht's los: ${dd.rounds} Runden`, col = '#9be564';
       if (act && dd.kind === 'color') { line = dd.phase === 'warn' ? `Auf ${DANCE_NAME[dd.target]}!  ${sec}` : `Nur ${DANCE_NAME[dd.target]} ist sicher!`; col = DANCE_COL[dd.target]; }
       else if (act && dd.kind === 'spot') { line = dd.phase === 'warn' ? `Aufs leuchtende Feld!  ${sec}` : 'Nur das Feld ist sicher!'; col = '#fff4c2'; }
@@ -1497,14 +1506,19 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       text(line, view.w / 2, ty, u, '#9be564', 'center', 700);
     }
     const boss = state.enemies.find(e => ENEMIES[e.kind].boss);
-    drawArts(state, u, all.length > 1, boss, view.portrait ? 0 : hudRight);
-    if (boss && (view.portrait || !banners.length)) {        // im Querformat liegt die Meldung an derselben Stelle
-      const bw = Math.min(view.w * 0.6, 360), bx = (view.w - bw) / 2, by = view.portrait ? roomBottom + 22 : view.h - 20;
+    drawArts(state, u, all.length > 1, view.portrait ? boss : null, view.portrait ? 0 : hudRight);
+    if (boss) {                                              // hochkant unter dem Raum; quer oben, links neben der Ortsangabe (unten stehen die Spielerwerte)
+      let bw = Math.min(view.w * 0.6, 360), bx = (view.w - bw) / 2, by = roomBottom + 22;
+      if (!view.portrait) {
+        const room = px - locW - u * 0.5 - 16 - 10;
+        bw = Math.max(80, Math.min(bw, room)); bx = Math.max(10, Math.min(bx, 10 + room - bw)); by = 10 + u * 1.25;
+      }
       ctx.fillStyle = 'rgba(0,0,0,.6)'; rr(bx, by, bw, 10, 5); ctx.fill();
       ctx.fillStyle = '#ff5d73'; rr(bx, by, bw * Math.max(0.03, boss.hp / boss.maxHp), 10, 5); ctx.fill();
-      text(ENEMIES[boss.kind].name, view.w / 2, by - 10, u * 0.85, '#fff', 'center');
+      text(ENEMIES[boss.kind].name, bx + bw / 2, by - u * 0.6, u * 0.85, '#fff', 'center');
     }
 
+    drawOffscreen(state, roomBottom, u);
     drawDoorHint(state);
     drawBubbles(roomBottom);
     drawBanner(roomBottom, !!boss);
@@ -1514,15 +1528,47 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
   function drawDoorHint(state) {
     if (!state.room.cleared || state.status !== 'playing') return;
     const door = doorPos(state.room.tiles), at = worldToScreen(door.x, door.y), dir = at.x < 8 ? -1 : at.x > view.w - 8 ? 1 : 0;
-    if (!dir) return;
+    if (!dir) {                                              // quer nah: die Tür liegt über oder unter dem Bildausschnitt
+      const top = view.portrait ? HUD_TOP : 0, dy = at.y < top + 4 ? -1 : at.y > view.h - 4 ? 1 : 0;
+      if (!dy) return;
+      const x = Math.max(44, Math.min(view.w - 44, at.x)), y = (dy < 0 ? top + 46 : view.h - 70) + dy * Math.sin(now() / 180) * 3, k = 1.9;
+      ctx.fillStyle = DOOR_SIGN[roomClass(state.room.next)].color;
+      ctx.beginPath(); ctx.moveTo(x, y + dy * 30); ctx.lineTo(x - 9, y + dy * 19); ctx.lineTo(x + 9, y + dy * 19); ctx.fill();
+      ctx.save(); ctx.translate(x, y); ctx.scale(k, k); drawDoorSign(0, 0, state.room.next, state.tick, true); ctx.restore();
+      return;
+    }
     const x = (dir < 0 ? 34 : view.w - 34) + dir * Math.sin(now() / 180) * 3, y = Math.max(HUD_TOP + TILE * 4 * view.scale, at.y), k = 1.9;
     ctx.fillStyle = DOOR_SIGN[roomClass(state.room.next)].color;
     ctx.beginPath(); ctx.moveTo(x + dir * 28, y); ctx.lineTo(x + dir * 17, y - 9); ctx.lineTo(x + dir * 17, y + 9); ctx.fill();
     ctx.save(); ctx.translate(x, y); ctx.scale(k, k); drawDoorSign(0, 0, state.room.next, state.tick, true); ctx.restore();
   }
 
+  // Gegner außerhalb des Bildausschnitts: kleine rote Pfeile am Rand, in ihre Richtung. Je weiter weg, desto blasser;
+  // der Endgegner mit größerem Pfeil. Dicht beieinander liegende Pfeile werden zu einem zusammengefasst.
+  function drawOffscreen(state, roomBottom, u) {
+    if (state.status !== 'playing') return;
+    const top = view.portrait ? HUD_TOP : 0, bottom = view.portrait ? roomBottom : view.h;
+    if (view.w / view.scale >= W - 1 && (bottom - top) / view.scale >= H - 1) return;   // der ganze Raum ist zu sehen
+    const l = 14, r = view.w - 14, t = top + (view.portrait ? 14 : u * 2.6), b = bottom - (view.portrait ? 14 : u * 2.4), done = [];
+    const list = state.enemies.filter(e => !(e.spawnT > 0)).sort((a, c) => (ENEMIES[c.kind].boss ? 1 : 0) - (ENEMIES[a.kind].boss ? 1 : 0));
+    for (const e of list) {
+      const at = worldToScreen(e.x, e.y), m = 6;
+      if (at.x > -m && at.x < view.w + m && at.y > top - m && at.y < bottom + m) continue;
+      const x = Math.max(l, Math.min(r, at.x)), y = Math.max(t, Math.min(b, at.y));
+      if (done.some(d => Math.hypot(d.x - x, d.y - y) < 16)) continue;
+      done.push({ x, y });
+      const boss = ENEMIES[e.kind].boss, a = Math.atan2(at.y - y, at.x - x), far = Math.hypot(at.x - x, at.y - y) / view.scale;
+      const k = boss ? 13 : 8, pulse = boss ? 1 + Math.sin(now() / 160) * 0.12 : 1;
+      ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(pulse, pulse);
+      ctx.globalAlpha = Math.max(0.45, 1 - far / 320);
+      ctx.beginPath(); ctx.moveTo(k, 0); ctx.lineTo(-k * 0.6, -k * 0.75); ctx.lineTo(-k * 0.6, k * 0.75); ctx.closePath();
+      ctx.fillStyle = boss ? '#ff2d4a' : '#ff5d5d'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(22,18,28,.85)'; ctx.stroke();
+      ctx.restore();
+    }
+  }
+
   function drawBubbles(roomBottom) {
-    const t = now(), ts = Math.max(11, Math.min(14, view.w / 80)), pad = ts * 0.6, lh = ts * 1.2, done = [];
+    const t = now(), ts = Math.max(minText(), Math.min(14, view.w / 80)), pad = ts * 0.6, lh = ts * 1.2, done = [];
     bubbles = bubbles.filter(b => t - b.at < b.time);
     for (const b of [...bubbles].reverse()) {                // die neueste sitzt am dichtesten, ältere rücken nach oben
       const age = t - b.at, maxW = Math.min(250, view.w * 0.55);
@@ -1558,7 +1604,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
   function drawArts(state, u, team, boss, hudRight = 0) {
     const arts = state.players[0].artifacts;
     if (!arts.length) return;
-    const wall = TILE * view.scale, mid = worldToScreen(0, H - TILE / 2).y, h = Math.min(u * 1.15, wall - 4), fs = h * 0.66;
+    const wall = TILE * view.scale, mid = Math.min(view.h - u * 1.05, worldToScreen(0, H - TILE / 2).y), h = Math.min(u * 1.15, wall - 4), fs = h * 0.66;
     // ab der Mitte der unteren Wand (links davon stehen die Spielerwerte); hochkant von links, die Werte stehen dort unter dem Raum
     const bossR = (view.w + Math.min(view.w * 0.6, 360)) / 2 + 10;
     const left = view.portrait ? Math.max(10, worldToScreen(0, 0).x + 6) : Math.max(hudRight + 8, boss ? bossR : view.w * 0.5 - u * 3);
@@ -1613,13 +1659,13 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     for (const side of ['left', 'right']) {
       const s = tc[side];
       const cx = s ? s.ox : (side === 'left' ? 78 : view.w - 78), cy = s ? s.oy : view.h - 96;
-      ctx.strokeStyle = `rgba(255,255,255,${s ? 0.35 : 0.16})`; ctx.lineWidth = 2; circle(cx, cy, 46); ctx.stroke();
+      ctx.strokeStyle = `rgba(255,255,255,${s ? 0.35 : 0.12})`; ctx.lineWidth = 2; circle(cx, cy, 46); ctx.stroke();   // in Ruhe zurückhaltend: quer liegen sie über dem Raum
       let kx = cx, ky = cy;
       if (s) {
         const dx = s.x - s.ox, dy = s.y - s.oy, l = Math.hypot(dx, dy), k = l > 46 ? 46 / l : 1;
         kx += dx * k; ky += dy * k;
       }
-      ctx.fillStyle = `rgba(255,255,255,${s ? 0.4 : 0.14})`; circle(kx, ky, 22); ctx.fill();
+      ctx.fillStyle = `rgba(255,255,255,${s ? 0.4 : 0.09})`; circle(kx, ky, 22); ctx.fill();
       if (!s) text(side === 'left' ? 'Laufen' : 'Zielen', cx, cy, 11, 'rgba(255,255,255,.65)', 'center', 500);
     }
     const p0 = state && state.players[Math.max(0, (ui.devices || []).findIndex(d => d && d.type === 'touch'))];
@@ -1627,9 +1673,9 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     const held = Object.values(tc.held);
     for (const b of tc.buttons) {
       const hot = b.id === 'interact' && can;
-      ctx.fillStyle = held.includes(b.id) ? 'rgba(255,255,255,.45)' : hot ? 'rgba(217,168,255,.55)' : 'rgba(255,255,255,.14)';
+      ctx.fillStyle = held.includes(b.id) ? 'rgba(255,255,255,.45)' : hot ? 'rgba(217,168,255,.55)' : 'rgba(255,255,255,.09)';
       circle(b.x, b.y, b.r); ctx.fill();
-      ctx.strokeStyle = hot ? '#d9a8ff' : 'rgba(255,255,255,.35)'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.strokeStyle = hot ? '#d9a8ff' : 'rgba(255,255,255,.28)'; ctx.lineWidth = 2; ctx.stroke();
       text(b.label, b.x, b.y, b.label.length > 6 ? 11 : 12, '#fff', 'center');
     }
   }
@@ -1914,9 +1960,13 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     ctx.setTransform(dz, 0, 0, dz, 0, 0);
     ctx.fillStyle = backdrop(); ctx.fillRect(0, 0, w, h);
     snap(retro.on);
-    const u = Math.min(w / 7, h / 8, 72), s = Math.max(11, Math.min(15, w / 30));
+    const u = Math.min(w / 7, h / 8, 72), s = Math.max(11, Math.min(15, w / 26));
     const oy = Math.max(0, Math.round((h - lobbyH) / 2));   // übrige Höhe: oben und unten gleich viel
-    text('CouchFight', cx, oy + u * 0.85, retro.on ? u * 0.85 : u, '#ff8a5b', 'center', 800);
+    // Titel: nie unter die Knöpfe oben rechts (hochkant eine Spalte, quer zwei); zu breit wird er kleiner
+    let ts = retro.on ? u * 0.85 : u;
+    ctx.font = `800 ${ts}px ${FONT}`;
+    ts *= Math.min(1, (w - 2 * ((view.portrait ? FS_PAD : FS_PAD * 2) + 14) / z) / ctx.measureText('CouchFight').width);
+    text('CouchFight', cx, oy + u * 0.85, ts, '#ff8a5b', 'center', 800);
     let top = u * 1.6;
     if (h > 560) {
       for (const l of wrap(ui.subtitle, Math.min(w - 32, 560), s)) { text(l, cx, oy + top, s, '#e6e0ee', 'center', 500); top += s * 1.35; }
@@ -1935,7 +1985,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     if (low && extra.length) info.length = hintLines.length = 0;
     const footer = ah + aimTop + 8 + (ui.diff ? (side ? 0 : 36 + s * 1.7 + 4) + info.length * s * 1.1 + 6 : 0) + statusLines.length * s * 1.3 + (ui.progress ? s * 3.2 : 0) + bh + (h >= 430 && ui.buttons.some(b => b.big) && ui.buttons.length > 1 ? BIG_H + 10 : 0) + hintLines.length * s * 1.1 + 38 + extraH;
     const cw = Math.min((w - 16 - (cols - 1) * gap) / cols, ui.solo ? 340 : 250);
-    const ch = Math.max(90, Math.min((h - top - footer - (rows - 1) * gap) / rows, ui.solo ? 270 : 220));
+    const ch = Math.max(90, Math.min((h - top - footer - (rows - 1) * gap) / rows, ui.solo ? (view.portrait ? 330 : 270) : 220));
     const gx = (w - (cols * cw + (cols - 1) * gap)) / 2;
     top += oy;
     let firstFree = true, heroes = [], heroCell = 1;
@@ -1980,11 +2030,16 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       if (card.host) pill('♛ HOST', x + 6, y + 6, s * 0.72, '#f7d154', '#16121c', 'left');   // der Host startet das Spiel
       else if (card.ready !== undefined) pill(card.ready ? '✓ BEREIT' : 'NICHT BEREIT', x + 6, y + 6, s * 0.72, card.ready ? '#9be564' : 'rgba(255,255,255,.25)', card.ready ? '#16121c' : '#fff', 'left');
       if (card.me) pill(card.tag || 'DU', x + cw - 6, y + 6, s * 0.72, '#fff', '#16121c', 'right');
+      const big = ui.solo && view.portrait, ns = s * (big ? 1.45 : 1.2);   // hochkant allein: Name und Text größer, die Karte hat Platz
       let ty = y + ch * 0.56;
-      text(c.name, x + cw / 2, ty, s * 1.2, '#fff', 'center', 800); ty += s * 1.35;
-      for (const l of wrap(c.desc, cw - 14, s * 0.8).slice(0, 3)) {
-        if (ty > y + ch - s * 1.7 - foot - (small ? 12 : 0)) break;
-        text(l, x + cw / 2, ty, s * 0.8, '#d8d0e4', 'center', 500); ty += s * 1.0;
+      text(c.name, x + cw / 2, ty, ns, '#fff', 'center', 800); ty += ns * 1.12;
+      // Beschreibung: lieber kleiner als abgeschnitten (quer mit vier Karten ist wenig Platz)
+      const room = y + ch - s * 1.1 - foot - (small ? 12 : 0) - ty;
+      let ds = s * (big ? 1 : 0.8), lines = wrap(c.desc, cw - 14, ds);
+      while (ds > s * 0.62 && lines.length * ds * 1.25 > room) { ds *= 0.92; lines = wrap(c.desc, cw - 14, ds); }
+      for (const l of lines.slice(0, 3)) {
+        if (ty > y + ch - s * 1.1 - foot - (small ? 12 : 0)) break;
+        text(l, x + cw / 2, ty, ds, '#d8d0e4', 'center', 500); ty += ds * 1.25;
       }
       if (card.clash) text('Schon in Benutzung', x + (cw - small) / 2, y + ch - s * 0.8 - foot, s * 0.8, '#ff4d5e', 'center', 800);
       else if (card.label && ty < y + ch - s * 0.9 - foot) text(card.label, x + (cw - small) / 2, y + ch - s * 0.8 - foot, s * 0.72, PCOL[i], 'center', 600);
@@ -2149,5 +2204,5 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     }
   }
 
-  return { view, now, reset, resize, screenToWorld, onEvents, draw, drawLobby, lobbyHit, lobbySpot, drawScene, sceneEvents, drawIcon, forgetGrounds };
+  return { view, setNear, now, reset, resize, screenToWorld, onEvents, draw, drawLobby, lobbyHit, lobbySpot, drawScene, sceneEvents, drawIcon, forgetGrounds };
 }

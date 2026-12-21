@@ -67,7 +67,8 @@ Das Schild über der Tür verrät, was dahinter wartet:
 - **Vollbild:** Knopf oben rechts, Taste **V** oder direkt vor dem Start im Bereit-Kasten (nicht auf dem iPhone).
 - **Musik:** Der Knopf mit der Note schaltet sie aus und an.
 - **C64-Modus:** Der Knopf im Hauptmenü stellt Grafik und Musik auf C64 um und wieder zurück.
-- **Einstellungen:** Das Zahnrad im Hauptmenü öffnet sie; dort lässt sich die Anzeige der Bilder je Sekunde (FPS) einschalten.
+- **Einstellungen:** Das Zahnrad im Hauptmenü öffnet sie. „Nah ran“ (am Handy schon an) zeigt den Raum größer, rote Pfeile am Rand
+  zeigen dann, wo Gegner außerhalb des Bildes sind. Außerdem lässt sich die Anzeige der Bilder je Sekunde (FPS) einschalten.
 - **Countdown:** Jeder Raum mit Gegnern beginnt mit „2, 1, Los geht's!“. Bis dahin stehen alle still, Gegner wie Spieler; du kannst dich nur schon umschauen.
   In Spezialräumen zählt er ab 4 und erklärt, was dich erwartet; die Spezialräume der ersten Ebene stehen schon in der Bereit-Runde.
 - **Verlassen:** Allein oder zu mehreren an einem Gerät ist **Esc** zugleich die Pause. Online beendet der Host so die Runde für alle:

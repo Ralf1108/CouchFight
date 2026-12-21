@@ -37,7 +37,17 @@ try { showFps = localStorage.getItem('cf-fps') === '1'; } catch { /* ohne Speich
 fpsOn.setAttribute('aria-pressed', showFps);
 const inSettings = () => !cfgBox.hidden;
 const closeSettings = () => { cfgBox.hidden = true; document.activeElement?.blur(); };
-cfgBtn.addEventListener('click', () => { cfgBtn.blur(); cfgBox.hidden = false; fpsOn.focus(); });
+cfgBtn.addEventListener('click', () => { cfgBtn.blur(); cfgBox.hidden = false; nearOn.focus(); });
+// Bildausschnitt „Nah“: Vorgabe an Touch-Geräten an, sonst aus; ?near=1/0 zum Prüfen
+const nearOn = document.getElementById('nearon');
+let near = params.has('near') ? params.get('near') !== '0' : null;
+try { if (near === null && localStorage.getItem('cf-near')) near = localStorage.getItem('cf-near') === '1'; } catch { /* ohne Speicher: Vorgabe */ }
+if (near === null) near = params.has('touch') || (input.touch.enabled && !matchMedia('(any-pointer: fine)').matches);   // wie PHONE weiter unten
+renderer.setNear(near); nearOn.setAttribute('aria-pressed', near);
+nearOn.addEventListener('click', () => {
+  near = !near; renderer.setNear(near); nearOn.setAttribute('aria-pressed', near);
+  try { localStorage.setItem('cf-near', near ? '1' : '0'); } catch { /* egal */ }
+});
 cfgDone.addEventListener('click', closeSettings);
 cfgBox.addEventListener('click', e => { if (e.target === cfgBox) closeSettings(); });   // daneben getippt
 fpsOn.addEventListener('click', () => {
@@ -47,9 +57,10 @@ fpsOn.addEventListener('click', () => {
 for (const ev of ['keydown', 'keyup']) cfgBox.addEventListener(ev, e => { if (e.code === 'Enter' || e.code === 'Space') e.preventDefault(); });   // kommt über cfgAct
 function cfgAct(act) {
   if (act === 'back') return closeSettings();
-  if (act === 'up' || act === 'left') fpsOn.focus();
-  else if (act === 'down' || act === 'right') cfgDone.focus();
-  else if (act === 'join') (document.activeElement === cfgDone ? cfgDone : fpsOn).click();
+  const list = [nearOn, fpsOn, cfgDone], at = Math.max(0, list.indexOf(document.activeElement));
+  if (act === 'up' || act === 'left') list[Math.max(0, at - 1)].focus();
+  else if (act === 'down' || act === 'right') list[Math.min(list.length - 1, at + 1)].focus();
+  else if (act === 'join') list[at].click();
 }
 music.bindButton(document.getElementById('snd'));
 // C64-Modus: Bild und Musik wie früher. Vorgabe aus, der Browser merkt sich die Wahl. ?c64=1 schaltet ihn zum Prüfen ein.

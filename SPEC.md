@@ -637,7 +637,7 @@ tragen Fenster, Bilder, Hängeschränke, Spiegel oder Rohre. Wandschmuck und Tep
 
 - **Größe:** 30 × 17 Kacheln zu je 16 Einheiten, außen Wand, Start unten in der Mitte.
 - **Tür:** Sie sitzt oben, je Raum zufällig links, in der Mitte oder rechts (beim Doppelgänger immer in der Mitte). Liegt sie im
-  Hochformat außerhalb des Bildes, zeigt am Rand ein Pfeil mit dem Türschild hin, sobald sie offen ist. Im Labyrinth und bei Lava liegt
+  Bildausschnitt (Hochformat, quer mit „Nah ran“ auch oben oder unten), zeigt am Rand ein Pfeil mit dem Türschild hin, sobald sie offen ist. Im Labyrinth und bei Lava liegt
   der Start links und die Tür rechts.
 - **Einrichtung:** Kampfräume bekommen eine möblierte Rückwand, dazu 4–6 Möbel mitten im Raum (mit einer Kachel Luft ringsum) und
   4–9 zerstörbare Sachen. Startplatz und Weg zur Tür bleiben frei.
@@ -937,9 +937,9 @@ Technik und Datenformat stehen in [MULTIPLAYER.md](MULTIPLAYER.md). Hier stehen 
   leben; im Kampf verdecken sie sonst zu viel, und unten liegen am Handy die Steuerkreise.
 - **Verschlechterungen des Teams:** Sie stehen einmal gesammelt als lila Marken (je mit ihrem Sinnbild wie am Boden und dem Namen) auf
   der unteren Wand des Raums, in einer Reihe ab der Mitte nach rechts (hochkant ab links; bei mehreren Spielern mit „Für alle:“ davor).
-  Was nicht passt, wird zu „+3“; beim Endgegner beginnen sie rechts von seinem Lebensbalken.
+  Was nicht passt, wird zu „+3“; hochkant beginnen sie beim Endgegner rechts von seinem Lebensbalken.
 - **Ortsangabe:** Oben rechts stehen Name der Ebene, ihre Nummer und der Raum, zum Beispiel „Garage · Ebene 7/9 · Raum 1/3“ (statt des
-  Raums auch Laden oder Endgegner; am Handy im Hochformat zweizeilig).
+  Raums auch Laden oder Endgegner; am Handy im Hochformat zweizeilig), auf dunklem Grund.
 - **Hinweis-Kasten:** Steht man neben etwas, zeigt ein Kasten Name, Wirkung, Preis und die Taste. Bei Waffen beschreibt er genau, wie
   sie schießen, und stellt Schaden, Schüsse je Sekunde, Reichweite und Schaden je Sekunde den Werten der eigenen Waffe gegenüber
   (grün besser, rot schlechter). Verschlechterungen und Verbesserungen sind eingerechnet.
@@ -947,9 +947,16 @@ Technik und Datenformat stehen in [MULTIPLAYER.md](MULTIPLAYER.md). Hier stehen 
   „Zu wenig Münzen“ als kleine Sprechblase an der Stelle im Raum, die nach 2 bis 4,5 Sekunden verschwindet.
 - **Meldungen für alle:** Was alle betrifft (neuer Raum, Raum geschafft, Tür verriegelt, Fließband, Herz im Labyrinth, neuer Mitspieler,
   Hostwechsel), steht in einer einzigen kurzen Zeile (weiß mit rotem Rahmen) ganz unten am Bildrand, immer eine nach der anderen. Sie
-  ist höchstens so hoch wie die untere Wand und verdeckt den begehbaren Raum nie. Beim Endgegner weicht ihr so lange sein Lebensbalken.
-  Im Hochformat erscheint sie im freien Streifen unter dem Raum, der Balken bleibt.
-- **Hochformat:** Der Raum füllt die obere Bildschirmhälfte und die Kamera folgt dem Spieler; unten liegen die Daumenflächen.
+  ist höchstens so hoch wie die untere Wand und verdeckt den begehbaren Raum nie. Im Hochformat erscheint sie im freien Streifen unter dem Raum.
+- **Lebensbalken des Endgegners:** quer oben, links neben der Ortsangabe (unten stehen die Spielerwerte); hochkant unter dem Raum.
+- **Bildausschnitt:** Querformat: der ganze Raum. Hochformat: Der Raum füllt die obere Bildschirmhälfte (52 % der Höhe, höchstens
+  1,7-fach) und die Kamera folgt dem Spieler; unten liegen die Daumenflächen.
+- **Nah ran** (Einstellung, Vorgabe am Handy an): quer füllt der Raum die ganze Breite und die Kamera folgt nach oben und unten
+  (mindestens 70 % der Raumhöhe bleiben sichtbar); hochkant bekommt er 60 % der Höhe (höchstens 2-fach). Alles wird damit etwa ein Viertel größer.
+- **Pfeile am Rand:** Ist nicht der ganze Raum zu sehen, zeigt am Bildrand ein kleiner roter Pfeil zu jedem Gegner außerhalb, je weiter
+  weg desto blasser; dicht beieinander werden sie zu einem. Der Endgegner hat einen größeren, pulsierenden Pfeil.
+- **Am Touch-Gerät:** Die Knöpfe oben rechts sind 42 statt 34 Punkte groß, Hinweise und Sprechblasen mindestens 13 Punkte hoch, Preise im
+  Laden mindestens 10. Die Steuerkreise sind in Ruhe zurückhaltend, damit sie quer wenig vom Raum verdecken.
 
 ### Knöpfe oben rechts
 
@@ -970,7 +977,8 @@ angehalten, online läuft es weiter und die eigene Figur steht still. Nach dem E
 ### Einstellungen und FPS
 
 - **Einstellungen:** Das Zahnrad im Hauptmenü (in der zweiten Knopfreihe oben rechts, hochkant unter GitHub) öffnet das Fenster
-  „Einstellungen“. Bisher steht dort ein Schalter: „Bilder je Sekunde (FPS) oben links anzeigen“ (an/aus). „Fertig“, Esc oder ein Tipp
+  „Einstellungen“ mit zwei Schaltern (an/aus): „Nah ran“ (siehe Bildausschnitt; Vorgabe an Handys ohne Maus an, sonst aus) und
+  „Bilder je Sekunde (FPS) oben links anzeigen“. Der Browser merkt sich beide. „Fertig“, Esc oder ein Tipp
   daneben schließt es. Mit Tastatur oder Gamepad: hoch/runter wählt, Enter bzw. die Taste drückt; der Zeiger der Gamepads klickt die Knöpfe direkt.
 - **FPS:** Ganz oben links steht klein die Zahl der Bilder je Sekunde, zweimal je Sekunde aktualisiert; im Lexikon fehlt sie. Sie
   erscheint nur, wenn sie in den Einstellungen eingeschaltet ist (Vorgabe aus, der Browser merkt sich die Wahl).
