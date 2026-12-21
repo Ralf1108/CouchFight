@@ -239,6 +239,7 @@ function startLocal() {
   }
   net.role = null;
   net.ready = demo ? null : newReady();                     // Bereit-Runde auch allein; der Bot im Demo-Modus spielt sofort
+  if (net.ready && SPECIALS.includes(special)) net.ready.room = special;   // ?maze=1 & Co. ohne Bot: wie vor jedem Spezialraum
   lexikon.forget();                                         // Spielstart: die Böden des Lexikons freigeben
   renderer.reset();
   if (!net.ready) renderer.onEvents(state.events);
@@ -376,7 +377,7 @@ function admit(peer, players) {
     came.push({ t: 'join', pid, char: p.char, now });
   }
   if (came.length) {
-    net.c.send({ t: 'start', join: true, now, ready: now ? net.ready.pids : [], players: net.pids, ids: net.ids, chars: state.players.map(q => q.char) }, peer);
+    net.c.send({ t: 'start', join: true, now, ready: now ? net.ready.pids : [], room: now ? net.ready.room : undefined, players: net.pids, ids: net.ids, chars: state.players.map(q => q.char) }, peer);
     net.c.sendBin(net.host.welcome(), peer);
     sendBackup();
     renderer.onEvents(came);
@@ -453,6 +454,7 @@ function onMsg(from, d) {
     net.role = 'client'; net.gameHost = from; adopt(gameSeats()); net.outbox = []; net.note = ''; net.backup = '';
     net.ready = d.go || (d.join && !d.now) ? null : newReady();
     if (net.ready && Array.isArray(d.ready)) net.ready.pids = d.ready;
+    if (net.ready && d.room) net.ready.room = d.room;      // eingestiegen, während alle vor einem Spezialraum warten
     if (d.join && !d.now) for (const { pid } of net.mine) Object.assign(state.players[pid], { alive: false, hp: 0, joining: true });
     lexikon.forget();
     renderer.reset();
@@ -461,6 +463,8 @@ function onMsg(from, d) {
     if (mode !== 'game' || !net.ready) return;
     if (net.role === 'host') { for (const pid of Array.isArray(d.pids) ? d.pids : []) if (net.pids[pid] === from) setReady(pid); }
     else if (from === net.gameHost && Array.isArray(d.pids)) net.ready.pids = d.pids;
+  } else if (d.t === 'hold') {                             // der Host wartet vor einem Spezialraum auf alle
+    if (mode === 'game' && net.role === 'client' && from === net.gameHost && !net.ready) net.ready = { ...newReady(), room: d.room };
   } else if (d.t === 'go') {
     if (mode === 'game' && net.role === 'client' && from === net.gameHost) net.ready = null;
   } else if (d.t === 'lobby') {
@@ -632,6 +636,14 @@ function tickGame() {
       // nach dem Ende der Runde nur noch selten senden
       if (++net.frame % (state.status !== 'playing' ? 30 : state.enemies.length > CROWD ? SNAP_EVERY * 2 : SNAP_EVERY) === 0) net.c.sendBin(net.host.snapshot(), 0);
       if (net.frame % 60 === 0 || state.events.some(e => e.t === 'room' || e.t === 'gameover' || e.t === 'won')) sendBackup();
+    }
+    // Spezialraum: erst eine Bereit-Runde mit seiner Erklärung, damit jeder sie in Ruhe lesen kann (der Bot im Demo-Modus spielt durch).
+    // Die Meldungen zum Raum kommen wie beim Spielstart erst, wenn alle bereit sind.
+    const special = !demo && state.events.find(e => e.t === 'room' && SPECIALS.includes(e.type));
+    if (special) {
+      net.ready = { ...newReady(), room: special.type };
+      if (net.role === 'host') net.c.send({ t: 'hold', room: special.type });
+      return;
     }
   }
   renderer.onEvents(state.events);
@@ -844,13 +856,13 @@ function lobbyUi() {
 function gameUi() {
   if (!net.role) {
     const kinds = new Set(devices.map(d => d.type));
-    return { devices, touch: input.touch, over: { ready: overReady() }, ready: net.ready && { pids: net.ready.pids, hold: net.ready.hold / HOLD_TICKS, sent: false, fs: canFullscreen(), device: kinds.size > 1 ? 'mix' : devices[0].type } };
+    return { devices, touch: input.touch, over: { ready: overReady() }, ready: net.ready && { pids: net.ready.pids, hold: net.ready.hold / HOLD_TICKS, sent: false, room: net.ready.room, fs: !net.ready.room && canFullscreen(), device: kinds.size > 1 ? 'mix' : devices[0].type } };
   }
   const map = [], r = net.ready, kinds = new Set(net.mine.map(m => m.dev.type));
   for (const m of net.mine) map[m.pid] = m.dev;
   return {
     devices: map, touch: input.touch, locals: net.mine.map(m => m.pid),
-    ready: r && { pids: [...new Set([...r.pids, ...r.done])], hold: r.hold / HOLD_TICKS, sent: net.mine.every(m => r.done.includes(m.pid)), fs: canFullscreen(), device: kinds.size > 1 ? 'mix' : net.mine[0].dev.type },
+    ready: r && { pids: [...new Set([...r.pids, ...r.done])], hold: r.hold / HOLD_TICKS, sent: net.mine.every(m => r.done.includes(m.pid)), room: r.room, fs: !r.room && canFullscreen(), device: kinds.size > 1 ? 'mix' : net.mine[0].dev.type },
     over: net.role === 'host' ? { ready: overReady() } : { wait: 'Warte auf den Host …' },
   };
 }
@@ -988,7 +1000,7 @@ function frame(now) {
   cursor.update(now - drawnAt, pointing(), mode === 'book' && lexikon.reading); drawnAt = now;
   music.update(musicState());
   if (!couchBtn.hidden && mode !== 'lobby' && mode !== 'online') couchBtn.hidden = true;
-  placeFsReady(mode === 'game' && net.ready && canFullscreen());
+  placeFsReady(mode === 'game' && net.ready && !net.ready.room && canFullscreen());
   const menu = mode === 'lobby' || mode === 'online';
   if (c64.hidden === menu) c64.hidden = git.hidden = cfgBtn.hidden = !menu;
   if (!menu && inSettings()) closeSettings();

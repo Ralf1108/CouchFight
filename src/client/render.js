@@ -1689,15 +1689,28 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
 
   // Bereit-Runde vor dem ersten Raum (lokal und im Netz): Wer ist schon bereit, und was muss ich tun? Hochformat: unter dem Raum.
   function drawReady(state, ui) {
-    const r = ui.ready, team = state.players.filter(p => !p.gone), u = Math.max(12, Math.min(17, view.w / 26, view.h / 22));
-    const w = Math.min(view.w - 20, 440), tall = u * (r.fs ? 15.6 : 12.4), tip = (ui.devices || []).some(d => d && d.type === 'pad') ? wrap(PAD_TIP, w - u * 2, u * 0.85) : [];
-    const h = tall + (tip.length ? tip.length * u * 1.15 + u * 2.1 : 0), x = (view.w - w) / 2, cx = view.w / 2;
-    const y = view.portrait ? Math.min(HUD_TOP + H * view.scale + 14, view.h - h - 10) : (view.h - h) / 2;
-    ctx.fillStyle = 'rgba(22,18,28,.86)'; rr(x, y, w, h, 14); ctx.fill();
-    ctx.strokeStyle = 'rgba(255,233,168,.5)'; ctx.lineWidth = 1.5; ctx.stroke();
-    // Darunter: die Spezialräume dieser Ebene mit Erklärung, damit man sich darauf einstellen kann (so viele, wie Platz haben)
-    let cy = y + h + 8;
-    for (const t of [...new Set((state.plan || []).filter(t => SPECIALS.includes(t)))]) {
+    const r = ui.ready, team = state.players.filter(p => !p.gone), card = r.room && ROOM_TEXT[r.room];
+    const w = Math.min(view.w - 20, card ? 520 : 440);
+    // vor einem Spezialraum steht seine Erklärung oben im Kasten; damit alles passt, wird die Schrift notfalls kleiner
+    const cardLines = uu => (card ? wrap(card[1], w - uu * 2, uu * 0.95, 600) : []);
+    const cardH = uu => (card ? uu * 2.6 + cardLines(uu).length * uu * 1.2 : 0);
+    let u = Math.max(12, Math.min(17, view.w / 26, view.h / 22));
+    while (card && u > 9 && u * 12.4 + cardH(u) > view.h - (view.portrait ? u * 2.6 + 8 : 16)) u *= 0.94;
+    const tall = u * (r.fs ? 15.6 : 12.4), tip = (ui.devices || []).some(d => d && d.type === 'pad') ? wrap(PAD_TIP, w - u * 2, u * 0.85) : [];
+    const extra = cardH(u), h = tall + extra + (tip.length ? tip.length * u * 1.15 + u * 2.1 : 0), x = (view.w - w) / 2, cx = view.w / 2;
+    const top = view.portrait ? Math.max(8, Math.min(HUD_TOP + H * view.scale + 14, view.h - h - u * 2.6)) :   // hochkant über der Zeile mit den Spielerwerten
+      Math.max(8, (view.h - h) / 2);
+    ctx.fillStyle = 'rgba(22,18,28,.9)'; rr(x, top, w, h, 14); ctx.fill();
+    ctx.strokeStyle = card ? '#d08bff' : 'rgba(255,233,168,.5)'; ctx.lineWidth = 1.5; ctx.stroke();
+    if (card) {
+      text('Spezialraum: ' + card[0], cx, top + u * 1.35, u * 1.25, '#d9a8ff', 'center', 800);
+      cardLines(u).forEach((l, k) => text(l, cx, top + u * 2.75 + k * u * 1.2, u * 0.95, '#fff', 'center', 600));
+      ctx.strokeStyle = 'rgba(255,255,255,.15)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x + u, top + extra - u * 0.2); ctx.lineTo(x + w - u, top + extra - u * 0.2); ctx.stroke();
+    }
+    const y = top + extra;                                   // ab hier der Bereit-Teil
+    // Darunter (beim Spielstart): die Spezialräume dieser Ebene mit Erklärung, damit man sich darauf einstellen kann (so viele, wie Platz haben)
+    let cy = top + h + 8;
+    for (const t of card ? [] : [...new Set((state.plan || []).filter(t => SPECIALS.includes(t)))]) {
       if (cy + 90 > view.h) break;
       cy += roomCard(t, cy) + 6;
     }

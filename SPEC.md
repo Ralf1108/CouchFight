@@ -68,7 +68,11 @@ kurz „Los geht's!“. Spezialräume (auch Labyrinth, Lava, Schatzkammer und Ta
 
 - So lange warten Gegner und Zeitgeber. Die Spieler stehen still (kein Laufen, kein Sprint, kein Schießen, nichts benutzen) und können
   nur zielen, also sich umschauen.
-- Dieselben Kästen stehen in der Bereit-Runde unter dem Bereit-Fenster für jeden Spezialraum der Ebene (so viele, wie Platz haben; im
+- **Vor jedem Spezialraum** steht das Spiel still, bis jeder wie beim Spielstart „Bereit“ bestätigt hat (Finger aufs Display, Leertaste,
+  Maus oder Gamepad-Taste gedrückt halten; erst loslassen zählt nicht mit, wer gerade feuert, muss also neu drücken). Die Erklärung des
+  Raums steht dabei oben im Bereit-Fenster, damit man sie in Ruhe lesen kann; erst danach beginnt der Countdown. Das gilt lokal und online
+  (der Host wartet auf alle). Im Demo-Modus spielt der Bot durch. Der Laden hat keine Bereit-Runde.
+- Dieselben Kästen stehen in der Bereit-Runde am Spielstart unter dem Bereit-Fenster für jeden Spezialraum der Ebene (so viele, wie Platz haben; im
   Handy-Querformat keiner). Online kennen die Mitspieler dafür den Plan der Ebene (`plan` im Raum-Ereignis).
 - Online zählen die Mitspieler mit (Ereignis `count`).
 

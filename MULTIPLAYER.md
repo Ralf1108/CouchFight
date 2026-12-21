@@ -171,7 +171,9 @@ So lange kann es dauern, wenn der Relay in Azure erst aufwacht. Derselbe Balken 
 
 Online startet der Host nur, wenn in der Auswahl alle „Bereit“ gedrückt haben. Darum schickt er `start` mit `go: true`, und beide Seiten
 setzen `net.ready` gar nicht erst: Es geht mit dem Countdown des ersten Raums los. Die Bereit-Runde unten gilt online nur noch für den, der
-in eine laufende Runde einsteigt (`join` mit `now`), und im lokalen Spiel.
+in eine laufende Runde einsteigt (`join` mit `now`), im lokalen Spiel und vor jedem Spezialraum: Betritt die Runde einen, setzt der Host
+`net.ready` mit `room` (der Raumtyp, für die Erklärung im Kasten) und schickt `{ t: 'hold', room }`; die Mitspieler setzen dann ebenfalls
+`net.ready`. Bestätigt wird wie unten, am Ende schickt der Host `go`. Wer währenddessen einsteigt, bekommt `room` im `start` mit.
 
 Auch das lokale Spiel beginnt damit (`startLocal()` setzt `net.ready`, `tickLocalReady()` fragt je Platz
 `input.holding(Gerät)` ab; beide Fälle teilen sich `holdReady()`). Ausnahme: Im Demo-Modus spielt der Bot sofort. Der Rest dieses Abschnitts beschreibt das Netzspiel.
