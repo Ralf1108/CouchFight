@@ -1695,10 +1695,12 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     // vor einem Spezialraum steht seine Erklärung oben im Kasten; damit alles passt, wird die Schrift notfalls kleiner
     const cardLines = uu => (card ? wrap(card[1], w - uu * 2, uu * 0.95, 600) : []);
     const cardH = uu => (card ? uu * 2.6 + cardLines(uu).length * uu * 1.2 : 0);
+    const pad = (ui.devices || []).some(d => d && d.type === 'pad'), tipLines = uu => (pad ? wrap(PAD_TIP, w - uu * 2, uu * 0.85) : []);
+    const tipH = uu => (pad ? tipLines(uu).length * uu * 1.15 + uu * 2.1 : 0);
     let u = Math.max(12, Math.min(17, view.w / 26, view.h / 22));
-    while (card && u > 9 && u * 12.4 + cardH(u) > view.h - (view.portrait ? u * 2.6 + 8 : 16)) u *= 0.94;
-    const tall = u * (r.fs ? 15.6 : 12.4), tip = (ui.devices || []).some(d => d && d.type === 'pad') ? wrap(PAD_TIP, w - u * 2, u * 0.85) : [];
-    const extra = cardH(u), h = tall + extra + (tip.length ? tip.length * u * 1.15 + u * 2.1 : 0), x = (view.w - w) / 2, cx = view.w / 2;
+    while (card && u > 9 && u * 12.4 + cardH(u) + tipH(u) > view.h - (view.portrait ? u * 2.6 + 8 : 16)) u *= 0.94;
+    const tall = u * (r.fs ? 15.6 : 12.4), tip = tipLines(u);
+    const extra = cardH(u), h = tall + extra + tipH(u), x = (view.w - w) / 2, cx = view.w / 2;
     const top = view.portrait ? Math.max(8, Math.min(HUD_TOP + H * view.scale + 14, view.h - h - u * 2.6)) :   // hochkant über der Zeile mit den Spielerwerten
       Math.max(8, (view.h - h) / 2);
     ctx.fillStyle = 'rgba(22,18,28,.9)'; rr(x, top, w, h, 14); ctx.fill();
