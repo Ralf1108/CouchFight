@@ -1,7 +1,7 @@
 // Lexikon: Inhalte und kleine Spielszenen zu jedem Eintrag. Kein DOM (die Ansicht steht in lexikon-view.js).
 // Die Szenen rechnet die echte Spiellogik: Was im Lexikon zu sehen ist, verhält sich wie im Spiel.
 // Werte kommen aus data.js; nur Beschreibungen, die es dort nicht gibt, stehen hier.
-import { TILE, COLS, W, H, T, WEAPONS, ARTIFACTS, UPGRADES, UPGRADE_MAX, ENEMIES, GEAR, FURNITURE, THEMES, altOf, CHARACTERS, MAZE, SWARM, WAVES, TREASURE, BELT, FLICKER, SHOP_PRICES, SPECIALS, PIGGY, LOOT_LIFE, HEARTS, COINS, toughness, FLOORS, PLAYER_ENEMIES, BOSS_CROWD } from '../sim/data.js';
+import { TILE, COLS, W, H, T, WEAPONS, ARTIFACTS, UPGRADES, UPGRADE_MAX, ENEMIES, GEAR, FURNITURE, THEMES, altOf, CHARACTERS, MAZE, SWARM, WAVES, TREASURE, BELT, FLICKER, SHOP_PRICES, SPECIALS, MELEE, PIGGY, LOOT_LIFE, HEARTS, COINS, toughness, FLOORS, PLAYER_ENEMIES, BOSS_CROWD } from '../sim/data.js';
 import { createGame, step, spawnEnemy, newPlayer, DASH_TICKS, DASH_CD } from '../sim/game.js';
 import { weaponStats, weaponDps, playerStats } from '../sim/stats.js';
 import { botInput } from '../sim/bot.js';
@@ -372,6 +372,7 @@ export const ROOM_TEXT = {
   piggy: ['Schweinejagd', `Ein Sparschwein flieht vor dir. Jeder Treffer schüttelt Münzen heraus, besiegt lässt es eine Verbesserung fallen. Nach ${sec(PIGGY.time)} Sekunden türmt es. Der Raum ist geschafft, wenn die übrigen Gegner besiegt sind.`],
   waves: ['Ungebetene Gäste', `Gegner kommen in ${WAVES.min} bis ${WAVES.max + 1} Wellen, jede größer und von einer anderen Seite, die letzte von allen Seiten. Oben steht, welche gerade läuft. Ist eine besiegt, bleibt kurz Zeit zum Einsammeln. Am Ende gibt es sicher eine Verbesserung.`],
   dance: ['Tanzfläche', 'Keine Gegner, dafür Runden auf bunten Feldern. Mal heißt es „Auf Grün!“, mal leuchtet ein einzelnes Feld: Steh nach zwei, drei Sekunden darauf, sonst brennt es unter dir. Dazwischen saust eine Feuerwand durch den Raum, über die du sprintest. Jeder Treffer kostet ein Herz. Am Ende gibt es Münzen und sicher eine Verbesserung.'],
+  brawl: ['Handgemenge', 'Jeder bekommt für diesen Raum eine zufällige Nahkampfwaffe, vom Nudelholz bis zur Fliegenklatsche. Schießen geht nicht: Lauf an den Kugeln vorbei und hau zu. Danach hast du deine eigene Waffe wieder. Am Ende gibt es sicher eine Verbesserung.'],
 };
 const roomEntry = (type, floor) => ({ id: type, name: ROOM_TEXT[type][0], text: ROOM_TEXT[type][1], scene: () => roomScene(type, floor, type === 'shop' || type === 'lava' ? 'all' : 'follow'), facts: [], tags: [] });
 const BY_FLOOR = [...THEMES].sort((a, b) => a.floor - b.floor || a.alt - b.alt);
@@ -388,7 +389,6 @@ const gearEntry = kind => {
 };
 
 // Knöpfe über den Waffen. Jede Waffe steht in genau einer Gruppe (prüft der Test); „Fernkampf" fasst die letzten drei zusammen.
-const MELEE = ['pan', 'keys', 'broom', 'swat', 'pin', 'mop', 'iron'];
 const STRAIGHT = ['pistol', 'smg', 'twin', 'burst', 'needle', 'bubble', 'tacker', 'laser'];
 const SPREAD = ['shotgun', 'flame', 'ring', 'confetti', 'chili', 'dual', 'mega', 'marble', 'cuckoo', 'change', 'fries'];
 const TRICK = ['bouncer', 'cannon', 'wave', 'homing', 'boom', 'rocket', 'mine', 'glue', 'spark', 'egg', 'plate', 'plunger', 'hose', 'sparkler', 'soul', 'beer', 'handball', 'mouse'];

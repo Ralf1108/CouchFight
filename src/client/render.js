@@ -15,7 +15,7 @@ const PAD_TIP = 'solange Gegner im Raum sind. Du musst nur zielen, die Taste hä
 const PCOL = ['#ff8a5b', '#5bc0ff', '#9be564', '#f7d154'];
 const ROOM_NAME = { combat: 'Kampfraum', shop: 'Trödelladen', boss: 'Endgegner', maze: 'Labyrinth', lava: 'Der Boden ist Lava', ice: 'Rutschpartie', swarm: 'Mottenalarm',
   treasure: 'Schatzkammer', belt: 'Fließband', pillow: 'Kissenschlacht', flicker: 'Wackelkontakt', double: 'Doppelgänger',
-  nest: 'Mottennester', haunt: 'Geisterstunde', bubble: 'Schaumparty', pepper: 'Pfefferregen', laundry: 'Waschtag', piggy: 'Schweinejagd', waves: 'Ungebetene Gäste', dance: 'Tanzfläche' };
+  nest: 'Mottennester', haunt: 'Geisterstunde', bubble: 'Schaumparty', pepper: 'Pfefferregen', laundry: 'Waschtag', piggy: 'Schweinejagd', waves: 'Ungebetene Gäste', dance: 'Tanzfläche', brawl: 'Handgemenge' };
 // Eine kurze Zeile je Raum: Titel und Hinweis müssen zusammen auf 390 px Breite passen (etwa 55 Zeichen)
 const ROOM_HINT = {
   maze: 'Such den Ausgang rechts!',
@@ -34,6 +34,7 @@ const ROOM_HINT = {
   piggy: 'Fang das Sparschwein, bevor es flieht!',
   waves: 'Sie kommen in Wellen!',
   dance: 'Aufs richtige Feld, über Wände sprinten!',
+  brawl: 'Nur Nahkampf – ran an die Gegner!',
 };
 // Tanzfläche: Farben der Felder und ihre Namen (Reihenfolge wie im Spielstand)
 const DANCE_COL = ['#ff4d6d', '#ffd23f', '#3ddc6b', '#3fa3ff'], DANCE_NAME = ['Rot', 'Gelb', 'Grün', 'Blau'];

@@ -295,7 +295,7 @@ leiht sich der Fischkopf vorhandene Namen: `charge` (zielen), `spray` (durch den
   `createGame({ alt })` nimmt ohne Angabe 0; so bleiben Tests und Lexikon-Szenen fest. Das Spiel übergibt `altFor(seed)` (`level.js`), `main.js` → `newGame()`.
 - Die Themenwahl verbraucht keinen Zufall aus `state.rng`: Gleicher Seed mit gleichem Thema ergibt dieselben Räume wie vorher.
 - Wie schwer eine Ebene ist, hängt an `rise`, `stageOf` und `toughness`.
-- 17 Spezialräume; genau so viele sind nötig, damit sich in neun Ebenen keiner wiederholt (9 feste, ab Ebene 2 je ein möglicher zweiter: 9 + 8 = 17). Kommt eine Ebene dazu, braucht es zwei neue.
+- 18 Spezialräume; mindestens 17 sind nötig, damit sich in neun Ebenen keiner wiederholt (9 feste, ab Ebene 2 je ein möglicher zweiter: 9 + 8 = 17). Kommt eine Ebene dazu, braucht es 19, also einen neuen.
 
 ### Raum-Erzeugung (`level.js`)
 
@@ -332,7 +332,9 @@ Wie ein neuer Spezialraum entsteht, steht unter [Inhalte ergänzen](#inhalte-erg
   schließt sie auch beim Mitspieler.
 - **Fließband:** `beltDir(room, x, y)` liefert die Schubrichtung aus `room.belt`; `movePlayer` und Renderer nutzen dieselbe
   Funktion. Ein Wechsel geht als Ereignis `belt` ins Netz.
-- **Kissenschlacht:** `enterRoom` legt die eigene Waffe in `p.kept` ab und gibt sie beim nächsten Raum zurück.
+- **Kissenschlacht und Handgemenge** (`brawl`): `lendWeapon` legt die eigene Waffe in `p.kept` ab, `enterRoom` gibt sie beim nächsten Raum
+  zurück. In der Kissenschlacht steht die Waffe in `room.weapon`, im Handgemenge zieht jeder eine aus `MELEE` (`data.js`), möglichst keine
+  doppelt. Wer in der Bereit-Runde einsteigt, bekommt sie in `addPlayer`. In beiden Räumen steht keine Truhe, sonst ginge ihre Waffe verloren.
 - **Wackelkontakt** gibt es nur in der Darstellung, der Takt hängt an `state.tick` (`FLICKER`).
 - **Doppelgänger:** Gegnerart `double` mit `e.dup` (Spieler, Charakter, Waffe). Fürs Aussehen steht dasselbe in `room.doubles`,
   weil der Schnappschuss nur die Gegnerart kennt. `doubleShot` übersetzt die Waffe in Gegnerkugeln.

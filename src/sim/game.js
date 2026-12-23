@@ -2,7 +2,7 @@
 //   createGame({seed, players})  -> state (reines JSON, serialisierbar)
 //   step(state, inputs)          -> ein fester Tick (1/60 s); inputs[i] gehört zu players[i]
 // state.events enthält die Ereignisse des letzten Ticks (für Partikel, Ton, Meldungen).
-import { TILE, COLS, ROWS, W, H, T, WEAPONS, SOUL, ARTIFACTS, UPGRADES, ENEMIES, PRACTICE, COUCH, CHARACTERS, MAZE, SWARM, WAVES, TREASURE, DANCE, BELT, isRun, themeFor, FLOORS, PAIRS, stageOf, rise, toughness, GEAR, MAGNET, COMBO, COUNTDOWN, FOE_APART, SPECIALS, coinOf, PIGGY, LOOT_LIFE, HEARTS, GOLD_HEART, BLUE_HEART, BURN, AUTO_TAKE, REVIVE_SAFE, diffOf, NEST, BOSS_CROWD } from './data.js';
+import { TILE, COLS, ROWS, W, H, T, WEAPONS, SOUL, ARTIFACTS, UPGRADES, ENEMIES, MELEE, PRACTICE, COUCH, CHARACTERS, MAZE, SWARM, WAVES, TREASURE, DANCE, BELT, isRun, themeFor, FLOORS, PAIRS, stageOf, rise, toughness, GEAR, MAGNET, COMBO, COUNTDOWN, FOE_APART, SPECIALS, coinOf, PIGGY, LOOT_LIFE, HEARTS, GOLD_HEART, BLUE_HEART, BURN, AUTO_TAKE, REVIVE_SAFE, diffOf, NEST, BOSS_CROWD } from './data.js';
 import { findGear, gearSpot, startGear, tickGear } from './gear.js';
 import { playerStats, sellValue, priceFor, teamStats, maxedUpgrade, openUpgrades, canTake } from './stats.js';
 import { rand, randInt, pick } from './rng.js';
@@ -104,6 +104,7 @@ export function addPlayer(s, char, pid, now = false) {
     const last = team.reduce((a, q) => (q.x > a.x ? q : a)), x = last.x + 18;   // rechts neben den äußersten
     p.y = last.y; p.x = solid(tileAt(s, x + p.r, p.y), false) ? last.x : x;
     p.hp = playerStats(p).maxHp; p.shield = playerStats(p).shield; p.invuln = INVULN;
+    lendWeapon(s, p);                                      // Bereit-Runde vor einem Raum mit geliehenen Waffen
   } else {
     const rest = Object.keys(UPGRADES);
     for (let n = team.length ? Math.round(team.reduce((a, q) => a + q.upgrades.length, 0) / team.length) : 0; n > 0 && rest.length; n--)
@@ -143,8 +144,19 @@ export function findInteractable(s, p) {
 
 // ---------------------------------------------------------------- Räume
 
+// Kissenschlacht: alle dieselbe Waffe. Handgemenge: jeder eine zufällige Nahkampfwaffe, möglichst keine doppelt.
+// Die eigene Waffe wartet in p.kept, bis der nächste Raum beginnt.
+function lendWeapon(s, p) {
+  let lend = s.room.weapon;
+  if (s.room.type === 'brawl') {
+    const free = MELEE.filter(id => !s.players.some(q => q !== p && q.kept && q.weapon === id));
+    lend = pick(s, free.length ? free : MELEE);
+  }
+  if (lend) { p.kept = p.weapon; p.weapon = lend; }
+}
+
 function enterRoom(s) {
-  for (const p of s.players) if (p.kept) { p.weapon = p.kept; p.kept = null; }   // nach der Kissenschlacht: eigene Waffe zurück
+  for (const p of s.players) if (p.kept) { p.weapon = p.kept; p.kept = null; }   // nach Kissenschlacht und Handgemenge: eigene Waffe zurück
   for (const p of s.players) p.coins = Math.max(0, p.coins - playerStats(p).doorToll);   // Türzoll
   const g = generateRoom(s);
   const run = isRun(g.type), at = g.spawn || SPAWN;
@@ -154,7 +166,8 @@ function enterRoom(s) {
   if (g.type === 'waves') Object.assign(s.room, { waves: g.waves, wave: 0, from: '', spawnT: WAVES.pause });
   if (g.type === 'belt') Object.assign(s.room, { belt: randInt(s, 0, 3), beltT: BELT.every });
   if (g.dance) s.room.dance = g.dance;
-  if (g.weapon) { s.room.weapon = g.weapon; for (const p of s.players) { p.kept = p.weapon; p.weapon = g.weapon; } }
+  if (g.weapon) s.room.weapon = g.weapon;
+  for (const p of s.players) lendWeapon(s, p);
   if (run) Object.assign(s.room, { spawnT: MAZE.spawnEvery, heartT: MAZE.heartEvery, hearts: 0, spawned: 0 });
   s.enemies = []; s.bullets = []; s.pickups = []; s.props = []; s.hazards = [];
   for (const q of g.enemies) {

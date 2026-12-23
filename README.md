@@ -134,7 +134,7 @@ mit einer kurzen Spielszene zu jedem Eintrag.
 | [Monster](https://github.com/Ralf1108/CouchFight/wiki/Monster) | 15 Gegnerarten, vom Stachelkaktus über das Staubgespenst bis zum fliehenden Sparschwein |
 | [Endgegner](https://github.com/Ralf1108/CouchFight/wiki/Endgegner) | Neun Endgegner, vom Wollmaus-König bis zu Fischkopf Flossbert |
 | [Ebenen](https://github.com/Ralf1108/CouchFight/wiki/Ebenen) | Wohnzimmer, Kinderzimmer, Küche, Garten, Badezimmer, Dachboden, Keller, Garage und zum Schluss die Unterwasserwelt |
-| [Räume](https://github.com/Ralf1108/CouchFight/wiki/Räume) | 17 Spezialräume: dunkles Labyrinth, Der Boden ist Lava, Rutschpartie, Schatzkammer, Tanzfläche … |
+| [Räume](https://github.com/Ralf1108/CouchFight/wiki/Räume) | 18 Spezialräume: dunkles Labyrinth, Der Boden ist Lava, Rutschpartie, Schatzkammer, Tanzfläche … |
 | [Möbel](https://github.com/Ralf1108/CouchFight/wiki/Möbel) | Was leuchtet, kannst du benutzen: Der Herd spuckt Flammen, die Toilette läuft über, der Kühlschrank friert Gegner ein |
 
 ### Neun Ebenen, neun Endgegner
@@ -154,9 +154,10 @@ Jede hat eigene Möbel und einen eigenen Endgegner. Räume werden zufällig erze
 |---|---|
 | ![Unterwasserwelt](docs/screenshots/unterwasser.png) | ![Fischkopf Flossbert](docs/screenshots/fischkopf.png) |
 
-### Siebzehn Spezialräume
+### Achtzehn Spezialräume
 
-Labyrinth, Der Boden ist Lava, Rutschpartie, Mottenalarm, Schatzkammer, Fließband, Kissenschlacht, Wackelkontakt, Doppelgänger,
+Labyrinth, Der Boden ist Lava, Rutschpartie, Mottenalarm, Schatzkammer, Fließband, Kissenschlacht, Handgemenge
+(jeder nur mit einer Nahkampfwaffe), Wackelkontakt, Doppelgänger,
 Mottennester, Geisterstunde, Schaumparty, Pfefferregen, Waschtag, Schweinejagd, Ungebetene Gäste, die in Wellen von allen Seiten kommen,
 und die Tanzfläche ohne Gegner: aufs richtige Farbfeld laufen und über Feuerwände sprinten.
 

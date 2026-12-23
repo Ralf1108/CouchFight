@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createGame, step, spawnEnemy } from '../src/sim/game.js';
 import { botInput } from '../src/sim/bot.js';
-import { DIFFS, SPECIALS, ENEMIES, T, BOSS_CROWD } from '../src/sim/data.js';
+import { DIFFS, SPECIALS, ENEMIES, T, TILE, COLS, BOSS_CROWD } from '../src/sim/data.js';
 import { createHost, packState, unpackState } from '../src/net/host.js';
 import { createReplica } from '../src/net/replica.js';
 
@@ -101,7 +101,8 @@ test('Ultra Couch Mode: alle Räume und Endgegner laufen fehlerfrei, niemand ste
     const s = room(type, { seed: 5, floor, couch: true });
     for (let i = 0; i < 900 && s.status === 'playing'; i++) {
       s.players[0].hp = 4; step(s, s.players.map(p => botInput(s, p)));
-      for (const e of s.enemies) assert.ok(e.x > 8 && e.y > 8 && e.x < 472 && e.y < 264, `${type} ${floor} ${e.kind} ${e.x} ${e.y}`);
+      const inDoor = e => s.room.tiles[Math.floor(e.y / TILE) * COLS + Math.floor(e.x / TILE)] === T.DOOR_OPEN;   // im offenen Ausgang (Labyrinth) darf er stehen
+      for (const e of s.enemies) assert.ok(inDoor(e) || e.x > 8 && e.y > 8 && e.x < 472 && e.y < 264, `${type} ${floor} ${e.kind} ${e.x} ${e.y}`);
     }
     assert.equal(unpackState(packState(s)).couch, true);
   }

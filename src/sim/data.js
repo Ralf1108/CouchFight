@@ -9,11 +9,14 @@ export const T = { FLOOR: 0, WALL: 1, ROCK: 2, CRATE: 3, DOOR: 4, DOOR_OPEN: 5, 
 // Die Folge würfelt planFloor() in level.js.
 export const ROOMS_PER_FLOOR = 3;
 export const SPECIALS = ['maze', 'lava', 'ice', 'swarm', 'treasure', 'belt', 'pillow', 'flicker', 'double',
-  'nest', 'haunt', 'bubble', 'pepper', 'laundry', 'piggy', 'waves', 'dance'];
+  'nest', 'haunt', 'bubble', 'pepper', 'laundry', 'piggy', 'waves', 'dance', 'brawl'];
 export const SECOND_SPECIAL = 0.5;                       // Chance auf einen zweiten Spezialraum ab Ebene 2
 export const isRun = type => type === 'maze' || type === 'lava';   // Ausgang offen, Gegner kommen laufend nach
 // Was die Tür anzeigt: normal, special, shop, boss oder win (nach dem letzten Endgegner)
 export const roomClass = type => (type === 'combat' ? 'normal' : SPECIALS.includes(type) ? 'special' : type);
+
+// Nahkampfwaffen: So sortiert sie das Lexikon, und im Handgemenge bekommt jeder eine davon.
+export const MELEE = ['pan', 'keys', 'broom', 'swat', 'pin', 'mop', 'iron'];
 
 // Ungebetene Gäste: Gegner kommen in Wellen. Anzahl der Wellen (min bis max, ab Ebene 5 eine mehr), Pause dazwischen (Ticks),
 // Gegner der ersten Welle (jede weitere hat einen mehr) und wie viele davon je Welle Beute tragen

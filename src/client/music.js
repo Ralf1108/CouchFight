@@ -175,6 +175,15 @@ export const TRACKS = {
     ],
     drums: 'k . . h s . . h k . h . s . h .' },
 
+  // Handgemenge: Saloon-Boogie, bei dem die Stühle fliegen
+  brawl: { bpm: 156, bar: 16, swing: 0.18, vol: 1.05,
+    voices: [
+      { i: 'bass', v: 0.46, n: bars('G2 . B2 . D3 . E3 . F3 . E3 . D3 . B2 .', 'G2 . B2 . D3 . E3 . F3 . E3 . D3 . B2 .', 'C3 . E3 . G3 . A3 . Bb3 . A3 . G3 . E3 .', 'D3 . F#3 . A3 . C4 . A3 . F#3 . D3 . A2 .') },
+      { i: 'brass', v: 0.17, n: bars('G4 . Bb4 B4 . D5 . . G4 . Bb4 B4 . D5 . .', 'F5 - . D5 . B4 . G4 . . Bb4 B4 - . . .', 'C5 . Eb5 E5 . G5 . . C5 . Eb5 E5 . G5 . .', 'A5 - . F#5 . D5 . C5 . A4 . F#4 D4 - . .') },
+      { i: 'marimba', v: 0.15, n: bars('. . D5 . . . D5 . . . D5 . . . D5 .', '. . D5 . . . D5 . . . F5 . . . F5 .', '. . G5 . . . G5 . . . G5 . . . G5 .', '. . F#5 . . . F#5 . . . A5 . . . C6 .') },
+    ],
+    drums: 'k . h . s . h k k . h . s . h s' },
+
   // Tanzfläche: Disco mit Oktavbass
   dance: { bpm: 124, bar: 16, vol: 1.1,
     voices: [

@@ -1,10 +1,10 @@
 // Raumfolge und Spezialräume: Labyrinth, Lava, Rutschpartie, Mottenalarm
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createGame, step } from '../src/sim/game.js';
+import { createGame, step, addPlayer } from '../src/sim/game.js';
 import { botInput } from '../src/sim/bot.js';
 import { generateRoom, distField, doorPos, tileIndex, planFloor, roomNumber, altFor } from '../src/sim/level.js';
-import { MAZE, SWARM, SPECIALS, T, W, TILE, COLS, THEMES, FURNITURE, FLOORS, altOf, themeFor, LOOT_LIFE } from '../src/sim/data.js';
+import { MAZE, MELEE, SWARM, SPECIALS, T, W, TILE, COLS, THEMES, FURNITURE, FLOORS, altOf, themeFor, LOOT_LIFE } from '../src/sim/data.js';
 import { createHost } from '../src/net/host.js';
 import { createReplica } from '../src/net/replica.js';
 import { createFurniture } from '../src/client/furniture.js';
@@ -300,6 +300,21 @@ test('Kissenschlacht: alle haben dieselbe Waffe und bekommen danach ihre eigene 
   assert.ok(WEAPONS[s.players[0].weapon].price > 0);
   s.enemies = []; s.room.cleared = true; s.players.forEach(q => { q.y = 0; }); step(s, []);
   assert.deepEqual(s.players.map(p => p.weapon), ['pistol', 'twin', 'shotgun']);
+});
+
+test('Handgemenge: jeder hat eine andere Nahkampfwaffe und bekommt danach seine eigene zurück', () => {
+  const chars = ['polster', 'flitzi', 'brummer'], seen = new Set();
+  for (let seed = 1; seed <= 40; seed++) {
+    const s = special('brawl', seed, { chars });
+    for (const p of s.players) { assert.ok(MELEE.includes(p.weapon)); seen.add(p.weapon); }
+    assert.equal(new Set(s.players.map(p => p.weapon)).size, 3);
+    assert.ok(!s.props.some(p => p.kind === 'chest'));       // keine Fundwaffe, die nach dem Raum weg wäre
+    addPlayer(s, 'smutje', 3, true);                         // steigt noch in der Bereit-Runde ein
+    assert.ok(MELEE.includes(s.players[3].weapon));
+    s.enemies = []; s.room.cleared = true; s.players.forEach(q => { q.y = 0; }); step(s, []);
+    assert.deepEqual(s.players.map(p => p.weapon), ['pistol', 'twin', 'shotgun', 'pan']);
+  }
+  assert.equal(seen.size, MELEE.length);
 });
 
 test('Doppelgänger: einer je Spieler, mit Figur und Waffe, für jede Waffe lauffähig', () => {

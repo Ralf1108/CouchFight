@@ -31,6 +31,7 @@ const SCORE = {
   laundry: { ch: 'F Bb/C7', bass: ['round', 0], by: ['off', 'lounge', 'off', 'run'], lead: [[1]] },
   piggy: { ch: 'G/C D/G', bass: ['warm', 0], by: ['off', 'polka', 'off', 'stab'], lead: [[1]] },
   dance: { ch: 'Am F G E', bass: ['acid', 0], by: ['off', 'pulse'], lead: [[1]] },
+  brawl: { ch: 'G G7 C D7', bass: ['warm', 0], by: ['polka', 'stab'], lead: [[1]] },
   waves: { ch: 'Cm Ab Fm G7', bass: ['warm', 0], by: ['gallop', 'stab'], lead: [[2, 1]] },
   double: { ch: 'Dm Dm/C Bb A7', bass: ['round', 0], by: ['sparse', 'drip'], lead: [[1, 2]] },
   fanfare: { ch: 'Dm/F Bb/C A A', bass: ['warm', 0], by: ['stab'], lead: [[2]] },

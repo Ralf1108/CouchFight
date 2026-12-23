@@ -242,7 +242,7 @@ Bei Touch-Bedienung gibt es keinen Mauszeiger; dort schwebt das gewählte Fadenk
 | Orki | 4 | Handball | trägt einen Kuschelorca im Arm und ein Schweißband, 20 % schneller |
 | Klicki | 4 | Computermaus | trägt einen Desktop-PC (Bildschirm mit Codezeilen, Gehäuse) vorn am Arm, ein Headset mit Mikrofon und eine Zahnspange |
 
-Viv, Franz, Mr. Pommes, Orki und Klicki sind Spaßfiguren: Ihre Startwaffen gibt es weder im Laden noch in Truhen oder in der Kissenschlacht. Wer sie gegen eine andere
+Viv, Franz, Mr. Pommes, Orki und Klicki sind Spaßfiguren: Ihre Startwaffen gibt es weder im Laden noch in Truhen, in der Kissenschlacht oder im Handgemenge. Wer sie gegen eine andere
 Waffe tauscht, bekommt sie nicht wieder – sie fällt nicht zu Boden, sondern ist weg. Der Hinweis-Kasten warnt vor dem Tausch.
 
 ## Waffen
@@ -699,7 +699,7 @@ Einzelheiten:
 
 ## Spezialräume
 
-17 Arten. Jeder Lauf hat eine eigene zufällige Reihenfolge, in einem Lauf kommt keine doppelt vor.
+18 Arten. Jeder Lauf hat eine eigene zufällige Reihenfolge, in einem Lauf kommt keine doppelt vor.
 
 | Spezialraum | Kurzfassung |
 |---|---|
@@ -710,6 +710,7 @@ Einzelheiten:
 | [Schatzkammer](#schatzkammer) | Münzregen, dann fällt die Tür zu |
 | [Fließband](#fließband) | der Boden schiebt |
 | [Kissenschlacht](#kissenschlacht) | alle tragen dieselbe zufällige Waffe |
+| [Handgemenge](#handgemenge) | jeder hat nur eine zufällige Nahkampfwaffe |
 | [Wackelkontakt](#wackelkontakt) | das Licht fällt im Takt aus |
 | [Doppelgänger](#doppelgänger) | je Spieler eine dunkle Kopie |
 | [Mottennester, Geisterstunde, Schaumparty, Pfefferregen, Waschtag, Schweinejagd](#räume-mit-eigenen-gegnern) | feste Besetzung aus eigenen Gegnern |
@@ -783,6 +784,13 @@ nicht geschoben.
 
 Ein Kampfraum, in dem alle Spieler dieselbe zufällige Waffe tragen. Danach bekommt jeder seine eigene zurück. Der
 letzte Gegner lässt sicher eine Verschlechterung fallen.
+
+### Handgemenge
+
+Ein Kampfraum, in dem jeder Spieler nur eine zufällige Nahkampfwaffe hat: Bratpfanne, Schlüsselbund, Besen, Fliegenklatsche,
+Nudelholz, Wischmopp oder Bügeleisen. Zu mehreren bekommt jeder eine andere. Im nächsten Raum hat jeder seine eigene Waffe zurück,
+die Verbesserungen wirken auch auf die geliehene. Gegner und ihre Zahl sind wie im Kampfraum. Eine Truhe steht hier nie. Der letzte
+Gegner lässt sicher eine Verbesserung fallen.
 
 ### Wackelkontakt
 
@@ -1008,7 +1016,7 @@ Der Knopf „Lexikon“ im Hauptmenü (Taste L) öffnet ein Nachschlagewerk mit 
 | Fähigkeiten | 15 Verbesserungen und 22 Verschlechterungen, mit Preis bzw. Verkaufswert, dazu 5 Fundstücke (Herzen, Totem und Münzen) |
 | Monster | 15 Gegner mit Leben, Tempo, Fundort und Münzen |
 | Endgegner | die 9 Endgegner mit Angriffen und dem Leben auf ihrer Ebene |
-| Level | die 9 Ebenen, 26 Möbel zum Benutzen (Sofa und Zweisitzer als eines; wer heilt, trägt oben rechts ein Herz, wer Münzen gibt, Münzen), Kampfraum, Trödelladen und 17 Spezialräume |
+| Level | die 9 Ebenen, 26 Möbel zum Benutzen (Sofa und Zweisitzer als eines; wer heilt, trägt oben rechts ein Herz, wer Münzen gibt, Münzen), Kampfraum, Trödelladen und 18 Spezialräume |
 
 **Szenen.** Links neben jedem Eintrag läuft eine kleine Spielszene: Die Waffe schießt auf Staubmäuse, der Gegner jagt eine Figur,
 im Raum spielt ein Bot. Die meisten Fähigkeiten zeigen zwei Spieler, oben ohne, unten mit der Wirkung (beim Sprint mit Ladebalken und Zähler, der alle 10 Sekunden neu beginnt); wo es nichts
@@ -1058,6 +1066,7 @@ Browser merkt sich die Wahl. Ausgeschaltete Musik bleibt aus. Am Spiel selbst ä
 | Schatzkammer | glitzernd und fröhlich, zum Schluss schneller; fällt die Tür zu, wechselt sie zu Alarm |
 | Fließband | stampfende Fabrik |
 | Kissenschlacht | alberne Blaskapelle mit Kazoo |
+| Handgemenge | Saloon-Boogie mit Blech |
 | Wackelkontakt | Gruselmusik, klingt dumpf, solange das Licht aus ist |
 | Doppelgänger | Western-Duell mit Pfeifen |
 | Mottennester | summendes Brummen mit Kazoo |

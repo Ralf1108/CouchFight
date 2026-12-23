@@ -338,7 +338,7 @@ export function generateRoom(s) {
     if (type === 'boss') for (const piece of theme.bossSet) put(tiles, room.furni, ...piece);   // Rückwand frei: die Endgegner brauchen Platz
     else if (attempt < 19) {
       furnishWall(s, tiles, room.furni, theme, type, door);
-      if (type === 'combat' || type === 'pillow' || type === 'flicker') scatter(s, tiles, room.furni, theme, randInt(s, 4, 6), randInt(s, 4, 9), door);
+      if (type === 'combat' || type === 'pillow' || type === 'brawl' || type === 'flicker') scatter(s, tiles, room.furni, theme, randInt(s, 4, 6), randInt(s, 4, 9), door);
       else scatter(s, tiles, room.furni, theme, randInt(s, 2, 3), randInt(s, 3, 6), door);
     }
     seen = reachable(tiles);
@@ -409,8 +409,9 @@ export function generateRoom(s) {
     room.enemies.push({ kind: pick(s, pool), x: p.x, y: p.y });
   }
   // Der zweite Kampfraum zeigt garantiert eine Truhe
-  if (type === 'pillow' || rand(s) < 0.5) room.guaranteed = ['artifact'];
-  if (type !== 'pillow' && ((first === 1 && type === 'combat') || type === 'ice' || rand(s) < 0.4) && spots.length) {
+  if (type === 'brawl') room.guaranteed = ['upgrade'];
+  else if (type === 'pillow' || rand(s) < 0.5) room.guaranteed = ['artifact'];
+  if (type !== 'pillow' && type !== 'brawl' && ((first === 1 && type === 'combat') || type === 'ice' || rand(s) < 0.4) && spots.length) {
     const p = takeSpot(s, spots);
     room.props.push({ kind: 'chest', x: p.x, y: p.y, open: false });
   }
