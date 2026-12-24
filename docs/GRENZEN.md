@@ -5,7 +5,7 @@ Was noch nicht geht, noch nicht gemessen oder noch nicht von Menschen beurteilt 
 ## Spielablauf
 
 - Gegner haben nur in Labyrinth und Lava eine Wegsuche, sonst nur ein seitliches Ausweichen, wenn sie festhängen.
-- Labyrinth und Lava im Handy-Querformat: Der Knopf „Benutzen" liegt über dem rechten Rand, also nahe am Ausgang.
+- Labyrinth und Lava im Handy-Querformat: Steht man vor etwas zum Benutzen, liegt der Knopf „Benutzen" über dem rechten Rand, also nahe am Ausgang.
 - Die Kamera im Hochformat folgt dem Mittelpunkt aller Spieler; für mehrere Spieler ist das Querformat gedacht. Mit „Nah ran“ gilt das
   auch quer: Laufen Spieler an einem Gerät weit auseinander, kann einer oben oder unten aus dem Bild geraten.
 - „Nah ran“, die Pfeile am Rand und die größeren Knöpfe sind nur in Handygröße im Browser geprüft, nicht auf echten Geräten.

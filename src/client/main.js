@@ -685,19 +685,20 @@ function checkLost() {
   if (lostBox.hidden === show) lostBox.hidden = !show;
   if (!show) return;
   const who = `Spieler ${lostAt + 1}`, title = `Gamepad von ${who} fehlt`, h2 = lostBox.querySelector('h2');
+  lostDrop.hidden = state.players.filter(p => !p.gone).length < 2;
   if (h2.textContent === title) return;
   h2.textContent = title;
   lostBox.querySelector('p').textContent = 'Das Spiel ist angehalten. Schließ es wieder an und drück eine Taste. Mit einem anderen Gamepad geht es auch: Taste drücken und einrichten.';
   lostDrop.textContent = `${who} fällt raus`;
-  lostDrop.hidden = state.players.filter(p => !p.gone).length < 2;
 }
 function takeOver(index) { devices[lostAt].index = index; lostAt = -1; }
 // Ein Spieler verlässt das lokale Spiel, die anderen spielen weiter. In der Auswahl ist seine Karte danach frei.
 function dropLocal(i) {
   devices[i].away = true; lostAt = -1;
-  state.events = [];
+  // In der Bereit-Runde warten die Meldungen zum Raum noch: dazulegen, tickLocalReady zeigt sie dann alle
+  if (!net.ready) state.events = [];
   removePlayer(state, i);
-  renderer.onEvents(state.events); audio.onEvents(state.events);
+  if (!net.ready) { renderer.onEvents(state.events); audio.onEvents(state.events); }
   if (state.status !== 'playing') overAt = renderer.now();
 }
 function toLobby() {
@@ -789,7 +790,7 @@ function gameAct(a) {
 // online geht es weiter und die eigene Figur bleibt stehen. HTML statt Canvas, damit die Knöpfe auch ohne Mauszeiger-Umrechnung gehen.
 // Der Host beendet die laufende Runde für alle: Alle landen wieder in der Auswahl desselben Raums und können neu starten
 // Ein Mitspieler (Client) kommt in die Online-Auswahl des Raums zurück; die anderen spielen weiter. Den Raum verlässt er dort erst mit
-// „Raum verlassen“ (also noch einmal bestätigt); bis dahin kann er auch wieder einsteigen.
+// „Zum Hauptmenü“ (also noch einmal bestätigt); bis dahin kann er auch wieder einsteigen.
 const toMenu = () => {
   if (net.role === 'host' && state.status === 'playing' && net.members.length > 1) endNetGame('Runde beendet. Alle sind wieder im Raum und können neu starten.', true);
   else if (net.role === 'client') quitNetGame();
@@ -805,8 +806,11 @@ function quitNetGame() {
 }
 function askLeave() {
   if (state.status !== 'playing') return toMenu();          // nach dem Ende gibt es nichts zu verlieren
-  const others = net.role && net.members.length > 1;
-  askBox.querySelector('p').textContent = others && net.role === 'host' ? 'Du bist Host. Gehst du, endet die Runde für alle, und alle kommen zurück in die Auswahl dieses Raums.'
+  const others = net.role && net.members.length > 1, end = others && net.role === 'host';
+  // Mit anderen online geht es nur zurück in die Auswahl des Raums, also nicht „Hauptmenü“ versprechen
+  askBox.querySelector('h2').textContent = end ? 'Runde für alle beenden?' : others ? 'Runde verlassen?' : 'Zurück zum Hauptmenü?';
+  menuBtn.textContent = end ? 'Runde beenden' : others ? 'Runde verlassen' : 'Zum Hauptmenü';
+  askBox.querySelector('p').textContent = end ? 'Du bist Host. Gehst du, endet die Runde für alle, und alle kommen zurück in die Auswahl dieses Raums.'
     : others ? 'Das Spiel läuft weiter. Gehst du, spielen die anderen ohne dich, und du kommst zurück in die Auswahl dieses Raums.'
     : net.role ? 'Das Spiel läuft weiter. Gehst du, ist dieser Lauf vorbei.' : 'Das Spiel ist angehalten. Gehst du, ist dieser Lauf vorbei.';
   askBox.hidden = false; askAt = performance.now();
@@ -995,7 +999,7 @@ function placeFsReady(on) {
   const b = on && renderer.view.fsReady;
   if (fsReady.hidden !== !b) fsReady.hidden = !b;
   if (!b) return;
-  fsReady.style.left = b.x + 'px'; fsReady.style.top = b.y + 'px'; fsReady.style.height = b.h + 'px';
+  fsReady.style.left = b.x + 'px'; fsReady.style.top = b.y + 'px'; fsReady.style.height = b.h + 'px'; fsReady.style.fontSize = Math.max(15, b.h * 0.385) + 'px';
   const label = input.touch.enabled ? 'Vollbild einschalten' : 'Vollbild einschalten (V)';
   if (fsReady.textContent !== label) fsReady.textContent = label;
 }

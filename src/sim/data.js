@@ -275,7 +275,7 @@ export const WEAPONS = {
   pan:     { name: 'Bratpfanne',        dmg: 6,   rate: 28, speed: 3.2, range: 34,  count: 1, spread: 0,    size: 8,   color: '#aeb6c4', knock: 4, pierce: 99, desc: 'Schlag aus nächster Nähe, schleudert Gegner weg',
     how: 'Schlag direkt vor dir, trifft alle Gegner im Schwung und schleudert sie weg. Keine Fernwirkung.', price: 35 },
   keys:    { name: 'Schlüsselbund',     dmg: 3,   rate: 130, speed: 3.6, range: 32, count: 3, spread: 0,    size: 3,   color: '#ffe9a8', orbit: 32, life: 130, pierce: 99, desc: 'Drei Schlüssel kreisen an Ketten um dich',
-    how: 'Drei Schlüssel kreisen zwei Sekunden um dich und treffen alles, was sie berühren. Zielen ist egal.', price: 45 },
+    how: 'Drei Schlüssel kreisen an Ketten zwei Sekunden um dich. Schlüssel und Ketten treffen alles, was sie berühren, auch direkt an dir. Zielen ist egal.', price: 45 },
   egg:     { name: 'Eierwerfer',        dmg: 2.5, rate: 36, speed: 3.2, range: 170, count: 1, spread: 0.04, size: 3.4, color: '#fff6e0', split: 'shell', desc: 'Zerplatzt in sechs Splitter',
     how: 'Ein Ei geradeaus. Es zerplatzt beim Treffer, an der Wand oder am Ende in sechs Splitter rundum.', price: 45 },
   dual:    { name: 'Doppelföhn',        dmg: 2.2, rate: 15, speed: 4.2, range: 140, count: 2, spread: 0.06, size: 2.2, color: '#ffb3d9', angles: [0, Math.PI], desc: 'Schießt gleichzeitig nach vorn und hinten',

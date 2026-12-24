@@ -124,7 +124,7 @@ Nachrichten als JSON über den Relay:
 | `join` | Wartender → Host | `{ players }` wie in `hello` – möchte einsteigen |
 | `joined` | Host → alle | `{ pid, peer, id, char, now }` – neuer Spieler auf diesem Platz |
 | `count` | Host | `{ n }` – Countdown am Raumanfang: 2, 1, 0 (= los); die Kopie zählt `room.count` selbst herunter |
-| `lobby` | Host | `{ quit }` – Runde vorbei, alle zurück in die Auswahl; `quit`: der Host hat sie über „Zum Hauptmenü“ beendet |
+| `lobby` | Host | `{ quit }` – Runde vorbei, alle zurück in die Auswahl; `quit`: der Host hat sie über „Runde beenden“ beendet |
 | `sync` | Mitspieler | Kopie passt nicht mehr: Raum und Inventare noch einmal schicken |
 
 **Mehrere Spieler je Browser:** `devices` gilt lokal und online. Jeder Browser meldet alle seine Spieler, ein Spieler im Raum ist also das Paar aus Peer und
@@ -244,11 +244,11 @@ zehn statt zwanzig Schnappschüsse je Sekunde und bleibt so unter 30 kB/s; sonst
 
 ## Der Host geht
 
-Geht der Host über „Zum Hauptmenü“, während Mitspieler im Raum sind, gibt es keinen Wechsel: Er beendet die Runde mit
+Geht der Host über „Runde beenden“, während Mitspieler im Raum sind, gibt es keinen Wechsel: Er beendet die Runde mit
 `lobby` (`quit: true`) für alle und bleibt selbst Host in der Auswahl (`endNetGame`), so kann gleich eine neue Runde beginnen.
 Der Wechsel unten gilt, wenn er den Tab schließt oder die Verbindung verliert.
 
-Geht ein Mitspieler über „Zum Hauptmenü“, bleibt er verbunden: Er schickt dem Host `quit` und landet in der Online-Auswahl
+Geht ein Mitspieler über „Runde verlassen“, bleibt er verbunden: Er schickt dem Host `quit` und landet in der Online-Auswahl
 (`quitNetGame`, mit `busy` wie ein Nachzügler). Der Host nimmt seine Figuren heraus (`dropPlayers(peer)`), gibt die Plätze frei
 und meldet das mit `busy` an alle Wartenden. Fällt danach der Host weg, zählt der Gegangene nicht mit: `changeHost` streicht vorher alle Plätze mit `gone`.
 Den Raum verlässt der Mitspieler erst mit „Zum Hauptmenü“ in der Auswahl; bis dahin kann er wie jeder Nachzügler wieder einsteigen.
