@@ -1440,9 +1440,10 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     const all = state.players.filter(p => !p.gone), mine = p => !ui.locals || ui.locals.includes(p.id);
     const own = all.filter(mine), others = state.enemies.length ? [] : all.filter(p => !mine(p));
     const rowH = u * 1.8, team = [...(own.length ? own : all), ...others];
+    const hudPad = view.portrait ? FS_PAD * 3 : FS_PAD;     // hochkant liegen Vollbild, Musik und Verlassen in einer Reihe über dem Raum
     const place = themeName(state.room.theme), at = `Ebene ${state.floor}/${FLOORS} · ${roomLabel(state.room, state)}`;
     ctx.font = `600 ${u * 0.9}px ${FONT}`;
-    const wide = ctx.measureText(`${place} · ${at}`).width + 20 + FS_PAD;   // Platz der Ortsangabe oben rechts, einzeilig
+    const wide = ctx.measureText(`${place} · ${at}`).width + 20 + hudPad;   // Platz der Ortsangabe oben rechts, einzeilig
     const digits = Math.max(3, ...team.map(p => String(p.coins).length)), kd = Math.max(2, ...team.map(p => String(p.kills || 0).length));   // Kills davor, ebenfalls feste Spalte   // feste Spalten: Münzen, Schlüssel, dahinter wachsen die Herzen nach rechts
     // Unterste Zeile: am PC und quer mitten auf der unteren Wand, hochkant ganz unten (unter den Steuerkreisen)
     const base = view.portrait ? view.h - u * 1.1 : Math.min(view.h - u * 1.05, worldToScreen(0, H - TILE / 2).y);
@@ -1480,7 +1481,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     });
     // Ortsangabe oben rechts; schmal (Handy hochkant): Name und Ebene untereinander
     // auf dunklem Grund, sonst ist sie über der Wand kaum lesbar
-    const px = view.w - 10 - FS_PAD, two = view.w < wide + 20;
+    const px = view.w - 10 - hudPad, two = view.w < wide + 20;
     ctx.font = `600 ${u * 0.9}px ${FONT}`;
     const locW = two ? Math.max(ctx.measureText(place).width, (ctx.font = `600 ${u * 0.8}px ${FONT}`, ctx.measureText(at).width)) : ctx.measureText(`${place} · ${at}`).width;
     ctx.fillStyle = 'rgba(22,18,28,.72)'; rr(px - locW - u * 0.5, two ? 6 - u * 0.15 : 8 + u * 0.35, locW + u, two ? u * 2.4 : u * 1.3, u * 0.6); ctx.fill();
@@ -1985,10 +1986,10 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     snap(retro.on);
     const u = Math.min(w / 7, h / 8, 72), s = Math.max(11, Math.min(15, w / 26));
     const oy = Math.max(0, Math.round((h - lobbyH) / 2));   // übrige Höhe: oben und unten gleich viel
-    // Titel: nie unter die Knöpfe oben rechts (hochkant eine Spalte, quer zwei); zu breit wird er kleiner
+    // Titel: nie unter die Knöpfe oben rechts (hochkant eine Spalte, quer zwei, bei wenig Höhe alle vier in einer Reihe); zu breit wird er kleiner
     let ts = retro.on ? u * 0.85 : u;
     ctx.font = `800 ${ts}px ${FONT}`;
-    ts *= Math.min(1, (w - 2 * ((view.portrait ? FS_PAD : FS_PAD * 2) + 14) / z) / ctx.measureText('CouchFight').width);
+    ts *= Math.min(1, (w - 2 * (FS_PAD * (view.portrait ? 1 : view.h <= 560 ? 4 : 2) + 14) / z) / ctx.measureText('CouchFight').width);
     text('CouchFight', cx, oy + u * 0.85, ts, '#ff8a5b', 'center', 800);
     let top = u * 1.6;
     if (h > 560) {
@@ -1996,7 +1997,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       top += s * 0.6;
     }
     view.c64Y = view.portrait ? Math.round((oy + top - s * 0.4) * z) : null;   // Platz für den Knopf „C64 Modus“ (HTML); quer liegt er oben links
-    if (view.portrait) top += 52;
+    if (view.portrait) top = Math.max(top + 52, (FS_PAD * 4 + 6) / z - oy);   // die Karten beginnen unter der Knopfspalte
     const statusLines = ui.status ? wrap(ui.status, Math.min(w - 28, 620), s, 700) : [];
     const hintLines = [...[].concat(ui.conn || []).flatMap(l => wrap(l, w - 24, s * 0.85)), ...(ui.hint ? wrap(ui.hint, w - 24, s * 0.85) : [])];   // conn: direkt oder über den Server (mit ?netinfo=1 mehrere Zeilen)
     const nc = ui.solo ? 1 : 4, cols = ui.solo ? 1 : view.portrait ? 2 : 4, rows = nc / cols, gap = 8, bh = 44;   // solo: nur der eigene Spieler, größer
@@ -2023,11 +2024,12 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
         continue;
       }
       ctx.strokeStyle = PCOL[i]; ctx.lineWidth = card.me === false ? 1.2 : 2.5; ctx.stroke();
-      const c = CHARACTERS[card.char] || CHARACTERS.polster, k = Math.min(ch / 50, cw / 44, ui.solo ? 6 : 4), hy = y + ch * 0.3;
-      ctx.save(); ctx.translate(x + cw / 2, hy); ctx.scale(k, k); if (card.clash) ctx.globalAlpha = 0.4;
+      const c = CHARACTERS[card.char] || CHARACTERS.polster, k = Math.min(ch / 50, cw / 44, ui.solo ? 6 : 4), flat = ui.solo && ch < 150;   // flat (Handy quer, allein): Figur links, Text rechts daneben
+      const hy = y + ch * (flat ? 0.46 : 0.3), hx = x + cw * (flat ? 0.24 : 0.5), tx = x + cw * (flat ? 0.61 : 0.5), tw = flat ? cw * 0.58 : cw - 14;
+      ctx.save(); ctx.translate(hx, hy); ctx.scale(k, k); if (card.clash) ctx.globalAlpha = 0.4;
       drawHero(0, 0, card.char, PCOL[i], -0.4 + Math.sin(t / 900 + i) * 0.7, t / 16, { moving: true });
       ctx.restore();
-      if (retro.on) { const bx = Math.min(16 * k, cw / 2 - 30); heroes.push([(x + cw / 2 - bx) * dz, (y + 4) * dz, bx * 2 * dz, (ch * 0.56 - s - 6) * dz]); heroCell = CELL * k * dz; }
+      if (retro.on) { const bx = Math.min(16 * k, cw / 2 - 30); heroes.push([(hx - bx) * dz, (y + 4) * dz, bx * 2 * dz, (ch * 0.56 - s - 6) * dz]); heroCell = CELL * k * dz; }
       let ay = hy;
       if (card.pad) {                                       // oben links: Tasten des Gamepads neu belegen
         const by = y + 6 + (card.host ? s * 1.5 : 0), wide = cw >= 190 && ch >= 140, bw = wide ? s * 5.4 : 32, bh = Math.min(26, ch * 0.26);
@@ -2054,18 +2056,18 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       else if (card.ready !== undefined) pill(card.ready ? '✓ BEREIT' : 'NICHT BEREIT', x + 6, y + 6, s * 0.72, card.ready ? '#9be564' : 'rgba(255,255,255,.25)', card.ready ? '#16121c' : '#fff', 'left');
       if (card.me) pill(card.tag || 'DU', x + cw - 6, y + 6, s * 0.72, '#fff', '#16121c', 'right');
       const big = ui.solo && view.portrait, ns = s * (big ? 1.45 : 1.2);   // hochkant allein: Name und Text größer, die Karte hat Platz
-      let ty = y + ch * 0.56;
-      text(c.name, x + cw / 2, ty, ns, '#fff', 'center', 800); ty += ns * 1.12;
+      let ty = y + ch * (flat ? 0.24 : 0.56);
+      text(c.name, tx, ty, ns, '#fff', 'center', 800); ty += ns * 1.12;
       // Beschreibung: lieber kleiner als abgeschnitten (quer mit vier Karten ist wenig Platz)
       const room = y + ch - s * 1.1 - foot - (small ? 12 : 0) - ty;
-      let ds = s * (big ? 1 : 0.8), lines = wrap(c.desc, cw - 14, ds);
-      while (ds > s * 0.62 && lines.length * ds * 1.25 > room) { ds *= 0.92; lines = wrap(c.desc, cw - 14, ds); }
+      let ds = s * (big ? 1 : flat ? 0.9 : 0.8), lines = wrap(c.desc, tw, ds);
+      while (ds > s * 0.62 && lines.length * ds * 1.25 > room) { ds *= 0.92; lines = wrap(c.desc, tw, ds); }
       for (const l of lines.slice(0, 3)) {
         if (ty > y + ch - s * 1.1 - foot - (small ? 12 : 0)) break;
-        text(l, x + cw / 2, ty, ds, '#d8d0e4', 'center', 500); ty += ds * 1.25;
+        text(l, tx, ty, ds, '#d8d0e4', 'center', 500); ty += ds * 1.25;
       }
       if (card.clash) text('Schon in Benutzung', x + (cw - small) / 2, y + ch - s * 0.8 - foot, s * 0.8, '#ff4d5e', 'center', 800);
-      else if (card.label && ty < y + ch - s * 0.9 - foot) text(card.label, x + (cw - small) / 2, y + ch - s * 0.8 - foot, s * 0.72, PCOL[i], 'center', 600);
+      else if (card.label && ty < y + ch - s * 0.9 - foot) text(card.label, flat ? tx : x + (cw - small) / 2, y + ch - s * 0.8 - foot, s * 0.72, PCOL[i], 'center', 600);
     }
     filter(ctx, heroCell, { boost: 1, boxes: heroes });      // nur im C64-Modus gefüllt
     let by = top + rows * ch + (rows - 1) * gap + 12;

@@ -66,6 +66,13 @@
   .retro #cfgbox > div { background: #2e2c9b; border-color: #706deb; }
   @media (orientation: portrait) { #git { top: calc(6px + 2 * var(--s) + env(safe-area-inset-top)); right: calc(6px + env(safe-area-inset-right)); }
     #fs[hidden] ~ #git { top: calc(6px + var(--s) + env(safe-area-inset-top)); } }
+  /* Handy: die Knöpfe liegen in einer Reihe. Im Spiel hochkant über dem Raum statt darauf, im Hauptmenü quer neben dem Titel statt auf den Karten (render.js rechnet damit) */
+  @media (orientation: portrait) { :root:has(#quit:not([hidden])) #fs:not([hidden]) + #snd { top: calc(6px + env(safe-area-inset-top)); right: calc(6px + var(--s) + env(safe-area-inset-right)); }
+    #quit { top: calc(6px + env(safe-area-inset-top)); right: calc(6px + 2 * var(--s) + env(safe-area-inset-right)); } }
+  @media (orientation: landscape) and (max-height: 560px) {
+    :root:has(#git:not([hidden])) #fs:not([hidden]) + #snd { top: calc(6px + env(safe-area-inset-top)); right: calc(6px + var(--s) + env(safe-area-inset-right)); }
+    #git { right: calc(6px + 2 * var(--s) + env(safe-area-inset-right)); } #cfg { top: calc(6px + env(safe-area-inset-top)); right: calc(6px + 3 * var(--s) + env(safe-area-inset-right)); }
+    #fs[hidden] ~ #git { right: calc(6px + var(--s) + env(safe-area-inset-right)); } #fs[hidden] ~ #cfg { right: calc(6px + 2 * var(--s) + env(safe-area-inset-right)); } }
   /* C64-Modus (Bild und Musik), Schalter nur im Hauptmenü. .retro: eckig, Schreibmaschinenschrift, Farben aus der Palette in retro.js */
   .retro, .retro body, .retro #book { background: #2e2c9b; }
   .retro body *, .retro body *::before { font-family: ui-monospace, Consolas, Menlo, "Roboto Mono", monospace !important; border-radius: 0 !important; }
