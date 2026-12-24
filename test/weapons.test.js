@@ -112,6 +112,16 @@ test('Mine bleibt liegen und explodiert bei Berührung, Ei zerplatzt in Splitter
   assert.equal(shells, 6);
 });
 
+test('Schlüsselbund trifft überall im Kreis, auch direkt an der Figur, und nicht darüber hinaus', () => {
+  const dealt = d => {
+    const { s, p } = arena('keys', [{ x: 200, y: 136 }]), e = s.enemies[0], from = e.hp;
+    for (let i = 0; i < 260; i++) { p.x = 200 - d; p.y = 136; p.hp = 4; p.invuln = 60; e.x = 200; e.y = 136; step(s, [{ aim: 0, fire: true }]); }
+    return from - e.hp;
+  };
+  for (const d of [0, 10, 20, 32]) assert.ok(dealt(d) >= 30, `Abstand ${d}: ${dealt(d)}`);
+  assert.equal(dealt(60), 0);
+});
+
 test('Schlüsselbund kreist, Doppelföhn schießt in zwei Richtungen, Rakete beschleunigt', () => {
   const a = arena('keys'); fire(a.s); run(a.s, 40);
   assert.equal(a.s.bullets.length, 3);

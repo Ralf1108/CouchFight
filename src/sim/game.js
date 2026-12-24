@@ -1503,9 +1503,16 @@ function updateEnemies(s) {
 
 // ---------------------------------------------------------------- Geschosse
 
+// Abstand eines Gegners zum Geschoss. Schlüsselbund: Die ganze Kette von der Figur bis zum Schlüssel trifft, nicht nur sein Ende
+function reach(s, b, e) {
+  if (!b.orbit) return Math.hypot(e.x - b.x, e.y - b.y);
+  const o = s.players[b.pid], dx = b.x - o.x, dy = b.y - o.y, k = Math.max(0, Math.min(1, ((e.x - o.x) * dx + (e.y - o.y) * dy) / (dx * dx + dy * dy || 1)));
+  return Math.hypot(e.x - o.x - dx * k, e.y - o.y - dy * k);
+}
+
 // Treffer eines Spieler-Geschosses samt Wirkungen
 function hitEnemy(s, b, e) {
-  s.events.push({ t: 'hit', x: b.x, y: b.y });
+  s.events.push({ t: 'hit', x: b.orbit ? e.x : b.x, y: b.orbit ? e.y : b.y });
   b.hit.push(e.id);
   if (b.explode && !(b.soul && b.bounce > 0)) return blast(s, b);   // Seelenpfeil: die erste Berührung ist nur ein Treffer
   const ex = e.x, ey = e.y;
@@ -1613,7 +1620,7 @@ export function updateBullets(s) {
     if (b.owner === 'p') {
       for (const e of s.enemies) {
         if (e.dead || e.spawnT > 0) continue;
-        if (Math.hypot(e.x - b.x, e.y - b.y) < e.r + b.r && !b.hit.includes(e.id)) {
+        if (reach(s, b, e) < e.r + b.r && !b.hit.includes(e.id)) {
           hitEnemy(s, b, e);
           if (b.soul && b.bounce > 0) { b.bounce--; continue; }
           if (b.pierce > 0) { b.pierce--; continue; }
