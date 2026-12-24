@@ -1406,7 +1406,7 @@ function updateEnemies(s) {
           if (e.next === 'wind') { e.next = 'spray'; e.mode = 'wind'; e.t = rage ? 110 : 90; }
           else { e.next = 'wind'; e.mode = 'spray'; e.t = 130; }
         }
-      } else if (e.mode === 'wind') {                      // das Heranziehen rechnet updatePlayer (auch beim Mitspieler)
+      } else if (e.mode === 'wind') {                      // das Heranziehen rechnet movePlayer (auch beim Mitspieler)
         if (e.t <= 0) {
           explode(s, e.x, e.y, 44, 1, 'e');
           const n = rage ? 14 : 8, off = rand(s) * 6.28;

@@ -157,7 +157,7 @@ und Fehler mit einem Seed nachstellen.
   enemies: [{ id, kind, x, y, r, hp, maxHp, spawnT, mode, t, cd, cd2, cd3, … }],
   bullets: [{ id, owner: 'p'|'e', pid, weapon, x, y, vx, vy, r, dmg, life, age,
               bounce, explode, pierce, hit[], wave, homing, boom, back }],
-  pickups: [{ id, kind, ref, price, x, y, vx, vy, life, fade }],   // kind: coin, heart, key, artifact, weapon, upgrade
+  pickups: [{ id, kind, ref, price, x, y, vx, vy, life, fade }],   // kind: coin, heart, goldheart, blueheart, totem, key, artifact, weapon, upgrade
   props:   [{ id, kind: 'chest'|'merchant', x, y, open }],
   hazards: [{ id, x, y, r, t, max }],                  // angekündigte Einschläge
   events:  [{ t, … }],
@@ -227,7 +227,7 @@ Verbesserungen an. Es gibt drei Sorten von Schlüsseln:
 
 Dazu `vision` und `coinDrain` (kleinster Wert gewinnt) sowie `magnet`: Dort zählen nur die Zuwächse zusammen (2-fach und 2,5-fach ergeben 3,5-fach).
 
-- **Mehrfach:** Jede Verbesserung darf mehrmals in `p.upgrades` stehen und wirkt dann mehrmals; `max` in `UPGRADES` setzt eine Grenze
+- **Mehrfach:** Jede Verbesserung darf bis zu `UPGRADE_MAX`-mal (2) in `p.upgrades` stehen und wirkt dann mehrmals; `max` in `UPGRADES` setzt eine eigene Grenze
   (`maxedUpgrade`, `openUpgrades`).
 - **Zwischenspeicher:** Die Werte stehen nicht im Zustand. Weil sie sehr oft gefragt werden (jede Münze prüft jeden Spieler auf den Magneten,
   jeder Gegnerschuss das Team), merkt sich `playerStats` das Ergebnis je Spieler in einer `WeakMap` außerhalb des Zustands, bis sich Figur,
@@ -342,7 +342,10 @@ Wie ein neuer Spezialraum entsteht, steht unter [Inhalte ergänzen](#inhalte-erg
   `generateRoom`, das Verhalten je Gegnerart in `updateEnemies`. Sie brauchen keinen eigenen Raumzustand und damit nichts
   Zusätzliches im Netz. Das Sparschwein zählt seine Restzeit in `e.life`; die Kopie sieht nur `mode: 'rest'` (blinkt).
 
-Was auch die Figur des Mitspielers bewegt (Fließband, Sog von Magnet-Magnus), gehört in `updatePlayer`: Nur das rechnet die Kopie mit.
+`spawnEnemy()` setzt niemanden in Möbel oder Wände: Ist der Platz belegt, sucht `freeSpot()` den nächsten freien. Sonst wäre der Gegner nicht zu treffen
+und die Tür bliebe zu.
+
+Was auch die Figur des Mitspielers bewegt (Fließband, Sog von Magnet-Magnus), gehört in `movePlayer`: Nur das rechnet die Kopie mit.
 
 ### Labyrinth
 
@@ -550,7 +553,7 @@ so lassen sich Audiodateien rechnen.
 ### Vollbild (`input.js`)
 
 Vollbild, Musik, C64-Modus, Einstellungen und Verlassen sind neben dem Lexikon die einzigen HTML-Bedienelemente
-(`fs`, `fsready`, `snd`, `c64`, `cfg`, `quit` und der Link `git` in `index.html`).
+(`fs`, `fsready`, `snd`, `c64`, `cfg`, `couch`, `quit`, die Fenster `ask` und `pad` und der Link `git` in `index.html`).
 
 - **Warum HTML:** Browser erlauben Vollbild nur direkt aus einem Klick, Tipp oder Tastendruck heraus (deshalb hört die Taste V hier selbst
   auf `keydown`); Eingaben auf dem Canvas werden aber erst im nächsten Bild ausgewertet, ein gezeichneter Knopf käme zu spät.
@@ -561,7 +564,8 @@ Vollbild, Musik, C64-Modus, Einstellungen und Verlassen sind neben dem Lexikon d
   in `view.fsReady` vor, `main.js` setzt ihn je Bild. Vor einem Spezialraum (`net.ready.room`, gesetzt in `tickGame` nach dem Raum-Ereignis)
   fehlt er; `drawReady` setzt dann die Erklärung des Raums oben in den Kasten und verkleinert die Schrift, bis alles passt. Die Ereignisse
   des Raumwechsels zeigt der Renderer wie beim Spielstart erst, wenn alle bereit sind.
-- `FS_PAD` ist der Platz, den `render.js` oben rechts für den Knopf frei lässt. Kann der Browser kein Vollbild, bleibt der Knopf
+- `FS_PAD` ist der Platz, den `render.js` oben rechts für einen Knopf frei lässt (im Spiel hochkant liegen drei nebeneinander, im Hauptmenü quer bei wenig Höhe vier;
+  die Anordnung selbst steht im CSS von `index.html`, beides muss zusammenpassen). Kann der Browser kein Vollbild, bleibt der Knopf
   versteckt und der Musik-Knopf rückt an seine Stelle.
 
 Warum der Code in `input.js` und nicht in einer eigenen Datei `fullscreen.js` liegt, steht unter [Veröffentlichung](#veröffentlichung).
@@ -571,7 +575,7 @@ Warum der Code in `input.js` und nicht in einer eigenen Datei `fullscreen.js` li
 Die Einstellungen sind ebenfalls HTML (`#cfg` öffnet `#cfgbox`), damit der Zeiger der Gamepads sie direkt klickt: Er klickt nur
 `button` und `a`, deshalb sind die Schalter Knöpfe mit `aria-pressed`. Solange das Fenster offen ist, leitet `menuAct` alle
 Menü-Aktionen an `cfgAct` (Esc schließt, hoch/runter wählt, Enter drückt), und `handleActs` richtet keine neuen Gamepads ein.
-Die Wahl liegt im `localStorage` (`cf-fps`); `countFrame` schreibt die FPS nur, wenn sie an ist.
+Die Wahl liegt im `localStorage` (`cf-fps`, „Nah ran“ in `cf-near`); `countFrame` schreibt die FPS nur, wenn sie an ist.
 
 ### Lexikon (`lexikon.js`, `lexikon-view.js`)
 
@@ -653,7 +657,7 @@ node tools/wiki/build.mjs [Zielordner] [--gifs] [--only=waffen/rocket,…]
 Danach jeweils SPEC.md nachziehen und einen Test ergänzen, wenn neue Logik dazukam. Ändert sich die Reihenfolge der Listen in `data.js`
 oder das Datenformat des Mehrspielers, `NET_VERSION` in `src/net/codec.js` hochzählen (siehe CLAUDE.md).
 
-- **Waffe:** Eintrag in `WEAPONS`, dazu eine Kategorie fürs Lexikon (`MELEE`, `STRAIGHT`, `SPREAD` oder `TRICK` in `lexikon.js`). Eigene Geschoss-Optik bei Bedarf in `drawBullets`.
+- **Waffe:** Eintrag in `WEAPONS`, dazu eine Kategorie fürs Lexikon (`MELEE` in `data.js`, sonst `STRAIGHT`, `SPREAD` oder `TRICK` in `lexikon.js`). Eigene Geschoss-Optik bei Bedarf in `drawBullets`.
   Jede Waffe braucht zwei Texte: `desc` (kurz, für die Sprechblase beim Aufheben) und `how` (genaue Beschreibung für
   den Hinweis-Kasten). Die Werte im Kasten rechnen `weaponStats()` und `weaponDps()` (Schaden je Sekunde, ein Test misst ihn im Spiel nach) in `stats.js`.
 - **Verschlechterung/Verbesserung:** Eintrag in `ARTIFACTS`/`UPGRADES` mit `mods`, dazu ein Sinnbild in `icons.js` (prüft der Test). Eine neue Wirkung braucht einen

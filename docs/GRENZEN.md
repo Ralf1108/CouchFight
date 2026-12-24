@@ -45,8 +45,8 @@ Was noch nicht geht, noch nicht gemessen oder noch nicht von Menschen beurteilt 
 
 ## Geräte und Technik
 
-- Im Browser geprüft wurde nur per Screenshot im Demo-Modus (Edge). Tastatur, Maus, Gamepad und echte
-  Touch-Eingabe sind noch nicht von Hand getestet.
+- Gezielt geprüft wurde im Browser nur per Screenshot und im Demo-Modus (Edge). Von Hand gespielt ist bisher mit Firefox am PC und auf Android
+  (siehe „Mehrspieler online“); echte Gamepads und iPhones sind ungeprüft.
 - Gamepads: Einrichtung, Zeiger in den Menüs und Spiel mit zwei nachgebildeten USB-Gamepads geprüft (`navigator.getGamepads` ersetzt), mit echten noch nicht. Schultertasten,
   die ein Gerät nur als Achse meldet, lassen sich nicht belegen.
 - Leistung: gemessen nur am PC (`shots/stress.html`, nicht im Repo, mit dem DevTools-Protokoll ausgewertet); Boden und Wände liegen je Raum in einer eigenen Leinwand,

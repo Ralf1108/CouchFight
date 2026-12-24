@@ -30,7 +30,7 @@ am Genre-Vorbild „Blazing Beaks"; Name, Figuren, Grafik und Level sind eigene 
   in `src/net/codec.js` hochzählen (sonst treffen sich unverträgliche Stände im selben Raum).
 - `src/net/blindswitchClient/` ist eine Kopie der Bibliothek BlindSwitchClient (`D:\Projects\BlindSwitchClient`). Nicht hier ändern:
   dort ändern, testen, committen und die vier Dateien herüberkopieren.
-- Neue Nachrichten im Mehrspieler (zuletzt `hold` vor Spezialräumen, `quit` beim Verlassen eines Mitspielers) in MULTIPLAYER.md eintragen
+- Neue Nachrichten im Mehrspieler in die Tabelle in MULTIPLAYER.md eintragen
   und `NET_VERSION` hochzählen.
 - `src/sim/` bleibt frei von DOM, `Math.random()` und Uhrzeit; der Zustand bleibt reines JSON
   (Begründung in IMPLEMENTATION.md, Abschnitt „Regeln für die Spiellogik"). `src/net/` bleibt ebenfalls frei von DOM.
@@ -39,7 +39,7 @@ am Genre-Vorbild „Blazing Beaks"; Name, Figuren, Grafik und Level sind eigene 
 
 ```
 npm start        # Dev-Server auf http://localhost:5173 (ES-Module laufen nicht über file://)
-npm test         # Tests von Spiellogik, Mehrspieler, Gamepads und Musik (node --test), kein Browser und kein Relay nötig
+npm test         # alle Tests in test/ (node --test), kein Browser und kein Relay nötig
 ```
 
 Kein Build-Schritt, keine Abhängigkeiten. Node wird nur für Dev-Server und Tests gebraucht.

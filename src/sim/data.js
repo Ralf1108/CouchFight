@@ -125,7 +125,7 @@ export const GEAR = {
 // Danach kommt als letzte Ebene immer dieselbe allein (Unterwasserwelt).
 export const FLOORS = 9;
 export const PAIRS = 4;
-// Schwierigkeit: stage zählt die Stufen (1 bis 4), rise wächst je Ebene um eine halbe Stufe (0 bis 3,5)
+// Schwierigkeit: stage zählt die Stufen (1 bis 5), rise wächst je Ebene um eine halbe Stufe (0 bis 4)
 export const stageOf = floor => Math.ceil(floor / 2);
 // Münzsorten: je Stufe (zwei Ebenen) eine edlere, sie zählt mehr. Farben: Fläche, Rand, Glanz
 export const COINS = [
@@ -342,7 +342,7 @@ export const ARTIFACTS = {
   skin:    { name: 'Dünne Haut',       desc: 'Nach einem Treffer bist du nur eine Viertelsekunde unverwundbar statt einer ganzen', value: 40, mods: { invuln: 0.25 } },
   breath:  { name: 'Kurzer Atem',      desc: 'Deine Schüsse fliegen nur halb so weit', value: 30, mods: { range: 0.5 } },
   moth:    { name: 'Münzmotte',        desc: 'Frisst alle 4 Sekunden eine deiner Münzen', value: 45, mods: { coinDrain: 240 } },
-  lure:    { name: 'Lockvogel',        desc: 'In jedem Raum warten zwei Gegner mehr', value: 40, mods: { extraEnemies: 2 } },
+  lure:    { name: 'Lockvogel',        desc: 'In fast jedem Raum warten zwei Gegner mehr', value: 40, mods: { extraEnemies: 2 } },
   satchel: { name: 'Schwere Tasche',   desc: 'Dein Sprint lädt doppelt so lange', value: 30, mods: { dashCd: 2 } },
   pockets: { name: 'Volle Taschen',    desc: 'Je mehr Münzen du trägst, desto langsamer läufst du', value: 40, mods: { coinWeight: 0.004 } },
   toll:    { name: 'Türzoll',          desc: 'Jeder neue Raum kostet dich 5 Münzen', value: 35, mods: { doorToll: 5 } },
@@ -351,7 +351,7 @@ export const ARTIFACTS = {
 };
 
 // Positive Verbesserungen (Shop, Truhen, Boss)
-// Jede ist mehrmals zu haben, die Wirkung summiert sich (stats.js). max: so oft höchstens je Spieler.
+// Mehrere summieren ihre Wirkung (stats.js). max: eigene Grenze je Spieler statt UPGRADE_MAX.
 // Jede Verbesserung höchstens UPGRADE_MAX-mal je Spieler, außer sie hat ein eigenes max
 export const UPGRADE_MAX = 2;
 export const UPGRADES = {

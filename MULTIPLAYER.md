@@ -64,7 +64,7 @@ testen, committen und die vier Dateien herüberkopieren (Stand: `VERSION` in `co
 
 ## Direkte Leitungen (BlindSwitchClient)
 
-Ohne sie läuft jedes Paket über den Relay in Schweden, auch zwischen zwei Handys im selben WLAN. `connect()` aus der
+Ohne sie läuft jedes Paket über den Relay in Frankfurt, auch zwischen zwei Handys im selben WLAN. `connect()` aus der
 Bibliothek nimmt selbst den besten Weg; `main.js` ruft nur das auf. Die Bibliothek kennt das Spiel nicht, ihr README beschreibt
 Benutzung und Optionen. Hier kurz, was davon für CouchFight gilt:
 
@@ -102,7 +102,7 @@ Benutzung und Optionen. Hier kurz, was davon für CouchFight gilt:
      Netzwerkprofil „Privat“ und Firefox für private Netzwerke zulassen (Windows-Sicherheit → Firewall → Zugriff von App durch Firewall zulassen).
   Danach lief der Weg `host → prflx`, die Anzeige zeigte „WLAN (direkt)“. Spürbar schneller ist das nicht; der Umweg über die Fritzbox reicht.
 - **Gemessen** mit drei Fenstern über den lokalen Relay (Bots, Lobby und erster Raum): über den Relay liefen 7,7 kB statt 162 kB
-  ohne direkte Leitungen. Echte Geräte im WLAN und übers Internet sind noch nicht geprüft.
+  ohne direkte Leitungen. Welche Geräte und Netze von Hand geprüft sind, steht in [docs/GRENZEN.md](docs/GRENZEN.md).
 
 ## Auswahl im Raum
 
@@ -111,12 +111,14 @@ Nachrichten als JSON über den Relay:
 | Nachricht | Von | Inhalt |
 |---|---|---|
 | `hello` | jedem, nach jeder Änderung der Mitgliederliste und der eigenen Spieler | `{ n, players: [{ id, char, out, ready, key }] }` – `id`: Nummer des Geräts in diesem Browser, `out`: herausgenommen, `ready`: „Bereit“ gedrückt (Host startet erst, wenn alle Mitspieler bereit sind), `key`: feste Kennung zum Wiedereinsteigen, `n` zählt hoch |
-| `seats` | Host, nach jeder Änderung | `{ list: [{ peer, id, char, out }], seen: [[Peer, n]…] }` – die gemeinsame Reihenfolge und welche Meldungen schon darin stecken |
-| `start` | Host | `{ players: [Peer…], ids: [Geräte-Nummer…], chars: [Charakter…] }` – Platz im Spiel = Stelle in der Liste |
+| `seats` | Host, nach jeder Änderung | `{ list: [{ peer, id, char, out, ready }], seen: [[Peer, n]…] }` – die gemeinsame Reihenfolge und welche Meldungen schon darin stecken |
+| `start` | Host | `{ players: [Peer…], ids: [Geräte-Nummer…], chars: [Charakter…] }` – Platz im Spiel = Stelle in der Liste. `go: true`: ohne Bereit-Runde sofort los. Für Einsteiger zusätzlich `join`, `now`, `ready` und `room` |
 | `diff` | Host, bei jeder Änderung und als Antwort auf `hello` | `{ v, couch }` – Schwierigkeit (Platz in `DIFFS`) und Ultra Couch Mode; während einer Runde steht sie in `busy` |
 | `ready` | Mitspieler → Host | `{ pids }` – welche seiner Figuren „Bereit“ bestätigt haben |
 | `ready` | Host → alle | `{ pids: [Platz…] }` – wer schon bereit ist |
 | `go` | Host | alle sind bereit, das Spiel läuft |
+| `hold` | Host → alle | `{ room }` – vor einem Spezialraum: Alle warten auf „Bereit“, `room` ist der Raumtyp für die Erklärung |
+| `quit` | Mitspieler → Host | ohne Inhalt – verlässt die Runde, bleibt aber im Raum; der Host nimmt seine Figuren heraus |
 | `backup` | Host → Nachfolger | `{ s }` – voller Spielstand als JSON-Text |
 | `busy` | Host, als Antwort auf `hello` während einer Runde und wenn jemand eingestiegen ist | `{ open, seats, diff, couch }` – ist noch ein Platz frei, und wer spielt? |
 | `join` | Wartender → Host | `{ players }` wie in `hello` – möchte einsteigen |
@@ -150,7 +152,7 @@ Wer während einer Runde in den Raum kommt, sieht bei freiem Platz (`freeSlot()`
 
 Bis zum nächsten Raum schaut der Neue zu (`joining`, nicht am Leben), `enterRoom()` stellt ihn mit vollen Herzen hin. Läuft noch die
 Bereit-Runde (`now`), steht er sofort neben den anderen und bestätigt wie sie. Verlassene Plätze stehen in `net.pids` als 0. Wer
-hinausfällt, kommt auf demselben Weg zurück, aber als neuer Charakter. Bots (`?demo=1`) steigen von selbst ein.
+hinausfällt, kommt auf demselben Weg zurück und bekommt über seine Kennung (`key`) seine alte Figur mit allem wieder. Bots (`?demo=1`) steigen von selbst ein.
 
 ### Keine Verbindung
 
@@ -159,8 +161,8 @@ bleibt, der Balken läuft weiter. Ist nach `CONNECT_GIVE_UP` (120 s, gemessen mi
 beigetreten, ruft `main.js` `connectFailed()` auf. Reißt die Verbindung mit `lost` ab, während man im Spiel oder im Raum ist, ruft `onClosed`
 `enterRoom(true)`: Grenze `RECONNECT_GIVE_UP` (30 s), und sobald der Raum wieder da ist, schickt `askJoin()` den Wunsch zum Einsteigen
 (der Host erkennt den Spieler an seiner Kennung und gibt ihm seine Figur zurück). Sonst: `net.status = 'failed'`, die Online-Auswahl bleibt stehen und zeigt
-„Erneut versuchen" (`enterRoom()`) und „Zum Hauptmenü" (`leaveOnline()`). Andere Gründe (`lost`, `full` …) führen wie
-bisher mit einer Meldung ins Hauptmenü.
+„Erneut versuchen" (`enterRoom()`) und „Zum Hauptmenü" (`leaveOnline()`). Bei `idle` und `expired` (Raum wegen Stille
+geschlossen) geht es ebenfalls gleich wieder in den Raum, aber ohne Einstiegswunsch. Andere Gründe (`full`, `busy`, `banned` …) führen mit einer Meldung ins Hauptmenü.
 
 Bis dahin zeigt die Auswahl einen Wartebalken (`ui.progress`, gemalt von `waitBar()` in `render.js`): Er füllt sich in
 `JOIN_MAX` (60 s), darunter steht „Das kann bis zu 60 Sekunden dauern“ und die vergangene Zeit, danach „Dauert länger als üblich“.
@@ -295,5 +297,4 @@ nächste Spieler übernimmt.
 - Wer in der Warteschlange steht, während andere am selben Browser spielen, kann erst in der nächsten Auswahl nachrücken.
 - Herausnehmen kann jeder nur Spieler am eigenen Browser, der Host niemanden sonst.
 - Ein einziger öffentlicher Raum: Wer online geht, trifft alle anderen, die gerade online sind.
-- Von Hand über das Internet gespielt wurde noch nicht; geprüft ist mit Bots über den lokalen Relay.
-- Direkte Leitungen sind nur zwischen Fenstern eines Browsers auf einem Rechner geprüft, nicht zwischen echten Geräten im WLAN.
+- Was mit Bots und was von Hand geprüft ist, steht in [docs/GRENZEN.md](docs/GRENZEN.md).

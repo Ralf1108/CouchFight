@@ -492,7 +492,7 @@ function onBin(from, bytes) {
   }
 }
 
-// Keine Verbindung: in der Online-Auswahl bleiben, mit Knöpfen „Noch einmal versuchen“ und „Zurück zum Hauptmenü“
+// Keine Verbindung: in der Online-Auswahl bleiben, mit Knöpfen „Erneut versuchen“ und „Zum Hauptmenü“
 function connectFailed() {
   if (net.c) net.c.close();
   net.c = null; net.me = 0; net.members = []; net.status = 'failed';
@@ -749,7 +749,7 @@ const toMenu = () => {
 function quitNetGame() {
   if (net.c && net.gameHost) net.c.send({ t: 'quit' }, net.gameHost);   // der Host nimmt meine Figuren heraus
   net.role = null; state = null; net.ready = null; net.busy = true; net.open = false;
-  net.note = 'Du hast die Runde verlassen, die anderen spielen weiter. Du kannst wieder einsteigen oder den Raum verlassen.';
+  net.note = 'Du hast die Runde verlassen, die anderen spielen weiter. Du kannst wieder einsteigen oder mit „Zum Hauptmenü“ den Raum verlassen.';
   for (const d of devices) d.ready = false;
   mode = 'online';
   hello();                                                  // der Host antwortet mit „busy“: was läuft und was frei ist

@@ -322,7 +322,7 @@ const BOSS_TEXT = {
 Object.assign(BOSS_TEXT, {
   teddy: 'Nimmt an der roten Linie Anlauf und wirft sich quer durch den Raum, beim Aufprall fliegen Fetzen rundum. Danach regnet es Bauklötze auf die roten Kreise.',
   gnome: 'Pflanzt einen Kreis aus Knallpilzen um einen Spieler, die der Reihe nach platzen: raus aus dem Kreis. Danach läuft er seitlich um dich herum und wirft Fächer.',
-  ghost: 'Verblasst, taucht dicht neben einem Spieler wieder auf und schießt einen Kranz. Solange er blass ist, trifft ihn nichts. Danach dreht er eine Spuk-Spirale, die zur Halbzeit die Richtung wechselt.',
+  ghost: 'Verblasst, taucht dicht neben einem Spieler wieder auf und schießt einen Kranz. Solange er blass ist, tut seine Berührung nicht weh; treffen kannst du ihn trotzdem. Danach dreht er eine Spuk-Spirale, die zur Halbzeit die Richtung wechselt.',
   magnet: 'Zieht alle Spieler zu sich heran und stampft dann auf: Lauf dagegen an oder sprinte, im Sprint zieht nichts. Danach schießt er schnelle Schraubensalven auf dich.',
   fishhead: 'Schwimmt um euch herum, zielt dann mit einer roten Linie und schießt quer durch den Raum, über alle Möbel hinweg. Wo er anhält, spritzt ein Kugelkranz. Danach bläst er langsame Blasenfächer hinter dir her.',
 });
@@ -343,13 +343,13 @@ const THEME_TEXT = {
   living: 'Hier geht es los, zwischen Sofa, Fernseher, Kamin und Bücherregal. Es warten Staubmäuse, dazu Kakteen und Saugroboter.',
   kitchen: 'Herd, Spüle, Kühlschrank und gedeckte Tische. Teig und platzender Mais: Hier fliegt viel durch die Luft.',
   bath: 'Toilette, Badewanne, Dusche und Wäscheständer. Von allem etwas: schnelle Krümel und Knallmotten zwischen schießenden Gegnern.',
-  cellar: 'Heizkessel, Werkbank, Weinregal und Einmachgläser. Gehört zu den beiden letzten Ebenen mit den zähesten Gegnern.',
+  cellar: 'Heizkessel, Werkbank, Weinregal und Einmachgläser. Kommt als Ebene 7 oder 8, kurz vor dem Schluss, mit sehr zähen Gegnern.',
 };
 Object.assign(THEME_TEXT, {
   kids: 'Hochbett, Spielzeugkiste, Bauklötze und Schaukelpferd. Gehört zu den ersten beiden Ebenen: flinke Krümel, hüpfender Mais und springende Stinkesocken zwischen dem Spielzeug.',
   garden: 'Grill, Rasensprenger, Planschbecken und Liegestühle. Draußen fliegt viel: Knallmotten, Seifenblasen und die Stacheln der Kakteen.',
   attic: 'Überseekoffer, Grammofon, Kleiderschrank und Umzugskartons. Staubig, eng gestellt und mit Gegnern aller Art, darunter Staubgespenster, die neben dir auftauchen.',
-  garage: 'Werkbank, Kompressor, eine alte Rostlaube und Benzinkanister. Gehört zu den beiden letzten Ebenen mit den zähesten Gegnern.',
+  garage: 'Werkbank, Kompressor, eine alte Rostlaube und Benzinkanister. Kommt als Ebene 7 oder 8, kurz vor dem Schluss, mit sehr zähen Gegnern.',
   sea: 'Die letzte Ebene, immer als neunte: Sand, Korallen, Seetang, ein Schiffswrack und eine Riesenmuschel, die heilt. Seifenblasen treiben zwischen den zähesten Gegnern des Laufs.',
 });
 export const ROOM_TEXT = {

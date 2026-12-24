@@ -132,8 +132,8 @@ Einzelheiten:
 - Die Belohnung bleibt auf jeder Stufe gleich: Nur so viele Gegner wie auf Leicht lassen etwas fallen, die zusätzlichen nie.
 - Je Raum bleibt es bei einem Endgegner.
 - Beim Raum „Ungebetene Gäste“ wächst jede Welle, nicht ihre Zahl.
-- In Labyrinth, Mottenalarm und Schatzkammer kommt auch der Nachschub entsprechend schneller, und es dürfen mehr gleichzeitig leben.
-  In Labyrinth und Lava ist bei vollem Raum Schluss.
+- In Labyrinth, Lava und Mottenalarm kommt auch der Nachschub entsprechend schneller, und es dürfen mehr gleichzeitig leben.
+  In Labyrinth und Lava kommt nichts nach, solange diese Obergrenze erreicht ist.
 - Feststehende Gegner (Mottennester, Pfefferstreuer) wachsen nur halb so stark an.
 - Doppelgänger gibt es ab Schwer zwei und auf Unmöglich drei je Spieler.
 - Lava kostet immer ein Herz, ebenso das Feuer der Tanzfläche.
@@ -143,7 +143,7 @@ Einzelheiten:
 Je weiterer Spieler kommen in Kampf- und Spezialräumen 35 % mehr Gegner dazu (zu zweit × 1,35, zu viert × 2,05),
 auf jeder Stufe zusätzlich zu ihrem Vielfachen. Zusammen sind es höchstens viermal so viele wie allein auf Leicht, aber nie weniger als die Stufe allein
 (Unmöglich zu viert also × 4 statt × 3). Wie bei der Schwierigkeit lassen die zusätzlichen nichts fallen. Doppelgänger (ohnehin einer je Spieler)
-und die Räume, die schon nach Spielern zählen (Schatzkammer, Ungebetene Gäste, Mottenalarm, Nachschub im Labyrinth), bleiben wie bisher.
+und die Räume, die schon nach Spielern zählen (Schatzkammer, Ungebetene Gäste, Mottenalarm, Nachschub in Labyrinth und Lava), bleiben davon unberührt.
 
 ### Endgegner zu mehreren
 
@@ -159,7 +159,8 @@ Er gilt zusätzlich zur Schwierigkeit für den ganzen Lauf, auch für Endgegner.
 
 - Alle Gegner sind halb so schnell: Sie laufen, springen, zielen und schießen im halben Tempo. Auch die roten Warnkreise ihrer Angriffe stehen doppelt so lange.
 - Ihre Geschosse fliegen 30 % langsamer.
-- Spieler, eigene Waffen, Feuer, Kleber, Rückstoß, Nachschub in den Spezialräumen und Beute bleiben gleich.
+- Spieler, eigene Waffen, Feuer, Kleber, Rückstoß, Nachschub in den Spezialräumen und Beute bleiben gleich, ebenso der Takt, in dem Endgegner auf die übrigen Spieler schießen.
+- Die Tanzfläche läuft halb so schnell.
 - Online bestimmt ihn der Host; die anderen sehen den Schalter gesperrt. Auf dem Endbildschirm steht er hinter der Schwierigkeit.
 
 ## Spieler
@@ -167,7 +168,7 @@ Er gilt zusätzlich zur Schwierigkeit für den ganzen Lauf, auch für Endgegner.
 | Wert | Größe |
 |---|---|
 | Lauftempo | 1,7 Einheiten je Tick |
-| Sprint | 9 Ticks mit Tempo 5, dabei unverwundbar, danach 55 Ticks Pause |
+| Sprint | 9 Ticks mit Tempo 5, dabei unverwundbar; wieder bereit 55 Ticks nach Beginn des Sprints |
 | Sprint-Anzeige | Solange er lädt, füllt sich unter der Figur ein blauer Balken. Ist er bereit, funkeln kurz Sterne um sie. Gilt für alle Spieler, auch online |
 | Kombo | 10 Gegner in 2 Sekunden (120 Ticks) besiegt: 5 Sekunden (300 Ticks) lang 35 % schnelleres Lauftempo, die Figur leuchtet golden (blinkt kurz vor dem Ende), dazu die Meldung „Kombo!“. Danach zählt es von vorn; eine Kombo während der alten setzt die Zeit wieder auf voll. Zählt je Spieler, auch online (`COMBO` in `data.js`) |
 | Nach einem Treffer | 60 Ticks unverwundbar |
@@ -252,8 +253,8 @@ Waffe tauscht, bekommt sie nicht wieder – sie fällt nicht zu Boden, sondern i
 - **Reichweite:** Jede Waffe hat ihre eigene (der Raum ist 480 Einheiten breit); am Ende der Reichweite verblasst das Geschoss.
 - **Tauschen:** Getauscht wird nie von selbst: erst auf die Waffe am Boden stellen, dann „Benutzen“ drücken. Die alte landet ein Stück
   hinter dem Spieler (20 Einheiten, entgegen der Zielrichtung), damit ein zweiter Druck nicht zurücktauscht.
-- **Verbesserungen** hängen am Charakter und bleiben beim Waffenwechsel erhalten. Zwei Sonderfälle: Beim Eierwerfer bringt jedes
-  zusätzliche Geschoss auch zwei Splitter mehr je Ei, und bei der Reißzweckenmine vergrößert mehr Reichweite den Umkreis der Explosion
+- **Verbesserungen** hängen am Charakter und bleiben beim Waffenwechsel erhalten. Zwei Sonderfälle: Bei Eierwerfer und Bierflaschen bringt jedes
+  zusätzliche Geschoss auch zwei Splitter mehr je Ei oder Flasche, und bei der Reißzweckenmine vergrößert mehr Reichweite den Umkreis der Explosion
   (die Mine selbst rutscht nicht weiter).
 - **Schild an der Waffe:** Es vergleicht sie mit der eigenen, beide mit allen Verbesserungen und Verschlechterungen gerechnet. Darin läuft
   eine kleine Vorschau: die Szene aus dem Lexikon, in der die Figur mit dieser Waffe und den eigenen Verbesserungen schießt. Das Schild
@@ -363,10 +364,10 @@ zeigt das Schild oben rechts zusätzlich ein rotes Minus bzw. ein grünes Plus.
 | Löchriger Beutel | keine Münzen aufheben | 40 |
 | Dünne Haut | nach einem Treffer nur eine Viertelsekunde unverwundbar statt einer ganzen (15 statt 60 Ticks) | 40 |
 | Zornige Brut | besiegte Gegner schießen im Sterben vier Kugeln | 40 |
-| Lockvogel | zwei Gegner mehr in jedem Raum, unabhängig von der Spielerzahl | 40 |
+| Lockvogel | zwei Gegner mehr in jedem Kampfraum und den meisten Spezialräumen, unabhängig von der Spielerzahl (Ungebetene Gäste: je Welle; nicht in Schatzkammer, Mottenalarm, Doppelgänger, Tanzfläche und beim Endgegner) | 40 |
 | Schwere Tasche | Sprint lädt doppelt so lange | 30 |
 | Volle Taschen | je Münze 0,4 % langsamer, höchstens 45 % (100 Münzen: 40 %) | 40 |
-| Türzoll | jeder neue Raum kostet den Träger 5 Münzen | 35 |
+| Türzoll | jeder neue Raum kostet jeden Spieler 5 Münzen | 35 |
 | Aufgedrehte Brut | Gegner laufen 25 % schneller (gilt für den ganzen Raum) | 40 |
 | Dreiblättriger Klee | Pech: Glück × 0,5 (siehe [Glück](#glück)) | 40 |
 | Glasherz | ein Herz weniger; nach dem Verkauf kommt es gefüllt zurück, bei jedem im Team | 45 |
@@ -396,12 +397,12 @@ und gehören dem Spieler, der sie aufhebt.
 | Vierblättriger Klee | Glück × 1,2 für dich (siehe [Glück](#glück)) | 35 |
 
 **Mehrfach sammeln.** Jede Verbesserung kann man höchstens zweimal haben (`UPGRADE_MAX`), den Magnetgürtel nur einmal (zwei zögen Beute fast aus
-dem ganzen Raum; zwei Turnschuhe machen im Sprint schon fast dauernd unverwundbar). Was ein Spieler schon voll hat, bieten Laden, Truhen und Gegner
+dem ganzen Raum; mit zwei Turnschuhen ist man schon fast die halbe Zeit unverwundbar, Flitzi drei Viertel). Was ein Spieler schon voll hat, bieten Laden, Truhen und Gegner
 nur noch an, wenn es einem anderen im Team fehlt. Die Wirkung summiert sich:
 
 - Prozente werden malgenommen, der Magnet zählt zusammen.
 - Zwei Herzdiebe heilen alle 7,5 Siege, zwei Knallkissen machen 12 Schaden, zwei Rempler 10.
-- Jeder weitere Rempler stößt außerdem die Hälfte weiter weg (höchstens dreimal so weit).
+- Der zweite Rempler stößt außerdem die Hälfte weiter weg.
 
 **Einzelheiten:**
 
@@ -459,7 +460,8 @@ Glück kommt von den Kleeblättern: × 1,2 je Vierblättrigem Klee, × 0,5 mit d
 - Das Glück vervielfacht die Münzen von Gegnern, Truhen, Möbeln und Kisten (Bruchteile werden ausgewürfelt), die Chancen auf Herz,
   Schlüssel und Totem und auf goldene und blaue Herzen.
 - Die Falle in der Truhe kommt seltener (12 % geteilt durch das Glück, höchstens 50 %).
-- Verschlechterungen, Endgegner, Schatzkammer, Mottenalarm und Sparschwein bleiben gleich.
+- Mehr oder weniger Münzen gibt es auch beim Sieg über Endgegner und Sparschwein.
+- Gleich bleiben Verschlechterungen, Schatzkammer und Mottenalarm, die übrige Beute der Endgegner und die Münzen, die das Sparschwein unterwegs verliert.
 
 ### Herzen und Totem
 
@@ -468,7 +470,8 @@ Glück kommt von den Kleeblättern: × 1,2 je Vierblättrigem Klee, × 0,5 mit d
 - **Goldenes Herz:** heilt drei Herzen auf einmal; was über voll hinausgeht, wird zu blauen Herzen (2 von 4 Herzen: zwei geheilt, eines
   blau; bei vollen Herzen drei blaue). Ein halbes übriges verfällt.
 - **Blaues Herz:** steht hinter den normalen Herzen und fängt einen ganzen Treffer ab (auch auf Schwer und Unmöglich, auch Lava), dann ist es weg.
-  Beliebig viele, auch über Räume hinweg; nichts füllt sie auf. Ein geladener Kissenpanzer wird zuerst verbraucht. Mit dem Herzlosen Fluch fallen keine.
+  Beliebig viele, auch über Räume hinweg; nichts füllt sie auf. Ein geladener Kissenpanzer wird zuerst verbraucht. Mit dem Herzlosen Fluch
+  lassen normale Gegner und Möbel keine Herzen fallen, auch keine blauen oder goldenen; Endgegner, Truhen, Labyrinth und Lava schon.
 - **Totem** (gelbes Kreuz): Wer ausgeknockt würde, steht sofort an derselben Stelle mit vollen Herzen wieder auf und ist 2 Sekunden unverwundbar. Höchstens eines
   je Spieler, ein zweites bleibt liegen; haben alle eines, fällt keines mehr. Zählt nicht als ausgeknockt.
 
@@ -960,7 +963,7 @@ Technik und Datenformat stehen in [MULTIPLAYER.md](MULTIPLAYER.md). Hier stehen 
   sie schießen, und stellt Schaden, Schüsse je Sekunde, Reichweite und Schaden je Sekunde den Werten der eigenen Waffe gegenüber
   (grün besser, rot schlechter). Verschlechterungen und Verbesserungen sind eingerechnet.
 - **Meldungen am Ort:** Meldungen erscheinen dort, wo etwas passiert: Aufheben, Truhe, Möbel, Verkauf, abgefangener Treffer oder
-  „Zu wenig Münzen“ als kleine Sprechblase an der Stelle im Raum, die nach 2 bis 4,5 Sekunden verschwindet.
+  „Zu wenig Münzen“ als kleine Sprechblase an der Stelle im Raum, die nach 1,5 bis 4,5 Sekunden verschwindet.
 - **Meldungen für alle:** Was alle betrifft (neuer Raum, Raum geschafft, Tür verriegelt, Fließband, Herz im Labyrinth, neuer Mitspieler,
   Hostwechsel), steht in einer einzigen kurzen Zeile (weiß mit rotem Rahmen) ganz unten am Bildrand, immer eine nach der anderen. Sie
   ist höchstens so hoch wie die untere Wand und verdeckt den begehbaren Raum nie. Im Hochformat erscheint sie im freien Streifen unter dem Raum.
@@ -975,6 +978,9 @@ Technik und Datenformat stehen in [MULTIPLAYER.md](MULTIPLAYER.md). Hier stehen 
   Laden mindestens 10. Die Steuerkreise sind in Ruhe zurückhaltend, damit sie quer wenig vom Raum verdecken.
 
 ### Knöpfe oben rechts
+
+Am Handy liegen sie so, dass sie nichts verdecken: im Spiel hochkant in einer Reihe über dem Raum, im Hauptmenü quer in einer Reihe neben dem Titel.
+Hochkant stehen sie im Hauptmenü untereinander, und die Karten beginnen erst darunter.
 
 - **Vollbild:** Ganz in der Ecke oben rechts sitzt in Auswahl und Spiel der Vollbild-Knopf; ein zweiter Klick (oder Esc) verlässt das
   Vollbild. Auf Geräten ohne Vollbild-Unterstützung (iPhone) fehlt der Knopf. Die Taste V schaltet ebenfalls um. In der Bereit-Runde
@@ -998,7 +1004,7 @@ angehalten, online läuft es weiter und die eigene Figur steht still. Nach dem E
 
 ### Einstellungen und FPS
 
-- **Einstellungen:** Das Zahnrad im Hauptmenü (in der zweiten Knopfreihe oben rechts, hochkant unter GitHub) öffnet das Fenster
+- **Einstellungen:** Das Zahnrad im Hauptmenü (bei den Knöpfen oben rechts) öffnet das Fenster
   „Einstellungen“ mit zwei Schaltern (an/aus): „Nah ran“ (siehe Bildausschnitt; Vorgabe an Handys ohne Maus an, sonst aus) und
   „Bilder je Sekunde (FPS) oben links anzeigen“. Der Browser merkt sich beide. „Fertig“, Esc oder ein Tipp
   daneben schließt es. Mit Tastatur oder Gamepad: hoch/runter wählt, Enter bzw. die Taste drückt; der Zeiger der Gamepads klickt die Knöpfe direkt.
@@ -1101,7 +1107,7 @@ Erscheint nach Sieg („Geschafft!“, mit Konfetti und Fanfare) und Niederlage 
 ## Noch nicht enthalten
 
 - Mehrspieler online: private Räume
-- eigene Gegnerarten für Badezimmer und Keller, Nebenräume hinter verschlossenen Türen, andere Raumformen
+- eigene Gegnerarten für Badezimmer, Keller, Garage und Unterwasserwelt, Nebenräume hinter verschlossenen Türen, andere Raumformen
 - eigene Sonderfähigkeit je Charakter (bisher nur unterschiedliche Startwerte)
 - Versus-Modus, Bestenliste, Tages-Seed
-- Lautstärkeregler, Pause
+- Lautstärkeregler

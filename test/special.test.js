@@ -645,7 +645,7 @@ test('Spuki landet nie in einer Wand, auch nicht nach einem Rückstoß im Sprung
     p.alive = true; p.hp = 4; p.x = TILE * 1.5; p.y = TILE * 8;
     const jumping = e.mode === 'leap';
     if (!jumping) e.x = W - 60;
-    if (jumping) e.kx = -6;
+    if (jumping) { e.kx = -6; e.ky = 0; }
     step(s, [{}]);
     if (jumping && e.mode !== 'leap') { assert.ok(e.x >= TILE + e.r - 1 && e.x <= W - TILE - e.r + 1, 'gelandet bei ' + e.x); e.cd = 1; e.kx = 0; }
   }

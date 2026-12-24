@@ -108,7 +108,7 @@ Bis zu vier Spieler, beliebig gemischt: jeder an seinem Gerät, zwei hier und zw
 - Läuft schon eine Runde und ist noch ein Platz frei, kommst du mit **Einsteigen** dazu. Ab dem nächsten Raum spielst du mit und
   bekommst ein paar Verbesserungen und Münzen als Starthilfe.
 - Die Schwierigkeit bestimmt online der Host.
-- Geht der Host, übernimmt der nächste Spieler, und ihr spielt weiter. Bricht deine Verbindung kurz ab (Funkloch, App gewechselt),
+- Fällt der Host weg (Tab geschlossen, Verbindung verloren), übernimmt der nächste Spieler, und ihr spielt weiter. Bricht deine Verbindung kurz ab (Funkloch, App gewechselt),
   verbindet sich das Spiel bis zu 30 Sekunden lang von selbst neu, und du spielst mit deinen Sachen weiter.
 - Der erste Verbindungsaufbau kann bis zu einer Minute dauern, wenn der Server erst aufwachen muss.
 - Seid ihr im selben WLAN, laufen die Daten direkt von Gerät zu Gerät statt über den Server im Internet. Wie, steht in der
@@ -130,7 +130,7 @@ mit einer kurzen Spielszene zu jedem Eintrag.
 |---|---|
 | [Charaktere](https://github.com/Ralf1108/CouchFight/wiki/Charaktere) | 17 Figuren mit eigenen Startwerten: vom ausgewogenen Polster über die winzige Knöpfchen bis zu Mr. Pommes mit der Riesentüte und Klicki, der Computermäuse wirft |
 | [Waffen](https://github.com/Ralf1108/CouchFight/wiki/Waffen) | 44 Waffen mit eigener Reichweite und Schussart: Bumerang, Flammenstrahl, Blitzketten, Minen, kreisende Schlüssel, Kleber, Bratpfanne … |
-| [Fähigkeiten](https://github.com/Ralf1108/CouchFight/wiki/Fähigkeiten) | 15 Verbesserungen (je bis zu zweimal), 22 Verschlechterungen und die Fundstücke: goldene und blaue Herzen, Totem, Kleeblätter |
+| [Fähigkeiten](https://github.com/Ralf1108/CouchFight/wiki/Fähigkeiten) | 15 Verbesserungen (fast alle bis zu zweimal), 22 Verschlechterungen und die Fundstücke wie goldene und blaue Herzen oder das Totem |
 | [Monster](https://github.com/Ralf1108/CouchFight/wiki/Monster) | 15 Gegnerarten, vom Stachelkaktus über das Staubgespenst bis zum fliehenden Sparschwein |
 | [Endgegner](https://github.com/Ralf1108/CouchFight/wiki/Endgegner) | Neun Endgegner, vom Wollmaus-König bis zu Fischkopf Flossbert |
 | [Ebenen](https://github.com/Ralf1108/CouchFight/wiki/Ebenen) | Wohnzimmer, Kinderzimmer, Küche, Garten, Badezimmer, Dachboden, Keller, Garage und zum Schluss die Unterwasserwelt |
@@ -225,7 +225,7 @@ Das ganze Spiel lädt beim ersten Besuch rund 230 KB (gzip, ohne Bild-, Ton- ode
 
 ```
 npm start     # http://localhost:5173
-npm test      # Tests von Spiellogik, Mehrspieler, Lexikon und Musik
+npm test      # alle Tests, ohne Browser
 ```
 
 Praktisch zum Ausprobieren: `?theme=garden` startet im Garten (`living`, `kids`, `kitchen`, `garden`, `bath`, `attic`, `cellar`, `garage`, `sea`),
