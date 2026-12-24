@@ -1425,6 +1425,7 @@ function updateEnemies(s) {
       if (e.mode === 'idle') { e.mode = 'rest'; e.t = 60; e.next = 'charge'; }
       if (e.mode === 'rest') {
         moveCircle(s, e, (dx * 0.6 - dy * e.strafe) * sp, (dy * 0.6 + dx * e.strafe) * sp, fly);   // umkreist die Spieler
+        e.dx = dx; e.dy = dy;                              // schaut sie dabei an (geht so auch an die Mitspieler online)
         if (e.t <= 0) {
           if (e.next === 'charge') { e.next = 'spiral'; e.n = rage ? 2 : 1; e.mode = 'charge'; e.t = 36; e.dx = dx; e.dy = dy; }
           else { e.next = 'charge'; e.mode = 'spiral'; e.t = 120; e.ang = Math.atan2(dy, dx); }

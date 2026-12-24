@@ -3,7 +3,7 @@ export function createAudio() {
   let ctx = null;
   function unlock() {
     if (!ctx) { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch { ctx = null; } }
-    if (ctx && ctx.state === 'suspended') ctx.resume();
+    if (ctx && ctx.state !== 'running' && ctx.state !== 'closed') ctx.resume().catch(() => {});   // iOS meldet nach einem Anruf „interrupted“
   }
   function beep(freq, dur, type = 'square', vol = 0.05, slide = 0) {
     if (!ctx || ctx.state !== 'running') return;

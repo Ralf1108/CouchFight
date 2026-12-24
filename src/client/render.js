@@ -102,7 +102,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
   const screenToWorld = (sx, sy) => ({ x: sx / view.scale + view.camX, y: sy / view.scale + view.camY });
   const worldToScreen = (x, y) => ({ x: (x - view.camX) * view.scale, y: (y - view.camY) * view.scale });
 
-  function reset() { particles = []; bubbles = []; banners = []; shake = 0; }
+  function reset() { particles = []; bubbles = []; banners = []; shake = 0; lastCount = 0; losAt = -1e9; }
   // Etwas passiert an einer Stelle im Raum: Sprechblase genau dort (Welt-Einheiten)
   function say(e, title, color, desc = '') {
     bubbles = bubbles.filter(b => b.title !== title || Math.hypot(b.x - e.x, b.y - e.y) > 30);   // dieselbe Meldung nicht stapeln
@@ -759,7 +759,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       ctx.fillStyle = '#5b8fd0'; rr(x + r * 0.3, Y + r * 0.35, r * 0.34, r * 0.3, 1.2); ctx.fill();   // Flicken
       ctx.globalAlpha = 1;
     } else if (e.kind === 'fishhead') {                     // Fischkopf Flossbert: großer Fischkopf mit Glotzaugen, schaut in Schwimmrichtung
-      const rage = e.hp < e.maxHp / 2, dir = e.mode === 'charge' || e.mode === 'spray' ? Math.sign(e.dx) || 1 : Math.sign(Math.cos(e.ang || 0)) || 1;
+      const rage = e.hp < e.maxHp / 2, dir = Math.sign(e.dx) || 1;
       const sh = e.mode === 'charge' ? Math.sin(tick * 1.8) * 0.8 : 0, X = x + sh, Y = y + wob, body = white ? '#fff' : rage ? '#3f7bb0' : '#3fa7b0', belly = white ? '#fff' : '#d9f1e6';
       if (e.mode === 'charge') {                               // rote Linie: dahin schießt er gleich
         ctx.strokeStyle = 'rgba(255,77,94,.55)'; ctx.lineWidth = 2; ctx.setLineDash([6, 5]); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + e.dx * 150, y + e.dy * 150); ctx.stroke(); ctx.setLineDash([]);

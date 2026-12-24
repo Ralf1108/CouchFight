@@ -249,12 +249,15 @@ Geht der Host über „Zum Hauptmenü“, während Mitspieler im Raum sind, gibt
 Der Wechsel unten gilt, wenn er den Tab schließt oder die Verbindung verliert.
 
 Geht ein Mitspieler über „Zum Hauptmenü“, bleibt er verbunden: Er schickt dem Host `quit` und landet in der Online-Auswahl
-(`quitNetGame`, mit `busy` wie ein Nachzügler). Der Host nimmt seine Figuren heraus (`dropPlayers(peer)`) und gibt die Plätze frei.
+(`quitNetGame`, mit `busy` wie ein Nachzügler). Der Host nimmt seine Figuren heraus (`dropPlayers(peer)`), gibt die Plätze frei
+und meldet das mit `busy` an alle Wartenden. Fällt danach der Host weg, zählt der Gegangene nicht mit: `changeHost` streicht vorher alle Plätze mit `gone`.
 Den Raum verlässt der Mitspieler erst mit „Zum Hauptmenü“ in der Auswahl; bis dahin kann er wie jeder Nachzügler wieder einsteigen.
 
 Mitspieler kennen nur eine Kopie ohne Innenleben (Zufall, Zeitgeber, Raumfolge). Deshalb schickt der Host seinem
 Nachfolger den vollen Stand (`packState`, im Mittel 4 kB, immer unter 15 kB; Felder der Gegner, die auf ihrem Ruhewert stehen, bleiben weg, siehe `REST`): jede Sekunde, bei jedem Raumwechsel und noch
 einmal, wenn er das Spiel verlässt oder den Tab schließt. Geschosse sind nicht dabei.
+
+Kommt von einem Mitspieler eine halbe Sekunde keine Eingabe (`SILENT` in `host.js`), lässt der Host seine Figur stehen und nicht mehr schießen.
 
 Nachfolger ist der Mitspieler, der am längsten im Raum ist (`nextHost`); nach dem Platz geht es nicht, den kann ein Neuer übernommen haben. Jeder rechnet das selbst aus; es ist auch
 derjenige, den der Relay zum Host macht. Der neue Host baut aus dem Stand wieder einen Zustand (`unpackState`), entfernt

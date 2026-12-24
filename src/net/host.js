@@ -3,6 +3,7 @@
 import { encodeSnapshot, decodeInputs } from './codec.js';
 import { ENEMIES } from '../sim/data.js';
 
+const SILENT = 30;                                         // so viele Ticks ohne neue Eingabe (0,5 s), dann bleibt die Figur stehen
 const round = v => Math.round(v * 10) / 10;
 
 // Felder eines Gegners, die meist auf diesem Wert stehen: Sie bleiben im vollen Stand weg (bei vielen Gegnern wäre er sonst zu groß).
@@ -30,6 +31,7 @@ export function createHost(state) {
   const n = state.players.length;
   const queues = Array.from({ length: n }, () => []);      // noch nicht verbrauchte Eingaben je Spieler
   const last = Array.from({ length: n }, () => ({}));      // zuletzt verbrauchte Eingabe (gilt weiter, wenn nichts kommt)
+  const quiet = new Array(n).fill(0);                      // Ticks seit der letzten neuen Eingabe
   const acks = new Array(n).fill(0);
   const invSig = new Array(n).fill('');
   let pend = { shots: [], ebullets: [], removals: [], events: [] };
@@ -74,7 +76,7 @@ export function createHost(state) {
 
   // Neuer Spieler auf diesem Platz: seine Zähler beginnen von vorn. Sein Inventar geht mit dem nächsten Schnappschuss an alle.
   function addSlot(pid) {
-    queues[pid] = []; last[pid] = {}; acks[pid] = 0; invSig[pid] = '';
+    queues[pid] = []; last[pid] = {}; quiet[pid] = 0; acks[pid] = 0; invSig[pid] = '';
   }
 
   // Voller Schnappschuss nur für einen Neuen. Was für die anderen noch aussteht, bleibt unberührt.
@@ -89,10 +91,12 @@ export function createHost(state) {
     if (q.length > 8) q.splice(0, q.length - 3);             // Mitspieler läuft voraus: Rückstand verwerfen
   }
 
-  // Eingabe eines Mitspielers für diesen Tick
+  // Eingabe eines Mitspielers für diesen Tick. Kommt länger nichts (App im Hintergrund, Funkloch), steht die Figur still,
+  // statt weiterzulaufen und zu schießen, bis der Relay die Leitung aufgibt.
   function inputFor(pid) {
     const q = queues[pid];
-    if (q.length) { const it = q.shift(); last[pid] = it.inp; acks[pid] = it.seq; }
+    if (q.length) { const it = q.shift(); last[pid] = it.inp; acks[pid] = it.seq; quiet[pid] = 0; }
+    else if (++quiet[pid] > SILENT) return { ...last[pid], mx: 0, my: 0, fire: false, dash: false, interact: false };
     return last[pid];
   }
 

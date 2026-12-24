@@ -20,6 +20,6 @@ export function watchUpdates(idle) {
       if (sessionStorage.getItem('cf-update') === next) return;
       sessionStorage.setItem('cf-update', next);
     } catch { return; }
-    fetch(location.href, { cache: 'reload' }).finally(() => location.reload());   // Startseite am Cache vorbei holen
+    fetch(location.href, { cache: 'reload' }).then(r => { if (r.ok) location.reload(); }, () => {});   // Startseite am Cache vorbei holen
   }, 1000);
 }

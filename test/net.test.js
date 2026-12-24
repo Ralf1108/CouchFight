@@ -271,6 +271,19 @@ test('Zwei Spieler an einem Browser: beide Figuren folgen ihren eigenen Eingaben
   assert.equal(rep.state.roomIndex, state.roomIndex);
 });
 
+test('Mitspieler verstummt: Seine Figur bleibt nach einer halben Sekunde stehen und schießt nicht weiter', () => {
+  const host = createHost(createGame({ seed: 5, chars: ['polster', 'flitzi'] })), inp = quantInput({ mx: 1, my: 0, aim: 1, fire: true });
+  host.pushInputs(1, encodeInputs([{ seq: 1, inp }], 1));
+  assert.equal(host.inputFor(1).mx, 1);
+  for (let i = 0; i < 20; i++) assert.equal(host.inputFor(1).fire, true, 'ein kurzer Aussetzer ändert nichts');
+  for (let i = 0; i < 20; i++) host.inputFor(1);
+  const still = host.inputFor(1);
+  assert.deepEqual([still.mx, still.fire], [0, false]);
+  assert.equal(still.aim, inp.aim, 'die Blickrichtung bleibt');
+  host.pushInputs(1, encodeInputs([{ seq: 2, inp }], 1));
+  assert.equal(host.inputFor(1).fire, true, 'und weiter geht es');
+});
+
 test('Preise im Laden kommen auch über 255 Münzen richtig an (Wucherzins nach dem Verkauf)', async () => {
   const { createGame } = await import('../src/sim/game.js');
   const { createHost } = await import('../src/net/host.js');

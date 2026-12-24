@@ -25,8 +25,10 @@ export function createInput(canvas, { forceTouch = false } = {}) {
   addEventListener('resize', layoutButtons);
 
   addEventListener('keydown', e => {
+    // Ein mit Tab gewählter Knopf löst selbst aus, das Menü darf nicht auch noch reagieren (die Fenster mit role=dialog laufen über acts)
+    if ((e.code === 'Enter' || e.code === 'Space') && e.target.closest?.('button, a[href]') && !e.target.closest('[role=dialog]')) return;
     if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
-    if (!e.repeat) {
+    if (!e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) {   // Strg+L und Co. gehören dem Browser
       const act = e.code === 'Enter' || e.code === 'Space' ? 'join'
         : e.code === 'KeyA' || e.code === 'ArrowLeft' ? 'left'
         : e.code === 'KeyD' || e.code === 'ArrowRight' ? 'right'

@@ -10,8 +10,9 @@ Was noch nicht geht, noch nicht gemessen oder noch nicht von Menschen beurteilt 
   auch quer: Laufen Spieler an einem Gerät weit auseinander, kann einer oben oder unten aus dem Bild geraten.
 - „Nah ran“, die Pfeile am Rand und die größeren Knöpfe sind nur in Handygröße im Browser geprüft, nicht auf echten Geräten.
 - Das Handgemenge ist nur mit Bots gemessen (Dauer und Schaden etwa wie im Kampfraum), noch nicht von Menschen gespielt.
-- Die Bereit-Runde vor Spezialräumen ist lokal geprüft, online nicht mit mehreren Geräten. Das Verlassen eines Mitspielers zurück in die
-  Auswahl ist mit zwei Tabs geprüft, das Wieder-Einsteigen danach nicht.
+- Die Bereit-Runde vor Spezialräumen ist lokal geprüft, online nicht mit mehreren Geräten. Verlassen, Wieder-Einsteigen, Hostwechsel danach
+  und Rückkehr nach einem Verbindungsabbruch sind mit bis zu fünf Fenstern auf einem Rechner geprüft, nicht mit echten Geräten.
+- Die Zeichenfläche weicht der Kamera-Aussparung (Notch) nicht aus: Quer kann „Benutzen“ auf solchen Handys teils darunter liegen. Nicht am Gerät geprüft.
 - Beute kann unter einem Möbelstück landen, wenn ein fliegender Gegner dort stirbt. Münzen, Herzen und
   Schlüssel zieht der Magnet heraus, der Rest ist vom Nachbarfeld aus greifbar.
 
