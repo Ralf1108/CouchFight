@@ -1519,7 +1519,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       text(line, view.w / 2, ty, u, '#9be564', 'center', 700);
     }
     const boss = state.enemies.find(e => ENEMIES[e.kind].boss);
-    drawArts(state, u, all.length > 1, view.portrait ? boss : null, view.portrait ? 0 : hudRight);
+    drawArts(state, u, all.length > 1, view.portrait ? boss : null, view.portrait ? 0 : hudRight, !view.portrait && ui.touch && ui.touch.enabled ? ui.touch.buttons[0] : null);
     if (boss) {                                              // hochkant unter dem Raum; quer oben, links neben der Ortsangabe (unten stehen die Spielerwerte)
       let bw = Math.min(view.w * 0.6, 360), bx = (view.w - bw) / 2, by = roomBottom + 22;
       if (!view.portrait) {
@@ -1614,14 +1614,14 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
   // Immer eine Zeile. Querformat: am unteren Bildrand, höchstens so hoch wie die Wand, also nie über dem begehbaren Raum.
   // Verschlechterungen des Teams = aktive Nachteile für alle: eine Reihe lila Marken auf der unteren Wand des Raums, von links nach rechts.
   // Was nicht passt, wird zu „+3“. Beim Endgegner enden sie vor seinem Lebensbalken (im Querformat liegt der auf derselben Wand).
-  function drawArts(state, u, team, boss, hudRight = 0) {
+  function drawArts(state, u, team, boss, hudRight = 0, dash = null) {   // dash: Sprint-Knopf, der quer am Handy auf derselben Wand liegt
     const arts = state.players[0].artifacts;
     if (!arts.length) return;
     const wall = TILE * view.scale, mid = Math.min(view.h - u * 1.05, worldToScreen(0, H - TILE / 2).y), h = Math.min(u * 1.15, wall - 4), fs = h * 0.66;
     // ab der Mitte der unteren Wand (links davon stehen die Spielerwerte); hochkant von links, die Werte stehen dort unter dem Raum
     const bossR = (view.w + Math.min(view.w * 0.6, 360)) / 2 + 10;
     const left = view.portrait ? Math.max(10, worldToScreen(0, 0).x + 6) : Math.max(hudRight + 8, boss ? bossR : view.w * 0.5 - u * 3);
-    const right = Math.min(view.w - safe.r, worldToScreen(W, 0).x) - 10;
+    const right = Math.min(view.w - safe.r, worldToScreen(W, 0).x, dash ? dash.x - dash.r + 2 : Infinity) - 10;
     ctx.font = `600 ${fs}px ${FONT}`;
     const width = (label, icon) => ctx.measureText(label).width + fs * 1.3 + (icon ? h - 2 : 0);
     let x = left;
@@ -1669,8 +1669,12 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
   function drawTouch(ui, state) {
     const tc = ui.touch;
     if (!tc.enabled) return;
+    // Quer liegt alles über dem Raum. Darum nur zeigen, was man gerade braucht: die ruhenden Kreise im ersten Raum und bis man sie einmal
+    // benutzt hat, „Benutzen“ nur, wenn es etwas zu benutzen gibt. Hochkant liegen sie unter dem Raum und bleiben immer da.
+    const first = state && state.floor === 1 && state.roomIndex === 0;
     for (const side of ['left', 'right']) {
       const s = tc[side];
+      if (!s && !view.portrait && !first && tc.used[side]) continue;
       const cx = s ? s.ox : (side === 'left' ? 78 + safe.l : view.w - 78 - safe.r), cy = s ? s.oy : view.h - 96 - safe.b;
       ctx.strokeStyle = `rgba(255,255,255,${s ? 0.35 : 0.12})`; ctx.lineWidth = 2; circle(cx, cy, 46); ctx.stroke();   // in Ruhe zurückhaltend: quer liegen sie über dem Raum
       let kx = cx, ky = cy;
@@ -1686,6 +1690,8 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     const held = Object.values(tc.held);
     for (const b of tc.buttons) {
       const hot = b.id === 'interact' && can;
+      b.off = b.id === 'interact' && !view.portrait && !can && !held.includes(b.id);
+      if (b.off) continue;
       ctx.fillStyle = held.includes(b.id) ? 'rgba(255,255,255,.45)' : hot ? 'rgba(217,168,255,.55)' : 'rgba(255,255,255,.09)';
       circle(b.x, b.y, b.r); ctx.fill();
       ctx.strokeStyle = hot ? '#d9a8ff' : 'rgba(255,255,255,.28)'; ctx.lineWidth = 2; ctx.stroke();

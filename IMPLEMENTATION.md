@@ -448,7 +448,8 @@ zwischen lokal und online nicht. Im Netzspiel nennt `ui.locals` die Plätze der 
   Belegung liegt je Geräte-Nummer und gilt nur für dieselbe `id`. Nur bei `mapping === 'standard'` sind Stick und Steuerkreuz bekannt. Sonst lernt
   der Assistent die Achsen des rechten Sticks (oft 2 und 5 statt 2 und 3), das Steuerkreuz steht auf Achse 9 in acht Stufen. Den Kasten (`#pad`) zeichnet `showPad()` in `main.js`.
 - Touch: Die linke Bildschirmhälfte ist der Lauf-Stick, die rechte der Ziel-Stick; beide entstehen dort,
-  wo der Daumen aufsetzt. „Sprint" und „Benutzen" sind feste Kreise.
+  wo der Daumen aufsetzt. „Sprint" und „Benutzen" sind feste Kreise. Was quer gerade nicht gebraucht wird, blendet `drawTouch` aus:
+  `buttons[].off` gilt auch für die Treffer, `touch.used` merkt sich, welcher Stick schon benutzt wurde.
 
 ### Darstellung (`render.js`)
 

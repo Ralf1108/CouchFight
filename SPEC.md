@@ -191,7 +191,7 @@ Er gilt zusätzlich zur Schwierigkeit für den ganzen Lauf, auch für Endgegner.
 |---|---|---|---|---|---|
 | Tastatur + Maus | WASD / Pfeile | Maus | linke Maustaste | Leertaste / Shift | E / F |
 | Gamepad | linker Stick / Steuerkreuz | rechter Stick | von selbst, solange Gegner da sind (siehe unten) | selbst gewählte Taste | selbst gewählte Taste |
-| Touch | linker Daumen | rechter Daumen | automatisch beim Zielen | Knopf „Sprint“ (unten links neben dem Ziel-Kreis) | Knopf „Benutzen“ (über dem Ziel-Kreis) |
+| Touch | linker Daumen | rechter Daumen | automatisch beim Zielen | Knopf „Sprint“ (hochkant links neben dem Ziel-Kreis, quer darunter) | Knopf „Benutzen“ (über dem Ziel-Kreis) |
 
 **Gamepad einrichten.** Drückt in der Auswahl (am Gerät oder online) jemand eine Taste an einem neuen Gamepad, öffnet sich ein Kasten
 „Gamepad gefunden für Spieler N“.
@@ -985,6 +985,9 @@ Hochkant stehen sie im Hauptmenü untereinander, und die Karten beginnen erst da
 
 **Kamera-Aussparung (Notch):** Meldet das Gerät verdeckte Ränder, rücken Knöpfe, Steuerkreise, Anzeige und das ganze Hauptmenü nach innen. Quer läuft der Raum darunter durch,
 hochkant beginnt er darunter.
+
+**Touch-Knöpfe quer:** „Benutzen“ ist nur zu sehen, wenn man vor etwas steht, das man benutzen oder kaufen kann. „Sprint“ liegt ganz unten auf der Wand. Die Kreise „Laufen“
+und „Zielen“ stehen im ersten Raum und bis man sie einmal benutzt hat, danach erscheinen sie nur unter dem Daumen. Hochkant sind immer alle da, dort liegen sie unter dem Raum.
 
 **Gamepad fehlt (lokales Spiel):** Ist das Gamepad eines Spielers weg (abgezogen, Akku leer), hält das Spiel an und meldet, wessen es ist. Weiter geht es, sobald er
 es anschließt und eine Taste drückt, mit einem anderen Gamepad nach dem Einrichten, oder mit „Spieler 2 fällt raus“: Dann spielen die übrigen weiter. Online hält nichts an.

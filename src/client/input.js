@@ -23,16 +23,17 @@ export function createInput(canvas, { forceTouch = false } = {}) {
   const pads = createPads();
   const touch = {
     enabled: forceTouch || 'ontouchstart' in window || navigator.maxTouchPoints > 0,
-    left: null, right: null, held: {}, buttons: [],
+    left: null, right: null, held: {}, buttons: [],         // buttons[].off setzt die Anzeige: gerade nicht zu sehen, dann auch nicht zu treffen
+    used: { left: false, right: false },                    // schon einmal damit gelaufen oder gezielt: Dann braucht es quer keinen Hinweis mehr
   };
   if (touch.enabled) markTouch();
 
   function layoutButtons() {
-    // Ziel-Stick ruht bei (w - 78, h - 96), Radius 46: Sprint unten links daneben, Benutzen darüber
+    // Ziel-Stick ruht bei (w - 78, h - 96), Radius 46: Sprint unten links daneben (quer ganz unten, rechts neben der Ware im Laden), Benutzen darüber
     readSafe();
-    const w = innerWidth - safe.r, h = innerHeight - safe.b, r = 30;
+    const w = innerWidth - safe.r, h = innerHeight - safe.b, r = 30, flat = innerWidth >= innerHeight;
     touch.buttons = [
-      { id: 'dash', x: w - 78 - 46 - 14 - r, y: h - 72, r, label: 'Sprint' },
+      { id: 'dash', x: flat ? w - 110 : w - 78 - 46 - 14 - r, y: flat ? h - 34 : h - 72, r: flat ? 27 : r, label: 'Sprint' },
       { id: 'interact', x: w - 48, y: h - 186, r, label: 'Benutzen' },
     ];
   }
@@ -67,7 +68,7 @@ export function createInput(canvas, { forceTouch = false } = {}) {
     touch.enabled = true; markTouch();
     acts.push({ dev: { type: 'touch' }, act: 'tap', x: e.changedTouches[0].clientX, y: e.changedTouches[0].clientY });
     for (const t of e.changedTouches) {
-      const b = touch.buttons.find(b => Math.hypot(t.clientX - b.x, t.clientY - b.y) < b.r + 12);
+      const b = touch.buttons.find(b => !b.off && Math.hypot(t.clientX - b.x, t.clientY - b.y) < b.r + 12);
       if (b) { touch.held[t.identifier] = b.id; continue; }
       const side = t.clientX < innerWidth / 2 ? 'left' : 'right';
       if (!touch[side]) touch[side] = { id: t.identifier, ox: t.clientX, oy: t.clientY, x: t.clientX, y: t.clientY };
@@ -77,7 +78,11 @@ export function createInput(canvas, { forceTouch = false } = {}) {
     e.preventDefault();
     for (const t of e.changedTouches)
       for (const side of ['left', 'right'])
-        if (touch[side] && touch[side].id === t.identifier) { touch[side].x = t.clientX; touch[side].y = t.clientY; }
+        if (touch[side] && touch[side].id === t.identifier) {
+          const st = touch[side];
+          st.x = t.clientX; st.y = t.clientY;
+          if (Math.hypot(st.x - st.ox, st.y - st.oy) > 14) touch.used[side] = true;
+        }
   }, { passive: false });
   const end = e => {
     e.preventDefault();
