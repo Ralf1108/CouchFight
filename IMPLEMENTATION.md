@@ -37,8 +37,8 @@ Eingabegeräte ──► input.js ──► neutrale Eingabe ──► step(stat
                                               render.js / audio.js ◄───────────┘ (nur lesen)
 ```
 
-Downloadgröße (Dezember 2026): `index.html` und `src/` sind 34 Dateien mit rund 710 KB, mit gzip übertragen rund 230 KB
-(`src/client` 148 KB, `src/sim` 57 KB, `src/net` 22 KB, `index.html` 6 KB). Größte Dateien: `render.js` 168 KB, `game.js` 91 KB, `main.js` 63 KB.
+Downloadgröße (Dezember 2026): `index.html` und `src/` sind 35 Dateien mit rund 770 KB, mit gzip übertragen rund 250 KB
+(`src/client` 155 KB, `src/sim` 59 KB, `src/net` 32 KB, `index.html` 7 KB). Größte Dateien: `render.js` 179 KB, `game.js` 95 KB, `main.js` 70 KB.
 Nach einem Update lädt der Browser alles einmal neu, weil der Code in einem neuen Ordner `v-<Commit>/` liegt
 (siehe [Veröffentlichung](#veröffentlichung)).
 
@@ -460,6 +460,8 @@ zwischen lokal und online nicht. Im Netzspiel nennt `ui.locals` die Plätze der 
   (Restzeit, Welle, Tanzfläche), wird dafür an den Bildrand geklemmt, ebenso die Marken der Verschlechterungen an die Zeile der Spielerwerte.
 - **Außerhalb des Bildes:** `drawOffscreen` zeichnet rote Pfeile am Rand zu Gegnern außerhalb (nicht zu solchen, die erst erscheinen),
   `drawDoorHint` das Türschild am linken, rechten, oberen oder unteren Rand.
+- **Große Fenster:** `resize()` setzt `view.big` (1 bis 1,75, Bezug 1280×720 wie `lobbyZ`). Damit wachsen die Schriftgrößen der Anzeige, und `sizeButtons()` (`input.js`)
+  setzt `--b`, `--s`, `--z` und `FS_PAD` für die HTML-Knöpfe und Kästen.
 - **Touch-Gerät:** `markTouch()` (`input.js`) setzt die CSS-Klasse `touch` (Knöpfe oben rechts über `--b`/`--s` größer) und `FS_PAD` auf 48;
   `minText()` in `render.js` hebt daran die kleinste Schrift von Hinweisen und Sprechblasen auf 13.
 - **Reihenfolge:** Kacheln, Gefahrenfelder, Beute, Gegner, Spieler, Geschosse, Partikel, Dunkelheit

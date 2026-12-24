@@ -900,7 +900,7 @@ Technik und Datenformat stehen in [MULTIPLAYER.md](MULTIPLAYER.md). Hier stehen 
   zeigt, auf wen noch gewartet wird. Im lokalen Spiel beginnt jeder Lauf damit, auch allein: Dort bestätigt jeder Spieler an seinem
   eigenen Gerät (Tastatur und Maus, sein Gamepad oder Touch).
 - **Keine Pause:** Eine Online-Runde läuft immer weiter, auch wenn jemand das Fenster wechselt oder
-  verkleinert oder die Abfrage „Zurück zum Hauptmenü?“ offen hat – beim Host wie bei den Mitspielern. Geräusche und Musik laufen mit.
+  verkleinert oder die Abfrage vor dem Verlassen offen hat – beim Host wie bei den Mitspielern. Geräusche und Musik laufen mit.
   (Ein lokales Spiel pausiert im Hintergrund.)
 - **Ende der Runde:** Der Host bringt alle mit Enter, Klick oder Tippen zurück in die Online-Auswahl.
 
@@ -933,10 +933,10 @@ Technik und Datenformat stehen in [MULTIPLAYER.md](MULTIPLAYER.md). Hier stehen 
 
 ### Verlassen und Hostwechsel
 
-- **Verlassen:** Der Knopf mit der Tür oben rechts (oder Esc, am Gamepad Select) führt zurück ins Hauptmenü, nach einer
+- **Verlassen:** Der Knopf mit der Tür oben rechts (oder Esc, am Gamepad Select) verlässt das Spiel, nach einer
   Abfrage (siehe [Anzeige](#anzeige)). In der Online-Auswahl geht es ohne Abfrage zurück. Geht ein Mitspieler, verschwindet seine Figur
   und sein Platz wird frei.
-- **Host geht ins Hauptmenü:** Wählt der Host während einer Runde mit Mitspielern „Zum Hauptmenü“ (Tür-Knopf, Esc, Select), endet
+- **Host beendet die Runde:** Wählt der Host während einer Runde mit Mitspielern „Runde beenden“ (Tür-Knopf, Esc, Select), endet
   die Runde für alle. Alle, der Host eingeschlossen, landen wieder in der Auswahl desselben Raums, behalten ihre Plätze und Figuren
   und sehen „Der Host hat die Runde beendet“; der Host kann sofort neu starten. Ins echte Hauptmenü geht er danach mit Esc oder
   „Zum Hauptmenü“ in der Auswahl. Die Abfrage sagt ihm das vorher.
@@ -974,6 +974,8 @@ Technik und Datenformat stehen in [MULTIPLAYER.md](MULTIPLAYER.md). Hier stehen 
   (mindestens 70 % der Raumhöhe bleiben sichtbar); hochkant bekommt er 60 % der Höhe (höchstens 2-fach). Alles wird damit etwa ein Viertel größer.
 - **Pfeile am Rand:** Ist nicht der ganze Raum zu sehen, zeigt am Bildrand ein kleiner roter Pfeil zu jedem Gegner außerhalb, je weiter
   weg desto blasser; dicht beieinander werden sie zu einem. Der Endgegner hat einen größeren, pulsierenden Pfeil.
+- **Große Fenster:** Über 1280×720 wachsen Spielerwerte, Hinweise, Bereit-Kasten, Endbildschirm, Abfragen und die Knöpfe oben rechts mit (bis 1,75-fach), damit man
+  sie am Fernseher vom Sofa aus lesen kann.
 - **Am Touch-Gerät:** Die Knöpfe oben rechts sind 42 statt 34 Punkte groß, Hinweise und Sprechblasen mindestens 13 Punkte hoch, Preise im
   Laden mindestens 10. Die Steuerkreise sind in Ruhe zurückhaltend, damit sie quer wenig vom Raum verdecken.
 
@@ -1002,7 +1004,7 @@ es anschließt und eine Taste drückt, mit einem anderen Gamepad nach dem Einric
 ### Verlassen
 
 Vor dem Verlassen (Tür-Knopf, Esc oder Select am Gamepad) fragt ein Fenster „Zurück zum Hauptmenü?“ mit
-„Weiterspielen“ und „Zum Hauptmenü“; ein zweites Esc heißt weiterspielen. Im Vollbild beendet Esc auch das Vollbild. Ein lokales Spiel ist so lange
+„Weiterspielen“ und „Zum Hauptmenü“. Online mit anderen heißt es „Runde verlassen?“, beim Host „Runde für alle beenden?“, der Knopf entsprechend. Ein zweites Esc heißt weiterspielen. Im Vollbild beendet Esc auch das Vollbild. Ein lokales Spiel ist so lange
 angehalten, online läuft es weiter und die eigene Figur steht still. Nach dem Ende des Laufs kommt keine Abfrage.
 
 - **Online, Mitspieler:** Er kommt zurück in die Online-Auswahl desselben Raums, seine Figur verschwindet aus der Runde, die anderen spielen

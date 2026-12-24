@@ -161,11 +161,18 @@ const active = () => !!(document.fullscreenElement || document.webkitFullscreenE
 const f11 = matchMedia('(display-mode: fullscreen)');
 
 // Platz, den die Anzeige oben rechts für den Knopf frei lässt. Ohne Vollbild (iPhone) sitzt dort der Musik-Knopf.
-export let FS_PAD = 40;
+export let FS_PAD = 40, TOUCH = false;
+let zoom = 1;
+// Große Fenster: Die Knöpfe wachsen mit der Anzeige (view.big in render.js), sonst sind sie am Fernseher winzig
+export function sizeButtons(big = zoom) {
+  zoom = big; FS_PAD = Math.round((TOUCH ? 48 : 40) * big);
+  const st = document.documentElement.style;
+  st.setProperty('--b', (TOUCH ? 42 : 34) * big + 'px'); st.setProperty('--s', FS_PAD + 'px'); st.setProperty('--z', big);
+}
 // Touch-Gerät: Knöpfe oben rechts größer (CSS-Klasse touch, Größe 42 statt 34 px), die Anzeige lässt entsprechend mehr Platz
 export function markTouch() {
   if (typeof document === 'undefined' || document.documentElement.classList.contains('touch')) return;
-  document.documentElement.classList.add('touch'); FS_PAD = 48;
+  document.documentElement.classList.add('touch'); TOUCH = true; sizeButtons();
 }
 
 const ICON_ENTER = 'M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5';

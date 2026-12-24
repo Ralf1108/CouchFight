@@ -1,5 +1,5 @@
 // Darstellung: liest den Spielzustand nur, verändert ihn nie.
-import { FS_PAD, safe, readSafe } from './input.js';
+import { FS_PAD, TOUCH, sizeButtons, safe, readSafe } from './input.js';
 import { createIcons } from './icons.js';
 import { TILE, COLS, ROWS, W, H, T, GEAR, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, COUCH, CHARACTERS, THEMES, FLOORS, MAZE, FLICKER, DIFFS, AUTO_TAKE, roomClass, coinOf, stageOf, COINS, COMBO, COUNTDOWN, DANCE, SPECIALS } from '../sim/data.js';
 import { DANCE_CELL, wallNormal, wallLines, cellCenter, safeAt } from '../sim/dance.js';
@@ -57,7 +57,7 @@ const themeName = id => (THEMES.find(t => t.id === id) || THEMES[0]).name;
 const SANS = 'system-ui, "Segoe UI", Roboto, sans-serif';
 let FONT = SANS;                                           // im C64-Modus eine Schreibmaschinenschrift
 const backdrop = () => { FONT = retro.on ? MONO : SANS; return retro.on ? '#2e2c9b' : '#16121c'; };   // Farbe um den Raum herum
-const minText = () => (FS_PAD > 40 ? 13 : 11);   // kleinste Schrift für Hinweise: am Touch-Gerät (größere Knöpfe, FS_PAD 48) größer
+const minText = () => (TOUCH ? 13 : 11);   // kleinste Schrift für Hinweise: am Touch-Gerät (größere Knöpfe, FS_PAD 48) größer
 let HUD_TOP = 52; // Platz für die Anzeige über dem Raum im Hochformat (CSS-Pixel), mit Kamera-Aussparung entsprechend mehr (resize)
 
 // offscreen: zeichnet nur einzelne Szenen fürs Lexikon (drawScene), ohne Fenstergröße
@@ -67,7 +67,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
   const mask = document.createElement('canvas'), mctx = mask.getContext('2d');
   mask.width = mask.height = 0;
   const deco = createFurniture(ctx), fx = createEffects(ctx);
-  const view = { scale: 1, camX: 0, camY: 0, w: 0, h: 0, dpr: 1, portrait: false, near: false };   // near: Bildausschnitt „Nah“ (Einstellung)
+  const view = { big: 1, scale: 1, camX: 0, camY: 0, w: 0, h: 0, dpr: 1, portrait: false, near: false };   // near: Bildausschnitt „Nah“ (Einstellung)
   let particles = [], bubbles = [], banners = [], shake = 0, late = [];
   const layers = createLayers(ctx);
   const snap = snapper(ctx);
@@ -78,6 +78,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
   function resize() {
     view.dpr = Math.min(window.devicePixelRatio || 1, 3);
     view.w = innerWidth; view.h = innerHeight; view.portrait = view.h > view.w;
+    view.big = Math.max(1, Math.min(1.75, view.w / 1280, view.h / 720)); sizeButtons(view.big);   // große Fenster: Anzeige und Kästen wachsen mit
     readSafe(); HUD_TOP = 52 + (view.portrait ? safe.t : 0);
     canvas.width = Math.round(view.w * view.dpr);
     canvas.height = Math.round(view.h * view.dpr);
@@ -1386,7 +1387,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
   }
 
   function drawTooltips(state, ui) {
-    const seen = new Set(), u = Math.max(minText(), Math.min(15, view.w / 34));
+    const seen = new Set(), k = view.big, u = Math.max(minText(), Math.min(15 * k, view.w / 34));
     state.players.forEach((p, i) => {
       if (!p.alive || (ui.locals && !ui.locals.includes(i))) return;
       const it = findInteractable(state, p);
@@ -1394,9 +1395,9 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       seen.add(it.ref.id);
       if (it.type === 'gear') return drawGearSign(it.ref, ui.devices[i], u);
       const { title, desc, act, col, table = [], preview } = tooltipContent(state, p, it, ui.devices[i]);
-      const maxW = Math.min(view.w - 24, table.length ? 340 : 300), pad = 8, th = table.length ? table.length * u * 1.15 + u * 0.4 : 0;
+      const maxW = Math.min(view.w - 24, (table.length ? 340 : 300) * k), pad = 8 * k, th = table.length ? table.length * u * 1.15 + u * 0.4 : 0;
       const lines = wrap(desc, maxW - pad * 2, u * 0.9);
-      const pvW = preview ? Math.min(maxW - pad * 2, view.h < 430 || view.w < 500 ? 150 : 200) : 0, pvH = pvW * 0.6, more = preview ? pvH + 6 : 0;
+      const pvW = preview ? Math.min(maxW - pad * 2, view.h < 430 || view.w < 500 ? 150 : 200 * k) : 0, pvH = pvW * 0.6, more = preview ? pvH + 6 : 0;
       const bh = pad * 2 + u * 1.3 + lines.length * u * 1.15 + more + th + u * 1.3;
       // Über der Ware, sonst neben oder unter der eigenen Figur: Das Fenster darf sie nie verdecken (am Handy war sie sonst darunter)
       const sp = worldToScreen(it.ref.x, it.ref.y), me = worldToScreen(p.x, p.y), r = 22 * view.scale;
@@ -1438,7 +1439,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
   }
 
   function drawHud(state, ui) {
-    const u = Math.max(11, Math.min(16, view.w / 26, view.h / 22));
+    const u = Math.max(11, Math.min(16 * view.big, view.w / 26, view.h / 22));
     // Spielerwerte auf dunklem Grund: die eigenen (alle an diesem Gerät) immer unten links, die der Mitspieler online oben links,
     // aber nur, wenn keine Gegner mehr da sind (im Kampf verdecken sie sonst zu viel)
     const all = state.players.filter(p => !p.gone), mine = p => !ui.locals || ui.locals.includes(p.id);
@@ -1521,7 +1522,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     const boss = state.enemies.find(e => ENEMIES[e.kind].boss);
     drawArts(state, u, all.length > 1, view.portrait ? boss : null, view.portrait ? 0 : hudRight, !view.portrait && ui.touch && ui.touch.enabled ? ui.touch.buttons[0] : null);
     if (boss) {                                              // hochkant unter dem Raum; quer oben, links neben der Ortsangabe (unten stehen die Spielerwerte)
-      let bw = Math.min(view.w * 0.6, 360), bx = (view.w - bw) / 2, by = roomBottom + 22;
+      let bw = Math.min(view.w * 0.6, 360 * view.big), bx = (view.w - bw) / 2, by = roomBottom + 22;
       if (!view.portrait) {
         const room = px - locW - u * 0.5 - 16 - 10 - safe.l;
         bw = Math.max(80, Math.min(bw, room)); bx = Math.max(10 + safe.l, Math.min(bx, 10 + safe.l + room - bw)); by = 10 + u * 1.25;
@@ -1581,10 +1582,10 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
   }
 
   function drawBubbles(roomBottom) {
-    const t = now(), ts = Math.max(minText(), Math.min(14, view.w / 80)), pad = ts * 0.6, lh = ts * 1.2, done = [];
+    const t = now(), ts = Math.max(minText(), Math.min(14 * view.big, view.w / 80)), pad = ts * 0.6, lh = ts * 1.2, done = [];
     bubbles = bubbles.filter(b => t - b.at < b.time);
     for (const b of [...bubbles].reverse()) {                // die neueste sitzt am dichtesten, ältere rücken nach oben
-      const age = t - b.at, maxW = Math.min(250, view.w * 0.55);
+      const age = t - b.at, maxW = Math.min(250 * view.big, view.w * 0.55);
       const head = wrap(b.title, maxW, ts, 800), body = b.desc ? wrap(b.desc, maxW, ts * 0.9, 500) : [];
       const wide = (ls, size, weight) => { ctx.font = `${weight} ${size}px ${FONT}`; return Math.max(0, ...ls.map(l => ctx.measureText(l).width)); };
       const bw = Math.max(wide(head, ts, 800), wide(body, ts * 0.9, 500)) + pad * 2, bh = (head.length + body.length) * lh + pad * 1.4;
@@ -1653,7 +1654,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       ctx.font = `800 ${size}px ${FONT}`; const head = ctx.measureText(b.title).width;
       ctx.font = `600 ${size}px ${FONT}`; return [head, head + size * (gap + 1.6) + ctx.measureText(b.line).width];
     };
-    let ts = view.portrait ? 13 : Math.max(11, Math.min(17, view.w / 50, wall * 0.56));
+    let ts = view.portrait ? 13 : Math.max(11, Math.min(17 * view.big, view.w / 50, wall * 0.56));
     ts *= Math.min(1, maxW / wide(ts)[1]);                  // zu lang: kleiner statt umbrechen
     const [head, bw] = wide(ts), bh = view.portrait ? ts * 1.9 : Math.min(ts * 1.75, wall - 2);
     const a = Math.min(1, age / 260), up = Math.min(1 - (1 - a) ** 3, Math.max(0, Math.min(1, (b.time - age) / 240)));
@@ -1702,13 +1703,13 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
   // Bereit-Runde vor dem ersten Raum (lokal und im Netz): Wer ist schon bereit, und was muss ich tun? Hochformat: unter dem Raum.
   function drawReady(state, ui) {
     const r = ui.ready, team = state.players.filter(p => !p.gone), card = r.room && ROOM_TEXT[r.room];
-    const w = Math.min(view.w - 20, card ? 520 : 440);
+    const w = Math.min(view.w - 20, (card ? 520 : 440) * view.big);
     // vor einem Spezialraum steht seine Erklärung oben im Kasten; damit alles passt, wird die Schrift notfalls kleiner
     const cardLines = uu => (card ? wrap(card[1], w - uu * 2, uu * 0.95, 600) : []);
     const cardH = uu => (card ? uu * 2.6 + cardLines(uu).length * uu * 1.2 : 0);
     const pad = (ui.devices || []).some(d => d && d.type === 'pad'), tipLines = uu => (pad ? wrap(PAD_TIP, w - uu * 2, uu * 0.85) : []);
     const tipH = uu => (pad ? tipLines(uu).length * uu * 1.15 + uu * 2.1 : 0);
-    let u = Math.max(12, Math.min(17, view.w / 26, view.h / 22));
+    let u = Math.max(12, Math.min(17 * view.big, view.w / 26, view.h / 22));
     while (card && u > 9 && u * 12.4 + cardH(u) + tipH(u) > view.h - (view.portrait ? u * 2.6 + 8 : 16)) u *= 0.94;
     const tall = u * (r.fs ? 15.6 : 12.4), tip = tipLines(u);
     const extra = cardH(u), h = tall + extra + tipH(u), x = view.portrait ? (view.w - w) / 2 : Math.max(6 + safe.l, Math.min((view.w - w) / 2, view.w - FS_PAD * 2 - 14 - safe.r - w)), cx = x + w / 2;   // quer nicht unter die Knöpfe oben rechts
@@ -1794,7 +1795,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
         ctx.fillStyle = [...PCOL, '#d08bff', '#ff5d73'][i % 6]; ctx.fillRect(-3, -2, 6, 4); ctx.restore();
       }
     const st = state.stats, list = state.players.map((p, i) => ({ p, q: st.players[i] })).filter(o => o.q);
-    const n = Math.max(1, list.length), u = Math.max(9.5, Math.min(19, vh / 29, vw / 27)), rowH = u * 1.55;
+    const n = Math.max(1, list.length), u = Math.max(9.5, Math.min(19 * view.big, vh / 29, vw / 27)), rowH = u * 1.55;
     const total = u * 27.5;                                 // von der Überschrift bis zur Unterkante des Knopfes
     let y = Math.max(u * 1.6, (vh - total) / 2 + u * 1.25);
     text(won ? 'Geschafft!' : 'Ausgeknockt!', vw / 2, y, u * 2.5, won ? '#f7d154' : '#ff5d73', 'center', 800);
@@ -1864,8 +1865,8 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     if (c > 0 && SPECIALS.includes(state.room.type)) roomCard(state.room.type, cy + size * 0.62);
   }
   // Spezialraum: Name und Erklärung aus dem Lexikon in einem Kasten, oben mittig bei y
-  function roomCard(type, y, w = Math.min(view.w - 24, 520), x = (view.w - w) / 2) {
-    const u = Math.max(12, Math.min(17, view.w / 28, view.h / 24)), [name, desc] = ROOM_TEXT[type], lines = wrap(desc, w - u * 2, u * 0.9);
+  function roomCard(type, y, w = Math.min(view.w - 24, 520 * view.big), x = (view.w - w) / 2) {
+    const u = Math.max(12, Math.min(17 * view.big, view.w / 28, view.h / 24)), [name, desc] = ROOM_TEXT[type], lines = wrap(desc, w - u * 2, u * 0.9);
     const h = u * 2.6 + lines.length * u * 1.2;
     ctx.fillStyle = 'rgba(22,18,28,.9)'; rr(x, y, w, h, 10); ctx.fill();
     ctx.strokeStyle = '#d08bff'; ctx.lineWidth = 1.5; ctx.stroke();
