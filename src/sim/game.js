@@ -126,6 +126,7 @@ function endRun(s, status) {
 export function findInteractable(s, p) {
   let best = null, bd = INTERACT_RANGE;
   for (const pk of s.pickups) {
+    if (pk.dead) continue;                                 // hat in diesem Tick schon ein anderer genommen
     const auto = !pk.price && AUTO_TAKE.includes(pk.kind);
     if (auto) continue;
     const d = Math.hypot(pk.x - p.x, pk.y - p.y);
@@ -216,11 +217,11 @@ function sellAll(s, p, pr, auto) {
 
 // Nächster Platz, an dem die Figur nicht in der Wand oder in der Lava steckt und niemandem auf den Füßen steht.
 // Die Startinsel kann für vier Spieler untereinander zu klein sein.
-function freeSpot(s, p, others) {
+function freeSpot(s, p, others = [], fly = 'walk') {
   let best = null, bd = Infinity;
   for (let dy = -48; dy <= 48; dy += 3) for (let dx = -48; dx <= 48; dx += 3) {
     const x = p.x + dx, y = p.y + dy, d = Math.hypot(dx, dy);
-    if (d < bd && !collides(s, x, y, p.r, 'walk') && others.every(o => Math.hypot(o.x - x, o.y - y) >= 12)) { bd = d; best = { x, y }; }
+    if (d < bd && !collides(s, x, y, p.r, fly) && others.every(o => Math.hypot(o.x - x, o.y - y) >= 12)) { bd = d; best = { x, y }; }
   }
   return best || { x: p.x, y: p.y };
 }
@@ -232,6 +233,9 @@ function openDoor(s) {
 export function spawnEnemy(s, kind, x, y, extra) {
   const def = ENEMIES[kind], rim = TILE + def.r + 0.5;
   x = Math.max(rim, Math.min(W - rim, x)); y = Math.max(rim, Math.min(H - rim, y));   // wer am Rand schlüpft, darf nicht in der Wand feststecken
+  // nie im Möbel oder in der Wand: Dort käme er nicht heraus und kein Geschoss an ihn heran, die Tür bliebe für immer zu
+  const fly = def.flying ? true : 'walk';
+  if (collides(s, x, y, def.r, fly)) ({ x, y } = freeSpot(s, { x, y, r: def.r }, [], fly));
   const hp = Math.round(def.hp * toughness(s.floor) * (def.boss ? diffOf(s).boss * bossCrowd(s) : 1));
   const e = {
     id: s.nextId++, kind, x, y, hx: x, hy: y, wx: x, wy: y, roam: 0, back: false, r: def.r, hp, maxHp: hp, spawnT: 50, flash: 0,
@@ -1071,6 +1075,8 @@ function updateEnemies(s) {
       if (e.mode === 'leap') {
         e.x += e.lx; e.y += e.ly;
         if (--e.t <= 0) {
+          e.x = Math.max(TILE * 2, Math.min(W - TILE * 2, e.x)); e.y = Math.max(TILE * 2, Math.min(H - TILE * 2, e.y));   // ein Rückstoß im Sprung kann ihn abdrängen
+          if (collides(s, e.x, e.y, e.r, true)) Object.assign(e, freeSpot(s, e, [], true));
           const a = Math.atan2(tg.y - e.y, tg.x - e.x);
           for (const o of [-0.3, 0, 0.3]) enemyShot(s, e, a + o, 1.6);
           s.events.push({ t: 'eshot', x: e.x, y: e.y });
@@ -1082,7 +1088,8 @@ function updateEnemies(s) {
         if (--e.cd <= 0) {
           const a = rand(s) * 6.28;
           const tx = Math.max(TILE * 2, Math.min(W - TILE * 2, tg.x + Math.cos(a) * 58)), ty = Math.max(TILE * 2.5, Math.min(H - TILE * 2, tg.y + Math.sin(a) * 58));
-          e.mode = 'leap'; e.t = 46; e.lx = (tx - e.x) / 46; e.ly = (ty - e.y) / 46;
+          const to = collides(s, tx, ty, e.r, true) ? freeSpot(s, { x: tx, y: ty, r: e.r }, [], true) : { x: tx, y: ty };   // im Labyrinth nicht in die Wand
+          e.mode = 'leap'; e.t = 46; e.lx = (to.x - e.x) / 46; e.ly = (to.y - e.y) / 46;
         }
       }
     } else if (e.kind === 'bubble') {                    // treibt gemächlich heran

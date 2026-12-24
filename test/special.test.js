@@ -629,3 +629,32 @@ test('Tanzfläche: Bots kommen durch, der Mitspieler sieht dieselben Runden', ()
   const rd = rep.state.room.dance;
   assert.deepEqual([rd.round, rd.kind, rd.phase, rd.cells, rd.target], [s.room.dance.round, s.room.dance.kind, s.room.dance.phase, s.room.dance.cells, s.room.dance.target]);
 });
+
+test('Kein Gegner erscheint im Möbel oder in der Wand (sonst bliebe die Tür für immer zu)', () => {
+  const inside = (s, e) => { const t = s.room.tiles[tileIndex(e.x, e.y)]; return t === T.WALL || t === T.DOOR || (!ENEMIES[e.kind].flying && (t === T.ROCK || t === T.CRATE)); };
+  for (const type of ['double', 'piggy', 'haunt', 'nest', 'brawl']) for (let seed = 1; seed <= 60; seed++) {
+    const s = special(type, seed, { chars: ['polster', 'flitzi', 'brummer', 'kraemer'], floor: 1 + seed % 9, diff: 3 });
+    for (const e of s.enemies) assert.ok(!inside(s, e), `${type} ${e.kind}, Seed ${seed}`);
+  }
+});
+
+test('Spuki landet nie in einer Wand, auch nicht nach einem Rückstoß im Sprung', () => {
+  const { s, e, p } = lone('haunt', 'spook');
+  e.spawnT = 0; e.hp = e.maxHp = 1e6; e.cd = 1;
+  for (let i = 0; i < 1500; i++) {
+    p.alive = true; p.hp = 4; p.x = TILE * 1.5; p.y = TILE * 8;
+    const jumping = e.mode === 'leap';
+    if (!jumping) e.x = W - 60;
+    if (jumping) e.kx = -6;
+    step(s, [{}]);
+    if (jumping && e.mode !== 'leap') { assert.ok(e.x >= TILE + e.r - 1 && e.x <= W - TILE - e.r + 1, 'gelandet bei ' + e.x); e.cd = 1; e.kx = 0; }
+  }
+});
+
+test('Zwei Spieler greifen im selben Tick zu: Nur einer bekommt die Beute', () => {
+  const s = special('combat', 3, { chars: ['polster', 'flitzi'] }), [a, b] = s.players;
+  a.x = b.x = 240; a.y = b.y = 200; a.prevInteract = b.prevInteract = false;
+  s.pickups = [{ id: s.nextId++, kind: 'upgrade', ref: 'magnet', x: 240, y: 200, vx: 0, vy: 0 }];
+  step(s, [{ interact: true }, { interact: true }]);
+  assert.equal(a.upgrades.length + b.upgrades.length, 1);
+});
