@@ -1701,7 +1701,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     let u = Math.max(12, Math.min(17, view.w / 26, view.h / 22));
     while (card && u > 9 && u * 12.4 + cardH(u) + tipH(u) > view.h - (view.portrait ? u * 2.6 + 8 : 16)) u *= 0.94;
     const tall = u * (r.fs ? 15.6 : 12.4), tip = tipLines(u);
-    const extra = cardH(u), h = tall + extra + tipH(u), x = (view.w - w) / 2, cx = view.w / 2;
+    const extra = cardH(u), h = tall + extra + tipH(u), x = view.portrait ? (view.w - w) / 2 : Math.max(6, Math.min((view.w - w) / 2, view.w - FS_PAD * 2 - 14 - w)), cx = x + w / 2;   // quer nicht unter die Knöpfe oben rechts
     const top = view.portrait ? Math.max(8, Math.min(HUD_TOP + H * view.scale + 14, view.h - h - u * 2.6)) :   // hochkant über der Zeile mit den Spielerwerten
       Math.max(8, (view.h - h) / 2);
     ctx.fillStyle = 'rgba(22,18,28,.9)'; rr(x, top, w, h, 14); ctx.fill();
@@ -1987,17 +1987,19 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     const u = Math.min(w / 7, h / 8, 72), s = Math.max(11, Math.min(15, w / 26));
     const oy = Math.max(0, Math.round((h - lobbyH) / 2));   // übrige Höhe: oben und unten gleich viel
     // Titel: nie unter die Knöpfe oben rechts (hochkant eine Spalte, quer zwei, bei wenig Höhe alle vier in einer Reihe); zu breit wird er kleiner
+    const tight = view.portrait && view.h < 640;             // kleines Handy hochkant: alle Knöpfe samt C64 in einer Reihe ganz oben, der Titel darunter
     let ts = retro.on ? u * 0.85 : u;
     ctx.font = `800 ${ts}px ${FONT}`;
-    ts *= Math.min(1, (w - 2 * (FS_PAD * (view.portrait ? 1 : view.h <= 560 ? 4 : 2) + 14) / z) / ctx.measureText('CouchFight').width);
-    text('CouchFight', cx, oy + u * 0.85, ts, '#ff8a5b', 'center', 800);
-    let top = u * 1.6;
-    if (h > 560) {
-      for (const l of wrap(ui.subtitle, Math.min(w - 32, 560), s)) { text(l, cx, oy + top, s, '#e6e0ee', 'center', 500); top += s * 1.35; }
+    ts *= Math.min(1, (w - 2 * ((tight ? 0 : FS_PAD * (view.portrait ? 1 : view.h <= 560 ? 4 : 2)) + 14) / z) / ctx.measureText('CouchFight').width);
+    const under = tight ? FS_PAD + 4 : 0;
+    text('CouchFight', cx, oy + under + u * 0.85, ts, '#ff8a5b', 'center', 800);
+    let top = under + u * 1.6;
+    if (h > 560 && !tight) {
+      for (const l of wrap(ui.subtitle, Math.min(w - (view.portrait ? 2 * (FS_PAD + 12) / z : 32), 560), s)) { text(l, cx, oy + top, s, '#e6e0ee', 'center', 500); top += s * 1.35; }
       top += s * 0.6;
     }
-    view.c64Y = view.portrait ? Math.round((oy + top - s * 0.4) * z) : null;   // Platz für den Knopf „C64 Modus“ (HTML); quer liegt er oben links
-    if (view.portrait) top = Math.max(top + 52, (FS_PAD * 4 + 6) / z - oy);   // die Karten beginnen unter der Knopfspalte
+    view.c64Y = view.portrait && !tight ? Math.round((oy + top - s * 0.4) * z) : null;   // Platz für den Knopf „C64 Modus“ (HTML); quer liegt er oben links
+    if (view.portrait && !tight) top = Math.max(top + 52, (FS_PAD * 4 + 6) / z - oy);   // die Karten beginnen unter der Knopfspalte
     const statusLines = ui.status ? wrap(ui.status, Math.min(w - 28, 620), s, 700) : [];
     const hintLines = [...[].concat(ui.conn || []).flatMap(l => wrap(l, w - 24, s * 0.85)), ...(ui.hint ? wrap(ui.hint, w - 24, s * 0.85) : [])];   // conn: direkt oder über den Server (mit ?netinfo=1 mehrere Zeilen)
     const nc = ui.solo ? 1 : 4, cols = ui.solo ? 1 : view.portrait ? 2 : 4, rows = nc / cols, gap = 8, bh = 44;   // solo: nur der eigene Spieler, größer
@@ -2006,10 +2008,10 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     const info = ui.diff ? wrap(`${DIFFS[ui.diff.at].name}${ui.diff.host ? ' (bestimmt der Host)' : ''}: ${DIFFS[ui.diff.at].info}.${ui.diff.couch ? ` Ultra Couch Mode: ${COUCH.info}.` : ''}`, Math.min(w - 24, 640), s * 0.85) : [];
     const extra = ui.extra || [], low = h < 430, eh = low ? 28 : 38, extraH = extra.length ? (low ? 0 : s * 1.5) + eh + 8 : 0;   // wer nicht mitspielt: eine Zeile unter den Karten, bei wenig Höhe neben ihrer Überschrift
     const aimTop = side ? s * 1.7 : 0;                        // nebeneinander: auf Höhe der Stufen, über denen „Schwierigkeit“ steht
-    if (low && extra.length) info.length = hintLines.length = 0;
+    if (low && extra.length || tight && !ui.solo && h < 600) info.length = hintLines.length = 0;
     const footer = ah + aimTop + 8 + (ui.diff ? (side ? 0 : 36 + s * 1.7 + 4) + info.length * s * 1.1 + 6 : 0) + statusLines.length * s * 1.3 + (ui.progress ? s * 3.2 : 0) + bh + (h >= 430 && ui.buttons.some(b => b.big) && ui.buttons.length > 1 ? BIG_H + 10 : 0) + hintLines.length * s * 1.1 + 38 + extraH;
     const cw = Math.min((w - 16 - (cols - 1) * gap) / cols, ui.solo ? 340 : 250);
-    const ch = Math.max(90, Math.min((h - top - footer - (rows - 1) * gap) / rows, ui.solo ? (view.portrait ? 330 : 270) : 220));
+    const ch = Math.max(tight ? 76 : 90, Math.min((h - top - footer - (rows - 1) * gap) / rows, ui.solo ? (view.portrait ? 330 : 270) : 220));
     const gx = (w - (cols * cw + (cols - 1) * gap)) / 2;
     top += oy;
     let firstFree = true, heroes = [], heroCell = 1;
@@ -2062,8 +2064,9 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       const room = y + ch - s * 1.1 - foot - (small ? 12 : 0) - ty;
       let ds = s * (big ? 1 : flat ? 0.9 : 0.8), lines = wrap(c.desc, tw, ds);
       while (ds > s * 0.62 && lines.length * ds * 1.25 > room) { ds *= 0.92; lines = wrap(c.desc, tw, ds); }
+      const end = y + ch - s * 1.1 - foot - (small ? 12 : 0);
+      if (ty + (Math.min(3, lines.length) - 1) * ds * 1.25 > end) lines = [];   // passt nicht: lieber keine als eine halbe
       for (const l of lines.slice(0, 3)) {
-        if (ty > y + ch - s * 1.1 - foot - (small ? 12 : 0)) break;
         text(l, tx, ty, ds, '#d8d0e4', 'center', 500); ty += ds * 1.25;
       }
       if (card.clash) text('Schon in Benutzung', x + (cw - small) / 2, y + ch - s * 0.8 - foot, s * 0.8, '#ff4d5e', 'center', 800);

@@ -980,7 +980,7 @@ Technik und Datenformat stehen in [MULTIPLAYER.md](MULTIPLAYER.md). Hier stehen 
 ### Knöpfe oben rechts
 
 Am Handy liegen sie so, dass sie nichts verdecken: im Spiel hochkant in einer Reihe über dem Raum, im Hauptmenü quer in einer Reihe neben dem Titel.
-Hochkant stehen sie im Hauptmenü untereinander, und die Karten beginnen erst darunter.
+Hochkant stehen sie im Hauptmenü untereinander, und die Karten beginnen erst darunter; auf kleinen Handys (unter 640 Punkten Höhe) liegen sie samt C64-Knopf in einer Reihe ganz oben, damit „Starten“ ins Bild passt.
 
 - **Vollbild:** Ganz in der Ecke oben rechts sitzt in Auswahl und Spiel der Vollbild-Knopf; ein zweiter Klick (oder Esc) verlässt das
   Vollbild. Auf Geräten ohne Vollbild-Unterstützung (iPhone) fehlt der Knopf. Die Taste V schaltet ebenfalls um. In der Bereit-Runde
