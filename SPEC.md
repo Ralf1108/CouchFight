@@ -285,7 +285,7 @@ Waffe tauscht, bekommt sie nicht wieder – sie fällt nicht zu Boden, sondern i
 | Chilistreuer | 4 × 0,6 | 22 | 100 | getroffene Gegner brennen drei Sekunden | 40 |
 | Steckdosenblitz | 1,8 | 20 | 150 | springt auf zwei weitere Gegner über | 50 |
 | Bratpfanne | 6 | 28 | 34 | Schlag aus nächster Nähe, schleudert Gegner weg | 35 |
-| Schlüsselbund | 3 × 3 | 130 | 32 | drei Schlüssel kreisen um dich | 45 |
+| Schlüsselbund | 3 × 3 | 130 | 32 | drei Schlüssel kreisen an Ketten um dich | 45 |
 | Eierwerfer | 2,5 | 36 | 170 | zerplatzt in sechs Splitter | 45 |
 | Doppelföhn | 2 × 2,2 | 15 | 140 | schießt gleichzeitig nach vorn und hinten | 35 |
 | Megafon | 2,5 | 32 | 160 | Schallwelle wächst und schiebt Gegner zurück | 45 |
@@ -323,7 +323,8 @@ Wirkungen im Einzelnen:
 - **Rückstoß** (Bratpfanne, Besen, Nudelholz, Wischmopp, Megafon, Gartenschlauch, Handball, Rempler): schiebt normale Gegner weg, Endgegner bleiben stehen.
 - **Reißzweckenmine:** liegt sechs Sekunden, dann explodiert sie auch ohne Berührung (Umkreis 36).
 - **Silvesterrakete:** explodiert im Umkreis von 34 und lenkt leicht nach.
-- **Schlüsselbund:** Reichweite ist der Abstand zum Spieler. Die Schlüssel fliegen über Möbel hinweg und treffen
+- **Schlüsselbund:** Reichweite ist die Länge der Ketten. Die ganze Kette trifft, von der Figur bis zum Schlüssel, also auch Gegner direkt an dir.
+  Schlüssel und Ketten gehen über Möbel hinweg und treffen
   denselben Gegner alle 24 Ticks erneut.
 - **Eierwerfer:** sechs Splitter mit je 1,2 Schaden und 48 Reichweite, bei Treffer, Wand oder am Ende des Flugs.
 - **Seelenschussbogen:** Drei Pfeile im Fächer. Die erste Berührung ist an der Wand ein Abprall, bei einem Gegner ein Treffer (2 Schaden), und
@@ -981,6 +982,12 @@ Technik und Datenformat stehen in [MULTIPLAYER.md](MULTIPLAYER.md). Hier stehen 
 
 Am Handy liegen sie so, dass sie nichts verdecken: im Spiel hochkant in einer Reihe über dem Raum, im Hauptmenü quer in einer Reihe neben dem Titel.
 Hochkant stehen sie im Hauptmenü untereinander, und die Karten beginnen erst darunter; auf kleinen Handys (unter 640 Punkten Höhe) liegen sie samt C64-Knopf in einer Reihe ganz oben, damit „Starten“ ins Bild passt.
+
+**Kamera-Aussparung (Notch):** Meldet das Gerät verdeckte Ränder, rücken Knöpfe, Steuerkreise, Anzeige und das ganze Hauptmenü nach innen. Quer läuft der Raum darunter durch,
+hochkant beginnt er darunter.
+
+**Gamepad fehlt (lokales Spiel):** Ist das Gamepad eines Spielers weg (abgezogen, Akku leer), hält das Spiel an und meldet, wessen es ist. Weiter geht es, sobald er
+es anschließt und eine Taste drückt, mit einem anderen Gamepad nach dem Einrichten, oder mit „Spieler 2 fällt raus“: Dann spielen die übrigen weiter. Online hält nichts an.
 
 - **Vollbild:** Ganz in der Ecke oben rechts sitzt in Auswahl und Spiel der Vollbild-Knopf; ein zweiter Klick (oder Esc) verlässt das
   Vollbild. Auf Geräten ohne Vollbild-Unterstützung (iPhone) fehlt der Knopf. Die Taste V schaltet ebenfalls um. In der Bereit-Runde

@@ -88,6 +88,11 @@ const asking = () => !askBox.hidden, closeAsk = () => { askBox.hidden = true; st
 const padBox = document.getElementById('pad'), [padAgain, padCancel] = padBox.querySelectorAll('button');
 padAgain.addEventListener('click', () => { input.pads.restart(); padAgain.blur(); });
 padCancel.addEventListener('click', () => { input.pads.cancel(); padCancel.blur(); });
+// Lokales Spiel: Das Gamepad eines Spielers ist weg. lostAt: sein Platz, sonst -1. So lange steht das Spiel still.
+const lostBox = document.getElementById('padlost'), [lostDrop, lostMenu] = lostBox.querySelectorAll('button');
+let lostAt = -1;
+lostDrop.addEventListener('click', () => { lostDrop.blur(); if (lostAt >= 0) dropLocal(lostAt); });
+lostMenu.addEventListener('click', () => { lostMenu.blur(); if (lostAt >= 0) { devices[lostAt].away = true; toMenu(); } });
 const demo = params.has('demo');
 const MAX_PLAYERS = MAX_SEATS;
 const CHAR_IDS = Object.keys(CHARACTERS);
@@ -151,7 +156,7 @@ const lexikon = createLexikon(document.getElementById('book'), () => { mode = 'l
 const cursor = createPadCursor({
   pads: input.pads, image: () => aims().image,
   home: () => {                                            // auf „Start“, in der Abfrage auf „Weiterspielen“
-    const r = (asking() ? stayBtn : inSettings() ? cfgDone : null)?.getBoundingClientRect();
+    const r = (asking() ? stayBtn : lostAt >= 0 ? lostMenu : inSettings() ? cfgDone : null)?.getBoundingClientRect();
     return r ? { x: r.x + r.width / 2, y: r.y + r.height / 2 } : renderer.lobbySpot('start');
   },
   tap: (dev, x, y) => menuAct({ dev, act: 'tap', x, y }),
@@ -604,8 +609,8 @@ function holdReady(team, strict) {
 
 function tickLocalReady() {
   const r = net.ready;
-  r.pids.push(...holdReady(state.players.map((p, i) => ({ pid: p.id, dev: devices[i] })), true));
-  if (state.players.some(p => !r.pids.includes(p.id))) return;
+  r.pids.push(...holdReady(state.players.map((p, i) => ({ pid: p.id, dev: devices[i] })).filter(o => !state.players[o.pid].gone), true));
+  if (state.players.some(p => !p.gone && !r.pids.includes(p.id))) return;
   net.ready = null;
   renderer.onEvents(state.events);                          // jetzt erst die Meldung zum Raum
 }
@@ -626,7 +631,7 @@ function localInput(dev, p) {
 }
 
 function tickGame() {
-  if (asking() && !net.role) return;                        // Abfrage offen: Das lokale Spiel wartet
+  if ((asking() || lostAt >= 0) && !net.role) return;       // Abfrage offen oder Gamepad weg: Das lokale Spiel wartet
   if (net.ready) return net.role ? tickReady() : tickLocalReady();
   if (net.role === 'client') {
     net.outbox.push(net.replica.tick(net.mine.map(m => localInput(m.dev, state.players[m.pid]))));
@@ -664,11 +669,48 @@ function tickGame() {
 
 // ---------------------------------------------------------------- Menü
 
+// Fehlt das Gamepad eines Mitspielers? Es kommt mit einem Tastendruck zurück; ein anderes, das niemand benutzt, kann übernehmen.
+function checkLost() {
+  const on = mode === 'game' && !net.role && !demo && state.status === 'playing' && !asking();
+  // einmal weg, bleibt es dabei, bis eine Taste kommt: Nur wieder eingesteckt heißt noch nicht, dass jemand bereit ist
+  if (!on) lostAt = -1;
+  else if (lostAt < 0) lostAt = devices.findIndex((d, i) => d.type === 'pad' && state.players[i] && !state.players[i].gone && input.pads.missing(d.index));
+  if (lostAt >= 0) {
+    const at = input.pads.back(devices[lostAt].index);
+    if (at >= 0) takeOver(at);
+  }
+  const show = lostAt >= 0 && !input.pads.setup;            // beim Einrichten eines anderen liegt dessen Kasten darüber
+  if (lostBox.hidden === show) lostBox.hidden = !show;
+  if (!show) return;
+  const who = `Spieler ${lostAt + 1}`, title = `Gamepad von ${who} fehlt`, h2 = lostBox.querySelector('h2');
+  if (h2.textContent === title) return;
+  h2.textContent = title;
+  lostBox.querySelector('p').textContent = 'Das Spiel ist angehalten. Schließ es wieder an und drück eine Taste. Mit einem anderen Gamepad geht es auch: Taste drücken und einrichten.';
+  lostDrop.textContent = `${who} fällt raus`;
+  lostDrop.hidden = state.players.filter(p => !p.gone).length < 2;
+}
+function takeOver(index) { devices[lostAt].index = index; lostAt = -1; }
+// Ein Spieler verlässt das lokale Spiel, die anderen spielen weiter. In der Auswahl ist seine Karte danach frei.
+function dropLocal(i) {
+  devices[i].away = true; lostAt = -1;
+  state.events = [];
+  removePlayer(state, i);
+  renderer.onEvents(state.events); audio.onEvents(state.events);
+  if (state.status !== 'playing') overAt = renderer.now();
+}
+function toLobby() {
+  devices = devices.filter(d => !d.away);
+  if (!devices.length) addDevice({ type: PHONE ? 'touch' : 'kb' }, []);
+  mode = 'lobby';
+}
+
 function handleActs() {
-  const open = !demo && !inSettings() && (mode === 'online' || mode === 'lobby') && (devices.length < MAX_PLAYERS || !!input.pads.setup);
+  checkLost();
+  const open = lostAt >= 0 || (!demo && !inSettings() && (mode === 'online' || mode === 'lobby') && (devices.length < MAX_PLAYERS || !!input.pads.setup));
   for (const a of input.pollActs(open)) {
     audio.unlock();
     if (input.pads.setup) { if (a.act === 'back') input.pads.cancel(); continue; }   // solange wartet die Auswahl
+    if (lostAt >= 0 && a.dev.type === 'pad' && (a.act === 'join' || a.act === 'ready') && !devices.some(d => !d.away && keyOf(d) === keyOf(a.dev))) { takeOver(a.dev.index); continue; }
     if (a.dev.type === 'pad' && pointing()) {
       if (a.act === 'back') continue;                       // Select ist hier eine Taste wie jede andere
       const known = (mode !== 'lobby' && mode !== 'online') || devices.some(d => keyOf(d) === keyOf(a.dev));   // schon eingerichtet, aber nicht dabei: tritt bei
@@ -677,7 +719,7 @@ function handleActs() {
     menuAct(a);
   }
 }
-const pointing = () => !input.pads.setup && (mode !== 'game' || asking());   // die Gamepads haben gerade einen Zeiger
+const pointing = () => !input.pads.setup && (mode !== 'game' || asking() || lostAt >= 0);   // die Gamepads haben gerade einen Zeiger
 function menuAct(a) {
   if (inSettings()) return cfgAct(a.act);
   if (mode === 'lobby') lobbyAct(a);
@@ -737,7 +779,7 @@ function gameAct(a) {
   if (asking()) return askAct(a.act);
   if (a.act === 'back') return askLeave();
   if (state.status === 'playing' || !overReady() || (a.act !== 'join' && a.act !== 'tap')) return;
-  if (!net.role) { if (devices.some(d => keyOf(d) === keyOf(a.dev))) mode = 'lobby'; }
+  if (!net.role) { if (devices.some(d => keyOf(d) === keyOf(a.dev))) toLobby(); }
   else if (net.role === 'host') endNetGame('');
 }
 
@@ -749,7 +791,7 @@ function gameAct(a) {
 const toMenu = () => {
   if (net.role === 'host' && state.status === 'playing' && net.members.length > 1) endNetGame('Runde beendet. Alle sind wieder im Raum und können neu starten.', true);
   else if (net.role === 'client') quitNetGame();
-  else if (net.role) leaveOnline(); else { net.ready = null; mode = 'lobby'; }
+  else if (net.role) leaveOnline(); else { net.ready = null; toLobby(); }
 };
 function quitNetGame() {
   if (net.c && net.gameHost) net.c.send({ t: 'quit' }, net.gameHost);   // der Host nimmt meine Figuren heraus

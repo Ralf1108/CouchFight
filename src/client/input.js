@@ -1,5 +1,19 @@
 import { createPads } from './pads.js';
 
+// Ränder, die Kamera-Aussparung (Notch) und runde Ecken verdecken, in CSS-Pixeln. Der Browser nennt sie nur dem CSS (env), darum über
+// ein unsichtbares Element gemessen. Ohne Aussparung alles 0. Der Raum läuft darunter durch, Knöpfe und Anzeige rücken nach innen.
+export const safe = { l: 0, r: 0, t: 0, b: 0 };
+let probe = null;
+export function readSafe() {
+  if (!probe) {
+    probe = document.createElement('div');
+    probe.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';
+    document.body.append(probe);
+  }
+  const c = getComputedStyle(probe), v = side => parseFloat(c['padding' + side]) || 0;
+  safe.l = v('Left'); safe.r = v('Right'); safe.t = v('Top'); safe.b = v('Bottom');
+}
+
 // Eingabegeräte -> neutrale Eingabe {mx,my,aim,fire,dash,interact} pro Spieler.
 // Geräte: {type:'kb'} | {type:'pad', index} | {type:'touch'}
 export function createInput(canvas, { forceTouch = false } = {}) {
@@ -15,7 +29,8 @@ export function createInput(canvas, { forceTouch = false } = {}) {
 
   function layoutButtons() {
     // Ziel-Stick ruht bei (w - 78, h - 96), Radius 46: Sprint unten links daneben, Benutzen darüber
-    const w = innerWidth, h = innerHeight, r = 30;
+    readSafe();
+    const w = innerWidth - safe.r, h = innerHeight - safe.b, r = 30;
     touch.buttons = [
       { id: 'dash', x: w - 78 - 46 - 14 - r, y: h - 72, r, label: 'Sprint' },
       { id: 'interact', x: w - 48, y: h - 186, r, label: 'Benutzen' },
@@ -23,6 +38,8 @@ export function createInput(canvas, { forceTouch = false } = {}) {
   }
   layoutButtons();
   addEventListener('resize', layoutButtons);
+  // iOS nennt die neuen Ränder nach dem Drehen erst etwas später
+  addEventListener('resize', () => setTimeout(() => { const old = Object.values(safe).join(); readSafe(); if (Object.values(safe).join() !== old) dispatchEvent(new Event('resize')); }, 400));
 
   addEventListener('keydown', e => {
     // Ein mit Tab gewählter Knopf löst selbst aus, das Menü darf nicht auch noch reagieren (die Fenster mit role=dialog laufen über acts)

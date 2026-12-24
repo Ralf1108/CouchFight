@@ -12,7 +12,8 @@ Was noch nicht geht, noch nicht gemessen oder noch nicht von Menschen beurteilt 
 - Das Handgemenge ist nur mit Bots gemessen (Dauer und Schaden etwa wie im Kampfraum), noch nicht von Menschen gespielt.
 - Die Bereit-Runde vor Spezialräumen ist lokal geprüft, online nicht mit mehreren Geräten. Verlassen, Wieder-Einsteigen, Hostwechsel danach
   und Rückkehr nach einem Verbindungsabbruch sind mit bis zu fünf Fenstern auf einem Rechner geprüft, nicht mit echten Geräten.
-- Die Zeichenfläche weicht der Kamera-Aussparung (Notch) nicht aus: Quer kann „Benutzen“ auf solchen Handys teils darunter liegen. Nicht am Gerät geprüft.
+- Kamera-Aussparung (Notch) und Gamepad-Ausfall sind nur im Browser simuliert, nicht an echten Geräten geprüft. Quer kann die Aussparung einen schmalen Streifen des Bodens am Rand verdecken.
+- Fällt online ein Gamepad aus, gibt es keine Meldung; die Figur steht, bis es wieder da ist.
 - Beute kann unter einem Möbelstück landen, wenn ein fliegender Gegner dort stirbt. Münzen, Herzen und
   Schlüssel zieht der Magnet heraus, der Rest ist vom Nachbarfeld aus greifbar.
 

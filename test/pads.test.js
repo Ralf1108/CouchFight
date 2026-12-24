@@ -46,6 +46,19 @@ test('Gamepad: zwei gleiche Geräte bekommen eigene Belegungen, eines nach dem a
   b.axes[3] = -1; pads.sample(1, inp, false); assert.equal(inp.aim, 0, 'umgekehrte Achse');
 });
 
+test('Gamepad weg und wieder da: eine Taste holt es zurück, auch unter anderer Nummer', () => {
+  const gp = cheap(0); let here = [gp]; const pads = createPads(() => here), { poll, tap } = setups(gp, pads);
+  assert.equal(pads.missing(0), false, 'nie eingerichtet: fehlt nicht');
+  for (const i of [0, 1, 2, 3]) tap(i);
+  gp.axes[2] = 1; poll(); gp.axes[2] = 0; gp.axes[5] = 1; poll(); gp.axes[5] = 0; poll();
+  assert.equal(pads.missing(0), false);
+  here = [null]; assert.equal(pads.missing(0), true); assert.equal(pads.back(0), -1);
+  here = [gp]; assert.equal(pads.back(0), -1, 'erst eine Taste'); gp.buttons[1].pressed = true; assert.equal(pads.back(0), 0); gp.buttons[1].pressed = false;
+  const other = { ...cheap(2) }; here = [null, null, other]; assert.equal(pads.missing(0), true);
+  other.buttons[3].pressed = true; assert.equal(pads.back(0), 2); assert.deepEqual(pads.all(), [2]); assert.equal(pads.missing(2), false);
+  assert.deepEqual(pads.poll(true, 9999), [], 'der Druck löst nichts weiter aus');
+});
+
 test('Gamepad: bekannte Belegung fragt den Stick nicht ab; Abziehen bricht ab; gesperrt öffnet sich nichts', () => {
   const gp = { ...cheap(), mapping: 'standard', axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false })) };
   let here = [gp]; const pads = createPads(() => here), { poll, tap } = setups(gp, pads);

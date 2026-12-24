@@ -103,6 +103,18 @@ export function createPads(read = list) {
     // Von vorn oder neu belegen. Bis zum Ende der Einrichtung gilt die alte Belegung weiter.
     restart(index = setup?.index) { const gp = [...read()].find(g => g && g.index === index); if (gp) start(gp); },
 
+    // Eingerichtet, aber gerade nicht mehr da: abgezogen, Akku leer
+    missing(index) { const m = maps[index], gp = read()[index]; return !!m && (!gp || gp.id !== m.id); },
+    // Ist es wieder da? Erst eine Taste zählt, dann ist auch jemand bereit. Meldet es sich unter anderer Nummer, zieht die Belegung mit um.
+    // Liefert die Nummer oder -1.
+    back(index) {
+      const m = maps[index], gp = m && [...read()].find(g => g && g.id === m.id && (g.index === index || !known(g)) && g.buttons.some(b => b.pressed));
+      if (!gp) return -1;
+      if (gp.index !== index) { maps[gp.index] = m; delete maps[index]; }
+      seen[gp.index] = gp.buttons.map(b => b.pressed); acted[gp.index] = menu(gp);
+      return gp.index;
+    },
+
     // Spiel-Eingabe in inp eintragen. enemies: Sind Gegner da?
     sample(index, inp, enemies) {
       const gp = read()[index];

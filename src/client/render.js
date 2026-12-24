@@ -1,5 +1,5 @@
 // Darstellung: liest den Spielzustand nur, verändert ihn nie.
-import { FS_PAD } from './input.js';
+import { FS_PAD, safe, readSafe } from './input.js';
 import { createIcons } from './icons.js';
 import { TILE, COLS, ROWS, W, H, T, GEAR, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, COUCH, CHARACTERS, THEMES, FLOORS, MAZE, FLICKER, DIFFS, AUTO_TAKE, roomClass, coinOf, stageOf, COINS, COMBO, COUNTDOWN, DANCE, SPECIALS } from '../sim/data.js';
 import { DANCE_CELL, wallNormal, wallLines, cellCenter, safeAt } from '../sim/dance.js';
@@ -58,7 +58,7 @@ const SANS = 'system-ui, "Segoe UI", Roboto, sans-serif';
 let FONT = SANS;                                           // im C64-Modus eine Schreibmaschinenschrift
 const backdrop = () => { FONT = retro.on ? MONO : SANS; return retro.on ? '#2e2c9b' : '#16121c'; };   // Farbe um den Raum herum
 const minText = () => (FS_PAD > 40 ? 13 : 11);   // kleinste Schrift für Hinweise: am Touch-Gerät (größere Knöpfe, FS_PAD 48) größer
-const HUD_TOP = 52; // Platz für die Anzeige über dem Raum im Hochformat (CSS-Pixel)
+let HUD_TOP = 52; // Platz für die Anzeige über dem Raum im Hochformat (CSS-Pixel), mit Kamera-Aussparung entsprechend mehr (resize)
 
 // offscreen: zeichnet nur einzelne Szenen fürs Lexikon (drawScene), ohne Fenstergröße
 export function createRenderer(canvas, { offscreen = false } = {}) {
@@ -78,12 +78,13 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
   function resize() {
     view.dpr = Math.min(window.devicePixelRatio || 1, 3);
     view.w = innerWidth; view.h = innerHeight; view.portrait = view.h > view.w;
+    readSafe(); HUD_TOP = 52 + (view.portrait ? safe.t : 0);
     canvas.width = Math.round(view.w * view.dpr);
     canvas.height = Math.round(view.h * view.dpr);
-    const fit = Math.min(view.w / W, view.h / H);
+    const fit = Math.min(view.w / W, view.h / H), free = view.h - safe.t - safe.b;
     // Hochformat: Raum füllt die obere Hälfte (nah: 60 %), Kamera folgt dem Spieler; unten bleibt Platz für die Daumen.
     // Querformat: ganzer Raum; nah: volle Breite, die Kamera folgt dann nach oben und unten (mindestens 70 % der Raumhöhe bleiben sichtbar)
-    if (view.portrait) view.scale = Math.max(fit, view.near ? Math.min(2, (view.h * 0.6) / H) : Math.min(1.7, (view.h * 0.52) / H));
+    if (view.portrait) view.scale = Math.max(fit, view.near ? Math.min(2, (free * 0.6) / H) : Math.min(1.7, (free * 0.52) / H));
     else view.scale = view.near ? Math.max(fit, Math.min(view.w / W, view.h / (H * 0.7))) : fit;
   }
   function setNear(on) { view.near = !!on; if (!offscreen) resize(); }
@@ -1159,6 +1160,9 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
         ctx.fillStyle = '#e4f1ff'; ctx.beginPath(); ctx.moveTo(6.5, 0); ctx.lineTo(2.5, -2.4); ctx.lineTo(2.5, 2.4); ctx.fill();
         ctx.restore();
       } else if (b.weapon === 'keys') {
+        const o = state.players[b.pid], l = Math.hypot(b.x - o.x, b.y - o.y) || 1, ux = (b.x - o.x) / l, uy = (b.y - o.y) / l;   // Kette bis zur Figur: Sie trifft auch
+        ctx.strokeStyle = '#b9a56a'; ctx.lineWidth = 1.4; ctx.setLineDash([2.2, 1.4]);
+        ctx.beginPath(); ctx.moveTo(o.x + ux * 6, o.y + uy * 6); ctx.lineTo(b.x - ux * 4, b.y - uy * 4); ctx.stroke(); ctx.setLineDash([]);
         key(b.x, b.y, 4.5);
       } else if (b.weapon === 'change') {                   // Gold-, Silber- und Kupfermünzen, sie trudeln
         const [c1, c2] = [['#f7d154', '#b8862a'], ['#dfe5ee', '#8a94a6'], ['#d98a52', '#8a4d26']][b.id % 3], k = 0.35 + 0.65 * Math.abs(Math.cos(b.age * 0.3 + b.id));
@@ -1353,7 +1357,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     ctx.font = `700 ${u}px ${FONT}`;
     const w = Math.max(ctx.measureText(a).width, ctx.measureText(b).width * 0.85) + 16, h = u * 2.7;
     const top = worldToScreen(g.x, g.y - g.h / 2 - 10), low = worldToScreen(g.x, g.y + g.h / 2 + 16);
-    const x = Math.max(6, Math.min(view.w - w - 6, top.x - w / 2)), y = top.y - h < HUD_TOP ? low.y : top.y - h;
+    const x = Math.max(6 + safe.l, Math.min(view.w - w - 6 - safe.r, top.x - w / 2)), y = top.y - h < HUD_TOP ? low.y : top.y - h;
     ctx.fillStyle = 'rgba(22,18,28,.88)'; rr(x, y, w, h, 7); ctx.fill();
     ctx.strokeStyle = '#ffe27a'; ctx.lineWidth = 1.5; ctx.stroke();
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#ffe27a'; ctx.fillText(a, x + w / 2, y + u * 0.85);
@@ -1396,7 +1400,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       const bh = pad * 2 + u * 1.3 + lines.length * u * 1.15 + more + th + u * 1.3;
       // Über der Ware, sonst neben oder unter der eigenen Figur: Das Fenster darf sie nie verdecken (am Handy war sie sonst darunter)
       const sp = worldToScreen(it.ref.x, it.ref.y), me = worldToScreen(p.x, p.y), r = 22 * view.scale;
-      const place = (x, y) => [Math.max(8, Math.min(view.w - maxW - 8, x)), Math.max(Math.min(HUD_TOP, view.h - bh - 4), Math.min(y, view.h - bh - 4))];   // nicht über die Anzeige oben
+      const place = (x, y) => [Math.max(8 + safe.l, Math.min(view.w - maxW - 8 - safe.r, x)), Math.max(Math.min(HUD_TOP, view.h - bh - 4), Math.min(y, view.h - bh - 4))];   // nicht über die Anzeige oben
       const free = ([x, y]) => x > me.x + r || x + maxW < me.x - r || y > me.y + r || y + bh < me.y - r;
       const spots = [
         place(sp.x - maxW / 2, sp.y - 20 * view.scale - bh),
@@ -1440,13 +1444,13 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     const all = state.players.filter(p => !p.gone), mine = p => !ui.locals || ui.locals.includes(p.id);
     const own = all.filter(mine), others = state.enemies.length ? [] : all.filter(p => !mine(p));
     const rowH = u * 1.8, team = [...(own.length ? own : all), ...others];
-    const hudPad = view.portrait ? FS_PAD * 3 : FS_PAD;     // hochkant liegen Vollbild, Musik und Verlassen in einer Reihe über dem Raum
+    const hudPad = (view.portrait ? FS_PAD * 3 : FS_PAD) + safe.r;     // hochkant liegen Vollbild, Musik und Verlassen in einer Reihe über dem Raum
     const place = themeName(state.room.theme), at = `Ebene ${state.floor}/${FLOORS} · ${roomLabel(state.room, state)}`;
     ctx.font = `600 ${u * 0.9}px ${FONT}`;
     const wide = ctx.measureText(`${place} · ${at}`).width + 20 + hudPad;   // Platz der Ortsangabe oben rechts, einzeilig
     const digits = Math.max(3, ...team.map(p => String(p.coins).length)), kd = Math.max(2, ...team.map(p => String(p.kills || 0).length));   // Kills davor, ebenfalls feste Spalte   // feste Spalten: Münzen, Schlüssel, dahinter wachsen die Herzen nach rechts
     // Unterste Zeile: am PC und quer mitten auf der unteren Wand, hochkant ganz unten (unter den Steuerkreisen)
-    const base = view.portrait ? view.h - u * 1.1 : Math.min(view.h - u * 1.05, worldToScreen(0, H - TILE / 2).y);
+    const base = view.portrait ? view.h - u * 1.1 - safe.b : Math.min(view.h - u * 1.05, worldToScreen(0, H - TILE / 2).y);
     let hudRight = 0;
     const top = view.portrait ? HUD_TOP + rowH / 2 + 4 : 8 + rowH / 2;   // hochkant unter der Ortsangabe, am oberen Rand des Raums
     team.forEach((p, i) => {
@@ -1454,9 +1458,9 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       const gap = view.portrait && (p.blue || p.totem) ? u * 1.2 : u * 1.5;   // hochkant rückt alles etwas zusammen
       const many = p.blue > (view.portrait ? 1 : 3), rowW = u * (1.5 + 2.1 + kd * 0.62 + 1.85 + digits * 0.62 + 2.4 + String(p.keys).length * 0.62)
         + st.maxHp * gap + (many ? u * 3.4 : p.blue * gap) + (p.totem ? gap : 0) - u * 0.4 + (ctx.font = `600 ${u * 0.9}px ${FONT}`, ctx.measureText(WEAPONS[p.weapon].name).width + u * 0.6);   // am Ende: Name der Waffe
-      ctx.fillStyle = 'rgba(22,18,28,.78)'; rr(4, y - rowH / 2 + 1, rowW + 12, rowH - 2, (rowH - 2) / 2); ctx.fill();
-      hudRight = Math.max(hudRight, rowW + 16);
-      let x = 10;
+      ctx.fillStyle = 'rgba(22,18,28,.78)'; rr(4 + safe.l, y - rowH / 2 + 1, rowW + 12, rowH - 2, (rowH - 2) / 2); ctx.fill();
+      hudRight = Math.max(hudRight, rowW + 16 + safe.l);
+      let x = 10 + safe.l;
       ctx.fillStyle = PCOL[p.id % 4]; rr(x, y - u * 0.7, u * 0.5, u * 1.4, u * 0.25); ctx.fill();
       if (ui.locals?.includes(p.id)) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke(); }   // das bin ich
       x += u * 1.5;
@@ -1481,12 +1485,12 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     });
     // Ortsangabe oben rechts; schmal (Handy hochkant): Name und Ebene untereinander
     // auf dunklem Grund, sonst ist sie über der Wand kaum lesbar
-    const px = view.w - 10 - hudPad, two = view.w < wide + 20;
+    const px = view.w - 10 - hudPad, two = view.w < wide + 20 + safe.l;
     ctx.font = `600 ${u * 0.9}px ${FONT}`;
-    const locW = two ? Math.max(ctx.measureText(place).width, (ctx.font = `600 ${u * 0.8}px ${FONT}`, ctx.measureText(at).width)) : ctx.measureText(`${place} · ${at}`).width;
-    ctx.fillStyle = 'rgba(22,18,28,.72)'; rr(px - locW - u * 0.5, two ? 6 - u * 0.15 : 8 + u * 0.35, locW + u, two ? u * 2.4 : u * 1.3, u * 0.6); ctx.fill();
-    if (two) { text(place, px, 8 + u * 0.5, u * 0.9, '#ffe9a8', 'right'); text(at, px, 8 + u * 1.6, u * 0.8, '#ffe9a8', 'right'); }
-    else text(`${place} · ${at}`, px, 8 + u, u * 0.9, '#ffe9a8', 'right');
+    const ly = view.portrait ? safe.t : 0, locW = two ? Math.max(ctx.measureText(place).width, (ctx.font = `600 ${u * 0.8}px ${FONT}`, ctx.measureText(at).width)) : ctx.measureText(`${place} · ${at}`).width;
+    ctx.fillStyle = 'rgba(22,18,28,.72)'; rr(px - locW - u * 0.5, ly + (two ? 6 - u * 0.15 : 8 + u * 0.35), locW + u, two ? u * 2.4 : u * 1.3, u * 0.6); ctx.fill();
+    if (two) { text(place, px, ly + 8 + u * 0.5, u * 0.9, '#ffe9a8', 'right'); text(at, px, ly + 8 + u * 1.6, u * 0.8, '#ffe9a8', 'right'); }
+    else text(`${place} · ${at}`, px, ly + 8 + u, u * 0.9, '#ffe9a8', 'right');
 
     const roomBottom = view.portrait ? HUD_TOP + H * view.scale : view.h;
     if (state.room.left > 0) {                               // Restzeit: Mottenalarm und Schatzkammer
@@ -1519,8 +1523,8 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     if (boss) {                                              // hochkant unter dem Raum; quer oben, links neben der Ortsangabe (unten stehen die Spielerwerte)
       let bw = Math.min(view.w * 0.6, 360), bx = (view.w - bw) / 2, by = roomBottom + 22;
       if (!view.portrait) {
-        const room = px - locW - u * 0.5 - 16 - 10;
-        bw = Math.max(80, Math.min(bw, room)); bx = Math.max(10, Math.min(bx, 10 + room - bw)); by = 10 + u * 1.25;
+        const room = px - locW - u * 0.5 - 16 - 10 - safe.l;
+        bw = Math.max(80, Math.min(bw, room)); bx = Math.max(10 + safe.l, Math.min(bx, 10 + safe.l + room - bw)); by = 10 + u * 1.25;
       }
       ctx.fillStyle = 'rgba(0,0,0,.6)'; rr(bx, by, bw, 10, 5); ctx.fill();
       ctx.fillStyle = '#ff5d73'; rr(bx, by, bw * Math.max(0.03, boss.hp / boss.maxHp), 10, 5); ctx.fill();
@@ -1546,7 +1550,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       ctx.save(); ctx.translate(x, y); ctx.scale(k, k); drawDoorSign(0, 0, state.room.next, state.tick, true); ctx.restore();
       return;
     }
-    const x = (dir < 0 ? 34 : view.w - 34) + dir * Math.sin(now() / 180) * 3, y = Math.max(HUD_TOP + TILE * 4 * view.scale, at.y), k = 1.9;
+    const x = (dir < 0 ? 34 + safe.l : view.w - 34 - safe.r) + dir * Math.sin(now() / 180) * 3, y = Math.max(HUD_TOP + TILE * 4 * view.scale, at.y), k = 1.9;
     ctx.fillStyle = DOOR_SIGN[roomClass(state.room.next)].color;
     ctx.beginPath(); ctx.moveTo(x + dir * 28, y); ctx.lineTo(x + dir * 17, y - 9); ctx.lineTo(x + dir * 17, y + 9); ctx.fill();
     ctx.save(); ctx.translate(x, y); ctx.scale(k, k); drawDoorSign(0, 0, state.room.next, state.tick, true); ctx.restore();
@@ -1558,7 +1562,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     if (state.status !== 'playing') return;
     const top = view.portrait ? HUD_TOP : 0, bottom = view.portrait ? roomBottom : view.h;
     if (view.w / view.scale >= W - 1 && (bottom - top) / view.scale >= H - 1) return;   // der ganze Raum ist zu sehen
-    const l = 14, r = view.w - 14, t = top + (view.portrait ? 14 : u * 2.6), b = bottom - (view.portrait ? 14 : u * 2.4), done = [];
+    const l = 14 + safe.l, r = view.w - 14 - safe.r, t = top + (view.portrait ? 14 : u * 2.6), b = bottom - (view.portrait ? 14 : u * 2.4), done = [];
     const list = state.enemies.filter(e => !(e.spawnT > 0)).sort((a, c) => (ENEMIES[c.kind].boss ? 1 : 0) - (ENEMIES[a.kind].boss ? 1 : 0));
     for (const e of list) {
       const at = worldToScreen(e.x, e.y), m = 6;
@@ -1586,7 +1590,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       const bw = Math.max(wide(head, ts, 800), wide(body, ts * 0.9, 500)) + pad * 2, bh = (head.length + body.length) * lh + pad * 1.4;
       const at = worldToScreen(b.x, b.y - 15);
       if (at.x < -20 || at.x > view.w + 20) continue;
-      const x = Math.max(6, Math.min(view.w - bw - 6, at.x - bw / 2));
+      const x = Math.max(6 + safe.l, Math.min(view.w - bw - 6 - safe.r, at.x - bw / 2));
       let y = Math.max(HUD_TOP, Math.min(roomBottom - bh - 8, at.y - bh - 7));
       for (const o of done) if (x < o.x + o.w && x + bw > o.x && y < o.y + o.h && y + bh > o.y) y = o.y - bh - 5;
       if (y < 4) continue;
@@ -1617,7 +1621,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     // ab der Mitte der unteren Wand (links davon stehen die Spielerwerte); hochkant von links, die Werte stehen dort unter dem Raum
     const bossR = (view.w + Math.min(view.w * 0.6, 360)) / 2 + 10;
     const left = view.portrait ? Math.max(10, worldToScreen(0, 0).x + 6) : Math.max(hudRight + 8, boss ? bossR : view.w * 0.5 - u * 3);
-    const right = Math.min(view.w, worldToScreen(W, 0).x) - 10;
+    const right = Math.min(view.w - safe.r, worldToScreen(W, 0).x) - 10;
     ctx.font = `600 ${fs}px ${FONT}`;
     const width = (label, icon) => ctx.measureText(label).width + fs * 1.3 + (icon ? h - 2 : 0);
     let x = left;
@@ -1667,7 +1671,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     if (!tc.enabled) return;
     for (const side of ['left', 'right']) {
       const s = tc[side];
-      const cx = s ? s.ox : (side === 'left' ? 78 : view.w - 78), cy = s ? s.oy : view.h - 96;
+      const cx = s ? s.ox : (side === 'left' ? 78 + safe.l : view.w - 78 - safe.r), cy = s ? s.oy : view.h - 96 - safe.b;
       ctx.strokeStyle = `rgba(255,255,255,${s ? 0.35 : 0.12})`; ctx.lineWidth = 2; circle(cx, cy, 46); ctx.stroke();   // in Ruhe zurückhaltend: quer liegen sie über dem Raum
       let kx = cx, ky = cy;
       if (s) {
@@ -1701,8 +1705,8 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     let u = Math.max(12, Math.min(17, view.w / 26, view.h / 22));
     while (card && u > 9 && u * 12.4 + cardH(u) + tipH(u) > view.h - (view.portrait ? u * 2.6 + 8 : 16)) u *= 0.94;
     const tall = u * (r.fs ? 15.6 : 12.4), tip = tipLines(u);
-    const extra = cardH(u), h = tall + extra + tipH(u), x = view.portrait ? (view.w - w) / 2 : Math.max(6, Math.min((view.w - w) / 2, view.w - FS_PAD * 2 - 14 - w)), cx = x + w / 2;   // quer nicht unter die Knöpfe oben rechts
-    const top = view.portrait ? Math.max(8, Math.min(HUD_TOP + H * view.scale + 14, view.h - h - u * 2.6)) :   // hochkant über der Zeile mit den Spielerwerten
+    const extra = cardH(u), h = tall + extra + tipH(u), x = view.portrait ? (view.w - w) / 2 : Math.max(6 + safe.l, Math.min((view.w - w) / 2, view.w - FS_PAD * 2 - 14 - safe.r - w)), cx = x + w / 2;   // quer nicht unter die Knöpfe oben rechts
+    const top = view.portrait ? Math.max(8, Math.min(HUD_TOP + H * view.scale + 14, view.h - h - u * 2.6 - safe.b)) :   // hochkant über der Zeile mit den Spielerwerten
       Math.max(8, (view.h - h) / 2);
     ctx.fillStyle = 'rgba(22,18,28,.9)'; rr(x, top, w, h, 14); ctx.fill();
     ctx.strokeStyle = card ? '#d08bff' : 'rgba(255,233,168,.5)'; ctx.lineWidth = 1.5; ctx.stroke();
@@ -1939,8 +1943,8 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
   // lobbyHits stehen in den unvergrößerten Maßen; lobbyHit und lobbySpot rechnen um.
   let lobbyHits = [], lobbyZ = 1, lobbyH = 0;   // lobbyH: Höhe des Inhalts im letzten Bild, zum Mitteln
   const BIG_H = 58;   // Höhe des großen Start-Knopfs im Hauptmenü
-  const lobbySpot = type => { const h = lobbyHits.find(h => h.type === type); return h && { x: (h.x + h.w / 2) * lobbyZ, y: (h.y + h.h / 2) * lobbyZ }; };   // Mitte eines Knopfes
-  const lobbyHit = (x, y) => { x /= lobbyZ; y /= lobbyZ; return lobbyHits.find(h => x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) || null; };
+  const lobbySpot = type => { const h = lobbyHits.find(h => h.type === type); return h && { x: (h.x + h.w / 2) * lobbyZ + safe.l, y: (h.y + h.h / 2) * lobbyZ + safe.t }; };   // Mitte eines Knopfes
+  const lobbyHit = (x, y) => { x = (x - safe.l) / lobbyZ; y = (y - safe.t) / lobbyZ; return lobbyHits.find(h => x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h) || null; };
 
   function padIcon(x, y, k) {
     ctx.save(); ctx.translate(x, y); ctx.scale(k, k);
@@ -1979,10 +1983,11 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
   }
 
   function drawLobby(ui) {
-    const z = lobbyZ = Math.max(1, Math.min(view.w / 1280, view.h / 720, 1.75)), d = view.dpr, dz = d * z, w = view.w / z, h = view.h / z, t = now(), cx = w / 2;
+    const z = lobbyZ = Math.max(1, Math.min(view.w / 1280, view.h / 720, 1.75)), d = view.dpr, dz = d * z, w = (view.w - safe.l - safe.r) / z, h = (view.h - safe.t - safe.b) / z, t = now(), cx = w / 2;
     lobbyHits = [];
-    ctx.setTransform(dz, 0, 0, dz, 0, 0);
-    ctx.fillStyle = backdrop(); ctx.fillRect(0, 0, w, h);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = backdrop(); ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.setTransform(dz, 0, 0, dz, safe.l * d, safe.t * d);  // alles im freien Bereich, nichts unter der Kamera-Aussparung
     snap(retro.on);
     const u = Math.min(w / 7, h / 8, 72), s = Math.max(11, Math.min(15, w / 26));
     const oy = Math.max(0, Math.round((h - lobbyH) / 2));   // übrige Höhe: oben und unten gleich viel
@@ -1998,7 +2003,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       for (const l of wrap(ui.subtitle, Math.min(w - (view.portrait ? 2 * (FS_PAD + 12) / z : 32), 560), s)) { text(l, cx, oy + top, s, '#e6e0ee', 'center', 500); top += s * 1.35; }
       top += s * 0.6;
     }
-    view.c64Y = view.portrait && !tight ? Math.round((oy + top - s * 0.4) * z) : null;   // Platz für den Knopf „C64 Modus“ (HTML); quer liegt er oben links
+    view.c64Y = view.portrait && !tight ? Math.round((oy + top - s * 0.4) * z + safe.t) : null;   // Platz für den Knopf „C64 Modus“ (HTML); quer liegt er oben links
     if (view.portrait && !tight) top = Math.max(top + 52, (FS_PAD * 4 + 6) / z - oy);   // die Karten beginnen unter der Knopfspalte
     const statusLines = ui.status ? wrap(ui.status, Math.min(w - 28, 620), s, 700) : [];
     const hintLines = [...[].concat(ui.conn || []).flatMap(l => wrap(l, w - 24, s * 0.85)), ...(ui.hint ? wrap(ui.hint, w - 24, s * 0.85) : [])];   // conn: direkt oder über den Server (mit ?netinfo=1 mehrere Zeilen)
@@ -2031,7 +2036,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       ctx.save(); ctx.translate(hx, hy); ctx.scale(k, k); if (card.clash) ctx.globalAlpha = 0.4;
       drawHero(0, 0, card.char, PCOL[i], -0.4 + Math.sin(t / 900 + i) * 0.7, t / 16, { moving: true });
       ctx.restore();
-      if (retro.on) { const bx = Math.min(16 * k, cw / 2 - 30); heroes.push([(hx - bx) * dz, (y + 4) * dz, bx * 2 * dz, (ch * 0.56 - s - 6) * dz]); heroCell = CELL * k * dz; }
+      if (retro.on) { const bx = Math.min(16 * k, cw / 2 - 30); heroes.push([(hx - bx) * dz + safe.l * d, (y + 4) * dz + safe.t * d, bx * 2 * dz, (ch * 0.56 - s - 6) * dz]); heroCell = CELL * k * dz; }
       let ay = hy;
       if (card.pad) {                                       // oben links: Tasten des Gamepads neu belegen
         const by = y + 6 + (card.host ? s * 1.5 : 0), wide = cw >= 190 && ch >= 140, bw = wide ? s * 5.4 : 32, bh = Math.min(26, ch * 0.26);
@@ -2100,7 +2105,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       text('›', left + 102, y + ah / 2 - 2, s * 2.2, 'rgba(255,255,255,.7)', 'center', 700);
       if (img && img.complete && img.naturalWidth) ctx.drawImage(img, left + 38, y + ah / 2 - 20, 40, 40);
       lobbyHits.push({ x: left, y, w: 48, h: ah, type: 'aim', dir: -1 }, { x: left + 48, y, w: 68, h: ah, type: 'aim', dir: 1 });
-      if (ui.diff) view.couch = { x: (left + 116 + g) * z, y: Math.round(y * z), w: Math.round(aimW - 116 - g), h: ah, z };   // w, h unvergrößert: der Knopf wird mit z skaliert
+      if (ui.diff) view.couch = { x: (left + 116 + g) * z + safe.l, y: Math.round(y * z + safe.t), w: Math.round(aimW - 116 - g), h: ah, z };   // w, h unvergrößert: der Knopf wird mit z skaliert
     }
     if (!side) by += ah + 8;
     if (ui.diff) {

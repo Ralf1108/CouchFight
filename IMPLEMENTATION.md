@@ -258,7 +258,7 @@ Meldung, und jeder Mitspieler baut dieselben Geschosse. Die Lebensdauer ergibt s
 | `jitter` | ungleiches Tempo | Tempo je Kugel aus dem Zufallswert des Schusses |
 | `accel`, `drag` | schneller / langsamer | Faktor auf die Geschwindigkeit je Tick; dazu `life` als feste Flugzeit |
 | `grow` | wächst | Radius nimmt je Tick zu |
-| `orbit` | kreist um den Spieler | Ort folgt aus Winkel und Spieler, keine Wandkollision |
+| `orbit` | kreist um den Spieler | Ort folgt aus Winkel und Spieler, keine Wandkollision; trifft auf der ganzen Strecke bis zur Figur (`reach()`) |
 | `split` | zerplatzt | `splitBullet()` feuert die genannte Waffe als eigenen Schuss (Waffe mit `part: true`) |
 | `slow`, `burn`, `knock` | Wirkung am Gegner | `slowT`, `burnT`, `kx/ky` am Gegner, abgearbeitet in `updateEnemies()` |
 | `chain` | Blitz | `hitEnemy()` sucht den jeweils nächsten Gegner, Ereignis `zap` |
@@ -564,6 +564,10 @@ Vollbild, Musik, C64-Modus, Einstellungen und Verlassen sind neben dem Lexikon d
   in `view.fsReady` vor, `main.js` setzt ihn je Bild. Vor einem Spezialraum (`net.ready.room`, gesetzt in `tickGame` nach dem Raum-Ereignis)
   fehlt er; `drawReady` setzt dann die Erklärung des Raums oben in den Kasten und verkleinert die Schrift, bis alles passt. Die Ereignisse
   des Raumwechsels zeigt der Renderer wie beim Spielstart erst, wenn alle bereit sind.
+- `safe` (`input.js`) sind die Ränder unter Kamera-Aussparung und runden Ecken (`env(safe-area-inset-*)`, über ein unsichtbares Element gemessen). Was am Rand sitzt,
+  rechnet sie ein: Touch-Knöpfe, Steuerkreise, Anzeige, `HUD_TOP`; `drawLobby` verschiebt sich als Ganzes. Prüfen: DevTools-Befehl `Emulation.setSafeAreaInsetsOverride`.
+- Gamepad weg: `checkLost()` in `main.js` fragt `pads.missing()` und `pads.back()`; solange `lostAt >= 0` ist, steht das lokale Spiel. `dropLocal()` nimmt den Spieler heraus
+  (`away` am Gerät, `gone` im Spielstand), damit `devices[i]` und `players[i]` zusammenpassen.
 - `FS_PAD` ist der Platz, den `render.js` oben rechts für einen Knopf frei lässt (im Spiel hochkant liegen drei nebeneinander, im Hauptmenü quer bei wenig Höhe vier;
   die Anordnung selbst steht im CSS von `index.html`, beides muss zusammenpassen). Kann der Browser kein Vollbild, bleibt der Knopf
   versteckt und der Musik-Knopf rückt an seine Stelle.
