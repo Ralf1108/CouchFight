@@ -218,6 +218,7 @@ function benchDevice(dev, out) {
 
 // ---------------------------------------------------------------- lokales Spiel
 
+let jumped = false;                                         // ?maze=1, ?shop=1, ?boss=1 gelten nur für den ersten Start: Wer danach im Menü „Starten“ drückt, beginnt im Übungsraum
 function startLocal() {
   state = newGame(devices.map(d => d.char));
   // ?weapon=rocket und ?up=extra,ram: Startausrüstung zum Ausprobieren (nur im lokalen Spiel)
@@ -235,9 +236,10 @@ function startLocal() {
     state.roomIndex = 0; state.enemies = []; state.room.cleared = true; state.room.left = 0; state.room.count = 0; state.players.forEach(p => { p.y = 0; });
     step(state, []);
   };
-  const special = [...SPECIALS, 'boss'].find(t => params.has(t));   // ?boss=1 mit ?floor=3: direkt zum Endgegner
+  const jump = demo || !jumped; jumped = true;
+  const special = jump && [...SPECIALS, 'boss'].find(t => params.has(t));   // ?boss=1 mit ?floor=3: direkt zum Endgegner
   if (special) skipTo(special);
-  else if (params.has('shop')) {
+  else if (jump && params.has('shop')) {
     skipTo('shop');
     const w = state.pickups.find(p => p.kind === 'weapon') || state.pickups[0];
     state.players.forEach((p, i) => { p.coins = 200; p.x = w.x + i * 18; p.y = w.y + 12; p.invuln = 0; });

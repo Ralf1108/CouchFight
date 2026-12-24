@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createGame, step, addPlayer } from '../src/sim/game.js';
 import { botInput } from '../src/sim/bot.js';
 import { generateRoom, distField, doorPos, tileIndex, planFloor, roomNumber, altFor } from '../src/sim/level.js';
-import { MAZE, MELEE, SWARM, SPECIALS, T, W, TILE, COLS, THEMES, FURNITURE, FLOORS, altOf, themeFor, LOOT_LIFE } from '../src/sim/data.js';
+import { DIFFS, MAZE, MELEE, SWARM, SPECIALS, T, W, TILE, COLS, THEMES, FURNITURE, FLOORS, altOf, themeFor, LOOT_LIFE } from '../src/sim/data.js';
 import { createHost } from '../src/net/host.js';
 import { createReplica } from '../src/net/replica.js';
 import { createFurniture } from '../src/client/furniture.js';
@@ -122,6 +122,10 @@ test('Raumfolge: drei Räume, ein Laden dazwischen, am Ende der Boss', () => {
   }
   assert.deepEqual([...shopAt].sort(), [1, 2, 3]);
   assert.equal(kinds.size, SPECIALS.length);
+});
+
+test('Raumfolge: Der erste Raum eines Laufs ist auf jeder Stufe der Übungsraum, nie ein Spezialraum', () => {
+  for (const d of Object.values(DIFFS)) for (let seed = 1; seed <= 2000; seed++) assert.equal(planFloor(seed, 1, d.rooms)[0], 'combat', `Seed ${seed}, ${d.rooms} Räume`);
 });
 
 test('Raumfolge: kein Spezialraum kommt in einem Lauf doppelt vor', () => {

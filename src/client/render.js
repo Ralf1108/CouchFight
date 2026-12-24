@@ -1722,12 +1722,6 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       ctx.strokeStyle = 'rgba(255,255,255,.15)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x + u, top + extra - u * 0.2); ctx.lineTo(x + w - u, top + extra - u * 0.2); ctx.stroke();
     }
     const y = top + extra;                                   // ab hier der Bereit-Teil
-    // Darunter (beim Spielstart): die Spezialräume dieser Ebene mit Erklärung, damit man sich darauf einstellen kann (so viele, wie Platz haben)
-    let cy = top + h + 8;
-    for (const t of card ? [] : [...new Set((state.plan || []).filter(t => SPECIALS.includes(t)))]) {
-      if (cy + 90 > view.h) break;
-      cy += roomCard(t, cy) + 6;
-    }
     text(r.sent ? (ui.locals?.length > 1 ? 'Ihr seid bereit!' : 'Du bist bereit!') : 'Bereit?', cx, y + u * 1.4, u * 1.5, r.sent ? '#9be564' : '#ffe9a8', 'center', 800);
     if (tip.length) text('Gamepad: Autofeuer ist an,', cx, y + tall + u * 0.5, u * 1.2, '#ff4d5e', 'center', 800);
     tip.forEach((l, i) => text(l, cx, y + tall + u * 1.85 + i * u * 1.15, u * 0.85, '#fff', 'center', 600));

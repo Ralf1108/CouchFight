@@ -58,7 +58,7 @@ Eine Ebene besteht aus drei Räumen und dem Endgegner, auf „Schwer“ aus vier
 
 - Einer der Räume ist ein **Spezialraum** (siehe [Spezialräume](#spezialräume)), ab Ebene 2 mit 50 % Chance auch zwei; die übrigen sind normale Kampfräume.
 - Der Laden liegt zufällig nach einem der Räume, genau einmal je Ebene, und zählt nicht als Raum.
-- Der allererste Raum eines Laufs ist immer der Übungsraum (siehe [Gegner](#gegner)).
+- Der allererste Raum eines Laufs ist immer der Übungsraum (siehe [Gegner](#gegner)), nie ein Spezialraum oder der Laden.
 
 ### 3. Raum
 
@@ -72,8 +72,7 @@ kurz „Los geht's!“. Spezialräume (auch Labyrinth, Lava, Schatzkammer und Ta
   Maus oder Gamepad-Taste gedrückt halten; erst loslassen zählt nicht mit, wer gerade feuert, muss also neu drücken). Die Erklärung des
   Raums steht dabei oben im Bereit-Fenster, damit man sie in Ruhe lesen kann; erst danach beginnt der Countdown. Das gilt lokal und online
   (der Host wartet auf alle). Im Demo-Modus spielt der Bot durch. Der Laden hat keine Bereit-Runde.
-- Dieselben Kästen stehen in der Bereit-Runde am Spielstart unter dem Bereit-Fenster für jeden Spezialraum der Ebene (so viele, wie Platz haben; im
-  Handy-Querformat keiner). Online kennen die Mitspieler dafür den Plan der Ebene (`plan` im Raum-Ereignis).
+- Am Spielstart nennt der Bereit-Kasten keinen Spezialraum: Die der Ebene kommen erst später, und der Startraum soll nicht wie einer aussehen.
 - Online zählen die Mitspieler mit (Ereignis `count`).
 
 **Gegner erscheinen** mit knapp einer Sekunde Vorwarnung (roter Kreis). Damit man sich orientieren kann, halten sie Abstand:

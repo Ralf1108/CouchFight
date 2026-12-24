@@ -58,7 +58,7 @@ URL-Parameter zum Prüfen:
 | `?combo=1` | die Kombo (Leuchten, schneller) läuft im lokalen Spiel die ganze Zeit |
 | `?shop=1` | startet das lokale Spiel beim Händler, mit 200 Münzen |
 | `?maze=1`, `lava`, `ice`, `swarm`, `treasure`, `belt`, `pillow`, `flicker`, `double`, `nest`, `haunt`, `bubble`, `pepper`, `laundry`, `piggy`, `waves`, `dance`, `brawl` | startet das lokale Spiel in diesem Spezialraum (auch mit `demo`, `floor`); mit `start=1` statt `demo` zuerst die Bereit-Runde mit seiner Erklärung |
-| `?boss=1` | startet beim Endgegner der Ebene (mit `floor`) |
+| `?boss=1` | startet beim Endgegner der Ebene (mit `floor`). Wie `shop` und die Spezialräume nur beim ersten Start nach dem Laden der Seite, danach beginnt „Starten“ normal (außer mit `demo`) |
 | `?win=1` | geht (nach `ff`) durch die letzte Tür und zeigt den Siegbildschirm |
 | `?diff=schwer` | Schwierigkeit: `leicht`, `mittel`, `schwer`, `unmoeglich` (sonst gilt die gespeicherte) |
 | `?near=1` | Bildausschnitt „Nah ran“ an, `0` aus; sonst gilt die gespeicherte Wahl (Vorgabe am Handy an) |
