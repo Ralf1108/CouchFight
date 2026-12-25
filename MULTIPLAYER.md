@@ -91,7 +91,7 @@ Benutzung und Optionen. Hier kurz, was davon für CouchFight gilt:
 - **Rückfall:** Klappt die Leitung nicht (manche Firmen- und Mobilfunknetze sperren das) oder reißt sie ab, läuft es zu diesem
   Partner über den Relay weiter, ohne neuen Versuch. Ohne WebRTC im Browser läuft alles über den Relay. `?direct=0` schaltet den
   Baustein ab.
-- **Anzeige:** In der Online-Auswahl steht unter den Knöpfen „Verbindung: WLAN (direkt)“, „Verbindung: Internet (direkt)“, „Verbindung: Internet (über den Server)“ oder „Verbindung: gemischt – 1 WLAN, 1 über den Server“ (`connLabel()` in `main.js`, aus `paths()` der Bibliothek: `lan` zählt die direkten Leitungen im eigenen Netz). Im Spiel selbst steht nichts davon. Mit `?netinfo=1` kommen je Mitspieler zwei Zeilen aus `info(peer)` der Bibliothek dazu (Zustand, ICE, benutzter Weg, eigene und fremde Adresstypen, Rückfallgrund).
+- **Anzeige:** In der Online-Auswahl steht unter den Knöpfen „Verbindung: WLAN (direkt)“, „Verbindung: Internet (direkt)“, „Verbindung: Internet (über den Server)“ oder „Verbindung: gemischt – 1 WLAN, 1 über den Server“ (`connLabel()` in `main.js`, aus `ways()` der Bibliothek: sie liefert die Art der Verbindung als festen Wert, das Spiel übersetzt ihn nur). Im Spiel selbst steht nichts davon. Mit `?netinfo=1` kommen je Mitspieler zwei Zeilen aus `info(peer)` der Bibliothek dazu (Zustand, ICE, benutzter Weg, eigene und fremde Adresstypen, Rückfallgrund).
 - **Fehlersuche „Internet (direkt)“ im selben WLAN:** Beobachtet mit Firefox auf einem Windows-PC und Firefox auf Android an einer
   FRITZ!Box: Der Weg lief `srflx → srflx` (über die öffentliche Adresse der Fritzbox und gleich zurück, etwa 0 ms), mit `?stun=0` blieb
   alles auf dem Server. Zwei Hürden, beide am PC:

@@ -827,11 +827,11 @@ const deviceLabel = d => (d.type === 'kb' ? 'Tastatur + Maus' : d.type === 'pad'
 
 // Wie die Leitungen zu den Mitspielern laufen – nur in der Online-Auswahl, im Spiel stört es
 function connLabel() {
-  const pa = net.c && net.me && net.c.paths(), n = pa ? pa.direct + pa.relay : 0;
-  if (!n) return '';
-  const lan = pa.lan || 0, web = pa.direct - lan, parts = [[lan, 'WLAN'], [web, 'Internet direkt'], [pa.relay, 'über den Server']].filter(p => p[0]);
-  if (parts.length > 1) return 'Verbindung: gemischt – ' + parts.map(p => `${p[0]} ${p[1]}`).join(', ');
-  return lan ? 'Verbindung: WLAN (direkt)' : web ? 'Verbindung: Internet (direkt)' : 'Verbindung: Internet (über den Server)';
+  const w = net.c && net.me ? net.c.ways() : { way: '' };
+  if (!w.way) return '';
+  if (w.way !== 'mixed') return 'Verbindung: ' + { lan: 'WLAN (direkt)', internet: 'Internet (direkt)', relay: 'Internet (über den Server)' }[w.way];
+  const parts = { lan: 'WLAN', internet: 'Internet direkt', relay: 'über den Server' };
+  return 'Verbindung: gemischt – ' + Object.keys(parts).filter(k => w[k]).map(k => `${w[k]} ${parts[k]}`).join(', ');
 }
 // ?netinfo=1: unter der Verbindung je Mitspieler, welchen Weg die Leitung nimmt und warum (zur Fehlersuche)
 const NETINFO = params.get('netinfo') === '1';
