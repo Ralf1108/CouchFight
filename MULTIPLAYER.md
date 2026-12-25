@@ -156,13 +156,16 @@ hinausfällt, kommt auf demselben Weg zurück und bekommt über seine Kennung (`
 
 ### Keine Verbindung
 
-Meldet der Relay beim Aufbau `closed` mit dem Grund `connect`, versucht `openRoom()` es nach `RETRY_AFTER` (3 s) noch einmal; `net.since`
-bleibt, der Balken läuft weiter. Ist nach `CONNECT_GIVE_UP` (120 s, gemessen mit `performance.now()`, auch zwischen zwei Versuchen) noch niemand
-beigetreten, ruft `main.js` `connectFailed()` auf. Reißt die Verbindung mit `lost` ab, während man im Spiel oder im Raum ist, ruft `onClosed`
-`enterRoom(true)`: Grenze `RECONNECT_GIVE_UP` (30 s), und sobald der Raum wieder da ist, schickt `askJoin()` den Wunsch zum Einsteigen
-(der Host erkennt den Spieler an seiner Kennung und gibt ihm seine Figur zurück). Sonst: `net.status = 'failed'`, die Online-Auswahl bleibt stehen und zeigt
-„Erneut versuchen" (`enterRoom()`) und „Zum Hauptmenü" (`leaveOnline()`). Bei `idle` und `expired` (Raum wegen Stille
-geschlossen) geht es ebenfalls gleich wieder in den Raum, aber ohne Einstiegswunsch. Andere Gründe (`full`, `busy`, `banned` …) führen mit einer Meldung ins Hauptmenü.
+Das Wiederverbinden macht der BlindSwitchClient (Option `retry` in `enterRoom()`): Ist der Relay beim Aufbau nicht erreichbar, versucht er es
+bis `CONNECT_GIVE_UP` (120 s) immer wieder. Geht die Verbindung später verloren, meldet er `lost`, und `onLost()` stellt die
+Online-Auswahl hin; er versucht es bis `RECONNECT_GIVE_UP` (60 s). War es mitten im Spiel (Grund `lost` oder `restart`), schickt `askJoin()` danach den Wunsch
+zum Einsteigen, sobald ein Host eine laufende Runde meldet (er erkennt den Spieler an seiner Kennung und gibt ihm seine Figur zurück).
+Bei `idle` und `expired` (Raum wegen Stille oder Alter geschlossen) geht es ohne Einstiegswunsch wieder in den Raum.
+
+Nach einem Neustart des Relays (`restart`) sind alle zugleich weg, auch der Host: Die Runde ist verloren, alle treffen sich in der Auswahl wieder.
+
+Klappt es nicht, kommt `closed`, und `onClosed()` ruft `connectFailed()` auf: `net.status = 'failed'`, die Online-Auswahl bleibt stehen und zeigt
+„Erneut versuchen" (`enterRoom()`) und „Zum Hauptmenü" (`leaveOnline()`). Andere Gründe (`full`, `busy`, `banned` …) führen mit einer Meldung ins Hauptmenü.
 
 Bis dahin zeigt die Auswahl einen Wartebalken (`ui.progress`, gemalt von `waitBar()` in `render.js`): Er füllt sich in
 `JOIN_MAX` (60 s), darunter steht „Das kann bis zu 60 Sekunden dauern“ und die vergangene Zeit, danach „Dauert länger als üblich“.

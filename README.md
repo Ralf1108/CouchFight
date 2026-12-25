@@ -109,7 +109,7 @@ Bis zu vier Spieler, beliebig gemischt: jeder an seinem Gerät, zwei hier und zw
   bekommst ein paar Verbesserungen und Münzen als Starthilfe.
 - Die Schwierigkeit bestimmt online der Host.
 - Fällt der Host weg (Tab geschlossen, Verbindung verloren), übernimmt der nächste Spieler, und ihr spielt weiter. Bricht deine Verbindung kurz ab (Funkloch, App gewechselt),
-  verbindet sich das Spiel bis zu 30 Sekunden lang von selbst neu, und du spielst mit deinen Sachen weiter.
+  verbindet sich das Spiel bis zu 60 Sekunden lang von selbst neu, und du spielst mit deinen Sachen weiter.
 - Der erste Verbindungsaufbau kann bis zu einer Minute dauern, wenn der Server erst aufwachen muss.
 - Seid ihr im selben WLAN, laufen die Daten direkt von Gerät zu Gerät statt über den Server im Internet. Wie, steht in der
   Online-Auswahl unter den Knöpfen: „Verbindung: WLAN (direkt)“, „Internet (direkt)“ oder „Internet (über den Server)“.

@@ -923,13 +923,15 @@ Technik und Datenformat stehen in [MULTIPLAYER.md](MULTIPLAYER.md). Hier stehen 
 - **Wartebalken:** Beim Verbinden und nach „Einsteigen“ läuft unter der Statuszeile ein Balken, der sich in 60 Sekunden füllt,
   mit dem Hinweis „Das kann bis zu 60 Sekunden dauern“ und der vergangenen Zeit (so lange braucht der Server, wenn er erst aufwacht).
   Danach steht dort „Dauert länger als üblich“.
-- **Keine Verbindung:** Scheitert ein Verbindungsversuch, versucht das Spiel es nach 3 Sekunden von selbst noch einmal, der Wartebalken
+- **Keine Verbindung:** Scheitert ein Verbindungsversuch, versucht das Spiel es nach wenigen Sekunden von selbst noch einmal, der Wartebalken
   läuft weiter („Dauert länger als üblich, wir versuchen es weiter“). Der Server in Azure braucht beim Aufwachen meist bis 60 Sekunden.
   - Schon während des Verbindens gibt es „Zum Hauptmenü“; nach 12 Sekunden sagt die Statuszeile, dass der Server auf sich warten lässt.
   - Erst wenn nach 120 Sekunden keine Verbindung steht, bleibt die Online-Auswahl stehen und zeigt die Knöpfe „Erneut versuchen“
     (auch Enter) und „Zum Hauptmenü“ (auch Esc).
 - **Abriss im Spiel:** Reißt die Verbindung mitten im Spiel ab (Funkloch, App im Hintergrund), verbindet das Spiel von selbst neu und
-  steigt mit allen Sachen wieder ein; weil der Server dann schon läuft, gibt es dafür nur 30 Sekunden.
+  steigt mit allen Sachen wieder ein; dafür gibt es 60 Sekunden.
+- **Neustart des Servers:** Alle fliegen zugleich aus der Runde, sie ist verloren. Das Spiel verbindet von selbst neu, alle treffen sich in der
+  Online-Auswahl wieder.
 
 ### Verlassen und Hostwechsel
 
