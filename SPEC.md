@@ -966,6 +966,7 @@ Technik und Datenformat stehen in [MULTIPLAYER.md](MULTIPLAYER.md). Hier stehen 
   (grün besser, rot schlechter). Verschlechterungen und Verbesserungen sind eingerechnet.
 - **Meldungen am Ort:** Meldungen erscheinen dort, wo etwas passiert: Aufheben, Truhe, Möbel, Verkauf, abgefangener Treffer oder
   „Zu wenig Münzen“ als kleine Sprechblase an der Stelle im Raum, die nach 1,5 bis 4,5 Sekunden verschwindet.
+  „Schlüssel: Öffnet eine Truhe“ kommt nur bei den ersten drei Schlüsseln auf diesem Gerät, auch über mehrere Spiele hinweg.
 - **Meldungen für alle:** Was alle betrifft (neuer Raum, Raum geschafft, Tür verriegelt, Fließband, Herz im Labyrinth, neuer Mitspieler,
   Hostwechsel), steht in einer einzigen kurzen Zeile (weiß mit rotem Rahmen) ganz unten am Bildrand, immer eine nach der anderen. Sie
   ist höchstens so hoch wie die untere Wand und verdeckt den begehbaren Raum nie. Im Hochformat erscheint sie im freien Streifen unter dem Raum.

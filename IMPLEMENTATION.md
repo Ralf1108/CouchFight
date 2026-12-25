@@ -469,6 +469,7 @@ zwischen lokal und online nicht. Im Netzspiel nennt `ui.locals` die Plätze der 
   Hinweis-Kasten, Anzeige, Touch-Flächen.
 - **Ereignisse:** `onEvents` macht aus `state.events` Partikel, Wackeln und Meldungen. Partikel gehören nur
   der Darstellung und nutzen `Math.random()`.
+- **Schlüssel-Meldung:** `keyHint()` (`render.js`) zeigt sie nur bei den ersten drei Schlüsseln; der Zähler liegt als `cf-keys` im `localStorage`.
 - **Meldungen** gibt es in zwei Arten: `say(e, Titel, Farbe, Text)` setzt eine Sprechblase an `e.x`/`e.y`
   (`drawBubbles`, weicht anderen Blasen nach oben aus), `banner(Titel, Text)` stellt eine Zeile für alle in die Warteschlange. `drawBanner`
   bricht nie um und bleibt niedriger als die untere Wand (`TILE * view.scale`); zu Langes wird kleiner geschrieben.

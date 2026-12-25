@@ -106,6 +106,16 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
 
   function reset() { particles = []; bubbles = []; banners = []; shake = 0; lastCount = 0; losAt = -1e9; }
   // Etwas passiert an einer Stelle im Raum: Sprechblase genau dort (Welt-Einheiten)
+  let keysSeen = 0;
+  // Was ein Schlüssel tut, steht nur bei den ersten drei auf diesem Gerät da, danach nie wieder (die Szenen im Lexikon zählen nicht)
+  function keyHint() {
+    if (offscreen) return true;
+    try { keysSeen = Math.max(keysSeen, Number(localStorage.getItem('cf-keys')) || 0); } catch { /* kein Speicher: zählt nur bis zum Neuladen */ }
+    if (keysSeen >= 3) return false;
+    keysSeen++;
+    try { localStorage.setItem('cf-keys', keysSeen); } catch { /* egal */ }
+    return true;
+  }
   function say(e, title, color, desc = '') {
     bubbles = bubbles.filter(b => b.title !== title || Math.hypot(b.x - e.x, b.y - e.y) > 30);   // dieselbe Meldung nicht stapeln
     bubbles.push({ x: e.x, y: e.y, title, desc, color, at: now(), time: Math.min(4500, 1300 + (title.length + desc.length) * 42) });
@@ -192,7 +202,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
           else if (e.kind === 'goldheart') { say(e, 'Goldenes Herz', '#f7d154', [e.heal && `+${String(e.heal).replace('.5', '½').replace(/^0(?=½)/, '')} ${e.heal > 1 ? 'Herzen' : 'Herz'}`, e.blue && `+${e.blue} ${e.blue > 1 ? 'blaue Herzen' : 'blaues Herz'}`].filter(Boolean).join(', ')); burst(e.x, e.y, 18, '#ffd65a', 1.6, 2.2, 34); }
           else if (e.kind === 'blueheart') { say(e, 'Blaues Herz', '#8fc8ff', 'Fängt einen Treffer ab'); burst(e.x, e.y, 10, '#4aa8ff', 1.2, 2, 26); }
           else if (e.kind === 'totem') { say(e, 'Totem', '#f7d154', 'Belebt dich einmal wieder'); burst(e.x, e.y, 22, '#ffd65a', 1.6, 2.2, 36); }
-          else if (e.kind === 'key') say(e, 'Schlüssel', '#ffe9a8', 'Öffnet eine Truhe');
+          else if (e.kind === 'key' && keyHint()) say(e, 'Schlüssel', '#ffe9a8', 'Öffnet eine Truhe');
           burst(e.x, e.y, 5, e.kind === 'coin' ? metal[0] : '#ffffff', 1, 1.5, 14);
           break;
       }
