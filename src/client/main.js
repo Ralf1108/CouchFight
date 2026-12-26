@@ -113,6 +113,7 @@ const DIRECT = params.get('direct') !== '0';               // ?direct=0: alles �
 // abgeleitete Raumkennung und versiegelte Bytes. Beides steht offen im Quelltext, der Raum ist öffentlich gemeint.
 const ROOM = (params.get('room') || 'CouchFight') + ' v' + NET_VERSION;
 const PASSWORD = 'bestGameEver!';
+const ROOM_DEVICES = 6;      // so viele Geräte passen in den Raum (prüft der Relay): Es spielen höchstens MAX_SEATS, die anderen warten
 const SNAP_EVERY = 3;        // Schnappschuss alle 3 Ticks (20 je Sekunde)
 const CROWD = 28;            // bei mehr Gegnern nur halb so oft, sonst wird es für den Relay zu viel
 const JOIN_MAX = 60000;      // so lange kann Verbinden oder Einsteigen dauern, wenn der Server erst aufwacht (ms); der Wartebalken zeigt es
@@ -269,7 +270,7 @@ function enterRoom() {
   forgetRoom(false);
   net.c = connect({                                         // wählt selbst: direkt im WLAN, direkt übers Internet oder über den Relay
     direct: DIRECT, stun: params.get('stun') === '0' ? [] : STUN,
-    url: RELAY_URL, room: ROOM, password: PASSWORD, name: 'Player',
+    url: RELAY_URL, room: ROOM, password: PASSWORD, name: 'Player', maxMembers: ROOM_DEVICES,
     retry: { first: CONNECT_GIVE_UP, again: RECONNECT_GIVE_UP, waits: [1000, 2000, 4000, 6000] },
     status: code => { net.status = code; },
     joined: c => { net.me = c.peer; net.status = ''; },

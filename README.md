@@ -102,7 +102,7 @@ Bis zu vier Spieler, beliebig gemischt: jeder an seinem Gerät, zwei hier und zw
 <details>
 <summary><b>Mehr zum Online-Spiel</b> (Warteliste, Einsteigen, Verbindung)</summary>
 
-- Sind es mehr als vier, warten die Letzten, rot markiert. **Aus dem Spiel nehmen** auf deiner Karte macht Platz, dann rückt der Nächste nach.
+- In den Raum passen höchstens sechs Geräte. Sind es mehr als vier Spieler, warten die Letzten, rot markiert. **Aus dem Spiel nehmen** auf deiner Karte macht Platz, dann rückt der Nächste nach.
   Mit **+** stellst du dich wieder an.
 - Weitere Gamepads treten auch im Online-Raum mit einem Tastendruck bei.
 - Läuft schon eine Runde und ist noch ein Platz frei, kommst du mit **Einsteigen** dazu. Ab dem nächsten Raum spielst du mit und

@@ -59,7 +59,10 @@ testen, committen und die vier Dateien herüberkopieren (Stand: `VERSION` in `co
 - **Neuer Raum:** Ist der Raum leer, verlangt der Relay eine Rechenaufgabe (etwa 2^18 Hashes). `relay.js`
   löst sie mit eigenem SHA-256 in Häppchen, damit die Seite nicht stehen bleibt.
 - **Host:** Der Relay nennt den Host: das Mitglied, das am längsten im Raum ist. Geht es, rückt das nächste nach.
-- **Grenzen des Relays:** 8 Mitglieder je Raum, 16 kB je Nachricht, 600 Nachrichten und 64 kB je Sekunde
+- **Höchstens 6 Geräte je Raum:** `ROOM_DEVICES` in `main.js`, als Option `maxMembers` an den BlindSwitchClient (ab 1.9.0). Der Relay
+  (ab 1.2.0) prüft es und weist das siebte Gerät mit `full` ab („Der Raum ist voll.“). Gezählt werden Geräte, nicht Spieler: Es spielen
+  höchstens vier, wer darüber ist, wartet im Raum. Ein älterer Relay kennt die Angabe nicht, dann gilt seine eigene Grenze.
+- **Grenzen des Relays:** 16 Mitglieder je Raum (auf Azure), 16 kB je Nachricht, 600 Nachrichten und 64 kB je Sekunde
   und Mitglied (gezählt je Empfänger), ein leerer Raum schließt nach 15 Minuten Stille.
 
 ## Direkte Leitungen (BlindSwitchClient)
