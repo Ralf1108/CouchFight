@@ -460,6 +460,8 @@ zwischen lokal und online nicht. Im Netzspiel nennt `ui.locals` die Plätze der 
   (Restzeit, Welle, Tanzfläche), wird dafür an den Bildrand geklemmt, ebenso die Marken der Verschlechterungen an die Zeile der Spielerwerte.
 - **Außerhalb des Bildes:** `drawOffscreen` zeichnet rote Pfeile am Rand zu Gegnern außerhalb (nicht zu solchen, die erst erscheinen),
   `drawDoorHint` das Türschild am linken, rechten, oberen oder unteren Rand.
+- **Streifen der Leisten:** `fitRoom()` (`render.js`, je Bild aus `updateCamera`) hält quer oben `view.top` und unten `view.bot` frei und passt den Raum dazwischen ein;
+  `draw()` übermalt die Streifen nach dem Raum. Hochkant gilt `HUD_TOP`. `hudOwn()` liefert die Spieler an diesem Gerät, nur sie bekommen eine Zeile.
 - **Große Fenster:** `resize()` setzt `view.big` (1 bis 1,75, Bezug 1280×720 wie `lobbyZ`). Damit wachsen die Schriftgrößen der Anzeige, und `sizeButtons()` (`input.js`)
   setzt `--b`, `--s`, `--z` und `FS_PAD` für die HTML-Knöpfe und Kästen.
 - **Touch-Gerät:** `markTouch()` (`input.js`) setzt die CSS-Klasse `touch` (Knöpfe oben rechts über `--b`/`--s` größer) und `FS_PAD` auf 48;
@@ -476,7 +478,7 @@ zwischen lokal und online nicht. Im Netzspiel nennt `ui.locals` die Plätze der 
 - **Anzeige:** `drawHud` lässt weg, was die Tür verdecken würde (sie kann auch seitlich sitzen, siehe [Raum-Erzeugung](#raum-erzeugung-leveljs)).
 - **Themen:** alles in `furniture.js`: Farben in `THEME_GFX`, Möbel in `DRAW`, Zerstörbares in `CRATES`, Wandschmuck in `DECOR`,
   dazu `floor`, `wall` und `rug`. Möbel an der Rückwand (Zeile 1) dürfen auf die Wand ragen und bekommen Zubehör (Dunstabzug,
-  Spiegel, Werkzeugtafel). Sie stehen von der Tür nach außen, weil oben rechts die Ortsangabe darüber liegt (die Spielerwerte stehen seit Dezember 2026 unten links).
+  Spiegel, Werkzeugtafel). Sie stehen von der Tür nach außen.
   Teppiche liegen nur in großen Räumen ohne eigenen Bodeneffekt (`NO_RUG`).
 - **Figuren:** `drawHero` zeichnet eine Figur an beliebiger Stelle; die Auswahl nutzt dieselbe Funktion
   vergrößert.

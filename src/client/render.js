@@ -67,7 +67,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
   const mask = document.createElement('canvas'), mctx = mask.getContext('2d');
   mask.width = mask.height = 0;
   const deco = createFurniture(ctx), fx = createEffects(ctx);
-  const view = { big: 1, scale: 1, camX: 0, camY: 0, w: 0, h: 0, dpr: 1, portrait: false, near: false };   // near: Bildausschnitt „Nah“ (Einstellung)
+  const view = { big: 1, scale: 1, top: 0, bot: 0, camX: 0, camY: 0, w: 0, h: 0, dpr: 1, portrait: false, near: false };   // near: Bildausschnitt „Nah“ (Einstellung)
   let particles = [], bubbles = [], banners = [], shake = 0, late = [];
   const layers = createLayers(ctx);
   const snap = snapper(ctx);
@@ -79,20 +79,35 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     view.dpr = Math.min(window.devicePixelRatio || 1, 3);
     view.w = innerWidth; view.h = innerHeight; view.portrait = view.h > view.w;
     view.big = Math.max(1, Math.min(1.75, view.w / 1280, view.h / 720)); sizeButtons(view.big);   // große Fenster: Anzeige und Kästen wachsen mit
-    readSafe(); HUD_TOP = 52 + (view.portrait ? safe.t : 0);
+    readSafe();
     canvas.width = Math.round(view.w * view.dpr);
     canvas.height = Math.round(view.h * view.dpr);
-    const fit = Math.min(view.w / W, view.h / H), free = view.h - safe.t - safe.b;
+    fitRoom();
+  }
+  // Die Leisten liegen nie über dem Raum, sie haben eigene Streifen. Quer: oben die Ortsangabe (view.top), unten die Spieler an
+  // diesem Gerät (view.bot, zu dritt und viert zwei Zeilen). Hochkant: Ortsangabe über dem Raum (HUD_TOP), die Spieler ganz unten.
+  // Mitspieler an anderen Geräten haben keine Zeile.
+  const hudU = () => Math.max(11, Math.min(16 * view.big, view.w / 26, view.h / 22)), rowHeight = () => hudU() * 1.8;
+  function hudOwn(state, ui) {
+    const all = state.players.filter(p => !p.gone), own = all.filter(p => !ui.locals || ui.locals.includes(p.id));
+    return own.length ? own : all;
+  }
+  function fitRoom(own = 1) {
+    const row = rowHeight();
+    HUD_TOP = 52 + (view.portrait ? safe.t : 0);
+    view.top = view.portrait ? 0 : row + 2; view.bot = view.portrait ? 0 : row * (own > 2 ? 2 : 1) + 2;
+    const h = view.h - view.top - view.bot, fit = Math.min(view.w / W, h / H), free = view.h - safe.t - safe.b;
     // Hochformat: Raum füllt die obere Hälfte (nah: 60 %), Kamera folgt dem Spieler; unten bleibt Platz für die Daumen.
     // Querformat: ganzer Raum; nah: volle Breite, die Kamera folgt dann nach oben und unten (mindestens 70 % der Raumhöhe bleiben sichtbar)
     if (view.portrait) view.scale = Math.max(fit, view.near ? Math.min(2, (free * 0.6) / H) : Math.min(1.7, (free * 0.52) / H));
-    else view.scale = view.near ? Math.max(fit, Math.min(view.w / W, view.h / (H * 0.7))) : fit;
+    else view.scale = view.near ? Math.max(fit, Math.min(view.w / W, h / (H * 0.7))) : fit;
   }
   function setNear(on) { view.near = !!on; if (!offscreen) resize(); }
   if (!offscreen) { resize(); addEventListener('resize', resize); }
 
   function updateCamera(state, ui) {
-    const vw = view.w / view.scale, vh = view.h / view.scale;
+    fitRoom(hudOwn(state, ui || {}).length);
+    const vw = view.w / view.scale, vh = (view.h - view.top - view.bot) / view.scale;
     const mine = ((ui && ui.locals) || []).map(i => state.players[i]).filter(p => p.alive);   // online zählen die Figuren an diesem Gerät
     const alive = mine.length ? mine : state.players.filter(p => p.alive);
     const ps = alive.length ? alive : state.players;
@@ -100,6 +115,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     view.camX = vw >= W ? -(vw - W) / 2 : Math.max(0, Math.min(W - vw, cx - vw / 2));
     if (vh >= H) view.camY = view.portrait ? -Math.min(HUD_TOP / view.scale, vh - H) : -(vh - H) / 2;
     else view.camY = Math.max(0, Math.min(H - vh, cy - vh / 2));
+    view.camY -= view.top / view.scale;                      // der Raum beginnt unter dem oberen Streifen
   }
   const screenToWorld = (sx, sy) => ({ x: sx / view.scale + view.camX, y: sy / view.scale + view.camY });
   const worldToScreen = (x, y) => ({ x: (x - view.camX) * view.scale, y: (y - view.camY) * view.scale });
@@ -1449,53 +1465,37 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
   }
 
   function drawHud(state, ui) {
-    const u = Math.max(11, Math.min(16 * view.big, view.w / 26, view.h / 22));
-    // Spielerwerte auf dunklem Grund: die eigenen (alle an diesem Gerät) immer unten links, die der Mitspieler online oben links,
-    // aber nur, wenn keine Gegner mehr da sind (im Kampf verdecken sie sonst zu viel)
-    const all = state.players.filter(p => !p.gone), mine = p => !ui.locals || ui.locals.includes(p.id);
-    const own = all.filter(mine), others = state.enemies.length ? [] : all.filter(p => !mine(p));
-    const rowH = u * 1.8, team = [...(own.length ? own : all), ...others];
-    const hudPad = (view.portrait ? FS_PAD * 3 : FS_PAD) + safe.r;     // hochkant liegen Vollbild, Musik und Verlassen in einer Reihe über dem Raum
-    const place = themeName(state.room.theme), at = `Ebene ${state.floor}/${FLOORS} · ${roomLabel(state.room, state)}`;
-    const ly = view.portrait ? safe.t : 0, px = view.w - 10 - hudPad;
-    ctx.font = `600 ${u * 0.9}px ${FONT}`;
-    const wide = ctx.measureText(`${place} · ${at}`).width + 20 + hudPad;   // Platz der Ortsangabe oben rechts, einzeilig
-    const digits = Math.max(3, ...team.map(p => String(p.coins).length)), kd = Math.max(2, ...team.map(p => String(p.kills || 0).length));   // Kills davor, ebenfalls feste Spalte   // feste Spalten: Münzen, Schlüssel, dahinter wachsen die Herzen nach rechts
-    // Unterste Zeile: am PC und quer mitten auf der unteren Wand, hochkant ganz unten (unter den Steuerkreisen)
-    const base = view.portrait ? view.h - u * 1.1 - safe.b : Math.min(view.h - u * 1.05, worldToScreen(0, H - TILE / 2).y);
-    let hudRight = 0;
-    const rowOf = p => {
-      const st = playerStats(p), gap = view.portrait && (p.blue || p.totem) ? u * 1.2 : u * 1.5;   // hochkant rückt alles etwas zusammen
-      const many = p.blue > (view.portrait ? 1 : 3), rowW = u * (1.5 + 2.1 + kd * 0.62 + 1.85 + digits * 0.62 + 2.4 + String(p.keys).length * 0.62)
-        + st.maxHp * gap + (many ? u * 3.4 : p.blue * gap) + (p.totem ? gap : 0) - u * 0.4 + (ctx.font = `600 ${u * 0.9}px ${FONT}`, ctx.measureText(WEAPONS[p.weapon].name).width + u * 0.6);   // am Ende: Name der Waffe
-      return { st, gap, many, rowW };
+    const u = hudU(), rowH = rowHeight(), own = hudOwn(state, ui);
+    const digits = Math.max(3, ...own.map(p => String(p.coins).length)), kd = Math.max(2, ...own.map(p => String(p.kills || 0).length));   // feste Spalten: Kills, Münzen, Schlüssel, dahinter wachsen die Herzen nach rechts
+    const measure = (t, size) => (ctx.font = `600 ${size}px ${FONT}`, ctx.measureText(t).width);
+    // Eine Spielerzeile. level 0: alles, 1: ohne Waffennamen, 2: nur Herzen und Münzen als Zahl (mehrere Spieler an einem kleinen Gerät)
+    const hpText = p => '×' + String(Math.max(0, p.hp)).replace('.5', '½').replace(/^0(?=½)/, '');
+    const row = (p, level) => {
+      if (level > 1) return u * 6.4 + measure(hpText(p), u) + measure(String(p.coins), u) + (p.blue ? u * 1.8 + measure('×' + p.blue, u * 0.9) : 0);
+      const gap = view.portrait && (p.blue || p.totem) ? u * 1.2 : u * 1.5, many = p.blue > (view.portrait ? 1 : 3);   // hochkant rückt alles etwas zusammen
+      return u * (1.1 + 2.1 + kd * 0.62 + 1.85 + digits * 0.62 + 2.4 + String(p.keys).length * 0.62) + playerStats(p).maxHp * gap
+        + (many ? u * 3.4 : p.blue * gap) + (p.totem ? gap : 0) + (level ? 0 : measure(WEAPONS[p.weapon].name, u * 0.9) + u * 0.6) + 12;
     };
-    // Ortsangabe oben rechts: einzeilig, sonst Name und Ebene untereinander (Handy hochkant oder quer neben den Mitspielern).
-    // Stößt sie auch dann an die Zeilen der Mitspieler, rücken diese darunter
-    const otherW = others.length && !view.portrait ? Math.max(...others.map(p => rowOf(p).rowW)) + 24 + safe.l : 0;
-    const two = view.w < wide + 20 + Math.max(safe.l, otherW);
-    ctx.font = `600 ${u * 0.9}px ${FONT}`;
-    const locW = two ? Math.max(ctx.measureText(place).width, (ctx.font = `600 ${u * 0.8}px ${FONT}`, ctx.measureText(at).width)) : ctx.measureText(`${place} · ${at}`).width;
-    const locX = px - locW - u * 0.5, locB = ly + (two ? 6 + u * 2.25 : 8 + u * 1.65), under = otherW > locX;
-    const top = view.portrait ? HUD_TOP + rowH / 2 + 4 : (under ? locB + 2 : 8) + rowH / 2;   // hochkant unter der Ortsangabe, am oberen Rand des Raums
-    // Was oben im Weg ist (für das Türschild am Rand): Ortsangabe, Mitspieler, Knöpfe
-    hudBoxes = view.portrait ? [] : [{ l: locX, r: view.w, b: locB }, { l: view.w - FS_PAD * 2 - 8 - safe.r, r: view.w, b: FS_PAD * 2 + 6 },
-      ...(others.length ? [{ l: 0, r: otherW, b: top - rowH / 2 + others.length * rowH }] : [])];
-    team.forEach((p, i) => {
-      const k = i - (own.length || all.length), { st, gap, many, rowW } = rowOf(p), y = k < 0 ? base - i * rowH : top + k * rowH;
-      ctx.fillStyle = 'rgba(22,18,28,.78)'; rr(4 + safe.l, y - rowH / 2 + 1, rowW + 12, rowH - 2, (rowH - 2) / 2); ctx.fill();
-      hudRight = Math.max(hudRight, rowW + 16 + safe.l);
-      let x = 10 + safe.l;
+    const drawRow = (p, left, y, level) => {
+      const st = playerStats(p), w = row(p, level);
+      ctx.fillStyle = 'rgba(22,18,28,.78)'; rr(left, y - rowH / 2 + 1, w, rowH - 2, (rowH - 2) / 2); ctx.fill();
+      let x = left + 6;
       ctx.fillStyle = PCOL[p.id % 4]; rr(x, y - u * 0.7, u * 0.5, u * 1.4, u * 0.25); ctx.fill();
       if (ui.locals?.includes(p.id)) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke(); }   // das bin ich
       x += u * 1.5;
+      if (level > 1) {
+        const hp = hpText(p); heart(x, y, u * 0.6, p.hp > 0 ? '#ff5d73' : 'rgba(0,0,0,.45)', '#3a1420'); text(hp, x + u * 0.8, y, u, '#fff'); x += u * 1.8 + measure(hp, u);
+        if (p.blue) { blueHeart(x, y, u * 0.6); text('×' + p.blue, x + u * 0.75, y, u * 0.9, '#8fc8ff'); x += u * 1.8 + measure('×' + p.blue, u * 0.9); }
+        coin(x, y, u * 0.5); text(String(p.coins), x + u * 0.8, y, u, st.noCoins ? '#ff8a8a' : '#f7d154');
+        return left + w;
+      }
+      const gap = view.portrait && (p.blue || p.totem) ? u * 1.2 : u * 1.5, many = p.blue > (view.portrait ? 1 : 3);
       skull(x, y, u * 0.5); text(String(p.kills || 0), x + u * 0.8, y, u, '#e6e0ee');
       x += u * (2.1 + kd * 0.62);
       coin(x, y, u * 0.5); text(String(p.coins), x + u * 0.8, y, u, st.noCoins ? '#ff8a8a' : '#f7d154');
       x += u * (1.85 + digits * 0.62);
       key(x, y, u * 0.5); text(String(p.keys), x + u * 0.9, y, u, '#ffe9a8'); x += u * (2.4 + String(p.keys).length * 0.62);
       for (let h = 0; h < st.maxHp; h++, x += gap) {
-
         const hx = x, part = p.hp - h;
         heart(hx, y, u * 0.6, part >= 1 ? '#ff5d73' : 'rgba(0,0,0,.45)', '#3a1420');
         if (part > 0 && part < 1) { ctx.save(); ctx.beginPath(); ctx.rect(hx - u, y - u, u, u * 2); ctx.clip(); heart(hx, y, u * 0.6, '#ff5d73', '#3a1420'); ctx.restore(); }   // halbes Herz
@@ -1506,25 +1506,49 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
         x += u * 1.7 + ctx.measureText(label).width;
       } else for (let h = 0; h < p.blue; h++) { blueHeart(x, y, u * 0.6); x += gap; }
       if (p.totem) { totem(x, y, u * 0.7); x += gap; }
-      text(WEAPONS[p.weapon].name, x - u * 0.2, y, u * 0.9, '#fff');
-    });
-    // Ortsangabe auf dunklem Grund, sonst ist sie über der Wand kaum lesbar
-    ctx.fillStyle = 'rgba(22,18,28,.72)'; rr(px - locW - u * 0.5, ly + (two ? 6 - u * 0.15 : 8 + u * 0.35), locW + u, two ? u * 2.4 : u * 1.3, u * 0.6); ctx.fill();
-    if (two) { text(place, px, ly + 8 + u * 0.5, u * 0.9, '#ffe9a8', 'right'); text(at, px, ly + 8 + u * 1.6, u * 0.8, '#ffe9a8', 'right'); }
-    else text(`${place} · ${at}`, px, ly + 8 + u, u * 0.9, '#ffe9a8', 'right');
+      if (!level) text(WEAPONS[p.weapon].name, x - u * 0.2, y, u * 0.9, '#fff');
+      return left + w;
+    };
+    const widthOf = (ps, level) => ps.reduce((a, p) => a + row(p, level) + 4, 0), x0 = 4 + safe.l;
+    const line = (ps, y, level, x = x0) => { for (const p of ps) x = drawRow(p, x, y, level) + 4; return x; };
 
-    const roomBottom = view.portrait ? HUD_TOP + H * view.scale : view.h;
+    // Eigene Spieler: hochkant untereinander ganz unten (unter den Steuerkreisen), quer im unteren Streifen, zu dritt und viert in zwei Zeilen
+    let hudRight = x0;
+    if (view.portrait) own.forEach((p, i) => drawRow(p, x0, view.h - u * 1.1 - safe.b - i * rowH, 0));
+    else {
+      const lines = own.length > 2 ? [own.slice(0, 2), own.slice(2)] : [own], space = view.w - x0 - safe.r;
+      const level = [0, 1, 2].find(l => lines.every(ps => widthOf(ps, l) <= space)) ?? 2;
+      lines.forEach((ps, i) => { hudRight = Math.max(hudRight, line(ps, view.h - view.bot + 2 + rowH * (i + 0.5), level)); });
+    }
+
+    // Ortsangabe oben rechts, hochkant zweizeilig
+    const hudPad = (view.portrait ? FS_PAD * 3 : FS_PAD) + safe.r;     // hochkant liegen Vollbild, Musik und Verlassen in einer Reihe über dem Raum
+    const place = themeName(state.room.theme), at = `Ebene ${state.floor}/${FLOORS} · ${roomLabel(state.room, state)}`, px = view.w - 10 - hudPad, ty = view.top / 2;
+    let locX = px;
+    if (view.portrait) {
+      const ly = safe.t, locW = Math.max(measure(place, u * 0.9), measure(at, u * 0.8));
+      ctx.fillStyle = 'rgba(22,18,28,.72)'; rr(px - locW - u * 0.5, ly + 6 - u * 0.15, locW + u, u * 2.4, u * 0.6); ctx.fill();
+      text(place, px, ly + 8 + u * 0.5, u * 0.9, '#ffe9a8', 'right'); text(at, px, ly + 8 + u * 1.6, u * 0.8, '#ffe9a8', 'right');
+    } else {
+      const label = `${place} · ${at}`;
+      locX = px - measure(label, u * 0.9);
+      text(label, px, ty, u * 0.9, '#ffe9a8', 'right');
+    }
+    hudBoxes = view.portrait ? [] : [{ l: view.w - FS_PAD * 2 - 8 - safe.r, r: view.w, b: FS_PAD * 2 + 6 }];   // was oben über dem Raum liegt (für das Türschild am Rand): die Knöpfe
+
+    const roomBottom = view.portrait ? HUD_TOP + H * view.scale : view.h - view.bot;
+    const under = roomBottom + (view.portrait && state.players[0].artifacts.length ? u * 1.4 : 0);   // hochkant: unter den lila Marken
     if (state.room.left > 0) {                               // Restzeit: Mottenalarm und Schatzkammer
-      const trap = state.room.type === 'treasure', sec = Math.ceil(state.room.left / 60), ty = Math.max(u * 2.8, worldToScreen(0, TILE * 2.6).y);
+      const trap = state.room.type === 'treasure', sec = Math.ceil(state.room.left / 60), ty = Math.max(view.top + u * 1.4, worldToScreen(0, TILE * 2.6).y);
       text(trap ? `Tür schließt in ${sec} s` : `Noch ${sec} s`, view.w / 2, ty, u * (trap ? 1.4 : 1.7), sec > 5 ? '#ffffff' : trap ? '#ff5d73' : '#9be564', 'center', 800);
     }
     if (state.room.type === 'waves' && !state.room.cleared) {   // Ungebetene Gäste: welche Welle, und woher sie kommt
-      const { wave, waves, from } = state.room, y = Math.max(u * 2.8, worldToScreen(0, TILE * 2.6).y), wait = wave < waves && !state.enemies.length;
+      const { wave, waves, from } = state.room, y = Math.max(view.top + u * 1.4, worldToScreen(0, TILE * 2.6).y), wait = wave < waves && !state.enemies.length;
       text(wait ? (wave + 1 === waves ? 'Gleich: die letzte Welle' : `Gleich: Welle ${wave + 1} von ${waves}`) : `Welle ${wave}/${waves} · ${WAVE_FROM[from]}`, view.w / 2, y, u * 1.4, wait ? '#9be564' : '#ffffff', 'center', 800);
     }
     const dd = state.room.dance;
     if (dd && dd.phase !== 'done' && state.status === 'playing') {   // Tanzfläche: was zu tun ist, mit Countdown
-      const y = Math.max(u * 2.8, worldToScreen(0, TILE * 2.6).y), sec = Math.ceil(dd.t / 60), act = dd.phase === 'warn' || dd.phase === 'fire';
+      const y = Math.max(view.top + u * 1.4, worldToScreen(0, TILE * 2.6).y), sec = Math.ceil(dd.t / 60), act = dd.phase === 'warn' || dd.phase === 'fire';
       let line = dd.round ? `Geschafft! Gleich Runde ${dd.round + 1} von ${dd.rounds}` : `Gleich geht's los: ${dd.rounds} Runden`, col = '#9be564';
       if (act && dd.kind === 'color') { line = dd.phase === 'warn' ? `Auf ${DANCE_NAME[dd.target]}!  ${sec}` : `Nur ${DANCE_NAME[dd.target]} ist sicher!`; col = DANCE_COL[dd.target]; }
       else if (act && dd.kind === 'spot') { line = dd.phase === 'warn' ? `Aufs leuchtende Feld!  ${sec}` : 'Nur das Feld ist sicher!'; col = '#fff4c2'; }
@@ -1534,28 +1558,27 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     }
     const fresh = (ui.locals || []).filter(i => state.players[i].joining && !state.players[i].alive).length;
     if (fresh && state.status === 'playing') {   // mitten im Lauf eingestiegen: noch Zuschauer
-      const line = (fresh > 1 ? 'Ihr seid dabei!' : 'Du bist dabei!') + ' Im nächsten Raum geht es los.', ty = view.portrait ? roomBottom - u * 2.6 : view.h - 46;
+      const line = (fresh > 1 ? 'Ihr seid dabei!' : 'Du bist dabei!') + ' Im nächsten Raum geht es los.', ty = view.portrait ? roomBottom - u * 2.6 : roomBottom - u * 1.6;
       ctx.font = `700 ${u}px ${FONT}`; const tw = ctx.measureText(line).width + u * 2;
       ctx.fillStyle = 'rgba(22,18,28,.86)'; rr((view.w - tw) / 2, ty - u, tw, u * 2, u); ctx.fill();
       text(line, view.w / 2, ty, u, '#9be564', 'center', 700);
     }
     const boss = state.enemies.find(e => ENEMIES[e.kind].boss);
-    drawArts(state, u, all.length > 1, view.portrait ? boss : null, view.portrait ? 0 : hudRight, !view.portrait && ui.touch && ui.touch.enabled ? ui.touch.buttons[0] : null);
-    if (boss) {                                              // hochkant unter dem Raum; quer oben, links neben der Ortsangabe (unten stehen die Spielerwerte)
-      let bw = Math.min(view.w * 0.6, 360 * view.big), bx = (view.w - bw) / 2, by = roomBottom + 22;
-      if (!view.portrait) {
-        const room = px - locW - u * 0.5 - 16 - 10 - safe.l;
-        bw = Math.max(80, Math.min(bw, room)); bx = Math.max(10 + safe.l, Math.min(bx, 10 + safe.l + room - bw)); by = 10 + u * 1.25;
-      }
-      ctx.fillStyle = 'rgba(0,0,0,.6)'; rr(bx, by, bw, 10, 5); ctx.fill();
-      ctx.fillStyle = '#ff5d73'; rr(bx, by, bw * Math.max(0.03, boss.hp / boss.maxHp), 10, 5); ctx.fill();
-      text(ENEMIES[boss.kind].name, bx + bw / 2, by - u * 0.6, u * 0.85, '#fff', 'center');
+    drawArts(state, u, state.players.filter(p => !p.gone).length > 1, roomBottom, hudRight, !view.portrait && ui.touch && ui.touch.enabled ? ui.touch.buttons[0] : null);
+    if (boss) {                                              // hochkant unter dem Raum; quer im oberen Streifen, nur wenn dort kein Platz ist, dicht darunter auf der Wand
+      const name = ENEMIES[boss.kind].name, bh = view.portrait ? 18 : Math.min(rowH - 4, u * 1.35), room = locX - x0 - 16;
+      const need = measure(name, bh * 0.68) + bh * 1.4, fits = !view.portrait && room >= Math.max(need, u * 9);
+      const bw = Math.min(view.w * 0.6, 360 * view.big, fits ? room : Infinity);
+      const bx = fits ? Math.max(x0 + 8, Math.min((view.w - bw) / 2, locX - 8 - bw)) : (view.w - bw) / 2, by = view.portrait ? under + 10 : fits ? ty - bh / 2 : view.top + 3;
+      ctx.fillStyle = 'rgba(0,0,0,.6)'; rr(bx, by, bw, bh, bh / 2); ctx.fill();
+      ctx.save(); rr(bx, by, bw, bh, bh / 2); ctx.clip(); ctx.fillStyle = '#d93a52'; ctx.fillRect(bx, by, bw * Math.max(0.03, boss.hp / boss.maxHp), bh); ctx.restore();
+      text(name, bx + bw / 2, by + bh / 2, bh * 0.68, '#fff', 'center');
     }
 
-    drawOffscreen(state, roomBottom, u);
+    drawOffscreen(state, roomBottom);
     drawDoorHint(state);
     drawBubbles(roomBottom);
-    drawBanner(roomBottom, !!boss);
+    drawBanner(under, !!boss);
   }
 
   // Hochformat: Die Kamera zeigt nur einen Teil des Raums. Liegt die offene Tür außerhalb, zeigt am Bildrand ein Pfeil mit ihrem Schild hin.
@@ -1563,10 +1586,10 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     if (!state.room.cleared || state.status !== 'playing') return;
     const door = doorPos(state.room.tiles), at = worldToScreen(door.x, door.y), dir = at.x < 8 ? -1 : at.x > view.w - 8 ? 1 : 0;
     if (!dir) {                                              // quer nah: die Tür liegt über oder unter dem Bildausschnitt
-      const top = view.portrait ? HUD_TOP : 0, dy = at.y < top + 4 ? -1 : at.y > view.h - 4 ? 1 : 0;
+      const top = view.portrait ? HUD_TOP : view.top, low0 = view.h - view.bot, dy = at.y < top + 4 ? -1 : at.y > low0 - 4 ? 1 : 0;
       if (!dy) return;
-      const x = Math.max(44, Math.min(view.w - 44, at.x)), low = Math.max(0, ...hudBoxes.filter(b => x + 24 > b.l && x - 24 < b.r).map(b => b.b)),   // nicht über Ortsangabe, Mitspieler und Knöpfe
-        y = (dy < 0 ? Math.max(top + 46, low + 36) : view.h - 70) + dy * Math.sin(now() / 180) * 3, k = 1.9;
+      const x = Math.max(44, Math.min(view.w - 44, at.x)), low = Math.max(0, ...hudBoxes.filter(b => x + 24 > b.l && x - 24 < b.r).map(b => b.b)),   // nicht über die Knöpfe
+        y = (dy < 0 ? Math.max(top + 46, low + 36) : low0 - 44) + dy * Math.sin(now() / 180) * 3, k = 1.9;
       ctx.fillStyle = DOOR_SIGN[roomClass(state.room.next)].color;
       ctx.beginPath(); ctx.moveTo(x, y + dy * 30); ctx.lineTo(x - 9, y + dy * 19); ctx.lineTo(x + 9, y + dy * 19); ctx.fill();
       ctx.save(); ctx.translate(x, y); ctx.scale(k, k); drawDoorSign(0, 0, state.room.next, state.tick, true); ctx.restore();
@@ -1580,11 +1603,11 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
 
   // Gegner außerhalb des Bildausschnitts: kleine rote Pfeile am Rand, in ihre Richtung. Je weiter weg, desto blasser;
   // der Endgegner mit größerem Pfeil. Dicht beieinander liegende Pfeile werden zu einem zusammengefasst.
-  function drawOffscreen(state, roomBottom, u) {
+  function drawOffscreen(state, roomBottom) {
     if (state.status !== 'playing') return;
-    const top = view.portrait ? HUD_TOP : 0, bottom = view.portrait ? roomBottom : view.h;
+    const top = view.portrait ? HUD_TOP : view.top, bottom = roomBottom;
     if (view.w / view.scale >= W - 1 && (bottom - top) / view.scale >= H - 1) return;   // der ganze Raum ist zu sehen
-    const l = 14 + safe.l, r = view.w - 14 - safe.r, t = top + (view.portrait ? 14 : u * 2.6), b = bottom - (view.portrait ? 14 : u * 2.4), done = [];
+    const l = 14 + safe.l, r = view.w - 14 - safe.r, t = top + 14, b = bottom - 14, done = [];
     const list = state.enemies.filter(e => !(e.spawnT > 0)).sort((a, c) => (ENEMIES[c.kind].boss ? 1 : 0) - (ENEMIES[a.kind].boss ? 1 : 0));
     for (const e of list) {
       const at = worldToScreen(e.x, e.y), m = 6;
@@ -1634,16 +1657,15 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
   }
 
   // Immer eine Zeile. Querformat: am unteren Bildrand, höchstens so hoch wie die Wand, also nie über dem begehbaren Raum.
-  // Verschlechterungen des Teams = aktive Nachteile für alle: eine Reihe lila Marken auf der unteren Wand des Raums, von links nach rechts.
-  // Was nicht passt, wird zu „+3“. Beim Endgegner enden sie vor seinem Lebensbalken (im Querformat liegt der auf derselben Wand).
-  function drawArts(state, u, team, boss, hudRight = 0, dash = null) {   // dash: Sprint-Knopf, der quer am Handy auf derselben Wand liegt
+  // Verschlechterungen des Teams = aktive Nachteile für alle: eine Reihe lila Marken neben den Spielerwerten (hochkant unter dem Raum), von links nach rechts.
+  // Was nicht passt, wird zu „+3“.
+  function drawArts(state, u, team, roomBottom, hudRight = 0, dash = null) {   // dash: Sprint-Knopf, der quer am Handy in denselben Streifen ragt
     const arts = state.players[0].artifacts;
     if (!arts.length) return;
-    const wall = TILE * view.scale, mid = Math.min(view.h - u * 1.05, worldToScreen(0, H - TILE / 2).y), h = Math.min(u * 1.15, wall - 4), fs = h * 0.66;
-    // ab der Mitte der unteren Wand (links davon stehen die Spielerwerte); hochkant von links, die Werte stehen dort unter dem Raum
-    const bossR = (view.w + Math.min(view.w * 0.6, 360)) / 2 + 10;
-    const left = view.portrait ? Math.max(10, worldToScreen(0, 0).x + 6) : Math.max(hudRight + 8, boss ? bossR : view.w * 0.5 - u * 3);
-    const right = Math.min(view.w - safe.r, worldToScreen(W, 0).x, dash ? dash.x - dash.r + 2 : Infinity) - 10;
+    // quer im unteren Streifen rechts neben den Spielerwerten; hochkant dicht unter dem Raum
+    const h = u * 1.15, fs = h * 0.66, mid = view.portrait ? roomBottom + 3 + h / 2 : view.h - rowHeight() / 2;
+    const left = view.portrait ? 10 : Math.max(hudRight + 8, view.w * 0.5 - u * 3);
+    const right = Math.min(view.w - safe.r, dash ? dash.x - dash.r + 2 : Infinity) - 10;
     ctx.font = `600 ${fs}px ${FONT}`;
     const width = (label, icon) => ctx.measureText(label).width + fs * 1.3 + (icon ? h - 2 : 0);
     let x = left;
@@ -1654,7 +1676,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       ctx.font = `600 ${fs}px ${FONT}`; ctx.fillStyle = '#f0deff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(label, x + fs * 0.65 + (icon ? h - 2 : 0), mid + 0.5);
       x += tw + 4;
     };
-    if (team) tag('Für alle:', 'rgba(22,18,28,.8)');
+    if (team && right - left > u * 14) tag('Für alle:', 'rgba(22,18,28,.8)');
     for (let i = 0; i < arts.length; i++) {
       const name = ARTIFACTS[arts[i]].name, rest = i < arts.length - 1 ? width('+' + (arts.length - i)) + 4 : 0;
       if (x + width(name, true) + rest > right) { tag(`+${arts.length - i}`, 'rgba(123,63,196,.95)'); break; }
@@ -1906,6 +1928,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     ctx.setTransform(d * view.scale, 0, 0, d * view.scale, (-view.camX * view.scale + sx) * d, (-view.camY * view.scale + sy) * d);
     drawWorld(state, ui);
     ctx.setTransform(d, 0, 0, d, 0, 0);
+    if (!view.portrait) { ctx.fillStyle = backdrop(); ctx.fillRect(0, 0, view.w, view.top); ctx.fillRect(0, view.h - view.bot, view.w, view.bot); }   // Streifen der Leisten
     snap(retro.on);
     drawHud(state, ui);
     if (!ui.ready) drawTooltips(state, ui);                   // über der Anzeige, sonst ist er im Querformat verdeckt

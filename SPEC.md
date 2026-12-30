@@ -950,18 +950,17 @@ Technik und Datenformat stehen in [MULTIPLAYER.md](MULTIPLAYER.md). Hier stehen 
 
 ### Im Spiel
 
-- **Spielerzeilen:** Unten links je Spieler eine Zeile auf dunklem Grund, am PC und im Querformat auf der unteren Wand, hochkant ganz
-  unten unter den Steuerkreisen (oben links steht nichts mehr, dort ist der Hintergrund oft zu hell). Dort stehen immer die Spieler
-  an diesem Gerät. Je Zeile: besiegte Gegner (Totenkopf, zählt den ganzen Lauf), Münzen und Schlüssel (feste Spalten), dahinter Herzen,
-  blaue Herzen (ab 4, hochkant ab 2, als eines mit Anzahl), Totem und am Ende der Name der Waffe.
-- **Mitspieler online:** Ihre Zeilen kommen oben links dazu (hochkant unter der Ortsangabe), aber nur, wenn im Raum keine Gegner mehr
-  leben; im Kampf verdecken sie sonst zu viel, und unten liegen am Handy die Steuerkreise.
-- **Verschlechterungen des Teams:** Sie stehen einmal gesammelt als lila Marken (je mit ihrem Sinnbild wie am Boden und dem Namen) auf
-  der unteren Wand des Raums, in einer Reihe ab der Mitte nach rechts (hochkant ab links; bei mehreren Spielern mit „Für alle:“ davor).
-  Was nicht passt, wird zu „+3“; hochkant beginnen sie beim Endgegner rechts von seinem Lebensbalken.
+- **Nichts liegt über dem Level:** Spielerzeilen, Ortsangabe, Verschlechterungen und Lebensbalken haben eigene Streifen. Am PC und quer liegt der
+  Raum zwischen einem schmalen Streifen oben und einem unten (zu dritt und viert an einem Gerät unten zwei Zeilen); hochkant liegt er unter der
+  Ortsangabe, der Rest darunter. Über dem Raum liegen nur die Knöpfe oben rechts, die Steuerkreise am Handy quer und kurze Meldungen.
+- **Spielerzeilen:** Im unteren Streifen je Spieler an diesem Gerät eine Zeile, hochkant ganz unten unter den Steuerkreisen. Je Zeile:
+  besiegte Gegner (Totenkopf, zählt den ganzen Lauf), Münzen und Schlüssel (feste Spalten), dahinter Herzen,
+  blaue Herzen (ab 4, hochkant ab 2, als eines mit Anzahl), Totem und am Ende der Name der Waffe. Wird es zu mehreren eng, entfällt der Name der Waffe,
+  danach bleiben nur Herzen und Münzen als Zahl. Mitspieler an anderen Geräten werden nicht angezeigt.
+- **Verschlechterungen des Teams:** Sie stehen einmal gesammelt als lila Marken (je mit ihrem Sinnbild wie am Boden und dem Namen) rechts neben den
+  Spielerzeilen, hochkant dicht unter dem Raum (bei mehreren Spielern mit „Für alle:“ davor, wenn Platz ist). Was nicht passt, wird zu „+3“.
 - **Ortsangabe:** Oben rechts stehen Name der Ebene, ihre Nummer und der Raum, zum Beispiel „Garage · Ebene 7/9 · Raum 1/3“ (statt des
-  Raums auch Laden oder Endgegner; am Handy im Hochformat zweizeilig), auf dunklem Grund. Reicht der Platz neben den Zeilen der Mitspieler nicht, wird sie auch quer
-  zweizeilig; reicht auch das nicht, rücken die Mitspieler darunter. Das Türschild am Rand bleibt immer unter diesen Zeilen und den Knöpfen.
+  Raums auch Laden oder Endgegner; am Handy im Hochformat zweizeilig).
 - **Hinweis-Kasten:** Steht man neben etwas, zeigt ein Kasten Name, Wirkung, Preis und die Taste. Bei Waffen beschreibt er genau, wie
   sie schießen, und stellt Schaden, Schüsse je Sekunde, Reichweite und Schaden je Sekunde den Werten der eigenen Waffe gegenüber
   (grün besser, rot schlechter). Verschlechterungen und Verbesserungen sind eingerechnet.
@@ -970,9 +969,9 @@ Technik und Datenformat stehen in [MULTIPLAYER.md](MULTIPLAYER.md). Hier stehen 
   „Schlüssel: Öffnet eine Truhe“ kommt nur bei den ersten drei Schlüsseln auf diesem Gerät, auch über mehrere Spiele hinweg.
 - **Meldungen für alle:** Was alle betrifft (neuer Raum, Raum geschafft, Tür verriegelt, Fließband, Herz im Labyrinth, neuer Mitspieler,
   Hostwechsel), steht in einer einzigen kurzen Zeile (weiß mit rotem Rahmen) ganz unten am Bildrand, immer eine nach der anderen. Sie
-  ist höchstens so hoch wie die untere Wand und verdeckt den begehbaren Raum nie. Im Hochformat erscheint sie im freien Streifen unter dem Raum.
-- **Lebensbalken des Endgegners:** quer oben, links neben der Ortsangabe (unten stehen die Spielerwerte); hochkant unter dem Raum.
-- **Bildausschnitt:** Querformat: der ganze Raum. Hochformat: Der Raum füllt die obere Bildschirmhälfte (52 % der Höhe, höchstens
+  liegt kurz über dem unteren Streifen und verdeckt den begehbaren Raum nie. Im Hochformat erscheint sie im freien Streifen unter dem Raum.
+- **Lebensbalken des Endgegners:** quer im oberen Streifen links neben der Ortsangabe, hochkant unter dem Raum; sein Name steht im Balken.
+- **Bildausschnitt:** Querformat: der ganze Raum zwischen den Streifen. Hochformat: Der Raum füllt die obere Bildschirmhälfte (52 % der Höhe, höchstens
   1,7-fach) und die Kamera folgt dem Spieler; unten liegen die Daumenflächen.
 - **Nah ran** (Einstellung, Vorgabe am Handy an): quer füllt der Raum die ganze Breite und die Kamera folgt nach oben und unten
   (mindestens 70 % der Raumhöhe bleiben sichtbar); hochkant bekommt er 60 % der Höhe (höchstens 2-fach). Alles wird damit etwa ein Viertel größer.
