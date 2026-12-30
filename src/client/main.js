@@ -605,6 +605,8 @@ function holdReady(team, strict) {
 
 function tickLocalReady() {
   const r = net.ready;
+  // Finger auf dem Display, obwohl Spieler 1 auf Tastatur und Maus steht (Handy mit Stift, Laptop mit Touch): Dann spielt er mit Touch
+  if (devices[0].type === 'kb' && !devices.some(d => d.type === 'touch') && !asking() && input.holding({ type: 'touch' })) devices[0].type = 'touch';
   r.pids.push(...holdReady(state.players.map((p, i) => ({ pid: p.id, dev: devices[i] })).filter(o => !state.players[o.pid].gone), true));
   if (state.players.some(p => !p.gone && !r.pids.includes(p.id))) return;
   net.ready = null;
@@ -937,12 +939,12 @@ function gameUi() {
 // ?mp=1: geht sofort in den Mehrspieler-Raum, mit &hier=2 gleich mit so vielen Spielern an diesem Browser; ?autostart=N: der Host startet, sobald N Spieler im Raum sind.
 if (params.has('mp')) {
   const char = CHARACTERS[params.get('char')] ? params.get('char') : CHAR_IDS[0];
-  devices = [{ type: params.has('touch') ? 'touch' : 'kb', char }];
+  devices = [{ type: PHONE ? 'touch' : 'kb', char }];
   for (let i = 1; i < Math.min(MAX_PLAYERS, Number(params.get('hier')) || 1); i++) devices.push({ type: 'pad', index: i - 1, char: freeChar(char, devices.map(d => d.char)) });
   goOnline(devices[0]);
 } else if (demo) {
   const char = CHARACTERS[params.get('char')] ? params.get('char') : 'polster';
-  devices = [{ type: params.has('touch') ? 'touch' : 'kb', char }];
+  devices = [{ type: PHONE ? 'touch' : 'kb', char }];
   startLocal();
   for (let i = Number(params.get('ff')) || 0; i > 0 && state.status === 'playing'; i--) {
     step(state, state.players.map(p => botInput(state, p)));
@@ -955,7 +957,7 @@ if (params.has('mp')) {
 // ?start=2: startet sofort ein lokales Spiel mit so vielen Plätzen, ohne Bot – zeigt die Bereit-Runde
 if (params.has('start') && !demo && !params.has('mp')) {
   const n = Math.max(1, Math.min(MAX_PLAYERS, Number(params.get('start')) || 1));
-  devices = Array.from({ length: n }, (_, i) => (i ? { type: 'pad', index: i - 1, char: CHAR_IDS[i % CHAR_IDS.length] } : { type: params.has('touch') ? 'touch' : 'kb', char: CHAR_IDS[0] }));
+  devices = Array.from({ length: n }, (_, i) => (i ? { type: 'pad', index: i - 1, char: CHAR_IDS[i % CHAR_IDS.length] } : { type: PHONE ? 'touch' : 'kb', char: CHAR_IDS[0] }));
   startLocal();
 }
 // ?lobby=3 füllt drei Plätze vor (nur zum Prüfen der Auswahl-Ansicht)
@@ -963,7 +965,7 @@ if (params.has('start') && !demo && !params.has('mp')) {
 if (params.has('lobby')) {
   devices.length = 0;
   for (let i = 0; i < Math.min(MAX_PLAYERS, Number(params.get('lobby')) || 1); i++)
-    devices.push(i === 0 ? { type: params.has('touch') ? 'touch' : 'kb', char: CHAR_IDS[0] } : { type: 'pad', index: i - 1, char: CHAR_IDS[i] });
+    devices.push(i === 0 ? { type: PHONE ? 'touch' : 'kb', char: CHAR_IDS[0] } : { type: 'pad', index: i - 1, char: CHAR_IDS[i] });
 }
 // ?lexikon=waffen öffnet diese Seite (leer: Übersicht), &at=rocket springt zu einem Eintrag, &cat=nahkampf wählt die Kategorie, &ff=300 spult die Szenen vor
 if (params.has('lexikon')) openBook(params.get('lexikon'), params.get('at'), Number(params.get('ff')), params.get('cat'));
