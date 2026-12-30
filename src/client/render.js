@@ -106,7 +106,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
 
   function reset() { particles = []; bubbles = []; banners = []; shake = 0; lastCount = 0; losAt = -1e9; }
   // Etwas passiert an einer Stelle im Raum: Sprechblase genau dort (Welt-Einheiten)
-  let keysSeen = 0;
+  let keysSeen = 0, hudBoxes = [];
   // Was ein Schlüssel tut, steht nur bei den ersten drei auf diesem Gerät da, danach nie wieder (die Szenen im Lexikon zählen nicht)
   function keyHint() {
     if (offscreen) return true;
@@ -1457,18 +1457,32 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     const rowH = u * 1.8, team = [...(own.length ? own : all), ...others];
     const hudPad = (view.portrait ? FS_PAD * 3 : FS_PAD) + safe.r;     // hochkant liegen Vollbild, Musik und Verlassen in einer Reihe über dem Raum
     const place = themeName(state.room.theme), at = `Ebene ${state.floor}/${FLOORS} · ${roomLabel(state.room, state)}`;
+    const ly = view.portrait ? safe.t : 0, px = view.w - 10 - hudPad;
     ctx.font = `600 ${u * 0.9}px ${FONT}`;
     const wide = ctx.measureText(`${place} · ${at}`).width + 20 + hudPad;   // Platz der Ortsangabe oben rechts, einzeilig
     const digits = Math.max(3, ...team.map(p => String(p.coins).length)), kd = Math.max(2, ...team.map(p => String(p.kills || 0).length));   // Kills davor, ebenfalls feste Spalte   // feste Spalten: Münzen, Schlüssel, dahinter wachsen die Herzen nach rechts
     // Unterste Zeile: am PC und quer mitten auf der unteren Wand, hochkant ganz unten (unter den Steuerkreisen)
     const base = view.portrait ? view.h - u * 1.1 - safe.b : Math.min(view.h - u * 1.05, worldToScreen(0, H - TILE / 2).y);
     let hudRight = 0;
-    const top = view.portrait ? HUD_TOP + rowH / 2 + 4 : 8 + rowH / 2;   // hochkant unter der Ortsangabe, am oberen Rand des Raums
-    team.forEach((p, i) => {
-      const k = i - (own.length || all.length), st = playerStats(p), y = k < 0 ? base - i * rowH : top + k * rowH;
-      const gap = view.portrait && (p.blue || p.totem) ? u * 1.2 : u * 1.5;   // hochkant rückt alles etwas zusammen
+    const rowOf = p => {
+      const st = playerStats(p), gap = view.portrait && (p.blue || p.totem) ? u * 1.2 : u * 1.5;   // hochkant rückt alles etwas zusammen
       const many = p.blue > (view.portrait ? 1 : 3), rowW = u * (1.5 + 2.1 + kd * 0.62 + 1.85 + digits * 0.62 + 2.4 + String(p.keys).length * 0.62)
         + st.maxHp * gap + (many ? u * 3.4 : p.blue * gap) + (p.totem ? gap : 0) - u * 0.4 + (ctx.font = `600 ${u * 0.9}px ${FONT}`, ctx.measureText(WEAPONS[p.weapon].name).width + u * 0.6);   // am Ende: Name der Waffe
+      return { st, gap, many, rowW };
+    };
+    // Ortsangabe oben rechts: einzeilig, sonst Name und Ebene untereinander (Handy hochkant oder quer neben den Mitspielern).
+    // Stößt sie auch dann an die Zeilen der Mitspieler, rücken diese darunter
+    const otherW = others.length && !view.portrait ? Math.max(...others.map(p => rowOf(p).rowW)) + 24 + safe.l : 0;
+    const two = view.w < wide + 20 + Math.max(safe.l, otherW);
+    ctx.font = `600 ${u * 0.9}px ${FONT}`;
+    const locW = two ? Math.max(ctx.measureText(place).width, (ctx.font = `600 ${u * 0.8}px ${FONT}`, ctx.measureText(at).width)) : ctx.measureText(`${place} · ${at}`).width;
+    const locX = px - locW - u * 0.5, locB = ly + (two ? 6 + u * 2.25 : 8 + u * 1.65), under = otherW > locX;
+    const top = view.portrait ? HUD_TOP + rowH / 2 + 4 : (under ? locB + 2 : 8) + rowH / 2;   // hochkant unter der Ortsangabe, am oberen Rand des Raums
+    // Was oben im Weg ist (für das Türschild am Rand): Ortsangabe, Mitspieler, Knöpfe
+    hudBoxes = view.portrait ? [] : [{ l: locX, r: view.w, b: locB }, { l: view.w - FS_PAD * 2 - 8 - safe.r, r: view.w, b: FS_PAD * 2 + 6 },
+      ...(others.length ? [{ l: 0, r: otherW, b: top - rowH / 2 + others.length * rowH }] : [])];
+    team.forEach((p, i) => {
+      const k = i - (own.length || all.length), { st, gap, many, rowW } = rowOf(p), y = k < 0 ? base - i * rowH : top + k * rowH;
       ctx.fillStyle = 'rgba(22,18,28,.78)'; rr(4 + safe.l, y - rowH / 2 + 1, rowW + 12, rowH - 2, (rowH - 2) / 2); ctx.fill();
       hudRight = Math.max(hudRight, rowW + 16 + safe.l);
       let x = 10 + safe.l;
@@ -1494,11 +1508,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       if (p.totem) { totem(x, y, u * 0.7); x += gap; }
       text(WEAPONS[p.weapon].name, x - u * 0.2, y, u * 0.9, '#fff');
     });
-    // Ortsangabe oben rechts; schmal (Handy hochkant): Name und Ebene untereinander
-    // auf dunklem Grund, sonst ist sie über der Wand kaum lesbar
-    const px = view.w - 10 - hudPad, two = view.w < wide + 20 + safe.l;
-    ctx.font = `600 ${u * 0.9}px ${FONT}`;
-    const ly = view.portrait ? safe.t : 0, locW = two ? Math.max(ctx.measureText(place).width, (ctx.font = `600 ${u * 0.8}px ${FONT}`, ctx.measureText(at).width)) : ctx.measureText(`${place} · ${at}`).width;
+    // Ortsangabe auf dunklem Grund, sonst ist sie über der Wand kaum lesbar
     ctx.fillStyle = 'rgba(22,18,28,.72)'; rr(px - locW - u * 0.5, ly + (two ? 6 - u * 0.15 : 8 + u * 0.35), locW + u, two ? u * 2.4 : u * 1.3, u * 0.6); ctx.fill();
     if (two) { text(place, px, ly + 8 + u * 0.5, u * 0.9, '#ffe9a8', 'right'); text(at, px, ly + 8 + u * 1.6, u * 0.8, '#ffe9a8', 'right'); }
     else text(`${place} · ${at}`, px, ly + 8 + u, u * 0.9, '#ffe9a8', 'right');
@@ -1555,7 +1565,8 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     if (!dir) {                                              // quer nah: die Tür liegt über oder unter dem Bildausschnitt
       const top = view.portrait ? HUD_TOP : 0, dy = at.y < top + 4 ? -1 : at.y > view.h - 4 ? 1 : 0;
       if (!dy) return;
-      const x = Math.max(44, Math.min(view.w - 44, at.x)), y = (dy < 0 ? top + 46 : view.h - 70) + dy * Math.sin(now() / 180) * 3, k = 1.9;
+      const x = Math.max(44, Math.min(view.w - 44, at.x)), low = Math.max(0, ...hudBoxes.filter(b => x + 24 > b.l && x - 24 < b.r).map(b => b.b)),   // nicht über Ortsangabe, Mitspieler und Knöpfe
+        y = (dy < 0 ? Math.max(top + 46, low + 36) : view.h - 70) + dy * Math.sin(now() / 180) * 3, k = 1.9;
       ctx.fillStyle = DOOR_SIGN[roomClass(state.room.next)].color;
       ctx.beginPath(); ctx.moveTo(x, y + dy * 30); ctx.lineTo(x - 9, y + dy * 19); ctx.lineTo(x + 9, y + dy * 19); ctx.fill();
       ctx.save(); ctx.translate(x, y); ctx.scale(k, k); drawDoorSign(0, 0, state.room.next, state.tick, true); ctx.restore();

@@ -960,7 +960,8 @@ Technik und Datenformat stehen in [MULTIPLAYER.md](MULTIPLAYER.md). Hier stehen 
   der unteren Wand des Raums, in einer Reihe ab der Mitte nach rechts (hochkant ab links; bei mehreren Spielern mit „Für alle:“ davor).
   Was nicht passt, wird zu „+3“; hochkant beginnen sie beim Endgegner rechts von seinem Lebensbalken.
 - **Ortsangabe:** Oben rechts stehen Name der Ebene, ihre Nummer und der Raum, zum Beispiel „Garage · Ebene 7/9 · Raum 1/3“ (statt des
-  Raums auch Laden oder Endgegner; am Handy im Hochformat zweizeilig), auf dunklem Grund.
+  Raums auch Laden oder Endgegner; am Handy im Hochformat zweizeilig), auf dunklem Grund. Reicht der Platz neben den Zeilen der Mitspieler nicht, wird sie auch quer
+  zweizeilig; reicht auch das nicht, rücken die Mitspieler darunter. Das Türschild am Rand bleibt immer unter diesen Zeilen und den Knöpfen.
 - **Hinweis-Kasten:** Steht man neben etwas, zeigt ein Kasten Name, Wirkung, Preis und die Taste. Bei Waffen beschreibt er genau, wie
   sie schießen, und stellt Schaden, Schüsse je Sekunde, Reichweite und Schaden je Sekunde den Werten der eigenen Waffe gegenüber
   (grün besser, rot schlechter). Verschlechterungen und Verbesserungen sind eingerechnet.
