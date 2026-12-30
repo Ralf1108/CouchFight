@@ -131,6 +131,18 @@ test('Figuren starten mit eigenen Werten', () => {
   assert.equal(sellValue(s), ARTIFACTS.lead.value);
 });
 
+test('Noanator: Sprint geht 50 % weiter als bei den anderen, gleich lang', () => {
+  const dash = char => {
+    const s = createGame({ seed: 3, chars: [char] }), p = s.players[0];
+    s.enemies = []; s.room.tiles = s.room.tiles.map(t => (t === T.ROCK || t === T.CRATE ? T.FLOOR : t)); p.x = 100; p.y = 136;
+    step(s, [{ mx: 1, my: 0, aim: 0, dash: true }]); const x = p.x; let n = 0;
+    while (p.dashT > 0) { step(s, [{ aim: 0 }]); n++; }
+    return [Math.round((p.x - x) * 10) / 10, n];
+  };
+  const [a, n] = dash('polster'), [b, m] = dash('noanator');
+  assert.equal(a, 45); assert.equal(b, 67.5); assert.equal(n, m);
+});
+
 test('Alle Figuren: gültige Ausstattung, Startwerte kommen an, Bots spielen sie ohne Absturz', () => {
   assert.equal(Object.keys(CHARACTERS).length, 18);
   for (const [id, c] of Object.entries(CHARACTERS)) {

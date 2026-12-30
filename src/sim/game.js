@@ -298,7 +298,8 @@ export function movePlayer(s, p, raw) {
   p.aim = inp.aim;
   if (p.dashT > 0) {
     p.dashT--;
-    moveCircle(s, p, p.dashDx * DASH_SPEED, p.dashDy * DASH_SPEED, false);
+    const v = DASH_SPEED * st.dashLen / 2;               // weiter heißt schneller, nicht länger unverwundbar; zwei halbe Schritte, damit er dicht an Wände kommt
+    for (let k = 0; k < 2; k++) moveCircle(s, p, p.dashDx * v, p.dashDy * v, false);
   } else {
     if (inp.dash && !p.prevDash && p.dashCd <= 0 && !st.noDash) {
       const l = Math.hypot(inp.mx, inp.my);

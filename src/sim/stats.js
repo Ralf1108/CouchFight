@@ -1,7 +1,7 @@
 // Abgeleitete Werte eines Spielers aus Figur, Verschlechterungen (Nachteile) und Verbesserungen (Vorteile).
 import { ARTIFACTS, UPGRADES, UPGRADE_MAX, CHARACTERS, WEAPONS, BURN, PUDDLE } from './data.js';
 
-const MUL = ['speed', 'damage', 'fireRate', 'dashCd', 'sell', 'enemyBullet', 'priceMul', 'invuln', 'range', 'hitChance', 'enemySpeed', 'luck'];
+const MUL = ['speed', 'damage', 'fireRate', 'dashCd', 'dashLen', 'sell', 'enemyBullet', 'priceMul', 'invuln', 'range', 'hitChance', 'enemySpeed', 'luck'];
 const ADD = ['spread', 'maxHp', 'extraEnemies', 'extraShots', 'leech', 'shield', 'ram', 'pierce', 'bang', 'doorToll', 'coinWeight'];
 const FLAG = ['noCoins', 'noHearts', 'slippery', 'revenge', 'noDash'];
 

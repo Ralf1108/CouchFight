@@ -241,7 +241,7 @@ Bei Touch-Bedienung gibt es keinen Mauszeiger; dort schwebt das gewählte Fadenk
 | Mr. Pommes | 5 | Pommes | trägt eine riesige rote Pommestüte mit eigenem Logo (gelbes „P“) und eine Papiermütze |
 | Orki | 4 | Handball | trägt einen Kuschelorca im Arm und ein Schweißband, 20 % schneller |
 | Klicki | 4 | Computermaus | trägt einen Desktop-PC (Bildschirm mit Codezeilen, Gehäuse) vorn am Arm, ein Headset mit Mikrofon und eine Zahnspange |
-| Noanator | 4 | Bausteine | riesige wackelnde Ohren, breites Grinsen, bunte Bausteine in beiden Händen |
+| Noanator | 4 | Bausteine | Schub mit den Ohren: Sprint geht 50 % weiter (67,5 statt 45 Einheiten, gleich lang unverwundbar); riesige wackelnde Ohren, breites Grinsen, bunte Bausteine in beiden Händen |
 
 Viv, Franz, Mr. Pommes, Orki, Klicki und Noanator sind Spaßfiguren: Ihre Startwaffen gibt es weder im Laden noch in Truhen, in der Kissenschlacht oder im Handgemenge. Wer sie gegen eine andere
 Waffe tauscht, bekommt sie nicht wieder – sie fällt nicht zu Boden, sondern ist weg. Der Hinweis-Kasten warnt vor dem Tausch.

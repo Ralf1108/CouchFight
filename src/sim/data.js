@@ -216,7 +216,7 @@ export const CHARACTERS = {
   pommes:  { name: 'Mr. Pommes', desc: '5 Herzen und eine Riesentüte Pommes: wirft mit Pommes.', hp: 5, weapon: 'fries', mods: {} },
   orki:    { name: 'Orki',    desc: 'Kuschelorca im Arm, wirft Handbälle. 20 % schneller.', hp: 4, weapon: 'handball', mods: { speed: 1.2 } },
   klicki:  { name: 'Klicki',  desc: 'PC am Arm, Headset und Zahnspange: wirft Computermäuse.', hp: 4, weapon: 'mouse', mods: {} },
-  noanator: { name: 'Noanator', desc: 'Riesenohren, breites Grinsen: wirft mit Bausteinen.', hp: 4, weapon: 'brick', mods: {} },
+  noanator: { name: 'Noanator', desc: 'Schub aus Riesenohren: Sprint geht 50 % weiter. Wirft Bausteine.', hp: 4, weapon: 'brick', mods: { dashLen: 1.5 } },
 };
 
 // Waffen. range = Reichweite in Welt-Einheiten (Raum: 480 breit), rate = Ticks zwischen zwei Schüssen.

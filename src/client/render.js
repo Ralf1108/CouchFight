@@ -924,7 +924,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       ctx.lineTo(bw / 2 + 2.6 + sw, top + 10.5); ctx.quadraticCurveTo(bw / 2, top + 11.5, bw / 2 - 1, top + 9); ctx.lineTo(-bw / 2 + 1, top + 9); ctx.quadraticCurveTo(-bw / 2, top + 11.5, -bw / 2 - 2.6 + sw, top + 10.5); ctx.fill();
     }
     if (char === 'noanator') {                              // Riesenohren, sie wackeln beim Laufen
-      const sw = Math.sin(tick / (o.moving ? 4 : 14)) * (o.moving ? 0.14 : 0.05);
+      const sw = o.dash ? Math.sin(tick * 1.6) * 0.5 : Math.sin(tick / (o.moving ? 4 : 14)) * (o.moving ? 0.14 : 0.05);   // im Sprint flattern sie und geben Schub
       for (const k of [-1, 1]) {
         ctx.save(); ctx.translate(k * (bw / 2 - 0.5), -1.5); ctx.rotate(k * (0.22 + sw));
         ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(k * 4.6, 0.8, 5.4, 6.8, 0, 0, 6.2832); ctx.fill();
@@ -932,6 +932,10 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
         ctx.fillStyle = 'rgba(42,32,48,.3)'; ctx.beginPath(); ctx.ellipse(k * 4.8, 0.3, 3.4, 4.7, 0, 0, 6.2832); ctx.fill();
         ctx.fillStyle = '#ffb3a8'; ctx.beginPath(); ctx.ellipse(k * 5, 0.7, 2.7, 3.9, 0, 0, 6.2832); ctx.fill();
         ctx.restore();
+        if (o.dash) {                                       // Luftstöße neben den Ohren
+          ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 1.1; ctx.lineCap = 'round';
+          for (const q of [0, 1]) { ctx.beginPath(); ctx.arc(k * (bw / 2 + 9 + q * 3.5), -1, 4 + q * 2, k > 0 ? -0.8 : Math.PI - 0.8, k > 0 ? 0.8 : Math.PI + 0.8); ctx.stroke(); }
+        }
       }
     }
     if (char === 'fuchs') {                                 // spitze Ohren und buschige Rute
