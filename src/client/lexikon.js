@@ -391,13 +391,13 @@ const gearEntry = kind => {
 // Knöpfe über den Waffen. Jede Waffe steht in genau einer Gruppe (prüft der Test); „Fernkampf" fasst die letzten drei zusammen.
 const STRAIGHT = ['pistol', 'smg', 'twin', 'burst', 'needle', 'bubble', 'tacker', 'laser'];
 const SPREAD = ['shotgun', 'flame', 'ring', 'confetti', 'chili', 'dual', 'mega', 'marble', 'cuckoo', 'change', 'fries'];
-const TRICK = ['bouncer', 'cannon', 'wave', 'homing', 'boom', 'rocket', 'mine', 'glue', 'spark', 'egg', 'plate', 'plunger', 'hose', 'sparkler', 'soul', 'beer', 'handball', 'mouse'];
+const TRICK = ['bouncer', 'cannon', 'wave', 'homing', 'boom', 'rocket', 'mine', 'glue', 'spark', 'egg', 'plate', 'plunger', 'hose', 'sparkler', 'soul', 'beer', 'handball', 'mouse', 'brick', 'paint'];
 const WEAPON_FILTERS = [
   { id: 'nahkampf', name: 'Nahkampf', hint: 'Schläge direkt um dich herum. Viel Wucht, aber du musst nah ran.', ids: MELEE },
   { id: 'fernkampf', name: 'Fernkampf', hint: 'Alles, was schießt, spritzt oder fliegt.', ids: [...STRAIGHT, ...SPREAD, ...TRICK] },
   { id: 'geradeaus', name: 'Geradeaus', hint: 'Schusswaffen, die genau dorthin schießen, wo du hinzielst.', ids: STRAIGHT, sub: true },
   { id: 'streuung', name: 'Streuung', hint: 'Schusswaffen, die in die Breite oder in mehrere Richtungen gehen. Gut gegen viele Gegner.', ids: SPREAD, sub: true },
-  { id: 'spezial', name: 'Spezial', hint: 'Schusswaffen mit Trick: Sie lenken, prallen ab, explodieren oder bremsen Gegner.', ids: TRICK, sub: true },
+  { id: 'spezial', name: 'Spezial', hint: 'Schusswaffen mit Trick: Sie lenken, prallen ab, explodieren, bremsen Gegner oder bleiben liegen.', ids: TRICK, sub: true },
 ];
 
 // Kategorien aus ganzen Abschnitten: Name → die Überschriften, die dazugehören

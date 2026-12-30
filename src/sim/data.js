@@ -216,6 +216,7 @@ export const CHARACTERS = {
   pommes:  { name: 'Mr. Pommes', desc: '5 Herzen und eine Riesentüte Pommes: wirft mit Pommes.', hp: 5, weapon: 'fries', mods: {} },
   orki:    { name: 'Orki',    desc: 'Kuschelorca im Arm, wirft Handbälle. 20 % schneller.', hp: 4, weapon: 'handball', mods: { speed: 1.2 } },
   klicki:  { name: 'Klicki',  desc: 'PC am Arm, Headset und Zahnspange: wirft Computermäuse.', hp: 4, weapon: 'mouse', mods: {} },
+  noanator: { name: 'Noanator', desc: 'Riesenohren, breites Grinsen: wirft mit Bausteinen.', hp: 4, weapon: 'brick', mods: {} },
 };
 
 // Waffen. range = Reichweite in Welt-Einheiten (Raum: 480 breit), rate = Ticks zwischen zwei Schüssen.
@@ -223,12 +224,14 @@ export const CHARACTERS = {
 // pierce (durchschlägt Gegner), bounce (prallt ab), explode (Radius), wave (Schlangenlinie),
 // homing (lenkt auf Gegner), boom (kommt zurück), angles (feste Richtungen relativ zum Ziel), jitter (Tempo streut),
 // accel / drag (wird schneller / langsamer), grow (wächst je Tick), life (feste Flugzeit statt range / speed),
-// orbit (kreist in diesem Abstand um den Spieler), split (zerplatzt in die genannte Waffe).
+// orbit (kreist in diesem Abstand um den Spieler), split (zerplatzt in die genannte Waffe),
+// puddle (bleibt als Klecks mit dem Radius size liegen, trifft alle PUDDLE.every Ticks jeden darin).
 // Treffer-Wirkungen: slow (klebt, Ticks), burn (brennt, Ticks), chain (springt auf so viele Gegner über), knock (Rückstoß).
 // desc: Kurzfassung für Meldungen, how: genaue Beschreibung für den Hinweis-Kasten.
 // part: nur Splitter einer anderen Waffe, nie zu finden. Neue Waffen ans Ende (Nummer im Netz, siehe NET_VERSION).
 export const SOUL = { heal: 0.5, wait: 180 };            // Seelenschussbogen: Herzen je Heilung, Pause je Spieler in Ticks
 export const BURN = { every: 20, dmg: 0.6 };              // brennende Gegner: so oft (Ticks) so viel Schaden
+export const PUDDLE = { every: 15 };                       // Farbklecks: so oft (Ticks) trifft er jeden Gegner, der darin steht
 export const WEAPONS = {
   pistol:  { name: 'Erbsenpistole',     dmg: 2,   rate: 15, speed: 4.2, range: 190, count: 1, spread: 0.05, size: 2,   color: '#fff3b0', desc: 'Einzelschuss, verlässlich',
     how: 'Eine Erbse pro Schuss, geradeaus und fast ohne Streuung. Verschwindet beim ersten Treffer.', price: 0 },
@@ -322,6 +325,10 @@ export const WEAPONS = {
     how: 'Ein harter Wurf geradeaus. Der Ball prallt zweimal von Wänden und Möbeln ab und stößt getroffene Gegner zurück. Zu kaufen gibt es ihn nicht.', price: 0 },
   mouse:   { name: 'Computermaus',      dmg: 2.6, rate: 22, speed: 4.2, range: 220, count: 1, spread: 0.05, size: 3,   color: '#e8ecf2', slow: 45, own: true, desc: 'Getroffene Gegner stocken kurz',
     how: 'Eine Computermaus fliegt geradeaus, das Kabel flattert hinterher. Wer getroffen wird, ist kurz langsamer. Zu kaufen gibt es sie nicht.', price: 0 },
+  brick:   { name: 'Bausteine',         dmg: 1.6, rate: 24, speed: 4.2, range: 200, count: 2, spread: 0.04, size: 3,   color: '#e0483e', parallel: 8, knock: 1, own: true, desc: 'Zwei Bausteine nebeneinander, stoßen Gegner zurück',
+    how: 'Aus jeder Hand fliegt ein bunter Baustein, beide nebeneinander. Sie stoßen getroffene Gegner etwas zurück. Zu kaufen gibt es sie nicht.', price: 0 },
+  paint:   { name: 'Farbeimer',         dmg: 2,   rate: 50, speed: 5,   range: 58,  count: 3, spread: 0.9,  size: 13,  color: '#4f9ad0', jitter: 0.55, drag: 0.9, life: 300, puddle: true, desc: 'Farbkleckse am Boden, die Gegnern dauernd schaden',
+    how: 'Ein Guss, drei Farbkleckse vor dir. Sie bleiben fünf Sekunden liegen. Wer darin herumläuft, verliert die ganze Zeit Leben. Mehrere Kleckse übereinander schaden nicht mehr als einer.', price: 45 },
 };
 
 // Verschlechterungen: bringen NUR Nachteile, solange man sie trägt – dafür zahlt der Händler gut.

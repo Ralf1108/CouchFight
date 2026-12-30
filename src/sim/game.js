@@ -2,7 +2,7 @@
 //   createGame({seed, players})  -> state (reines JSON, serialisierbar)
 //   step(state, inputs)          -> ein fester Tick (1/60 s); inputs[i] gehört zu players[i]
 // state.events enthält die Ereignisse des letzten Ticks (für Partikel, Ton, Meldungen).
-import { TILE, COLS, ROWS, W, H, T, WEAPONS, SOUL, ARTIFACTS, UPGRADES, ENEMIES, MELEE, PRACTICE, COUCH, CHARACTERS, MAZE, SWARM, WAVES, TREASURE, DANCE, BELT, isRun, themeFor, FLOORS, PAIRS, stageOf, rise, toughness, GEAR, MAGNET, COMBO, COUNTDOWN, FOE_APART, SPECIALS, coinOf, PIGGY, LOOT_LIFE, HEARTS, GOLD_HEART, BLUE_HEART, BURN, AUTO_TAKE, REVIVE_SAFE, diffOf, NEST, BOSS_CROWD } from './data.js';
+import { TILE, COLS, ROWS, W, H, T, WEAPONS, SOUL, ARTIFACTS, UPGRADES, ENEMIES, MELEE, PRACTICE, COUCH, CHARACTERS, MAZE, SWARM, WAVES, TREASURE, DANCE, BELT, isRun, themeFor, FLOORS, PAIRS, stageOf, rise, toughness, GEAR, MAGNET, COMBO, COUNTDOWN, FOE_APART, SPECIALS, coinOf, PIGGY, LOOT_LIFE, HEARTS, GOLD_HEART, BLUE_HEART, BURN, PUDDLE, AUTO_TAKE, REVIVE_SAFE, diffOf, NEST, BOSS_CROWD } from './data.js';
 import { findGear, gearSpot, startGear, tickGear } from './gear.js';
 import { playerStats, sellValue, priceFor, teamStats, maxedUpgrade, openUpgrades, canTake } from './stats.js';
 import { rand, randInt, pick } from './rng.js';
@@ -417,7 +417,7 @@ export function spawnShot(s, p, weaponId, x, y, aim, seed, first) {
       bounce: w.bounce || 0, explode: (w.explode || 0) * (w.drag ? st.range : 1), pierce: (w.pierce || 0) + st.pierce, hit: [],   // liegen bleibende Minen: Reichweite vergrößert den Knall
       wave: w.wave || 0, homing: w.homing || 0, boom: !!w.boom, back: false, dead: false,
       accel: w.accel || 0, drag: w.drag || 0, grow: w.grow || 0, orbit: w.orbit ? w.orbit * st.range : 0, ang: a,
-      slow: w.slow || 0, burn: w.burn || 0, chain: w.chain || 0, knock: w.knock || 0, split: w.split || '', soul: !!w.soul,
+      slow: w.slow || 0, burn: w.burn || 0, chain: w.chain || 0, knock: w.knock || 0, split: w.split || '', soul: !!w.soul, puddle: !!w.puddle,
     });
   }
 }
@@ -1545,6 +1545,20 @@ function splitBullet(s, b) {
   fireShot(s, p, b.split, b.x, b.y, Math.atan2(b.vy, b.vx), shotCount(WEAPONS[b.split], playerStats(p)));
 }
 
+// Farbklecks: rutscht ein Stück, bleibt liegen (auch vor Wänden und Möbeln) und schadet jedem Gegner darin. Die Pause gilt je Gegner,
+// nicht je Klecks: Viele Kleckse übereinander wären sonst mit Abstand die stärkste Waffe.
+function updatePuddle(s, b, rep) {
+  b.vx *= b.drag; b.vy *= b.drag;
+  if (solid(tileAt(s, b.x + b.vx, b.y + b.vy), false)) b.vx = b.vy = 0;
+  b.x += b.vx; b.y += b.vy;
+  if (!rep) for (const e of s.enemies) {
+    if (e.dead || e.spawnT > 0 || e.paintT > s.tick || Math.hypot(e.x - b.x, e.y - b.y) > b.r + e.r * 0.5) continue;
+    e.paintT = s.tick + PUDDLE.every;
+    damageEnemy(s, e, b.dmg, b.pid);
+  }
+  if (--b.life <= 0) b.dead = true;
+}
+
 // rep (state.replica): Kopie beim Mitspieler. Dort fliegen Geschosse nur; Treffer, Schaden und zerbrochene
 // Kartons entscheidet der Host und meldet sie.
 export function updateBullets(s) {
@@ -1552,6 +1566,7 @@ export function updateBullets(s) {
   for (const b of s.bullets) {
     if (b.dead) continue;
     b.age++;
+    if (b.puddle) { updatePuddle(s, b, rep); continue; }
     if (b.grow) b.r += b.grow;
     if (b.drag) { b.vx *= b.drag; b.vy *= b.drag; }
     if (b.accel && Math.hypot(b.vx, b.vy) < 6) { b.vx *= b.accel; b.vy *= b.accel; }

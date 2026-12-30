@@ -860,6 +860,31 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     ctx.restore();
   }
   // Computermaus von oben (Spitze zeigt in Richtung a), dahinter ein wackelndes Kabel; k: Größe, t: Zeit fürs Wackeln
+  // Baustein: Quader mit vier Noppen, von schräg oben
+  const BRICKS = ['#e0483e', '#f7d154', '#4f9ad0', '#6fbf5a'];
+  function brick(x, y, a, k, c) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(k, k);
+    ctx.fillStyle = 'rgba(42,32,48,.55)'; rr(-4.1, -2.9, 8.2, 6.6, 0.8); ctx.fill();
+    ctx.fillStyle = BRICKS[c % 4]; rr(-3.6, -2.4, 7.2, 5.6, 0.5); ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.fillRect(-3.6, 1.7, 7.2, 1.5);                                                // Seite im Schatten
+    for (const [p, q] of [[-1.7, -1.2], [1.7, -1.2], [-1.7, 0.7], [1.7, 0.7]]) { ctx.fillStyle = 'rgba(0,0,0,.2)'; circle(p, q + 0.3, 1); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.45)'; circle(p, q, 0.95); ctx.fill(); }
+    ctx.restore();
+  }
+  // Farbklecks am Boden: unrunder Fleck mit Spritzern, wächst beim Ausgießen und verblasst zum Schluss
+  const PAINTS = ['#e0483e', '#4f9ad0', '#f7d154', '#6fbf5a', '#b06fd8'];
+  function drawPuddles(state) {
+    for (const b of state.bullets) {
+      if (!b.puddle) continue;
+      const k = Math.min(1, 0.35 + b.age / 14), r = b.r * k, spin = b.id * 1.7;
+      ctx.globalAlpha = 0.78 * Math.min(1, b.life / 40); ctx.fillStyle = PAINTS[b.id % 5];
+      ctx.beginPath();
+      for (let i = 0; i <= 24; i++) { const a = i / 24 * 6.2832, d = r * (0.88 + 0.12 * Math.sin(a * 5 + spin) + 0.06 * Math.sin(a * 3 - spin)); ctx.lineTo(b.x + Math.cos(a) * d, b.y + Math.sin(a) * d * 0.86); }
+      ctx.fill();
+      for (const [a, d, q] of [[spin, 1.22, 1.7], [spin + 2.3, 1.16, 1.2], [spin + 4.1, 1.26, 1.4]]) { circle(b.x + Math.cos(a) * r * d, b.y + Math.sin(a) * r * d * 0.86, q * k); ctx.fill(); }
+      ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.ellipse(b.x - r * 0.35, b.y - r * 0.36, r * 0.26, r * 0.12, -0.5, 0, 6.2832); ctx.fill();   // Glanz
+      ctx.globalAlpha = 1;
+    }
+  }
   function mouse(x, y, a, k, t, cable = true) {
     ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(k, k);
     if (cable) {
@@ -873,9 +898,10 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     ctx.fillStyle = '#39d0ff'; rr(1.6, -0.45, 1.2, 0.9, 0.4); ctx.fill();                                               // Mausrad
     ctx.restore();
   }
+  const aimTilt = a => (Math.cos(a) < 0 ? Math.PI - a : a);   // gleicht das Drehen der Hand aus: Der Eimer steht aufrecht
   const HERO = { polster: [13, 13, 4], flitzi: [11, 11, 5.5], brummer: [16, 14, 4.5], kraemer: [13, 13, 3],
     knopf: [10, 10, 3.5], plumeau: [17, 12, 5.5], schlummi: [13, 13, 5.5], brilli: [15, 11, 2.5], smutje: [14, 12, 4], fuchs: [14, 12, 5], flora: [12, 12, 6], funki: [13, 11, 1.5],
-    viv: [12, 13, 5], franz: [15, 14, 5.5], pommes: [15, 13, 3.5], orki: [12, 12, 5], klicki: [13, 12, 4] };
+    viv: [12, 13, 5], franz: [15, 14, 5.5], pommes: [15, 13, 3.5], orki: [12, 12, 5], klicki: [13, 12, 4], noanator: [13, 13, 5] };
   function drawHero(x, y, char, col, aim, tick, o = {}) {
     const [bw, bh, br] = HERO[char] || HERO.polster;
     const stepOff = o.moving ? Math.sin(tick / 4) * 1.5 : 0, top = -bh / 2 - 0.5;
@@ -896,6 +922,17 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       const sw = Math.sin(tick / 9) * 0.6;
       ctx.fillStyle = '#7a3524'; ctx.beginPath(); ctx.moveTo(-bw / 2 - 1.2, top + 3); ctx.quadraticCurveTo(-bw / 2, top - 3.6, 0, top - 3.2); ctx.quadraticCurveTo(bw / 2, top - 3.6, bw / 2 + 1.2, top + 3);
       ctx.lineTo(bw / 2 + 2.6 + sw, top + 10.5); ctx.quadraticCurveTo(bw / 2, top + 11.5, bw / 2 - 1, top + 9); ctx.lineTo(-bw / 2 + 1, top + 9); ctx.quadraticCurveTo(-bw / 2, top + 11.5, -bw / 2 - 2.6 + sw, top + 10.5); ctx.fill();
+    }
+    if (char === 'noanator') {                              // Riesenohren, sie wackeln beim Laufen
+      const sw = Math.sin(tick / (o.moving ? 4 : 14)) * (o.moving ? 0.14 : 0.05);
+      for (const k of [-1, 1]) {
+        ctx.save(); ctx.translate(k * (bw / 2 - 0.5), -1.5); ctx.rotate(k * (0.22 + sw));
+        ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(k * 4.6, 0.8, 5.4, 6.8, 0, 0, 6.2832); ctx.fill();
+        ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(k * 4.6, 0, 5.4, 6.8, 0, 0, 6.2832); ctx.fill();
+        ctx.fillStyle = 'rgba(42,32,48,.3)'; ctx.beginPath(); ctx.ellipse(k * 4.8, 0.3, 3.4, 4.7, 0, 0, 6.2832); ctx.fill();
+        ctx.fillStyle = '#ffb3a8'; ctx.beginPath(); ctx.ellipse(k * 5, 0.7, 2.7, 3.9, 0, 0, 6.2832); ctx.fill();
+        ctx.restore();
+      }
     }
     if (char === 'fuchs') {                                 // spitze Ohren und buschige Rute
       ctx.fillStyle = col;
@@ -969,6 +1006,13 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       ctx.fillStyle = '#6b7487'; ctx.fillRect(-4.2, 3.1, 5, 0.7);                                                       // Laufwerk
       ctx.fillStyle = Math.floor(tick / 20) % 2 ? '#7dfc9a' : '#2f8a4a'; circle(3.4, 3.9, 0.7); ctx.fill();             // Lämpchen
       ctx.restore();
+    } else if (char === 'noanator') {                       // breites Grinsen von Ohr zu Ohr; Baustein in der freien Hand
+      ctx.fillStyle = '#2a2030'; ctx.beginPath(); ctx.moveTo(-5.2, 1.5); ctx.quadraticCurveTo(0, 3, 5.2, 1.5); ctx.quadraticCurveTo(4, 6.2, 0, 6.2); ctx.quadraticCurveTo(-4, 6.2, -5.2, 1.5); ctx.fill();
+      ctx.fillStyle = '#fffaf0'; ctx.beginPath(); ctx.moveTo(-4.5, 2.1); ctx.quadraticCurveTo(0, 3.5, 4.5, 2.1); ctx.quadraticCurveTo(3.4, 5.4, 0, 5.4); ctx.quadraticCurveTo(-3.4, 5.4, -4.5, 2.1); ctx.fill();
+      ctx.strokeStyle = 'rgba(42,32,48,.35)'; ctx.lineWidth = 0.4; ctx.beginPath(); for (const a of [-2.6, -0.9, 0.9, 2.6]) { ctx.moveTo(a, 2.6); ctx.lineTo(a, 5); } ctx.stroke();   // Zähne
+      const hx = side * (bw / 2 + 3.4);
+      brick(hx, 4.6, side * 0.12, 1.05, 2); brick(hx + side * 0.4, 0.9, side * -0.06, 1.05, 1);                          // zwei Steine übereinander
+      ctx.fillStyle = col; circle(hx - side * 3, 4.6, 1.9); ctx.fill(); ctx.strokeStyle = 'rgba(42,32,48,.5)'; ctx.lineWidth = 0.6; ctx.stroke();
     } else if (char === 'flora') {                          // Blüte auf dem Kopf
       const sw = Math.sin(tick / 12) * 0.8;
       ctx.strokeStyle = '#4f9a4a'; ctx.lineWidth = 1.2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(0, top + 0.6); ctx.lineTo(sw, top - 2.6); ctx.stroke();
@@ -1026,16 +1070,23 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     ctx.save(); ctx.translate(x, y + 1); ctx.rotate(aim);
     const kick = o.cooldown > 0 ? Math.min(2, o.cooldown / 4) : 0;
     const held = o.weapon || (CHARACTERS[char] || CHARACTERS.polster).weapon;
-    if (held === 'change' || held === 'beer' || held === 'fries' || held === 'handball' || held === 'mouse') {   // Wurfhand statt Waffe; direkt nach dem Wurf ist sie leer
+    if (held === 'change' || held === 'beer' || held === 'fries' || held === 'handball' || held === 'mouse' || held === 'brick') {   // Wurfhand statt Waffe; direkt nach dem Wurf ist sie leer
       const hx = bw / 2 + 2.5 - kick;
       if (!(o.cooldown > WEAPONS[held].rate * 0.45)) {
         if (held === 'beer') bottle(hx + 1.5, 0, 0.9);
         else if (held === 'fries') { fry(hx + 2.2, -1, 0.3, 0.8); fry(hx + 2.6, 0.8, -0.2, 0.8); }
         else if (held === 'handball') ball(hx + 2.6, 0, 2.6, tick / 20);
         else if (held === 'mouse') mouse(hx + 2.4, 0, 0, 0.8, tick, false);
+        else if (held === 'brick') brick(hx + 3, 0, 0, 0.95, 0);
         else { coin(hx + 2, -1.2, 2); coin(hx + 2.6, 1.4, 2); }
       }
       ctx.fillStyle = col; circle(hx - 0.8, 0, 1.9); ctx.fill(); ctx.strokeStyle = 'rgba(42,32,48,.5)'; ctx.lineWidth = 0.6; ctx.stroke();
+    } else if (held === 'paint') {                          // Farbeimer, kippt beim Ausgießen nach vorn
+      const w = WEAPONS.paint.rate, pour = o.cooldown > w * 0.6 ? 1 : 0;
+      ctx.translate(bw / 2 + 3.4, 0); if (Math.cos(aim) < 0) ctx.scale(1, -1); ctx.rotate(pour ? 1.3 : -aimTilt(aim));
+      ctx.strokeStyle = '#9aa3b2'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.arc(0, -3, 3.4, Math.PI, 0); ctx.stroke();   // Henkel
+      ctx.fillStyle = '#c3cad6'; ctx.beginPath(); ctx.moveTo(-4, -3.2); ctx.lineTo(4, -3.2); ctx.lineTo(3, 4); ctx.lineTo(-3, 4); ctx.fill();
+      ctx.fillStyle = '#4f9ad0'; ctx.fillRect(-3.7, -1, 7.4, 2.2); ctx.beginPath(); ctx.ellipse(0, -3.2, 4, 1.3, 0, 0, 6.2832); ctx.fill();
     } else {
       ctx.fillStyle = '#20202c'; rr(bw / 2 - 2.5 - kick, -1.6, 8, 3.2, 1); ctx.fill();
       ctx.fillStyle = '#ffe9a8'; ctx.fillRect(bw / 2 + 4 - kick, -1.6, 1.5, 3.2);
@@ -1093,6 +1144,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
 
   function drawBullets(state) {
     for (const b of state.bullets) {
+      if (b.puddle) continue;                               // liegt am Boden (drawPuddles)
       if (b.owner !== 'p') {
         ctx.fillStyle = '#ff2e63'; circle(b.x, b.y, b.r + 1); ctx.fill();
         ctx.fillStyle = '#ffd0da'; circle(b.x, b.y, b.r - 1); ctx.fill();
@@ -1203,6 +1255,8 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
         ball(b.x, b.y, b.r, b.age * 0.25);
       } else if (b.weapon === 'mouse') {                    // Maus mit flatterndem Kabel
         mouse(b.x, b.y, Math.atan2(b.vy, b.vx), b.r / 3, b.age + b.id * 7);
+      } else if (b.weapon === 'brick') {                    // Baustein trudelt
+        brick(b.x, b.y, b.age * 0.22 + b.id, b.r / 3.2, b.id);
       } else if (b.weapon === 'shard') {
         ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.age * 0.4 + b.id);
         ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(-2, 1.4); ctx.lineTo(2.2, 0.2); ctx.lineTo(-0.4, -1.8); ctx.fill(); ctx.restore();
@@ -1948,6 +2002,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     drawTiles(state);
     for (const pr of state.props) drawProp(pr, state.tick);
     if (retro.on) { startLayers(); layers.take({ mixing: 0.3, boost: 0.4 }); }   // Boden und Möbel: ruhig, mit Punktraster
+    drawPuddles(state);
     for (const hz of state.hazards) drawHazard(hz, state.room.theme);
     metal = coinOf(state.floor).col; shiny = !!coinOf(state.floor).shine;
     for (const pk of state.pickups) drawPickup(pk, state.tick, state.players[0]);

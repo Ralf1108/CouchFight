@@ -1,7 +1,7 @@
 // Wirkungen der Waffen und Verbesserungen
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createGame, step, enemyBullet, spawnEnemy, updateBullets } from '../src/sim/game.js';
+import { createGame, step, enemyBullet, spawnEnemy, updateBullets, spawnShot } from '../src/sim/game.js';
 import { WEAPONS, UPGRADES, ENEMIES, T } from '../src/sim/data.js';
 import { playerStats, teamStats, openUpgrades, weaponDps } from '../src/sim/stats.js';
 import { createHost } from '../src/net/host.js';
@@ -19,16 +19,16 @@ function arena(weapon, enemies = [], upgrades = []) {
 const run = (s, n, inp = {}) => { for (let i = 0; i < n; i++) step(s, [{ aim: 0, ...inp }]); };
 const fire = s => step(s, [{ aim: 0, fire: true }]);
 
-test('Auswahl: 44 Waffen, 15 Verbesserungen, alle beschrieben', () => {
+test('Auswahl: 46 Waffen, 15 Verbesserungen, alle beschrieben', () => {
   const found = Object.values(WEAPONS).filter(w => !w.part);
-  assert.equal(found.length, 44);
+  assert.equal(found.length, 46);
   assert.equal(Object.keys(UPGRADES).length, 15);
   for (const w of found) assert.ok(w.desc && w.how, w.name);
   for (const w of Object.values(WEAPONS)) if (w.part) assert.equal(w.price, 0, 'Splitter dürfen nie in Laden oder Truhe liegen');
 });
 
 test('Wechselgeld, Bierflaschen, Pommes und Handball: nur als Startwaffe, nie zu finden, nach dem Tausch für immer weg', () => {
-  for (const [char, own] of [['viv', 'change'], ['franz', 'beer'], ['pommes', 'fries'], ['orki', 'handball'], ['klicki', 'mouse']]) {
+  for (const [char, own] of [['viv', 'change'], ['franz', 'beer'], ['pommes', 'fries'], ['orki', 'handball'], ['klicki', 'mouse'], ['noanator', 'brick']]) {
     const s = createGame({ seed: 3, chars: [char] }), p = s.players[0];
     assert.equal(p.weapon, own); assert.equal(WEAPONS[own].price, 0);
     s.enemies = []; s.pickups = [{ id: 9001, kind: 'weapon', ref: 'smg', x: p.x, y: p.y, vx: 0, vy: 0 }];
@@ -44,6 +44,22 @@ test('Wechselgeld, Bierflaschen, Pommes und Handball: nur als Startwaffe, nie zu
     s.plan = ['combat', 'shop', 'combat', 'combat', 'boss']; s.enemies = []; s.room.cleared = true; s.players.forEach(p => { p.y = 0; }); step(s, []);
     assert.equal(s.room.type, 'shop'); assert.ok(s.pickups.every(k => k.kind !== 'weapon' || !WEAPONS[k.ref].own));
   }
+});
+
+test('Farbeimer: Klecks bleibt liegen, schadet dauernd, aber mehrere übereinander nicht mehr als einer', () => {
+  const { s, p } = arena('paint', [{ x: 140, y: 136, hp: 1e6, maxHp: 1e6 }]), e = s.enemies[0], hold = () => Object.assign(e, { x: 140, y: 136, kx: 0, ky: 0 });
+  s.bullets = [];
+  spawnShot(s, p, 'paint', 128, 136, 0, 1, 1);
+  for (const b of s.bullets) Object.assign(b, { x: 140, y: 136, vx: 0, vy: 0 });
+  assert.equal(s.bullets.length, 3);
+  for (let i = 0; i < 60; i++) { hold(); step(s, [{}]); }
+  assert.equal(1e6 - e.hp, 4 * WEAPONS.paint.dmg);
+  assert.equal(s.bullets.length, 3, 'Gegner lösen den Klecks nicht auf');
+  Object.assign(e, { x: 300, y: 136 }); const hp = e.hp; e.still = true;
+  for (let i = 0; i < 30; i++) { Object.assign(e, { x: 300, y: 136 }); step(s, [{}]); }
+  assert.equal(e.hp, hp, 'außerhalb kein Schaden');
+  for (let i = 0; i < 260; i++) { Object.assign(e, { x: 300, y: 136 }); step(s, [{}]); }
+  assert.equal(s.bullets.filter(b => b.puddle).length, 0, 'nach fünf Sekunden weg');
 });
 
 test('Schaden pro Sekunde: die angezeigte Zahl stimmt mit dem Spiel überein, auch mit Verbesserungen', () => {

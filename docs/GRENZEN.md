@@ -56,3 +56,5 @@ Was noch nicht geht, noch nicht gemessen oder noch nicht von Menschen beurteilt 
 - C64-Modus: Tempo nur am PC gemessen, auf echten Handys noch nicht.
 - Musik: Lautheit, Takt und Umschalten sind gemessen, der Klang ist noch nicht von einem Menschen beurteilt (auch der Kampfruf vor dem Endgegner nicht).
 - Wiki: wird nicht von selbst aktuell. Nach Änderungen an Lexikon, Werten oder Szenen neu erzeugen und pushen (siehe „Wiki“ in [CLAUDE.md](../CLAUDE.md)).
+- **Farbeimer und Noanator** (Dezember 2026): Stärke und Preis sind gerechnet, noch nicht von Menschen beurteilt.
+- **README-Bilder** `online`, `meldungen`, `unmoeglich`, `sieg` und `kueche` zeigen noch die alte Anzeige mit Leisten auf dem Raum.

@@ -220,7 +220,7 @@ Bei Touch-Bedienung gibt es keinen Mauszeiger; dort schwebt das gewählte Fadenk
 
 ## Charaktere
 
-17 Charaktere. Die Farbe gehört zum Spielerplatz, die Form zum Charakter. Sie unterscheiden sich nur in Startwerten; eine eigene Sonderfähigkeit haben sie noch nicht.
+18 Charaktere. Die Farbe gehört zum Spielerplatz, die Form zum Charakter. Sie unterscheiden sich nur in Startwerten; eine eigene Sonderfähigkeit haben sie noch nicht.
 
 | Charakter | Herzen | Startwaffe | Besonderheit |
 |---|---|---|---|
@@ -241,13 +241,14 @@ Bei Touch-Bedienung gibt es keinen Mauszeiger; dort schwebt das gewählte Fadenk
 | Mr. Pommes | 5 | Pommes | trägt eine riesige rote Pommestüte mit eigenem Logo (gelbes „P“) und eine Papiermütze |
 | Orki | 4 | Handball | trägt einen Kuschelorca im Arm und ein Schweißband, 20 % schneller |
 | Klicki | 4 | Computermaus | trägt einen Desktop-PC (Bildschirm mit Codezeilen, Gehäuse) vorn am Arm, ein Headset mit Mikrofon und eine Zahnspange |
+| Noanator | 4 | Bausteine | riesige wackelnde Ohren, breites Grinsen, bunte Bausteine in beiden Händen |
 
-Viv, Franz, Mr. Pommes, Orki und Klicki sind Spaßfiguren: Ihre Startwaffen gibt es weder im Laden noch in Truhen, in der Kissenschlacht oder im Handgemenge. Wer sie gegen eine andere
+Viv, Franz, Mr. Pommes, Orki, Klicki und Noanator sind Spaßfiguren: Ihre Startwaffen gibt es weder im Laden noch in Truhen, in der Kissenschlacht oder im Handgemenge. Wer sie gegen eine andere
 Waffe tauscht, bekommt sie nicht wieder – sie fällt nicht zu Boden, sondern ist weg. Der Hinweis-Kasten warnt vor dem Tausch.
 
 ## Waffen
 
-44 Waffen, davon fünf nur als Startwaffe einer Spaßfigur. Munition ist unbegrenzt. Man trägt eine Waffe.
+46 Waffen, davon sechs nur als Startwaffe einer Spaßfigur. Munition ist unbegrenzt. Man trägt eine Waffe.
 
 - **Reichweite:** Jede Waffe hat ihre eigene (der Raum ist 480 Einheiten breit); am Ende der Reichweite verblasst das Geschoss.
 - **Tauschen:** Getauscht wird nie von selbst: erst auf die Waffe am Boden stellen, dann „Benutzen“ drücken. Die alte landet ein Stück
@@ -306,6 +307,8 @@ Waffe tauscht, bekommt sie nicht wieder – sie fällt nicht zu Boden, sondern i
 | Pommes | 3 × 1,1 | 16 | 170 | drei Pommes im schmalen Fächer, schnelle Folge; nur bei Mr. Pommes | – |
 | Handball | 3,4 | 30 | 230 | prallt zweimal ab, stößt Gegner zurück (Rückstoß 2); nur bei Orki | – |
 | Computermaus | 2,6 | 22 | 220 | fliegt geradeaus mit flatterndem Kabel, Getroffene sind 45 Ticks langsamer; nur bei Klicki | – |
+| Bausteine | 2 × 1,6 | 24 | 200 | zwei bunte Steine nebeneinander, stoßen etwas zurück; nur bei Noanator | – |
+| Farbeimer | 2 je Treffer | 50 | 58 | gießt drei Farbkleckse aus, die liegen bleiben und Gegnern darin dauernd schaden | 45 |
 
 **Schaden je Sekunde** (Lexikon und Hinweis-Kasten) gilt für einen einzelnen Gegner aus der Nähe und zählt nur, was ihn trifft: bei Waffen, die rundum
 oder in feste Richtungen schießen, eine Kugel je Schuss, beim Bumerang Hin- und Rückweg, dazu Brennen und Splitter. Am stärksten ist hier die Fliegenklatsche (25,5), dann der Besen (24).
@@ -320,6 +323,9 @@ Wirkungen im Einzelnen:
 - **Brennen** (Chilistreuer und Bügeleisen drei Sekunden, Wunderkerze zwei): alle 20 Ticks 0,6 Schaden. Neue Treffer verlängern, stapeln nicht.
 - **Blitz** (Steckdosenblitz): springt bis zu zweimal über, je höchstens 75 Einheiten weit, mit 70 % Schaden.
 - **Rückstoß** (Bratpfanne, Besen, Nudelholz, Wischmopp, Megafon, Gartenschlauch, Handball, Rempler): schiebt normale Gegner weg, Endgegner bleiben stehen.
+- **Farbeimer:** Jeder Guss legt drei Kleckse (Umkreis 13) vor die Figur, sie liegen fünf Sekunden (mehr Reichweite: länger). Ein Gegner darin
+  verliert alle 15 Ticks 2 Leben, also 8 je Sekunde, egal wie viele Kleckse übereinanderliegen. Kleckse verschwinden nicht durch Treffer und
+  bleiben vor Wänden, Möbeln und Kartons liegen. Spielern schaden sie nie.
 - **Reißzweckenmine:** liegt sechs Sekunden, dann explodiert sie auch ohne Berührung (Umkreis 36).
 - **Silvesterrakete:** explodiert im Umkreis von 34 und lenkt leicht nach.
 - **Schlüsselbund:** Reichweite ist die Länge der Ketten. Die ganze Kette trifft, von der Figur bis zum Schlüssel, also auch Gegner direkt an dir.
@@ -1031,8 +1037,8 @@ Der Knopf „Lexikon“ im Hauptmenü (Taste L) öffnet ein Nachschlagewerk mit 
 
 | Seite | Inhalt |
 |---|---|
-| Charaktere | alle 17 mit Herzen, Tempo, Schaden, Startwaffe und Besonderheit |
-| Waffen | alle 44 mit Wirkung, Schaden, Schüssen je Sekunde, Reichweite (als Zahl), Schaden je Sekunde und Preis |
+| Charaktere | alle 18 mit Herzen, Tempo, Schaden, Startwaffe und Besonderheit |
+| Waffen | alle 46 mit Wirkung, Schaden, Schüssen je Sekunde, Reichweite (als Zahl), Schaden je Sekunde und Preis |
 | Fähigkeiten | 15 Verbesserungen und 22 Verschlechterungen, mit Preis bzw. Verkaufswert, dazu 5 Fundstücke (Herzen, Totem und Münzen) |
 | Monster | 15 Gegner mit Leben, Tempo, Fundort und Münzen |
 | Endgegner | die 9 Endgegner mit Angriffen und dem Leben auf ihrer Ebene |
@@ -1048,7 +1054,7 @@ vorzuführen gibt (etwa „Wucherzins“), steht ein Sinnbild. Endgegner kämpfe
 |---|---|
 | Fähigkeiten | Alle, Verbesserungen, Verschlechterungen, Fundstücke; neben dem Namen steht dort das Sinnbild, das am Boden liegt |
 | Level | Alle, Ebenen, Räume (auch Laden und Spezialräume), Möbel |
-| Waffen | Alle, Nahkampf (7), Fernkampf (37) und darunter Geradeaus (8), Streuung (11: Fächer und mehrere Richtungen) und Spezial (18: lenken, abprallen, explodieren, bremsen) |
+| Waffen | Alle, Nahkampf (7), Fernkampf (39) und darunter Geradeaus (8), Streuung (11: Fächer und mehrere Richtungen) und Spezial (20: lenken, abprallen, explodieren, bremsen, liegen bleiben) |
 
 **Bedienung.** Wischen, Mausrad, Pfeile hoch/runter oder Stick scrollen; links/rechts wechselt die Seite; Esc, der Knopf
 oben links oder (X) geht zurück. Im Online-Raum gibt es den Knopf nicht.

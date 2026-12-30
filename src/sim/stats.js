@@ -1,5 +1,5 @@
 // Abgeleitete Werte eines Spielers aus Figur, Verschlechterungen (Nachteile) und Verbesserungen (Vorteile).
-import { ARTIFACTS, UPGRADES, UPGRADE_MAX, CHARACTERS, WEAPONS, BURN } from './data.js';
+import { ARTIFACTS, UPGRADES, UPGRADE_MAX, CHARACTERS, WEAPONS, BURN, PUDDLE } from './data.js';
 
 const MUL = ['speed', 'damage', 'fireRate', 'dashCd', 'sell', 'enemyBullet', 'priceMul', 'invuln', 'range', 'hitChance', 'enemySpeed', 'luck'];
 const ADD = ['spread', 'maxHp', 'extraEnemies', 'extraShots', 'leech', 'shield', 'ram', 'pierce', 'bang', 'doorToll', 'coinWeight'];
@@ -53,6 +53,7 @@ export function weaponStats(p, id) {
 // rundum und in feste Richtungen eine Kugel, Bumerang hin und zurück, kreisende Schlüssel je dreimal, vom Ei drei Splitter.
 export function weaponDps(p, id) {
   const w = WEAPONS[id], st = playerStats(p), n = w.count + st.extraShots, pause = Math.round(w.rate / st.fireRate);
+  if (w.puddle) return w.dmg * st.damage * 60 / PUDDLE.every;   // Farbklecks: solange der Gegner darin steht
   const hits = w.ring ? 1 : w.angles ? Math.ceil(n / w.angles.length) : w.orbit ? n * 3 : n * (w.burst || 1) * (w.boom ? 2 : 1);
   const dmg = hits * (w.dmg + (w.split ? 3 * WEAPONS[w.split].dmg : 0)) * st.damage + Math.floor(Math.min(w.burn || 0, pause) / BURN.every) * BURN.dmg;
   return dmg * 60 / pause;

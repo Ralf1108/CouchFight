@@ -668,6 +668,7 @@ Danach jeweils SPEC.md nachziehen und einen Test ergänzen, wenn neue Logik dazu
 oder das Datenformat des Mehrspielers, `NET_VERSION` in `src/net/codec.js` hochzählen (siehe CLAUDE.md).
 
 - **Waffe:** Eintrag in `WEAPONS`, dazu eine Kategorie fürs Lexikon (`MELEE` in `data.js`, sonst `STRAIGHT`, `SPREAD` oder `TRICK` in `lexikon.js`). Eigene Geschoss-Optik bei Bedarf in `drawBullets`.
+  `puddle: true` macht aus dem Geschoss einen liegenden Klecks (`updatePuddle` in `game.js`, gezeichnet am Boden von `drawPuddles`); die Pause steht je Gegner in `e.paintT`.
   Jede Waffe braucht zwei Texte: `desc` (kurz, für die Sprechblase beim Aufheben) und `how` (genaue Beschreibung für
   den Hinweis-Kasten). Die Werte im Kasten rechnen `weaponStats()` und `weaponDps()` (Schaden je Sekunde, ein Test misst ihn im Spiel nach) in `stats.js`.
 - **Verschlechterung/Verbesserung:** Eintrag in `ARTIFACTS`/`UPGRADES` mit `mods`, dazu ein Sinnbild in `icons.js` (prüft der Test). Eine neue Wirkung braucht einen

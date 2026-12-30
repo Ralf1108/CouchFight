@@ -122,14 +122,14 @@ Bis zu vier Spieler, beliebig gemischt: jeder an seinem Gerät, zwei hier und zw
 Alles zum Nachschlagen steht im **[Wiki](https://github.com/Ralf1108/CouchFight/wiki)** – dasselbe Lexikon wie im Hauptmenü des Spiels (Taste **L**),
 mit einer kurzen Spielszene zu jedem Eintrag.
 
-| [17 Charaktere](https://github.com/Ralf1108/CouchFight/wiki/Charaktere) | [44 Waffen](https://github.com/Ralf1108/CouchFight/wiki/Waffen) | [9 Endgegner](https://github.com/Ralf1108/CouchFight/wiki/Endgegner) |
+| [18 Charaktere](https://github.com/Ralf1108/CouchFight/wiki/Charaktere) | [46 Waffen](https://github.com/Ralf1108/CouchFight/wiki/Waffen) | [9 Endgegner](https://github.com/Ralf1108/CouchFight/wiki/Endgegner) |
 |---|---|---|
 | [![Mr. Pommes wirft Pommes](https://raw.githubusercontent.com/wiki/Ralf1108/CouchFight/bilder/charaktere/pommes.gif)](https://github.com/Ralf1108/CouchFight/wiki/Charaktere) | [![Silvesterrakete](https://raw.githubusercontent.com/wiki/Ralf1108/CouchFight/bilder/waffen/rocket.gif)](https://github.com/Ralf1108/CouchFight/wiki/Waffen) | [![Fischkopf Flossbert](https://raw.githubusercontent.com/wiki/Ralf1108/CouchFight/bilder/bosse/fishhead.gif)](https://github.com/Ralf1108/CouchFight/wiki/Endgegner) |
 
 | Im Wiki | Was du dort findest |
 |---|---|
-| [Charaktere](https://github.com/Ralf1108/CouchFight/wiki/Charaktere) | 17 Figuren mit eigenen Startwerten: vom ausgewogenen Polster über die winzige Knöpfchen bis zu Mr. Pommes mit der Riesentüte und Klicki, der Computermäuse wirft |
-| [Waffen](https://github.com/Ralf1108/CouchFight/wiki/Waffen) | 44 Waffen mit eigener Reichweite und Schussart: Bumerang, Flammenstrahl, Blitzketten, Minen, kreisende Schlüssel, Kleber, Bratpfanne … |
+| [Charaktere](https://github.com/Ralf1108/CouchFight/wiki/Charaktere) | 18 Figuren mit eigenen Startwerten: vom ausgewogenen Polster über die winzige Knöpfchen bis zu Mr. Pommes mit der Riesentüte und Klicki, der Computermäuse wirft |
+| [Waffen](https://github.com/Ralf1108/CouchFight/wiki/Waffen) | 46 Waffen mit eigener Reichweite und Schussart: Bumerang, Flammenstrahl, Blitzketten, Minen, kreisende Schlüssel, Kleber, Bratpfanne … |
 | [Fähigkeiten](https://github.com/Ralf1108/CouchFight/wiki/Fähigkeiten) | 15 Verbesserungen (fast alle bis zu zweimal), 22 Verschlechterungen und die Fundstücke wie goldene und blaue Herzen oder das Totem |
 | [Monster](https://github.com/Ralf1108/CouchFight/wiki/Monster) | 15 Gegnerarten, vom Stachelkaktus über das Staubgespenst bis zum fliehenden Sparschwein |
 | [Endgegner](https://github.com/Ralf1108/CouchFight/wiki/Endgegner) | Neun Endgegner, vom Wollmaus-König bis zu Fischkopf Flossbert |
@@ -169,9 +169,9 @@ und die Tanzfläche ohne Gegner: aufs richtige Farbfeld laufen und über Feuerw�
 |---|---|---|
 | ![Waschtag](docs/screenshots/waschtag.png) | ![Schweinejagd](docs/screenshots/schweinejagd.png) | ![Ungebetene Gäste](docs/screenshots/gaeste.png) |
 
-### Siebzehn Charaktere
+### Achtzehn Charaktere
 
-![Alle siebzehn Charaktere](docs/screenshots/figuren.png)
+![Alle achtzehn Charaktere](docs/screenshots/figuren.png)
 
 ### Für jeden das passende Tempo
 
