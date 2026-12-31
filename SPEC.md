@@ -1062,12 +1062,14 @@ oben links oder (X) geht zurück. Im Online-Raum gibt es den Knopf nicht.
 
 ## C64-Modus
 
-Der Knopf „C64 Modus“ im Hauptmenü (oben links, hochkant unter dem Titel; leuchtet, solange er an ist) stellt Bild **und** Musik um. Vorgabe ist aus, der
+Der Knopf „C64 Modus“ im Hauptmenü (oben links, hochkant unter dem Titel; leuchtet, solange er an ist) stellt Bild **und** Musik um. Im Spiel sitzt er klein als „C64“ in der Knopfreihe oben rechts,
+und die Abfrage vor dem Verlassen (Esc, am Gamepad Select) hat denselben Schalter. So lässt sich jederzeit umschalten, ohne den Lauf zu verlassen. Vorgabe ist aus, der
 Browser merkt sich die Wahl. Ausgeschaltete Musik bleibt aus. Am Spiel selbst ändert sich nichts, im Mehrspieler entscheidet jeder für sich.
 
 - Raum, Figuren und Lexikonbilder bestehen aus groben Bildpunkten (der Raum aus 320 × 180) in den 16 Farben des C64.
 - Boden und Möbel mischen Zwischentöne als Punktraster. Figuren, Geschosse und Beute haben kein Raster, dafür einen schwarzen Umriss.
-- Anzeige und Menüs bleiben scharf, in denselben Farben und mit Schreibmaschinenschrift. Dazu kommen feine Röhrenzeilen.
+- Anzeige und Menüs bleiben scharf, in denselben Farben und mit Schreibmaschinenschrift. Dazu kommen feine Röhrenzeilen,
+  aber nur hinter der Schrift. Schrift ist hell und kräftig mit schwarzem Rand, für Rot und Lila in einem helleren Ton als die 16 Farben, damit sie am Handy lesbar bleibt.
 
 ## Musik
 

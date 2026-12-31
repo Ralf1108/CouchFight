@@ -44,7 +44,7 @@ Alle Spielbilder 1280×720, wenn nichts anderes dasteht. Die Parameter hängen a
 | `gaeste` | `?demo=1&seed=6&theme=garage&char=brummer&waves=1&ff=1520` | |
 | `tanzflaeche` | `?demo=1&seed=4&theme=kitchen&dance=1&ff=500` | |
 | `unmoeglich` | `?demo=1&seed=3&theme=garden&char=brummer&diff=unmoeglich&ff=220` | Wackelkontakt: bei hellem Licht, ab Tick 240 wird es dunkel |
-| `c64` | `?demo=1&seed=4&theme=attic&ff=230&c64=1` | ebenfalls Wackelkontakt, vor Tick 240; braucht WebGL (siehe oben) |
+| `c64` | `?demo=1&seed=2&theme=sea&boss=1&ff=300&c64=1` | braucht WebGL (siehe oben) |
 | `lexikon` | `?lexikon=waffen&ff=100` | |
 | `faehigkeiten` | `?lexikon=faehigkeiten&cat=verschlechterungen&ff=100` | |
 | `monster` | `?lexikon=monster&ff=300` | |

@@ -66,7 +66,7 @@ Das Schild über der Tür verrät, was dahinter wartet:
 - **Fadenkreuz:** Unter den Charakteren blätterst du durch zehn Formen. Am Handy siehst du es beim Zielen.
 - **Vollbild:** Knopf oben rechts, Taste **V** oder direkt vor dem Start im Bereit-Kasten (nicht auf dem iPhone).
 - **Musik:** Der Knopf mit der Note schaltet sie aus und an.
-- **C64-Modus:** Der Knopf im Hauptmenü stellt Grafik und Musik auf C64 um und wieder zurück.
+- **C64-Modus:** Der Knopf im Hauptmenü stellt Grafik und Musik auf C64 um und wieder zurück, im Spiel der kleine Knopf „C64“ oben rechts.
 - **Einstellungen:** Das Zahnrad im Hauptmenü öffnet sie. „Nah ran“ (am Handy schon an) zeigt den Raum größer, rote Pfeile am Rand
   zeigen dann, wo Gegner außerhalb des Bildes sind. Außerdem lässt sich die Anzeige der Bilder je Sekunde (FPS) einschalten.
 - **Countdown:** Jeder Raum mit Gegnern beginnt mit „2, 1, Los geht's!“. Bis dahin stehen alle still, Gegner wie Spieler; du kannst dich nur schon umschauen.
@@ -195,7 +195,7 @@ und die Tanzfläche ohne Gegner: aufs richtige Farbfeld laufen und über Feuerw�
 - **Lexikon** im Hauptmenü: alles aus dem Wiki direkt im Spiel, nach Kategorien filterbar.
 - Am Ende wartet der **Siegbildschirm** mit Statistik.
 
-![Dachboden im C64-Modus](docs/screenshots/c64.png)
+![Fischkopf Flossbert im C64-Modus](docs/screenshots/c64.png)
 
 | Lexikon: alle Waffen | Lexikon: alle Gegner |
 |---|---|

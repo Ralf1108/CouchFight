@@ -7,7 +7,7 @@ import { playerStats, findInteractable, sellValue, priceFor, atDoor } from '../s
 import { weaponStats, weaponDps, maxedUpgrade, upgradeMax } from '../sim/stats.js';
 import { weaponScene, ROOM_TEXT } from './lexikon.js';
 import { doorPos, beltDir } from '../sim/level.js';
-import { retro, filter, createLayers, snapper, scanlines, CELL, MONO } from './retro.js';
+import { retro, ink, filter, createLayers, snapper, scanlines, CELL, MONO } from './retro.js';
 import { THEME_GFX, createFurniture } from './furniture.js';
 import { createEffects } from './effects.js';
 
@@ -1377,7 +1377,12 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
   }
 
   function text(str, x, y, size, color, align = 'left', weight = 600) {
-    ctx.font = `${weight} ${size}px ${FONT}`; ctx.textAlign = align; ctx.textBaseline = 'middle';
+    const bright = retro.on ? ink(color) : null;             // C64-Modus: helle, kräftige Schrift mit festem schwarzem Rand
+    ctx.font = `${bright ? Math.max(700, weight) : weight} ${size}px ${FONT}`; ctx.textAlign = align; ctx.textBaseline = 'middle';
+    if (bright) {
+      ctx.lineWidth = Math.max(3, size / 4); ctx.strokeStyle = '#000'; ctx.lineJoin = 'round';
+      ctx.strokeText(str, x, y); ctx.fillStyle = bright; ctx.fillText(str, x, y); return;
+    }
     ctx.lineWidth = Math.max(2, size / 5); ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.lineJoin = 'round';
     ctx.strokeText(str, x, y); ctx.fillStyle = color; ctx.fillText(str, x, y);
   }
@@ -1584,13 +1589,13 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     }
 
     // Ortsangabe oben rechts, hochkant zweizeilig
-    const hudPad = FS_PAD * 3 + safe.r;                      // Vollbild, Musik und Verlassen liegen in einer Reihe über dem Raum
+    const hudPad = FS_PAD * 4 + safe.r;                      // Vollbild, Musik, Verlassen und C64 liegen in einer Reihe über dem Raum
     const place = themeName(state.room.theme), at = `Ebene ${state.floor}/${FLOORS} · ${roomLabel(state.room, state)}`, px = view.w - 10 - hudPad, ty = view.top / 2;
     let locX = px;
     if (view.portrait) {
-      const ly = safe.t, locW = Math.max(measure(place, u * 0.9), measure(at, u * 0.8));
+      const ly = safe.t, wide = Math.max(measure(place, u * 0.9), measure(at, u * 0.8)), fit = Math.min(1, (px - u * 0.5 - 4 - safe.l) / wide), locW = wide * fit;
       ctx.fillStyle = 'rgba(22,18,28,.72)'; rr(px - locW - u * 0.5, ly + 6 - u * 0.15, locW + u, u * 2.4, u * 0.6); ctx.fill();
-      text(place, px, ly + 8 + u * 0.5, u * 0.9, '#ffe9a8', 'right'); text(at, px, ly + 8 + u * 1.6, u * 0.8, '#ffe9a8', 'right');
+      text(place, px, ly + 8 + u * 0.5, u * 0.9 * fit, '#ffe9a8', 'right'); text(at, px, ly + 8 + u * 1.6, u * 0.8 * fit, '#ffe9a8', 'right');
     } else {
       const label = `${place} · ${at}`;
       locX = px - measure(label, u * 0.9);
@@ -1991,7 +1996,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     const sx = shake > 0 ? (Math.random() - 0.5) * shake * 0.5 : 0, sy = shake > 0 ? (Math.random() - 0.5) * shake * 0.5 : 0;
     if (shake > 0) shake -= 0.6;
     ctx.setTransform(d * view.scale, 0, 0, d * view.scale, (-view.camX * view.scale + sx) * d, (-view.camY * view.scale + sy) * d);
-    drawWorld(state, ui);
+    drawWorld(state, ui, () => scanlines(ctx, CELL * view.scale * d, -(((view.camY / CELL) % 1 + 1) % 1) * CELL * view.scale * d));
     ctx.setTransform(d, 0, 0, d, 0, 0);
     if (!view.portrait) { ctx.fillStyle = backdrop(); ctx.fillRect(0, 0, view.w, view.top); ctx.fillRect(0, view.h - view.bot, view.w, view.bot); }   // Streifen der Leisten
     snap(retro.on);
@@ -2001,7 +2006,6 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     drawCountdown(state, ui);
     if (state.status !== 'playing') drawEnd(state, ui);
     snap(false);
-    if (retro.on) { scanlines(ctx, CELL * view.scale * d, -(((view.camY / CELL) % 1 + 1) % 1) * CELL * view.scale * d); }
   }
   // C64-Modus: Der Raum entsteht in Ebenen aus groben Punkten. Das Raster klebt am Boden, nicht am Bildschirm.
   function startLayers() {
@@ -2009,7 +2013,8 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     layers.start({ cell, gx, gy, ox: (gx - view.camX / CELL) * cell, oy: (gy - view.camY / CELL) * cell });
   }
   // Der Raum mit allem darin, in Welt-Einheiten (die Umrechnung ist schon eingestellt)
-  function drawWorld(state, ui) {
+  // lines: malt im C64-Modus die Röhrenzeilen, unter aller Schrift
+  function drawWorld(state, ui, lines) {
     drawTiles(state);
     for (const pr of state.props) drawProp(pr, state.tick);
     if (retro.on) { startLayers(); layers.take({ mixing: 0.3, boost: 0.4 }); }   // Boden und Möbel: ruhig, mit Punktraster
@@ -2028,7 +2033,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     if (dark) drawDarkness(state, dark);
     if (retro.on) {
       if (dark) layers.take({ sprite: 1 });
-      layers.show();
+      layers.show(); if (lines) lines();
       snap(true); for (const fn of late) fn(); snap(false);  // Schrift im Raum bleibt scharf
       late = [];
     }
@@ -2098,6 +2103,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     lobbyHits = [];
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = backdrop(); ctx.fillRect(0, 0, canvas.width, canvas.height);
+    if (retro.on) scanlines(ctx, 4 * d);                    // Röhrenzeilen nur im Hintergrund, über der Schrift stören sie
     ctx.setTransform(dz, 0, 0, dz, safe.l * d, safe.t * d);  // alles im freien Bereich, nichts unter der Kamera-Aussparung
     snap(retro.on);
     const u = Math.min(w / 7, h / 8, 72), s = Math.max(11, Math.min(15, w / 26));
@@ -2276,7 +2282,6 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     hintLines.forEach((l, i) => text(l, cx, lastY + s * 1.2 + i * s * 1.1, s * 0.85, 'rgba(255,255,255,.65)', 'center', 500));
     lobbyH = lastY + (hintLines.length ? s * 0.7 + hintLines.length * s * 1.1 : 0) + 12 - oy;
     snap(false);
-    if (retro.on) scanlines(ctx, 4 * d);
   }
 
   // ------------------------------------------------------------ Szenen fürs Lexikon

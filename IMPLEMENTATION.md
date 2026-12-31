@@ -524,7 +524,8 @@ nur noch dieses Bild hin.
 - Nur ein Durchlauf je Bild ist wichtig: Jeder Wechsel zwischen Leinwand und WebGL kostet Zeit, egal wie klein das Bild ist. Mit mehreren fiel das Lexikon auf 15 Bilder
   je Sekunde, und mit einem je Figur im Menü blieb der Browser im Test ohne Bildratengrenze hängen. Darum nimmt `filter()` auch mehrere Ausschnitte auf einmal.
 - Das Punktraster hängt an der Weltkoordinate (`gx`, `gy`), sonst flimmert es beim Wandern der Kamera.
-- Anzeige und Menüs laufen nicht durch den Shader: `snapper()` legt jede Malfarbe beim Setzen auf die Palette um. Schrift im Raum (Preise, „Abgeprallt!") malt `crisp()` danach.
+- Anzeige und Menüs laufen nicht durch den Shader: `snapper()` legt jede Malfarbe beim Setzen auf die Palette um. `text()` nimmt für helle Schrift stattdessen `ink()`
+  (sechs helle Töne als `hsla()`, die `nearest()` durchlässt), fett und mit schwarzem Rand. `scanlines()` läuft vor aller Schrift. Schrift im Raum (Preise, „Abgeprallt!") malt `crisp()` danach.
 - Ohne WebGL bleiben die groben Punkte, nur die Palette im Raum fehlt.
 - Gemessen (RTX 3070, 1920×1080, doppelte Pixeldichte, ohne Bildratengrenze): rund 580 statt 730 Bilder je Sekunde. Auf einem Handy noch nicht gemessen.
 
@@ -565,6 +566,7 @@ Vollbild, Musik, C64-Modus, Einstellungen und Verlassen sind neben dem Lexikon d
 - **Warum HTML:** Browser erlauben Vollbild nur direkt aus einem Klick, Tipp oder Tastendruck heraus (deshalb hört die Taste V hier selbst
   auf `keydown`); Eingaben auf dem Canvas werden aber erst im nächsten Bild ausgewertet, ein gezeichneter Knopf käme zu spät.
 - Ins Vollbild geht die ganze Seite, damit der Knopf sichtbar bleibt.
+- **C64-Schalter:** `c64` bekommt im Spiel die Klasse `mini` und rückt in die Knopfreihe, `ask64` in der Abfrage macht dasselbe (`flip64` in `main.js`).
 - **Esc:** Esc im Vollbild meldet der Browser der Seite nicht als Taste; endet das Vollbild ohne unsere Knöpfe, öffnet `onEsc` deshalb
   die Abfrage vor dem Verlassen (`#ask`, `askLeave` in `main.js`).
 - **Bereit-Runde:** Ein zweiter Knopf (`fsready`) liegt in der Bereit-Runde über dem gezeichneten Kasten; seinen Platz gibt `drawReady`
@@ -575,7 +577,7 @@ Vollbild, Musik, C64-Modus, Einstellungen und Verlassen sind neben dem Lexikon d
   rechnet sie ein: Touch-Knöpfe, Steuerkreise, Anzeige, `HUD_TOP`; `drawLobby` verschiebt sich als Ganzes. Prüfen: DevTools-Befehl `Emulation.setSafeAreaInsetsOverride`.
 - Gamepad weg: `checkLost()` in `main.js` fragt `pads.missing()` und `pads.back()`; solange `lostAt >= 0` ist, steht das lokale Spiel. `dropLocal()` nimmt den Spieler heraus
   (`away` am Gerät, `gone` im Spielstand), damit `devices[i]` und `players[i]` zusammenpassen.
-- `FS_PAD` ist der Platz, den `render.js` oben rechts für einen Knopf frei lässt (im Spiel liegen drei nebeneinander, im Hauptmenü quer bei wenig Höhe vier;
+- `FS_PAD` ist der Platz, den `render.js` oben rechts für einen Knopf frei lässt (im Spiel liegen vier nebeneinander, im Hauptmenü quer bei wenig Höhe vier;
   die Anordnung selbst steht im CSS von `index.html`, beides muss zusammenpassen). Kann der Browser kein Vollbild, bleibt der Knopf
   versteckt und der Musik-Knopf rückt an seine Stelle.
 

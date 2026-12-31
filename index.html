@@ -76,15 +76,17 @@
     #fs[hidden] ~ #git { right: calc(6px + var(--s) + env(safe-area-inset-right)); } #fs[hidden] ~ #cfg { right: calc(6px + 2 * var(--s) + env(safe-area-inset-right)); } }
   /* Im Spiel quer: eine Reihe im Streifen über dem Raum (Höhe --g), sie verdecken nichts. Der unsichtbare Rand (::after) macht sie leichter zu treffen */
   @media (orientation: landscape) {
-    :root:has(#quit:not([hidden])) :is(#fs, #snd, #quit) { top: calc(3px + env(safe-area-inset-top)); height: var(--g, 28px); padding: 4px; border-radius: 8px; }
-    :root:has(#quit:not([hidden])) :is(#fs, #snd, #quit)::after { content: ''; position: absolute; inset: -4px -3px -9px; }
+    :root:has(#quit:not([hidden])) :is(#fs, #snd, #quit, #c64) { top: calc(3px + env(safe-area-inset-top)); height: var(--g, 28px); box-sizing: border-box; padding: 4px; border-radius: 8px; }
+    :root:has(#quit:not([hidden])) :is(#fs, #snd, #quit, #c64)::after { content: ''; position: absolute; inset: -4px -3px -9px; }
     :root:has(#quit:not([hidden])) #fs:not([hidden]) + #snd { top: calc(3px + env(safe-area-inset-top)); right: calc(6px + var(--s) + env(safe-area-inset-right)); }
     :root:has(#quit:not([hidden])) #quit { right: calc(6px + 2 * var(--s) + env(safe-area-inset-right)); }
     :root:has(#quit:not([hidden])) #fs[hidden] ~ #quit { right: calc(6px + var(--s) + env(safe-area-inset-right)); } }
-  /* C64-Modus (Bild und Musik), Schalter nur im Hauptmenü. .retro: eckig, Schreibmaschinenschrift, Farben aus der Palette in retro.js */
+  /* C64-Modus (Bild und Musik), Schalter im Hauptmenü und im Spiel. .retro: eckig, Schreibmaschinenschrift, Farben aus der Palette in retro.js */
   .retro, .retro body, .retro #book { background: #2e2c9b; }
   .retro body *, .retro body *::before { font-family: ui-monospace, Consolas, Menlo, "Roboto Mono", monospace !important; border-radius: 0 !important; }
   .retro #fs, .retro #snd, .retro #quit, .retro #git, .retro #cfg { background: #2e2c9b; border-color: #706deb; }
+  .retro #book :is(.intro, dt, .tile small), .retro :is(#ask, #padlost, #pad) p { color: #fff; }   /* graue Schrift ist auf Blau schlecht zu lesen */
+  .retro #book h1 { color: #ffa9a3; }
   .retro #book article { background: #000; border: 2px solid #706deb; }
   .retro #book canvas { image-rendering: pixelated; }
   .retro :is(#ask, #padlost) > div { background: #2e2c9b; border-color: #706deb; }
@@ -95,6 +97,9 @@
   #c64[aria-pressed="true"] { background: #b8b0ff; color: #2a1f6b; }
   @media (orientation: portrait) and (max-height: 639px) { #c64 { top: calc(6px + env(safe-area-inset-top)); min-height: var(--b); padding: 0 8px; font-size: 14px; } }
   #c64.mid { left: 50%; transform: translateX(-50%); }   /* hochkant: eigene Zeile unter dem Titel, den Platz gibt drawLobby vor */
+  /* im Spiel: klein, links neben „Verlassen“ */
+  #c64.mini { left: auto; top: calc(6px + env(safe-area-inset-top)); right: calc(6px + 3 * var(--s) + env(safe-area-inset-right)); width: var(--b); height: var(--b); min-height: 0; padding: 0; border-width: 1.5px; border-radius: 9px; font-size: calc(14px * var(--z, 1)); }
+  #fs[hidden] ~ #c64.mini { right: calc(6px + 2 * var(--s) + env(safe-area-inset-right)); }
   /* Abfrage vor dem Verlassen: liegt über allem */
   :is(#ask, #padlost) { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box;
          background: rgba(12,9,16,.66); color: #e6e0ee; font: 400 16px/1.4 system-ui, "Segoe UI", Roboto, sans-serif; touch-action: none; }
@@ -106,6 +111,7 @@
   :is(#ask, #padlost) button { flex: 1 1 120px; min-height: 46px; padding: 0 6px; white-space: nowrap; border: 0; border-radius: 10px; background: #9be564; color: #16121c; cursor: pointer;
                 font: 800 15px system-ui, sans-serif; touch-action: manipulation; }
   :is(#ask, #padlost) button + button { background: #ff8a5b; }
+  #ask #ask64 { flex-basis: 100%; border: 2px solid #8f86e8; background: #40318d; color: #cfc9ff; }
   #padlost button { background: #ff8a5b; } #padlost button + button { background: #6d6480; color: #fff; }
   :is(#ask, #padlost) button:hover { filter: brightness(1.12); }
   :is(#ask, #padlost) button:focus { outline: 3px solid #fff; outline-offset: 2px; }
@@ -211,7 +217,7 @@
 <button id="fpson" class="opt" type="button" aria-pressed="false"><span>Bilder je Sekunde (FPS) oben links anzeigen</span><b></b></button>
 <nav><button type="button">Fertig</button></nav></div></div>
 <div id="ask" role="dialog" aria-modal="true" aria-labelledby="ask-title" hidden><div><h2 id="ask-title">Zurück zum Hauptmenü?</h2><p></p>
-<nav><button type="button">Weiterspielen</button><button type="button">Zum Hauptmenü</button></nav></div></div>
+<nav><button type="button">Weiterspielen</button><button type="button">Zum Hauptmenü</button><button id="ask64" type="button" aria-pressed="false">C64 Modus einschalten</button></nav></div></div>
 <div id="padlost" role="dialog" aria-modal="true" aria-labelledby="padlost-title" hidden><div><h2 id="padlost-title"></h2><p></p>
 <nav><button type="button"></button><button type="button">Zum Hauptmenü</button></nav></div></div>
 <script>

@@ -176,6 +176,27 @@ export function nearest(color) {
   known.set(color, hit);
   return hit;
 }
+// Schrift braucht mehr Kontrast als Flächen: Helles kommt in einen von sechs hellen Tönen (die Palette hat kein helles Rot und Lila), Dunkles bleibt wie bei nearest().
+// hsl(), damit nearest() sie unverändert durchlässt.
+const INKS = [['#ffffff', '0, 0%, 100%'], ['#edf171', '62, 82%, 69%'], ['#a9ff9f', '114, 100%, 81%'], ['#75cec8', '176, 60%, 72%'], ['#ff9a90', '5, 100%, 82%'], ['#b9a8ff', '252, 100%, 85%']]
+  .map(([h, hsl]) => [[1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255), hsl]);
+const inks = new Map();
+// Liefert die Schriftfarbe oder null, wenn sie dunkel ist (dunkle Schrift auf hellem Knopf)
+export function ink(color) {
+  if (inks.has(color)) return inks.get(color);
+  const h = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(color), f = /^rgba?\(([^)]+)\)$/.exec(color);
+  let c = null, a = 1, hit = null;
+  if (h) { const s = h[1].length === 3 ? h[1].replace(/./g, '$&$&') : h[1]; c = [0, 2, 4].map(i => parseInt(s.slice(i, i + 2), 16) / 255); }
+  else if (f) { const v = f[1].split(',').map(Number); c = v.slice(0, 3).map(x => x / 255); if (v.length > 3) a = v[3]; }
+  const luma = x => x[0] * 0.299 + x[1] * 0.587 + x[2] * 0.114;
+  if (c && luma(c) > 0.35) {
+    const tone = x => { const y = luma(x); return [y * 0.5, x[2] - y, x[0] - y]; }, want = tone(c), far = x => tone(x).reduce((s, v, i) => s + (v - want[i]) ** 2, 0);
+    hit = `hsla(${INKS.reduce((b, i) => (far(i[0]) < far(b[0]) ? i : b))[1]}, ${Math.max(a, 0.9)})`;
+  }
+  if (inks.size > 800) inks.clear();
+  inks.set(color, hit);
+  return hit;
+}
 // Liefert on(ja/nein): ab dann malt diese Leinwand Flächen und Linien nur in Palettenfarben
 export function snapper(ctx) {
   let active = false, ready = false;

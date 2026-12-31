@@ -63,21 +63,26 @@ function cfgAct(act) {
   else if (act === 'join') list[at].click();
 }
 music.bindButton(document.getElementById('snd'));
-// C64-Modus: Bild und Musik wie früher. Vorgabe aus, der Browser merkt sich die Wahl. ?c64=1 schaltet ihn zum Prüfen ein.
+// C64-Modus: Bild und Musik wie früher. Umschalten im Hauptmenü, im Spiel mit dem kleinen Knopf in der Reihe oben rechts oder in der Abfrage (auch am Gamepad).
+const ask64 = document.getElementById('ask64');
+// Vorgabe aus, der Browser merkt sich die Wahl. ?c64=1 schaltet ihn zum Prüfen ein.
 function setRetro(on) {
   retro.on = on; music.setRetro(on);
   document.documentElement.classList.toggle('retro', on);
   c64.setAttribute('aria-pressed', on);
-  c64.title = on ? 'Zurück zu normaler Grafik und Musik' : 'Grafik und Musik wie auf dem C64';
+  ask64.setAttribute('aria-pressed', on); ask64.textContent = on ? 'C64 Modus ausschalten' : 'C64 Modus einschalten';
+  c64.title = on ? 'C64 Modus aus: zurück zu normaler Grafik und Musik' : 'C64 Modus: Grafik und Musik wie auf dem C64';
+  c64.setAttribute('aria-label', c64.title);
 }
 const KEY64 = 'couchfight-c64';
 let was64 = false;
 try { was64 = localStorage.getItem(KEY64) === 'an'; } catch { /* kein Speicher */ }
 setRetro(params.has('c64') ? params.get('c64') !== '0' : was64);
-c64.addEventListener('click', () => {
+const flip64 = () => {
   setRetro(!retro.on); c64.blur();
   try { localStorage.setItem(KEY64, retro.on ? 'an' : 'aus'); } catch { /* kein Speicher */ }
-});
+};
+c64.addEventListener('click', flip64); ask64.addEventListener('click', flip64);
 // Ton darf erst nach einer Bedienung starten, auf manchen Handys nur direkt aus dem Ereignis heraus.
 for (const ev of ['pointerdown', 'pointerup', 'touchend', 'keydown']) addEventListener(ev, audio.unlock, { capture: true, passive: true });
 const fsReady = document.getElementById('fsready');
@@ -813,9 +818,10 @@ function askLeave() {
   stayBtn.focus();
 }
 function askAct(act) {
-  if (act === 'left') stayBtn.focus();
+  if (act === 'left' || act === 'up') stayBtn.focus();
   else if (act === 'right') menuBtn.focus();
-  else if (act === 'join') (document.activeElement === menuBtn ? menuBtn : stayBtn).click();
+  else if (act === 'down') ask64.focus();
+  else if (act === 'join') ([menuBtn, ask64].find(b => b === document.activeElement) || stayBtn).click();
   else if (act === 'back' && performance.now() - askAt > 400) closeAsk();   // Esc im Vollbild kann doppelt ankommen
 }
 stayBtn.addEventListener('click', closeAsk);
@@ -1068,7 +1074,10 @@ function frame(now) {
   if (!couchBtn.hidden && mode !== 'lobby' && mode !== 'online') couchBtn.hidden = true;
   placeFsReady(mode === 'game' && net.ready && !net.ready.room && canFullscreen());
   const menu = mode === 'lobby' || mode === 'online';
-  if (c64.hidden === menu) c64.hidden = git.hidden = cfgBtn.hidden = !menu;
+  if (git.hidden === menu) git.hidden = cfgBtn.hidden = !menu;
+  const mini = mode === 'game';                             // im Spiel klein in der Reihe der Knöpfe oben rechts
+  if (c64.hidden !== (!menu && !mini)) c64.hidden = !menu && !mini;
+  if (c64.classList.contains('mini') !== mini) { c64.classList.toggle('mini', mini); c64.textContent = mini ? 'C64' : 'C64 Modus'; if (mini) { c64.classList.remove('mid'); c64.style.top = ''; } }
   if (!menu && inSettings()) closeSettings();
   const c64Y = renderer.view.c64Y, c64Top = c64Y == null ? '' : c64Y + 'px';
   if (menu && c64.style.top !== c64Top) { c64.style.top = c64Top; c64.classList.toggle('mid', !!c64Top); }
