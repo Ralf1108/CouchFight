@@ -147,7 +147,7 @@ addDevice({ type: PHONE ? 'touch' : 'kb' }, []);       // gleich beim Laden ist 
 let state = null;
 let overAt = 0, notice = '';
 let lastUp = [];   // wer im letzten Tick vor dem Game Over noch stand: Auf ihn zieht sich die Kreisblende zu
-const markOver = () => { overAt = renderer.now() + (state.status === 'gameover' ? IRIS_MS : 0); };   // Game Over: Text und Musik erst nach der Kreisblende
+const markOver = () => { overAt = renderer.now() + (state.status === 'gameover' ? IRIS_MS : 0); };   // Game Over: der Text erst nach der Kreisblende
 const irisLeft = () => (state.status === 'gameover' ? Math.max(0, overAt - renderer.now()) : 0);
 const overNow = () => ({ ready: overReady(), iris: irisLeft(), at: lastUp });
 const overReady = () => renderer.now() - overAt >= 1200;   // Endbildschirm nimmt erst dann Eingaben an (wer noch schießt, soll ihn nicht wegklicken)
@@ -1064,7 +1064,7 @@ function countFrame(now) {
   fpsFrom = now; fpsFrames = 0;
 }
 
-const musicState = () => (mode === 'game' && !net.ready ? (irisLeft() ? null : state) : 'menu');
+const musicState = () => (mode === 'game' && !net.ready ? state : 'menu');
 
 let drawnAt = performance.now();
 function frame(now) {
