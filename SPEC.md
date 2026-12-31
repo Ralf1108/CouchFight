@@ -1086,7 +1086,7 @@ Browser merkt sich die Wahl. Ausgeschaltete Musik bleibt aus. Am Spiel selbst ä
   C64-Klang), dann setzt seine Musik ein. Einmal je Endgegner-Raum.
 - **Wut:** Unter halbem Leben des Endgegners wird seine Musik 12 % schneller, und (wie er selbst) wütender: Eine Stimme kommt dazu (in der
   C64-Fassung des Schleudergangs nur das Tempo).
-- **Game Over:** Sind alle ausgeknockt, jault erst eine Posaune ab, dann torkelt ein alberner Trauermarsch mit Kazoo, Tuba und Lotusflöte, bis man zurück ins Menü geht.
+- **Game Over:** Sind alle ausgeknockt, ist es während der Kreisblende still, dann jault eine Posaune ab, dann torkelt ein alberner Trauermarsch mit Kazoo, Tuba und Lotusflöte, bis man zurück ins Menü geht.
 - **Stille:** Auf dem Siegbildschirm ist Ruhe. Der Browser erlaubt Ton erst nach dem ersten Klick oder Tastendruck.
 
 | Wo | Stück |
@@ -1126,11 +1126,14 @@ Browser merkt sich die Wahl. Ausgeschaltete Musik bleibt aus. Am Spiel selbst ä
 
 Erscheint nach Sieg („Geschafft!“, mit Konfetti und Fanfare) und Niederlage („Ausgeknockt!“).
 
+- **Kreisblende:** Fällt der letzte Spieler, bleibt alles kurz stehen; er liegt am Boden, über ihm kreisen Sterne. Dann zieht sich ein schwarzer Kreis um ihn zu, begleitet von einem fallenden Pfiff,
+  hält kurz an und schnappt zu. Nach 2,6 Sekunden, wenn alles schwarz ist, kommt „Ausgeknockt!“ mit der Game-Over-Musik.
+
 - **Oben:** Zeit, geschaffte Räume, besiegte Endgegner, Gegner des ganzen Laufs und die Schwierigkeit (dahinter der Ultra Couch Mode, wenn er an war).
 - **Je Spieler:** besiegte Gegner, Schaden, Schüsse (Abzüge), kassierte Treffer, wie oft ausgeknockt, gesammelte Münzen, aufgehobene
   Verschlechterungen und Verbesserungen. Zu mehreren ist der beste Wert jeder Zeile golden (außer bei Schüssen). Online sehen alle dieselben Zahlen.
 - **Zurück:** Darunter pulsiert ein großer grüner Knopf „Zurück zum Hauptmenü“ (Tippen oder Klicken geht überall, dazu Enter und (A)). Die ersten
-  1,2 Sekunden ist er blass und nimmt nichts an, damit niemand das Ende beim Schießen wegklickt. Online drückt nur der Host,
+  1,2 Sekunden (nach der Kreisblende) ist er blass und nimmt nichts an, damit niemand das Ende beim Schießen wegklickt. Online drückt nur der Host,
   die anderen lesen dort „Warte auf den Host …“.
 
 ## Noch nicht enthalten

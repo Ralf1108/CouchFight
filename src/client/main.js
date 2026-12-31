@@ -12,7 +12,7 @@ import { createReplica } from '../net/replica.js';
 import { encodeInputs, inputPid, NET_VERSION, MSG_INPUT, MSG_SNAP } from '../net/codec.js';
 import { MAX_SEATS, mergeSeats, playing, benched, queued, clashes, cleanPlayers, cleanSeats } from '../net/seats.js';
 import { createInput, initFullscreen } from './input.js';
-import { createRenderer } from './render.js';
+import { createRenderer, IRIS_MS } from './render.js';
 import { createAudio } from './audio.js';
 import { createMusic } from './music.js';
 import { retro } from './retro.js';
@@ -146,6 +146,10 @@ const padsThere = () => [...(navigator.getGamepads ? navigator.getGamepads() : [
 addDevice({ type: PHONE ? 'touch' : 'kb' }, []);       // gleich beim Laden ist ein Spieler da: am PC Tastatur und Maus, am Handy Touch
 let state = null;
 let overAt = 0, notice = '';
+let lastUp = [];   // wer im letzten Tick vor dem Game Over noch stand: Auf ihn zieht sich die Kreisblende zu
+const markOver = () => { overAt = renderer.now() + (state.status === 'gameover' ? IRIS_MS : 0); };   // Game Over: Text und Musik erst nach der Kreisblende
+const irisLeft = () => (state.status === 'gameover' ? Math.max(0, overAt - renderer.now()) : 0);
+const overNow = () => ({ ready: overReady(), iris: irisLeft(), at: lastUp });
 const overReady = () => renderer.now() - overAt >= 1200;   // Endbildschirm nimmt erst dann Eingaben an (wer noch schießt, soll ihn nicht wegklicken)
 const net = {
   c: null, status: '', note: '', busy: false, open: false, busyPeer: 0, diff: 0, couch: false, since: 0,  // since: Beginn des Verbindungsversuchs (ms)
@@ -363,7 +367,7 @@ function dropPlayers(peer) {
   net.pids.forEach((p, pid) => { if (peer ? p === peer : !net.members.some(m => m.peer === p)) removePlayer(state, pid); });
   net.host.collect();
   state.events = [...sent, ...state.events];
-  if (state.status !== 'playing') overAt = renderer.now();
+  if (state.status !== 'playing') markOver();
 }
 
 // Der Host schickt seinem Nachfolger regelmäßig den vollen Stand. Nachfolger ist, wer von den Mitspielern am längsten im
@@ -667,7 +671,8 @@ function tickGame() {
   }
   renderer.onEvents(state.events);
   audio.onEvents(state.events);
-  if (state.events.some(e => e.t === 'gameover' || e.t === 'won')) overAt = renderer.now();
+  if (state.events.some(e => e.t === 'gameover' || e.t === 'won')) markOver();
+  if (state.status === 'playing') lastUp = state.players.filter(p => p.alive).map(p => p.id);
 }
 
 // ---------------------------------------------------------------- Menü
@@ -700,7 +705,7 @@ function dropLocal(i) {
   if (!net.ready) state.events = [];
   removePlayer(state, i);
   if (!net.ready) { renderer.onEvents(state.events); audio.onEvents(state.events); }
-  if (state.status !== 'playing') overAt = renderer.now();
+  if (state.status !== 'playing') markOver();
 }
 function toLobby() {
   devices = devices.filter(d => !d.away);
@@ -928,14 +933,14 @@ function lobbyUi() {
 function gameUi() {
   if (!net.role) {
     const kinds = new Set(devices.map(d => d.type));
-    return { devices, touch: input.touch, over: { ready: overReady() }, ready: net.ready && { pids: net.ready.pids, hold: net.ready.hold / HOLD_TICKS, sent: false, room: net.ready.room, fs: !net.ready.room && canFullscreen(), device: kinds.size > 1 ? 'mix' : devices[0].type } };
+    return { devices, touch: input.touch, over: overNow(), ready: net.ready && { pids: net.ready.pids, hold: net.ready.hold / HOLD_TICKS, sent: false, room: net.ready.room, fs: !net.ready.room && canFullscreen(), device: kinds.size > 1 ? 'mix' : devices[0].type } };
   }
   const map = [], r = net.ready, kinds = new Set(net.mine.map(m => m.dev.type));
   for (const m of net.mine) map[m.pid] = m.dev;
   return {
     devices: map, touch: input.touch, locals: net.mine.map(m => m.pid),
     ready: r && { pids: [...new Set([...r.pids, ...r.done])], hold: r.hold / HOLD_TICKS, sent: net.mine.every(m => r.done.includes(m.pid)), room: r.room, fs: !r.room && canFullscreen(), device: kinds.size > 1 ? 'mix' : net.mine[0].dev.type },
-    over: net.role === 'host' ? { ready: overReady() } : { wait: 'Warte auf den Host …' },
+    over: { ...overNow(), ...(net.role !== 'host' && { wait: 'Warte auf den Host …' }) },
   };
 }
 
@@ -959,7 +964,7 @@ if (params.has('mp')) {
   }
   // ?win=1: danach durch die letzte Tür, zeigt den Siegbildschirm
   if (params.has('win') && state.status === 'playing') { state.room.cleared = true; state.room.next = 'win'; state.players.forEach(p => { p.y = 0; }); step(state, []); }
-  if (params.has('over') && state.status === 'playing') { state.players.forEach(p => { p.alive = false; p.hp = 0; }); endRun(state, 'gameover'); }   // ?over=1: Game Over mit seiner Musik
+  if (params.has('over') && state.status === 'playing') { state.players.forEach(p => { p.alive = false; p.hp = 0; }); lastUp = [0]; endRun(state, 'gameover'); markOver(); }   // ?over=1: Game Over mit Kreisblende und seiner Musik
 }
 // ?start=2: startet sofort ein lokales Spiel mit so vielen Plätzen, ohne Bot – zeigt die Bereit-Runde
 if (params.has('start') && !demo && !params.has('mp')) {
@@ -1059,7 +1064,7 @@ function countFrame(now) {
   fpsFrom = now; fpsFrames = 0;
 }
 
-const musicState = () => (mode === 'game' && !net.ready ? state : 'menu');
+const musicState = () => (mode === 'game' && !net.ready ? (irisLeft() ? null : state) : 'menu');
 
 let drawnAt = performance.now();
 function frame(now) {

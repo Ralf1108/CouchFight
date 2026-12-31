@@ -485,6 +485,8 @@ zwischen lokal und online nicht. Im Netzspiel nennt `ui.locals` die Plätze der 
   vergrößert.
 - **Endbildschirme:** `drawEnd` zeichnet Sieg und Niederlage, `drawEndButton` den grünen Knopf darunter. Was dort steht, gibt `main.js`
   als `ui.over` vor: `{ ready }` (Eingabe schon frei?) oder `{ wait: 'Text' }`.
+  Beim Game Over läuft vorher `drawIris` (`IRIS_MS`): `main.js` legt `overAt` ans Ende der Blende und gibt die Restzeit als `ui.over.iris` und die zuletzt Stehenden als
+  `ui.over.at` mit. Solange schweigt die Musik (`musicState`).
 
 #### Boden und Wände
 

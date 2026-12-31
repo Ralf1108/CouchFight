@@ -39,6 +39,7 @@ export function createAudio() {
     sell: () => beep(660, 0.25, 'sine', 0.07, 600),
     clear: () => beep(440, 0.35, 'triangle', 0.07, 440),
     won: () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, 0.4, 'triangle', 0.08), i * 170)),
+    gameover: () => { setTimeout(() => beep(1100, 1.15, 'sine', 0.05, -880), 350); setTimeout(() => beep(260, 0.14, 'triangle', 0.1, -190), 2200); },   // zur Kreisblende: Pfiff nach unten, dann schnappt sie zu
     msg: () => beep(140, 0.1, 'square', 0.04),
     dash: () => beep(700, 0.08, 'sine', 0.03, -400),
     count: e => (e.n ? beep(660, 0.12, 'square', 0.05) : beep(990, 0.3, 'square', 0.06, 330)),

@@ -60,7 +60,7 @@ URL-Parameter zum Prüfen:
 | `?maze=1`, `lava`, `ice`, `swarm`, `treasure`, `belt`, `pillow`, `flicker`, `double`, `nest`, `haunt`, `bubble`, `pepper`, `laundry`, `piggy`, `waves`, `dance`, `brawl` | startet das lokale Spiel in diesem Spezialraum (auch mit `demo`, `floor`); mit `start=1` statt `demo` zuerst die Bereit-Runde mit seiner Erklärung |
 | `?boss=1` | startet beim Endgegner der Ebene (mit `floor`). Wie `shop` und die Spezialräume nur beim ersten Start nach dem Laden der Seite, danach beginnt „Starten“ normal (außer mit `demo`) |
 | `?win=1` | geht (nach `ff`) durch die letzte Tür und zeigt den Siegbildschirm |
-| `?over=1` | zeigt mit `demo` (nach `ff`) den Game-Over-Bildschirm mit seiner Musik |
+| `?over=1` | zeigt mit `demo` (nach `ff`) die Kreisblende und den Game-Over-Bildschirm mit seiner Musik |
 | `?diff=schwer` | Schwierigkeit: `leicht`, `mittel`, `schwer`, `unmoeglich` (sonst gilt die gespeicherte) |
 | `?near=1` | Bildausschnitt „Nah ran“ an, `0` aus; sonst gilt die gespeicherte Wahl (Vorgabe am Handy an) |
 | `?couch=1` | Ultra Couch Mode an, `0` aus; sonst gilt die gespeicherte Wahl |

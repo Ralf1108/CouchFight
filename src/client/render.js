@@ -62,6 +62,8 @@ const minText = () => (TOUCH ? 13 : 11);   // kleinste Schrift für Hinweise: am
 let HUD_TOP = 52; // Platz für die Anzeige über dem Raum im Hochformat (CSS-Pixel), mit Kamera-Aussparung entsprechend mehr (resize)
 
 // offscreen: zeichnet nur einzelne Szenen fürs Lexikon (drawScene), ohne Fenstergröße
+export const IRIS_MS = 2600;   // Dauer der Kreisblende beim Game Over
+
 export function createRenderer(canvas, { offscreen = false } = {}) {
   const ctx = canvas.getContext('2d');
   // Dunkel-Maske (Labyrinth, Wackelkontakt, eingeschränkte Sicht): bekommt erst Speicher, wenn ein Raum dunkel ist, und gibt ihn außerhalb wieder ab
@@ -1898,6 +1900,31 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(mask, 0, 0); ctx.restore();
   }
 
+  // Game Over wie im alten Zeichentrick: Kurz bleibt alles stehen, dann zieht sich ein schwarzer Kreis um die Figur zu, die zuletzt fiel,
+  // hält einen Moment, zuckt noch einmal auf und schnappt zu. left: Millisekunden bis zum Endbildschirm, ids: wer zuletzt stand
+  function drawIris(state, left, ids) {
+    const t = IRIS_MS - left, ps = state.players.filter(p => ids.includes(p.id)), at = ps.length ? ps : state.players;
+    const mid = worldToScreen(at.reduce((a, p) => a + p.x, 0) / at.length, at.reduce((a, p) => a + p.y, 0) / at.length - 3);
+    const small = 24 * view.scale, x = Math.max(small, Math.min(view.w - small, mid.x)), y = Math.max(small, Math.min(view.h - small, mid.y));
+    const full = Math.hypot(Math.max(x, view.w - x), Math.max(y, view.h - y)), part = (a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
+    const k = part(350, 1500), r = t < 2000 ? small + (full - small) * (1 - k) ** 2 * (1 + 2 * k) : small * (1 + 0.35 * Math.sin(Math.PI * part(2000, 2150))) * (1 - part(2150, 2320));
+    ctx.fillStyle = '#000'; ctx.beginPath(); ctx.rect(0, 0, view.w, view.h);
+    if (r > 0.5) { ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, Math.PI * 2, true); }
+    ctx.fill();
+  }
+
+  // Wer zuletzt fiel, liegt in der Kreisblende auf dem Rücken, über dem Kopf drehen sich Sterne
+  function drawKnocked(p) {
+    const t = now();
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(-Math.PI / 2); drawHero(0, 0, p.char, PCOL[p.id % 4], 0, 0); ctx.restore();
+    for (let i = 0; i < 3; i++) {
+      const a = t / 260 + i * Math.PI * 2 / 3, x = p.x - 4 + Math.cos(a) * 9, y = p.y - 13 + Math.sin(a) * 2.6;
+      ctx.fillStyle = '#ffe27a'; ctx.beginPath();
+      for (let k = 0; k < 10; k++) { const r = k % 2 ? 1 : 2.4, b = k * Math.PI / 5 - Math.PI / 2; ctx.lineTo(x + Math.cos(b) * r, y + Math.sin(b) * r); }
+      ctx.fill();
+    }
+  }
+
   // Endbildschirm nach Sieg oder Niederlage: Überschrift, Lauf in Zahlen, Tabelle je Spieler
   const STAT_ROWS = [
     ['Besiegte Gegner', q => q.kills, 1], ['Schaden', q => Math.round(q.dmg), 1], ['Schüsse', q => q.shots, 0], ['Treffer kassiert', q => q.hits, -1],
@@ -1905,7 +1932,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
   ];
   function drawEnd(state, ui) {
     const won = state.status === 'won', t = now(), vw = view.w, vh = view.h;
-    ctx.fillStyle = won ? 'rgba(18,14,34,.93)' : 'rgba(10,6,14,.86)'; ctx.fillRect(0, 0, vw, vh);
+    ctx.fillStyle = won ? 'rgba(18,14,34,.93)' : '#000'; ctx.fillRect(0, 0, vw, vh);
     if (won)                                                // Konfetti
       for (let i = 0; i < 70; i++) {
         const sp = 40 + (i * 37) % 60, x = ((i * 97.3) % 100) / 100 * vw + Math.sin(t / 700 + i) * 14, y = ((t / 1000) * sp + i * 53) % (vh + 20) - 10;
@@ -2009,7 +2036,8 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     if (!ui.ready) drawTooltips(state, ui);                   // über der Anzeige, sonst ist er im Querformat verdeckt
     if (ui.ready) drawReady(state, ui); else drawTouch(ui, state);
     drawCountdown(state, ui);
-    if (state.status !== 'playing') drawEnd(state, ui);
+    if (state.status === 'gameover' && ui.over?.iris > 0) drawIris(state, ui.over.iris, ui.over.at);
+    else if (state.status !== 'playing') drawEnd(state, ui);
     snap(false);
   }
   // C64-Modus: Der Raum entsteht in Ebenen aus groben Punkten. Das Raster klebt am Boden, nicht am Bildschirm.
@@ -2029,6 +2057,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     for (const pk of state.pickups) drawPickup(pk, state.tick, state.players[0]);
     for (const e of state.enemies) { drawEnemy(e, state.tick, state.room); drawEnemyStatus(e, state.tick); }
     for (const p of state.players) drawPlayer(p, state.tick);
+    if (state.status === 'gameover' && ui.over?.iris > 0) for (const p of state.players) if (ui.over.at.includes(p.id)) drawKnocked(p);
     drawBullets(state);
     fx.over(state);
     drawParticles();
