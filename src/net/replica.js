@@ -7,7 +7,8 @@
 // Ohne DOM, läuft auch in Node.
 import { COLS, ROWS, TILE, T, ENEMIES, GEAR, COMBO, COUNTDOWN } from '../sim/data.js';
 import { newPlayer, movePlayer, spawnShot, enemyBullet, updateBullets } from '../sim/game.js';
-import { startGear, tickGear } from '../sim/gear.js';
+import { startGear, standBy, tickGear } from '../sim/gear.js';
+import { playerStats } from '../sim/stats.js';
 
 import { decodeSnapshot, quantInput } from './codec.js';
 
@@ -157,6 +158,7 @@ export function createReplica({ chars, localPid, locals = [localPid] }) {
       if (p.cooldown > 0) p.cooldown--;
       if (p.boost > 0) p.boost--;
       if (p.rush > 0) p.rush--;
+      if (gotRoom && s.status === 'playing' && !s.room.count) standBy(s.room, p, p.hp >= playerStats(p).maxHp);   // nur die Anzeige, auslösen darf der Host
       if (!own.has(p.id) && p.tx !== undefined) { p.x += (p.tx - p.x) * SMOOTH; p.y += (p.ty - p.y) * SMOOTH; }
     }
     for (const e of s.enemies) {

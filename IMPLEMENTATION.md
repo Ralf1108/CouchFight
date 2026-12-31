@@ -171,7 +171,7 @@ und Fehler mit einem Seed nachstellen.
 **Möbel.** `room.furni` nennt die Möbel als `[Kennung, Spalte, Zeile]` (linke obere Kachel). Für die Kollision zählen nur die Kacheln
 (`T.ROCK`); jede davon gehört zu genau einem Möbel, das prüft ein Test.
 
-**Benutzte Möbel.** `room.gear` merkt sie sich: `{ [Nummer in furni]: { cd, t, pid } }` (Ticks bis bereit, Ticks Restwirkung, wer).
+**Benutzte Möbel.** `room.gear` merkt sie sich: `{ [Nummer in furni]: { cd, t, pid } }` (Ticks bis bereit, Ticks Restwirkung, wer). `standBy()` (`gear.js`) zählt je Spieler in `p.standI`/`p.standT`, wie lange er neben einem Möbel steht; bei `GEAR_WAIT` löst der Host es aus. Die Mitspieler zählen für den Balken im Schild selbst mit. `gearPress()` nennt die Möbel, bei denen man drückt (`once: 'piece'`).
 `sim/gear.js` kennt Ort, Reichweite und Uhren, `useGear`/`runGear` in `game.js` rechnen die Wirkung. Im Netz geht nur das
 Ereignis `use` an die Mitspieler; deren Kopie lässt mit `tickGear` nur die Uhren fürs Bild laufen.
 
@@ -681,7 +681,7 @@ oder das Datenformat des Mehrspielers, `NET_VERSION` in `src/net/codec.js` hochz
   Texte in `BOSS_TEXT` und `BOSS_RAGE`. Für `e.mode` nur Namen aus `MODES` in `codec.js` verwenden (siehe [Gegner](#gegner)).
 - **Möbel:** Grundfläche in `FURNITURE` (`data.js`), Aussehen unter derselben Kennung in `DRAW` (`furniture.js`), dann in
   `wall`, `free` oder `bossSet` eines Themas eintragen. Möbel in `wall` sind eine Kachel tief.
-- **Möbel zum Benutzen:** Eintrag in `GEAR` (`data.js`), Wirkung in `useGear` (sofort) oder `runGear` (andauernd), Bild in
+- **Möbel mit Wirkung:** Eintrag in `GEAR` (`data.js`), Wirkung in `useGear` (sofort) oder `runGear` (andauernd), Bild in
   `effects.js`, Ton in `USE` (`audio.js`). Das Lexikon baut den Eintrag selbst, `test/gear.test.js` prüft jede Wirkung.
   Möbel mit `like` in `GEAR` übernehmen Wirkung (`game.js`) und Effekt (`effects.js`) eines anderen Möbels.
 - **Thema:** Eintrag in `THEMES` (Gegner in drei Stufen, Boss, Möbel), Möbel in `FURNITURE` und `DRAW` (`furniture.js`), Farben in `THEME_GFX`,

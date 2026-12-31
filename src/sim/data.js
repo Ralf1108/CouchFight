@@ -86,10 +86,11 @@ export const FURNITURE = {
   coral: [1, 1], kelp: [1, 1], wreck: [3, 1], clam: [2, 1], seachest: [2, 1], anchor: [1, 1], vent: [1, 1],
 };
 
-// Möbel zum Benutzen (Taste „Benutzen"). time: wie lange es wirkt, cd: bis es wieder bereit ist (Ticks).
+// Möbel mit Wirkung. Wer GEAR_WAIT Ticks daneben steht, löst sie aus; nur wo man kramt (once: 'piece'), drückt man „Benutzen“. time: wie lange es wirkt, cd: bis es wieder bereit ist (Ticks).
 // once: 'piece' = jedes Stück einmal je Raum, 'kind' = alle dieser Art zusammen einmal je Raum.
 // dmg gilt für Ebene 1 und wächst mit dem Leben der Gegner mit.
 // like: wirkt und sieht aus wie dieses andere Möbel (die Wirkung hängt in game.js und effects.js an dessen Namen).
+export const GEAR_WAIT = 60;
 export const GEAR = {
   tv:       { name: 'Fernseher', does: 'Flimmerbild', desc: 'Alle Gegner im Raum glotzen und kommen 5 Sekunden kaum voran', time: 300, cd: 1500 },
   hearth:   { name: 'Kamin', does: 'Feuerstoß', desc: 'Eine Stichflamme schießt nach vorn in den Raum und setzt Gegner in Brand', time: 80, cd: 1200, range: 130, dmg: 1.1 },

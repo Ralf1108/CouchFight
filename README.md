@@ -53,7 +53,8 @@ Das Schild über der Tür verrät, was dahinter wartet:
 | **Handy** | linker Daumen | rechter Daumen | automatisch beim Zielen | Knopf „Sprint“ | Knopf „Benutzen“ |
 
 - **Sprint** macht kurz unverwundbar. Der blaue Balken unter deiner Figur zeigt, wie er lädt; funkelt es, kannst du wieder sprinten.
-- **Benutzen** hebt Waffen auf, öffnet Truhen und bedient Möbel, die leuchten.
+- **Benutzen** hebt Waffen auf, öffnet Truhen und kramt in Sofas und Kisten.
+- **Möbel, die leuchten**, gehen von selbst an: einfach eine Sekunde daneben stehen.
 - **Esc** oder der Knopf mit der Tür: Pause und zurück ins Hauptmenü.
 
 <details>
@@ -135,7 +136,7 @@ mit einer kurzen Spielszene zu jedem Eintrag.
 | [Endgegner](https://github.com/Ralf1108/CouchFight/wiki/Endgegner) | Neun Endgegner, vom Wollmaus-König bis zu Fischkopf Flossbert |
 | [Ebenen](https://github.com/Ralf1108/CouchFight/wiki/Ebenen) | Wohnzimmer, Kinderzimmer, Küche, Garten, Badezimmer, Dachboden, Keller, Garage und zum Schluss die Unterwasserwelt |
 | [Räume](https://github.com/Ralf1108/CouchFight/wiki/Räume) | 18 Spezialräume: dunkles Labyrinth, Der Boden ist Lava, Rutschpartie, Schatzkammer, Tanzfläche … |
-| [Möbel](https://github.com/Ralf1108/CouchFight/wiki/Möbel) | Was leuchtet, kannst du benutzen: Der Herd spuckt Flammen, die Toilette läuft über, der Kühlschrank friert Gegner ein |
+| [Möbel](https://github.com/Ralf1108/CouchFight/wiki/Möbel) | Was leuchtet, geht an, wenn du kurz daneben stehst: Der Herd spuckt Flammen, die Toilette läuft über, der Kühlschrank friert Gegner ein |
 
 ### Neun Ebenen, neun Endgegner
 

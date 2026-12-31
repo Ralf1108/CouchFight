@@ -5,6 +5,7 @@ import { TILE, COLS, W, H, T, WEAPONS, ARTIFACTS, UPGRADES, UPGRADE_MAX, ENEMIES
 import { createGame, step, spawnEnemy, newPlayer, DASH_TICKS, DASH_CD } from '../sim/game.js';
 import { weaponStats, weaponDps, playerStats } from '../sim/stats.js';
 import { botInput } from '../sim/bot.js';
+import { gearPress } from '../sim/gear.js';
 
 const num = v => String(Math.round(v * 10) / 10).replace('.', ',');
 const sec = ticks => num(ticks / 60);
@@ -231,8 +232,9 @@ function gearScene(kind, theme) {
     idle = g && g.t <= 0 ? idle + 1 : 0;
     if (idle > (def.boost ? 420 : 150)) { s.room.gear = {}; s.pickups = []; idle = 0; }   // im Spiel dauert das Nachladen länger
     const close = s.enemies.some(e => e.spawnT <= 0 && Math.hypot(e.x - gx, e.y - s.room.furni[0][2] * TILE) < 75);
+    if (!(close || fx === 'shower' || def.heal || def.boost)) p.standT = 0;   // erst angehen, wenn sich Gegner nähern
     step(s, [{ mx: Math.max(-1, Math.min(1, (gx - p.x) / 8)), my: Math.max(-1, Math.min(1, (front - p.y) / 8)), aim: s.enemies.length ? aimAt(s, p) : Math.PI / 2,
-      fire: !!def.boost || (fx === 'tv' && !!g), interact: s.tick % 60 === 30 && !g && (close || fx === 'shower' || !!def.once || !!def.boost) }]);
+      fire: !!def.boost || (fx === 'tv' && !!g), interact: s.tick % 60 === 30 && !g && def.once === 'piece' }]);
   };
   return sc;
 }
@@ -385,7 +387,7 @@ const gearEntry = kind => {
   // Sinnbild vor dem Namen für Möbel, die heilen (Herz) oder Münzen geben (Münzen): auf einen Blick zu sehen
   const mark = def.heal ? 'redheart' : def.once === 'piece' ? 'coins' : null;
   return { id: kind, name: `${def.name}: ${def.does}`, text: def.desc + '.', scene: () => gearScene(kind, t.id), facts: [], ...(mark && { icon: 'find', iconId: mark }),
-    tags: [{ text: t.name, tone: 'blue' }, { text: def.once ? 'einmal je Raum' : `alle ${sec(def.cd)} s`, tone: 'gold' }] };
+    tags: [{ text: t.name, tone: 'blue' }, { text: gearPress(kind) ? 'mit „Benutzen“' : 'geht von selbst an', tone: 'green' }, { text: def.once ? 'einmal je Raum' : `alle ${sec(def.cd)} s`, tone: 'gold' }] };
 };
 
 // Knöpfe über den Waffen. Jede Waffe steht in genau einer Gruppe (prüft der Test); „Fernkampf" fasst die letzten drei zusammen.
@@ -423,9 +425,9 @@ export const PAGES = [
     { title: 'Räume', entries: ['combat', 'shop'].map(t => roomEntry(t, 1)) },
     { title: 'Spezialräume', intro: 'Mindestens einer in jeder Ebene, in einem Lauf nie derselbe zweimal.',
       entries: SPECIALS.map((t, i) => roomEntry(t, 1 + i % 4)) },
-    { title: 'Möbel zum Benutzen', intro: 'Was leuchtet, kannst du benutzen: hingehen und „Benutzen“ drücken (Taste E, am Gamepad deine Taste dafür). Mitspieler werden dabei nie verletzt.', entries: of(GEAR, g => g === GEAR.loveseat).map(gearEntry) }] },
+    { title: 'Möbel mit Wirkung', intro: 'Was leuchtet, hilft dir: Bleib eine Sekunde daneben stehen, dann geht es von selbst an. Nur in Sofas und Kisten kramst du mit „Benutzen“ (Taste E, am Gamepad deine Taste dafür). Mitspieler werden dabei nie verletzt.', entries: of(GEAR, g => g === GEAR.loveseat).map(gearEntry) }] },
 ];
 const addFilters = (id, cats) => { const p = PAGES.find(q => q.id === id); p.filters = bySection(p.sections, cats); };
 addFilters('faehigkeiten', [['verbesserungen', 'Verbesserungen', 'Verbesserungen'], ['verschlechterungen', 'Verschlechterungen', 'Verschlechterungen'], ['fundstuecke', 'Fundstücke', 'Fundstücke']]);
-addFilters('level', [['ebenen', 'Ebenen', 'Ebenen'], ['raeume', 'Räume', 'Räume', 'Spezialräume'], ['moebel', 'Möbel', 'Möbel zum Benutzen']]);
+addFilters('level', [['ebenen', 'Ebenen', 'Ebenen'], ['raeume', 'Räume', 'Räume', 'Spezialräume'], ['moebel', 'Möbel', 'Möbel mit Wirkung']]);
 export const entriesOf = page => page.sections.flatMap(s => s.entries);

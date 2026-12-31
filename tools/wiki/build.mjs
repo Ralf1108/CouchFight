@@ -49,7 +49,7 @@ const WIKI = [
   { title: 'Endgegner', lex: 'bosse', sub: lex('bosse').sub, cover: lex('bosse').cover, groups: plain('bosse') },
   { title: 'Ebenen', lex: 'level', sub: 'Neun Welten vom Wohnzimmer bis unter Wasser', cover: 'sea', groups: section('level', 'Ebenen').map(g => ({ ...g, title: null })) },
   { title: 'Räume', lex: 'level', sub: 'Kampfraum, Laden und alle Spezialräume', cover: 'lava', groups: section('level', 'Räume', 'Spezialräume').map(g => g.title === 'Räume' ? { ...g, title: 'Kampfraum und Laden' } : g) },
-  { title: 'Möbel', lex: 'level', sub: 'Was leuchtet, kannst du benutzen', cover: 'stove', groups: section('level', 'Möbel zum Benutzen').map(g => ({ ...g, title: null })) },
+  { title: 'Möbel', lex: 'level', sub: 'Was leuchtet, hilft dir', cover: 'stove', groups: section('level', 'Möbel mit Wirkung').map(g => ({ ...g, title: null })) },
 ];
 const count = w => w.groups.reduce((n, g) => n + g.entries.length, 0);
 

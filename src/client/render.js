@@ -1,8 +1,9 @@
 // Darstellung: liest den Spielzustand nur, verändert ihn nie.
 import { FS_PAD, TOUCH, sizeButtons, safe, readSafe } from './input.js';
 import { createIcons } from './icons.js';
-import { TILE, COLS, ROWS, W, H, T, GEAR, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, COUCH, CHARACTERS, THEMES, FLOORS, MAZE, FLICKER, DIFFS, AUTO_TAKE, roomClass, coinOf, stageOf, COINS, COMBO, COUNTDOWN, DANCE, SPECIALS } from '../sim/data.js';
+import { TILE, COLS, ROWS, W, H, T, GEAR, GEAR_WAIT, WEAPONS, ARTIFACTS, UPGRADES, ENEMIES, COUCH, CHARACTERS, THEMES, FLOORS, MAZE, FLICKER, DIFFS, AUTO_TAKE, roomClass, coinOf, stageOf, COINS, COMBO, COUNTDOWN, DANCE, SPECIALS } from '../sim/data.js';
 import { DANCE_CELL, wallNormal, wallLines, cellCenter, safeAt } from '../sim/dance.js';
+import { gearReady, gearSpot, gearPress } from '../sim/gear.js';
 import { playerStats, findInteractable, sellValue, priceFor, atDoor } from '../sim/game.js';
 import { weaponStats, weaponDps, maxedUpgrade, upgradeMax } from '../sim/stats.js';
 import { weaponScene, ROOM_TEXT } from './lexikon.js';
@@ -1445,17 +1446,20 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     return { title: 'Schlüssel', desc: 'Öffnet eine Truhe', act: buy('Nehmen'), col: '#ffe9a8' };
   }
 
-  // Möbel benutzt man mitten im Kampf: nur ein kleines Schild, was es tut. Die Erklärung kommt als Meldung.
-  function drawGearSign(g, dev, u) {
-    const def = GEAR[g.kind], a = `${def.name}: ${def.does}`, b = actionLabel(dev, 'Benutzen').replace('„Benutzen“: Benutzen', '„Benutzen“ tippen');
+  // Möbel gehen mitten im Kampf an: nur ein kleines Schild, was es tut, mit einem Balken, der sich beim Danebenstehen füllt. Die Erklärung kommt als Meldung.
+  function drawGearSign(g, dev, u, p) {
+    const def = GEAR[g.kind], press = gearPress(g.kind), full = !press && def.heal && p.hp >= playerStats(p).maxHp, a = `${def.name}: ${def.does}`, b = !press ? (full ? 'Deine Herzen sind voll' : 'Kurz stehen bleiben') : actionLabel(dev, 'Benutzen').replace('„Benutzen“: Benutzen', '„Benutzen“ tippen');
     ctx.font = `700 ${u}px ${FONT}`;
-    const w = Math.max(ctx.measureText(a).width, ctx.measureText(b).width * 0.85) + 16, h = u * 2.7;
-    const top = worldToScreen(g.x, g.y - g.h / 2 - 10), low = worldToScreen(g.x, g.y + g.h / 2 + 16);
-    const x = Math.max(6 + safe.l, Math.min(view.w - w - 6 - safe.r, top.x - w / 2)), y = top.y - h < HUD_TOP ? low.y : top.y - h;
+    const w = Math.max(ctx.measureText(a).width, ctx.measureText(b).width * 0.85) + 16, h = u * (press || full ? 2.7 : 3.3);
+    const top = worldToScreen(g.x, g.y - g.h / 2 - 10), low = worldToScreen(g.x, Math.max(g.y + g.h / 2 + 6, p.y + 13));   // nie über der Figur
+    const x = Math.max(6 + safe.l, Math.min(view.w - w - 6 - safe.r, top.x - w / 2)), y = top.y - h < HUD_TOP || p.y < g.y - g.h / 2 ? low.y : top.y - h;
     ctx.fillStyle = 'rgba(22,18,28,.88)'; rr(x, y, w, h, 7); ctx.fill();
     ctx.strokeStyle = '#ffe27a'; ctx.lineWidth = 1.5; ctx.stroke();
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#ffe27a'; ctx.fillText(a, x + w / 2, y + u * 0.85);
     ctx.font = `600 ${u * 0.85}px ${FONT}`; ctx.fillStyle = '#fff'; ctx.fillText(b, x + w / 2, y + u * 1.95);
+    if (press || full) return;
+    ctx.fillStyle = 'rgba(255,255,255,.2)'; rr(x + 8, y + u * 2.62, w - 16, u * 0.36, u * 0.18); ctx.fill();
+    const part = Math.min(1, p.standT / GEAR_WAIT); if (part > 0.04) { ctx.fillStyle = '#9be564'; rr(x + 8, y + u * 2.62, (w - 16) * part, u * 0.36, u * 0.18); ctx.fill(); }
   }
 
   // Vorschau im Waffenschild: die Szene aus dem Lexikon, aber mit den Verbesserungen des Spielers.
@@ -1483,10 +1487,11 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     const seen = new Set(), k = view.big, u = Math.max(minText(), Math.min(15 * k, view.w / 34));
     state.players.forEach((p, i) => {
       if (!p.alive || (ui.locals && !ui.locals.includes(i))) return;
-      const it = findInteractable(state, p);
+      const near = p.standI >= 0 && state.room.furni[p.standI] && gearReady(state.room, p.standI);
+      const it = findInteractable(state, p) || (near && { type: 'gear', ref: gearSpot(state.room, p.standI) });
       if (!it || seen.has(it.ref.id)) return;
       seen.add(it.ref.id);
-      if (it.type === 'gear') return drawGearSign(it.ref, ui.devices[i], u);
+      if (it.type === 'gear') return drawGearSign(it.ref, ui.devices[i], u, p);
       const { title, desc, act, col, table = [], preview } = tooltipContent(state, p, it, ui.devices[i]);
       const maxW = Math.min(view.w - 24, (table.length ? 340 : 300) * k), pad = 8 * k, th = table.length ? table.length * u * 1.15 + u * 0.4 : 0;
       const lines = wrap(desc, maxW - pad * 2, u * 0.9);

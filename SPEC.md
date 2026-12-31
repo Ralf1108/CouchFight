@@ -14,7 +14,7 @@ Maße: Ein Raum ist 480 × 272 Einheiten groß (30 × 17 Kacheln zu je 16 Einhei
 | [Ablauf](#ablauf) | [Steuerung](#steuerung) | [Endgegner](#endgegner) | [Anzeige](#anzeige) |
 | [Schwierigkeit](#schwierigkeit) | [Charaktere](#charaktere) | [Themen](#themen) | [Lexikon](#lexikon) |
 | [Ultra Couch Mode](#ultra-couch-mode) | [Waffen](#waffen) | [Räume](#räume) | [C64-Modus](#c64-modus) |
-| | [Verschlechterungen](#verschlechterungen) | [Möbel zum Benutzen](#möbel-zum-benutzen) | [Musik](#musik) |
+| | [Verschlechterungen](#verschlechterungen) | [Möbel mit Wirkung](#möbel-mit-wirkung) | [Musik](#musik) |
 | | [Verbesserungen](#verbesserungen) | [Spezialräume](#spezialräume) | [Endbildschirm](#endbildschirm) |
 | | [Beute](#beute) | | [Noch nicht enthalten](#noch-nicht-enthalten) |
 | | [Laden](#laden) | | |
@@ -461,7 +461,7 @@ Sichere Beute:
 Glück kommt von den Kleeblättern: × 1,2 je Vierblättrigem Klee, × 0,5 mit dem Dreiblättrigen.
 
 - Wie jede Verbesserung wirkt der vierblättrige nur für den, der ihn hat: Es zählt das Glück des Spielers, der den Gegner besiegt,
-  die Truhe öffnet, die Kiste zerschießt oder das Möbel benutzt.
+  die Truhe öffnet, die Kiste zerschießt oder das Möbel auslöst.
 - Mehr als zwei vierblättrige hat keiner (wie bei jeder Verbesserung), also höchstens 1,44. Der dreiblättrige trifft alle: mit einem vierblättrigen 0,6.
 - Das Glück vervielfacht die Münzen von Gegnern, Truhen, Möbeln und Kisten (Bruchteile werden ausgewürfelt), die Chancen auf Herz,
   Schlüssel und Totem und auf goldene und blaue Herzen.
@@ -661,10 +661,14 @@ tragen Fenster, Bilder, Hängeschränke, Spiegel oder Rohre. Wandschmuck und Tep
 - **Endgegner-Räume** haben eine feste Anordnung je Thema.
 - **Seed:** Gleicher Seed ergibt die gleiche Raumfolge.
 
-## Möbel zum Benutzen
+## Möbel mit Wirkung
 
-Möbel, die leuchten, kann man benutzen: hingehen und „Benutzen“ drücken. Ein kleines Schild nennt die Wirkung, danach
-erklärt sie eine Sprechblase am Möbel. Die Wirkung trifft nur Gegner, nie Mitspieler. Liegt Beute oder eine Truhe in Reichweite, geht die vor.
+Möbel, die leuchten, haben eine Wirkung. Sie trifft nur Gegner, nie Mitspieler. Ein kleines Schild nennt sie, danach erklärt sie eine Sprechblase am Möbel.
+
+- **Von selbst:** Wer eine Sekunde daneben steht (15 Einheiten Nähe), löst das Möbel aus, ohne zu drücken. Ein Balken im Schild füllt sich dabei. Kleine Bewegungen
+  stören nicht; wer weggeht, fängt von vorn an. Was heilt, wartet, bis einem ein Herz fehlt.
+- **Mit „Benutzen“:** Nur in Sofa, Zweisitzer, Spielzeugkiste, Überseekoffer und Seemannskiste muss man kramen, also drücken (wie bei Truhen).
+  Liegt Beute oder eine Truhe in Reichweite, geht die vor.
 
 | Raum | Möbel | Wirkung | wieder bereit |
 |---|---|---|---|
@@ -1043,7 +1047,7 @@ Der Knopf „Lexikon“ im Hauptmenü (Taste L) öffnet ein Nachschlagewerk mit 
 | Fähigkeiten | 15 Verbesserungen und 22 Verschlechterungen, mit Preis bzw. Verkaufswert, dazu 5 Fundstücke (Herzen, Totem und Münzen) |
 | Monster | 15 Gegner mit Leben, Tempo, Fundort und Münzen |
 | Endgegner | die 9 Endgegner mit Angriffen und dem Leben auf ihrer Ebene |
-| Level | die 9 Ebenen, 26 Möbel zum Benutzen (Sofa und Zweisitzer als eines; wer heilt, trägt oben rechts ein Herz, wer Münzen gibt, Münzen), Kampfraum, Trödelladen und 18 Spezialräume |
+| Level | die 9 Ebenen, 26 Möbel mit Wirkung (Sofa und Zweisitzer als eines; wer heilt, trägt oben rechts ein Herz, wer Münzen gibt, Münzen), Kampfraum, Trödelladen und 18 Spezialräume |
 
 **Szenen.** Links neben jedem Eintrag läuft eine kleine Spielszene: Die Waffe schießt auf Staubmäuse, der Gegner jagt eine Figur,
 im Raum spielt ein Bot. Die meisten Fähigkeiten zeigen zwei Spieler, oben ohne, unten mit der Wirkung (beim Sprint mit Ladebalken und Zähler, der alle 10 Sekunden neu beginnt); wo es nichts

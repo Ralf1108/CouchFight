@@ -3,7 +3,7 @@
 //   step(state, inputs)          -> ein fester Tick (1/60 s); inputs[i] gehört zu players[i]
 // state.events enthält die Ereignisse des letzten Ticks (für Partikel, Ton, Meldungen).
 import { TILE, COLS, ROWS, W, H, T, WEAPONS, SOUL, ARTIFACTS, UPGRADES, ENEMIES, MELEE, PRACTICE, COUCH, CHARACTERS, MAZE, SWARM, WAVES, TREASURE, DANCE, BELT, isRun, themeFor, FLOORS, PAIRS, stageOf, rise, toughness, GEAR, MAGNET, COMBO, COUNTDOWN, FOE_APART, SPECIALS, coinOf, PIGGY, LOOT_LIFE, HEARTS, GOLD_HEART, BLUE_HEART, BURN, PUDDLE, AUTO_TAKE, REVIVE_SAFE, diffOf, NEST, BOSS_CROWD } from './data.js';
-import { findGear, gearSpot, startGear, tickGear } from './gear.js';
+import { findGear, gearSpot, startGear, standBy, tickGear } from './gear.js';
 import { playerStats, sellValue, priceFor, teamStats, maxedUpgrade, openUpgrades, canTake } from './stats.js';
 import { rand, randInt, pick } from './rng.js';
 import { danceCell, cellCenter, safeAt, wallNormal, wallSpan, wallLines } from './dance.js';
@@ -45,7 +45,7 @@ export function newPlayer(i, c) {
   return {
     id: i, char, x: 0, y: 0, vx: 0, vy: 0, r: 6, hp: def.hp, alive: true, gone: false, aim: -Math.PI / 2, moving: false,
     weapon: def.weapon, cooldown: 0, burstLeft: 0, burstT: 0, dashT: 0, dashCd: 0, dashDx: 0, dashDy: 0, invuln: 0,
-    coins: def.coins || 0, keys: def.keys || 0, artifacts: [], upgrades: [], shield: 0, blue: 0, totem: 0, kills: 0, combo: [], rush: 0, leechN: 0, ramHit: [], soulT: 0, prevDash: false, prevInteract: false, kept: null, boost: 0,
+    coins: def.coins || 0, keys: def.keys || 0, artifacts: [], upgrades: [], shield: 0, blue: 0, totem: 0, kills: 0, combo: [], rush: 0, leechN: 0, ramHit: [], soulT: 0, prevDash: false, prevInteract: false, standI: -1, standT: 0, kept: null, boost: 0,
   };
 }
 
@@ -139,7 +139,7 @@ export function findInteractable(s, p) {
     if (d < bd) { bd = d; best = { type: 'prop', ref: pr }; }
   }
   if (best) return best;                                 // Beute und Truhen gehen vor
-  const g = findGear(s.room, p.x, p.y);
+  const g = findGear(s.room, p.x, p.y, true);
   return g && { type: 'gear', ref: g };
 }
 
@@ -367,6 +367,8 @@ function updatePlayer(s, p, raw) {
     if (it) interact(s, p, it);
   }
   p.prevInteract = inp.interact;
+  const by = !s.room.count && standBy(s.room, p, p.hp >= st.maxHp);   // eine Sekunde daneben gestanden
+  if (by) useGear(s, p, by);
 
   return atDoor(s, p);
 }
@@ -437,10 +439,7 @@ function fireShot(s, p, weapon, x, y, aim, n) {
 
 function interact(s, p, it) {
   const msg = code => s.events.push({ t: 'msg', pid: p.id, code, x: p.x, y: p.y });
-  if (it.type === 'gear') {
-    if (GEAR[it.ref.kind].heal && p.hp >= playerStats(p).maxHp) return msg('hpfull');
-    return useGear(s, p, it.ref);
-  }
+  if (it.type === 'gear') return useGear(s, p, it.ref);
   if (it.type === 'prop') {
     const pr = it.ref;
     if (pr.kind === 'chest') {
