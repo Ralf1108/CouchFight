@@ -2,7 +2,7 @@
 // Vier Zustände: 'lobby' (Auswahl am Gerät), 'online' (Auswahl im Netz-Raum), 'book' (Lexikon), 'game'.
 // Ein Spiel läuft lokal (alle Spieler an diesem Gerät), als Host (rechnet das Spiel, andere schicken Eingaben)
 // oder als Mitspieler (zeigt eine Kopie des Zustands, die der Host füttert).
-import { createGame, step, removePlayer, addPlayer, rejoinPlayer, freeSlot, playerStats, freeChar } from '../sim/game.js';
+import { createGame, step, endRun, removePlayer, addPlayer, rejoinPlayer, freeSlot, playerStats, freeChar } from '../sim/game.js';
 import { botInput } from '../sim/bot.js';
 import { TICK_RATE, DIFFS, COUCH, SPECIALS, CHARACTERS, WEAPONS, UPGRADES, ARTIFACTS, THEMES, altOf } from '../sim/data.js';
 import { altFor } from '../sim/level.js';
@@ -959,6 +959,7 @@ if (params.has('mp')) {
   }
   // ?win=1: danach durch die letzte Tür, zeigt den Siegbildschirm
   if (params.has('win') && state.status === 'playing') { state.room.cleared = true; state.room.next = 'win'; state.players.forEach(p => { p.y = 0; }); step(state, []); }
+  if (params.has('over') && state.status === 'playing') { state.players.forEach(p => { p.alive = false; p.hp = 0; }); endRun(state, 'gameover'); }   // ?over=1: Game Over mit seiner Musik
 }
 // ?start=2: startet sofort ein lokales Spiel mit so vielen Plätzen, ohne Bot – zeigt die Bereit-Runde
 if (params.has('start') && !demo && !params.has('mp')) {

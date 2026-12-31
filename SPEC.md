@@ -1082,12 +1082,14 @@ Browser merkt sich die Wahl. Ausgeschaltete Musik bleibt aus. Am Spiel selbst ä
   C64-Klang), dann setzt seine Musik ein. Einmal je Endgegner-Raum.
 - **Wut:** Unter halbem Leben des Endgegners wird seine Musik 12 % schneller, und (wie er selbst) wütender: Eine Stimme kommt dazu (in der
   C64-Fassung des Schleudergangs nur das Tempo).
-- **Stille:** Auf dem Endbildschirm ist Ruhe. Der Browser erlaubt Ton erst nach dem ersten Klick oder Tastendruck.
+- **Game Over:** Sind alle ausgeknockt, jault erst eine Posaune ab, dann torkelt ein alberner Trauermarsch mit Kazoo, Tuba und Lotusflöte, bis man zurück ins Menü geht.
+- **Stille:** Auf dem Siegbildschirm ist Ruhe. Der Browser erlaubt Ton erst nach dem ersten Klick oder Tastendruck.
 
 | Wo | Stück |
 |---|---|
 | Hauptmenü | das CouchFight-Thema, gepfiffen, mit Schwung |
 | Normale Räume, Laden | dasselbe Thema in Moll, mit Marimba und Bläsern |
+| Game Over | abstürzende Jammerposaune, dann ein alberner Trauermarsch mit Kazoo |
 | Labyrinth | Schleichmusik auf Zehenspitzen |
 | Lava | treibend, mit Marimba |
 | Rutschpartie | Eislauf-Walzer mit Ausrutschern |

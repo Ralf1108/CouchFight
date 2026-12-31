@@ -190,7 +190,7 @@ und die Tanzfläche ohne Gegner: aufs richtige Farbfeld laufen und über Feuerw�
 - **Münzen werden edler:** Kupfer, Silber, Gold und Rubin, je zwei Ebenen eine Sorte, die mehr zählt.
 - **Truhen** mit Glück oder Pech, **Kleeblätter** für mehr oder weniger Beute.
 - **Kombo:** Unten links zählt jeder Spieler seine besiegten Gegner; zehn in zwei Sekunden lassen dich golden leuchten und schneller laufen.
-- **Eigene Musik** für Hauptmenü, normale Räume, jeden Spezialraum und jeden Endgegner, live im Browser erzeugt; vor jedem Endgegner ein Kampfruf mit Tuba und Pauken.
+- **Eigene Musik** für Hauptmenü, normale Räume, jeden Spezialraum, jeden Endgegner und das Game Over, live im Browser erzeugt; vor jedem Endgegner ein Kampfruf mit Tuba und Pauken.
 - **C64-Modus** auf Knopfdruck: grobe Bildpunkte in den 16 Farben des C64, dazu jedes Musikstück in einer eigenen C64-Fassung.
 - **Lexikon** im Hauptmenü: alles aus dem Wiki direkt im Spiel, nach Kategorien filterbar.
 - Am Ende wartet der **Siegbildschirm** mit Statistik.

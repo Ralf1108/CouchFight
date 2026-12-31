@@ -116,7 +116,7 @@ export function addPlayer(s, char, pid, now = false) {
 }
 
 // Ende des Laufs: 'gameover' oder 'won'. Das Ereignis trägt die Statistik auch zu den Mitspielern.
-function endRun(s, status) {
+export function endRun(s, status) {
   s.status = status; s.overTick = s.tick; s.stats.ticks = s.tick;
   for (const q of s.stats.players) q.dmg = Math.round(q.dmg);
   s.events.push({ t: status, stats: s.stats });

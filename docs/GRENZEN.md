@@ -25,6 +25,7 @@ Was noch nicht geht, noch nicht gemessen oder noch nicht von Menschen beurteilt 
 - Der Übungsraum (erster Raum) hat auf „Unmöglich" 15 Kakteen; der Bot, der nicht ausweicht, stirbt dort meist. Ob er für Einsteiger leicht genug ist, hat noch kein Mensch beurteilt.
 - Verbesserungen summieren sich, jede höchstens zweimal (Magnetgürtel einmal). Wie stark das bis Ebene 9 macht, hat noch niemand beurteilt.
 - Möbel zum Benutzen: Wirkung und Abgleich sind getestet, Stärke und Nachladezeiten noch nicht von Menschen beurteilt.
+- Game-Over-Musik: Lautstärke gemessen, den Klang hat noch kein Mensch beurteilt.
 - Tanzfläche: Zeiten und Tempo der Feuerwand sind nur mit dem Bot geprüft (er kommt mit wenigen Treffern durch, wer stehen bleibt, verliert fast jede Runde ein Herz). Ob das für Menschen zu leicht oder zu schwer ist, ist offen.
 - Kleeblätter (Glück ×1,2 je vierblättrigem, ×0,5 beim dreiblättrigen) und die zusätzlichen Räume auf Schwer und Unmöglich sind getestet, aber noch nicht von Menschen beurteilt.
 - Zu mehreren: 35 % mehr Gegner je weiterem Spieler, Endgegner mit 40 % mehr Leben und Nebenangriff, Münzen für alle, die leben. Gemessen nur mit Bots

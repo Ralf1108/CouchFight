@@ -217,6 +217,19 @@ export const TRACKS = {
     ],
     drums: 'k . . t . . t . k . . t s . . . | k . . t . . t . k . k . s . t t' },
 
+  // Game Over: Die Posaune jault ab, dann torkelt ein Trauermarsch mit Kazoo und Tuba davon, der sich selbst nicht ernst nimmt
+  over: { bpm: 116, bar: 16, swing: 0.2, vol: 1.1,
+    voices: [
+      { i: 'tuba', v: 0.42, n: bars('C2 - - . . . . . . . . . . . . .', 'C2 - - - - . . . G1 - . . B1 - . .', 'C2 - . . G1 - . . C2 - . . G1 - . .', 'C2 - . . G1 - . . G1 - . . B1 - . .',
+        'F2 - . . C2 - . . F2 - . . C2 - . .', 'C2 - . . Eb2 - . . G1 - . . D2 - . .', 'Ab1 - . . Eb2 - . . G1 - . . D2 - . .', 'C2 - . . G1 - . . C2 - . . . . . .') },
+      { i: 'womp', v: 0.34, n: bars('G4 - - . F#4 - - . F4 - - . E4 - - -', 'Eb4 - - - - - - - - . . . . . . .', rep(R16, 4), rep(R16, 2)) },
+      { i: 'kazoo', v: 0.2, n: bars(R16, R16, 'C5 - . C5 . C5 Eb5 - . D5 . C5 - . . .', 'D5 - . D5 . Eb5 D5 - . B4 . G4 - . . .', 'F5 - . F5 . G5 Ab5 - . G5 . F5 - . . .', 'Eb5 - . C5 . Eb5 D5 - . B4 . G4 - . . .',
+        'Ab4 . C5 . Eb5 . Ab5 - G5 . F5 . D5 . B4 .', 'C5 . . C5 . . C4 - - - . . . . . .') },
+      { i: 'slide', v: 0.2, n: bars(R16, '. . . . . . . . . . C6 - - - . .', R16, '. . . . . . . . . . . . . . C6 .', R16, '. . . . . . . . . . . . . . C6 .', R16, '. . . . . . . . . . G5 - - - - .') },
+      { i: 'pluck', v: 0.2, n: bars(R16, R16, ...['C4+Eb4', 'B3+F4', 'C4+Ab4', 'C4+Eb4', 'C4+F4'].map(c => `. . ${c} . . . ${c} . . . ${c} . . . ${c} .`), '. . C4+Eb4 . . . C4+Eb4 . . . . . . . . .') },
+    ],
+    drums: 'b . . . b . . . b . . . b . . . | b+o . . . . . . . . . . . s . s s | ' + rep('k . . t s . . t k . . t s . t t', 5) + ' | k . . s . . b+o . . . . . c . c .' },
+
   // ---------------------------------------------------------------- Endgegner
 
   // Kampfruf, bevor die Musik des Endgegners einsetzt: Tuba und Blech in d-Moll, Paukenwirbel, endet offen auf A-Dur.
@@ -350,11 +363,12 @@ export function parseTrack(track) {
   return { ...track, voices, drumSteps: beat(track.drums), calmSteps: beat(track.calm || track.drums) };
 }
 
-// Welches Stück passt zum Spielzustand? fast: es wird eng (wütender Boss, Zeit läuft ab). dull: Licht ist aus. calm: gerade ist es ruhig.
+// Welches Stück passt zum Spielzustand? Nach dem Game Over das eigene, nach dem Sieg Stille. fast: es wird eng (wütender Boss, Zeit läuft ab). dull: Licht ist aus. calm: gerade ist es ruhig.
 // 'menu' statt eines Zustands: Hauptmenü, Lexikon, Warteraum und Bereit-Runde.
 export function musicFor(state) {
   const none = { id: null, fast: false, dull: false };
   if (state === 'menu') return { ...none, id: 'menu' };
+  if (state && state.status === 'gameover') return { ...none, id: 'over' };
   if (!state || state.status !== 'playing') return none;
   const r = state.room, level = { ...none, id: 'level', calm: r.cleared };   // läuft über mehrere Räume ohne Neuanfang weiter
   if (r.type === 'boss') {
@@ -384,6 +398,7 @@ const SOUNDS = {
   organ:    { wave: 'triangle', a: 0.008, d: 0, over: [2, 0.4] },
   reed:     { wave: 'square', a: 0.015, d: 0, cut: 4, vib: [5, 5] },
   kazoo:    { wave: 'sawtooth', a: 0.02, d: 0, cut: 6, q: 5, vib: [6.5, 18] },
+  womp:     { wave: 'sawtooth', a: 0.05, d: 0, cut: 4, q: 4, vib: [5.5, 55], glide: 0.94 },   // Jammerposaune: sackt ab und eiert
   square:   { wave: 'square', a: 0.004, d: 0.14, cut: 8 },
   buzz:     { wave: 'sawtooth', a: 0.004, d: 0, cut: 7, vib: [28, 25] },
   acid:     { wave: 'sawtooth', a: 0.004, d: 0, cut: 9, q: 9, sweep: 0.22 },

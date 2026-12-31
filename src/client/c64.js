@@ -34,6 +34,7 @@ const SCORE = {
   brawl: { ch: 'G G7 C D7', bass: ['warm', 0], by: ['polka', 'stab'], lead: [[1]] },
   waves: { ch: 'Cm Ab Fm G7', bass: ['warm', 0], by: ['gallop', 'stab'], lead: [[2, 1]] },
   double: { ch: 'Dm Dm/C Bb A7', bass: ['round', 0], by: ['sparse', 'drip'], lead: [[1, 2]] },
+  over: { ch: 'C5 C5/G Cm Cm/G Fm Cm/G Ab/G7 Cm', bass: ['round', 0], by: ['lounge', 'polka'], lead: [[1, 2, 3]] },
   fanfare: { ch: 'Dm/F Bb/C A A', bass: ['warm', 0], by: ['stab'], lead: [[2]] },
   boss: { ch: 'D5 D5/Bb D5/F Gm/A7', bass: ['acid', 0], by: ['pad', 'gallop'], lead: [[1]] },
   toaster: { ch: 'E5 E5/F5 E5 E5', bass: ['acid', 0], by: ['gallop', 'pulse'], lead: [[1, 2]] },
@@ -73,11 +74,12 @@ const CHIME = { seq: [[PULSE, 24], [PULSE, 12], [TRI, 12], [TRI, 0]], loop: 2, a
 const PING = { seq: [[PULSE, 12], [PULSE, 0]], adsr: [0, 8, 3, 7], pw: [500, 60, 400, 2000] };
 const WOOD = { seq: [[PULSE, 12], [TRI, 0], [PULSE, 0]], adsr: [0, 8, 3, 5], pw: [1500, 40, 1000, 2500] };
 const KAZOO = { seq: [[PULSE, -2], [PULSE, -1], [PULSE, 0]], adsr: [1, 8, 10, 5], pw: [420, 14, 300, 800], vib: [0.45, 0.95, 5] };
+const WOMP = { seq: [[SAW, 0]], adsr: [2, 9, 12, 7], vib: [0.55, 0.6, 3], slide: -0.03 };       // Jammerposaune
 const BUZZ = { seq: [[SAW, 0], [PULSE, 0]], loop: 0, adsr: [0, 7, 9, 4], pw: [900] };
 const GHOST = { seq: [[TRI, 0]], adsr: [6, 9, 13, 9], vib: [0.45, 0.6, 5], port: 0.14 };
 const SAWGHOST = { seq: [[SAW, 0]], adsr: [7, 9, 10, 9], vib: [0.4, 0.6, 5], port: 0.18 };
 const SLIDE = { seq: [[TRI, 0]], adsr: [0, 9, 8, 5], slide: -0.4 }, SQUEAK = { seq: [[TRI, 0]], adsr: [0, 8, 4, 5], slide: 0.9 };
-const SOUND = { whistle: [FLUTE, LEAD], reed: [PIPE, HORN], brass: [HORN, LEAD], bell: [CHIME, PING], marimba: [WOOD, PING], kazoo: [KAZOO, LEAD], buzz: [BUZZ, LEAD],
+const SOUND = { whistle: [FLUTE, LEAD], reed: [PIPE, HORN], brass: [HORN, LEAD], bell: [CHIME, PING], marimba: [WOOD, PING], kazoo: [KAZOO, LEAD], buzz: [BUZZ, LEAD], womp: [WOMP, WOMP],
   theremin: [GHOST, SAWGHOST], square: [LEAD, PING], slide: [SLIDE, SLIDE], squeak: [SQUEAK, SQUEAK] };
 const CHORD = { adsr: [0, 9, 6, 6], pw: [700, 45, 500, 2600] }, PAD = { adsr: [5, 9, 6, 8], pw: [900, 20, 600, 2800] };
 

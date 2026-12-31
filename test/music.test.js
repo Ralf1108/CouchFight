@@ -38,6 +38,7 @@ test('Auswahl folgt dem Spiel: Wut, Zeitdruck, zugefallene Tür, Ende', () => {
     assert.equal(musicFor(st('boss', {}, [{ kind: t.boss, hp: 100, maxHp: 100 }])).fast, false);
     assert.deepEqual(musicFor(st('boss', {}, [{ kind: t.boss, hp: 40, maxHp: 100 }])), { id: t.boss, fast: true, dull: false });
   }
-  assert.equal(musicFor(st('boss', {}, [{ kind: 'duck', hp: 1, maxHp: 9 }], 'gameover')).id, null);
+  assert.equal(musicFor(st('boss', {}, [{ kind: 'duck', hp: 1, maxHp: 9 }], 'gameover')).id, 'over');
+  assert.equal(musicFor(st('combat', {}, [], 'won')).id, null);
   assert.equal(musicFor({ ...st('flicker'), tick: 300 }).dull, true);
 });
