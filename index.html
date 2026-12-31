@@ -74,6 +74,13 @@
     #git, #fs[hidden] ~ #git, #fs[hidden] ~ #cfg { top: calc(6px + env(safe-area-inset-top)); }
     #git { right: calc(6px + 2 * var(--s) + env(safe-area-inset-right)); } #cfg { top: calc(6px + env(safe-area-inset-top)); right: calc(6px + 3 * var(--s) + env(safe-area-inset-right)); }
     #fs[hidden] ~ #git { right: calc(6px + var(--s) + env(safe-area-inset-right)); } #fs[hidden] ~ #cfg { right: calc(6px + 2 * var(--s) + env(safe-area-inset-right)); } }
+  /* Im Spiel quer: eine Reihe im Streifen über dem Raum (Höhe --g), sie verdecken nichts. Der unsichtbare Rand (::after) macht sie leichter zu treffen */
+  @media (orientation: landscape) {
+    :root:has(#quit:not([hidden])) :is(#fs, #snd, #quit) { top: calc(3px + env(safe-area-inset-top)); height: var(--g, 28px); padding: 4px; border-radius: 8px; }
+    :root:has(#quit:not([hidden])) :is(#fs, #snd, #quit)::after { content: ''; position: absolute; inset: -4px -3px -9px; }
+    :root:has(#quit:not([hidden])) #fs:not([hidden]) + #snd { top: calc(3px + env(safe-area-inset-top)); right: calc(6px + var(--s) + env(safe-area-inset-right)); }
+    :root:has(#quit:not([hidden])) #quit { right: calc(6px + 2 * var(--s) + env(safe-area-inset-right)); }
+    :root:has(#quit:not([hidden])) #fs[hidden] ~ #quit { right: calc(6px + var(--s) + env(safe-area-inset-right)); } }
   /* C64-Modus (Bild und Musik), Schalter nur im Hauptmenü. .retro: eckig, Schreibmaschinenschrift, Farben aus der Palette in retro.js */
   .retro, .retro body, .retro #book { background: #2e2c9b; }
   .retro body *, .retro body *::before { font-family: ui-monospace, Consolas, Menlo, "Roboto Mono", monospace !important; border-radius: 0 !important; }
@@ -128,8 +135,9 @@
   #book { position: fixed; inset: 0; display: flex; flex-direction: column; background: #16121c; color: #e6e0ee; color-scheme: dark;
           font: 400 15px/1.4 system-ui, "Segoe UI", Roboto, sans-serif; }
   #book[hidden] { display: none; }
-  #book header { display: flex; align-items: center; gap: 12px; flex: none; min-height: 46px; box-sizing: border-box;
-                 padding: calc(6px + env(safe-area-inset-top)) calc(12px + 2 * var(--s) + env(safe-area-inset-right)) 6px calc(12px + env(safe-area-inset-left)); }
+  #book > * { zoom: var(--zb, 1); }                      /* großer Bildschirm: alles größer */
+  #book header { display: flex; align-items: center; gap: 12px; flex: none; min-height: max(46px, calc((var(--b) + 12px) / var(--zb, 1) + env(safe-area-inset-top))); box-sizing: border-box;
+                 padding: calc(6px + env(safe-area-inset-top)) calc(12px + 2 * var(--s) / var(--zb, 1) + env(safe-area-inset-right)) 6px calc(12px + env(safe-area-inset-left)); }
   #book h1 { margin: 0; font-size: 22px; font-weight: 800; color: #ff8a5b; }
   #book .back { min-height: 36px; padding: 0 14px; border: 1.5px solid rgba(255,255,255,.35); border-radius: 9px; background: rgba(255,255,255,.12);
                 color: #fff; font: 700 15px system-ui, sans-serif; white-space: nowrap; cursor: pointer; }

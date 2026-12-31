@@ -78,28 +78,32 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
   function resize() {
     view.dpr = Math.min(window.devicePixelRatio || 1, 3);
     view.w = innerWidth; view.h = innerHeight; view.portrait = view.h > view.w;
-    view.big = Math.max(1, Math.min(1.75, view.w / 1280, view.h / 720)); sizeButtons(view.big);   // große Fenster: Anzeige und Kästen wachsen mit
+    // Große Fenster und Tablets: Menü, Anzeige und Kästen wachsen mit. Bezug: hochkant ein Handy, am Tablet quer etwas früher als am PC (Finger statt Maus)
+    const [bw, bh] = view.portrait ? [440, 900] : TOUCH ? [960, 640] : [1280, 720];
+    view.big = Math.max(1, Math.min(1.75, view.w / bw, view.h / bh));
     readSafe();
+    sizeButtons(view.big, topStrip() - 6, view.portrait ? 1 : view.big);
     canvas.width = Math.round(view.w * view.dpr);
     canvas.height = Math.round(view.h * view.dpr);
     fitRoom();
   }
-  // Die Leisten liegen nie über dem Raum, sie haben eigene Streifen. Quer: oben die Ortsangabe (view.top), unten die Spieler an
+  // Die Leisten liegen nie über dem Raum, sie haben eigene Streifen. Quer: oben Ortsangabe und Knöpfe (view.top), unten die Spieler an
   // diesem Gerät (view.bot, zu dritt und viert zwei Zeilen). Hochkant: Ortsangabe über dem Raum (HUD_TOP), die Spieler ganz unten.
   // Mitspieler an anderen Geräten haben keine Zeile.
   const hudU = () => Math.max(11, Math.min(16 * view.big, view.w / 26, view.h / 22)), rowHeight = () => hudU() * 1.8;
+  const topStrip = () => Math.max(rowHeight() + 2, (TOUCH ? 36 : 32) * view.big);   // quer liegen darin auch die Knöpfe (index.html, --g)
   function hudOwn(state, ui) {
     const all = state.players.filter(p => !p.gone), own = all.filter(p => !ui.locals || ui.locals.includes(p.id));
     return own.length ? own : all;
   }
   function fitRoom(own = 1) {
     const row = rowHeight();
-    HUD_TOP = 52 + (view.portrait ? safe.t : 0);
-    view.top = view.portrait ? 0 : row + 2; view.bot = view.portrait ? 0 : row * (own > 2 ? 2 : 1) + 2;
+    HUD_TOP = 52 * view.big + (view.portrait ? safe.t : 0);
+    view.top = view.portrait ? 0 : topStrip(); view.bot = view.portrait ? 0 : row * (own > 2 ? 2 : 1) + 2;
     const h = view.h - view.top - view.bot, fit = Math.min(view.w / W, h / H), free = view.h - safe.t - safe.b;
     // Hochformat: Raum füllt die obere Hälfte (nah: 60 %), Kamera folgt dem Spieler; unten bleibt Platz für die Daumen.
     // Querformat: ganzer Raum; nah: volle Breite, die Kamera folgt dann nach oben und unten (mindestens 70 % der Raumhöhe bleiben sichtbar)
-    if (view.portrait) view.scale = Math.max(fit, view.near ? Math.min(2, (free * 0.6) / H) : Math.min(1.7, (free * 0.52) / H));
+    if (view.portrait) view.scale = Math.max(fit, view.near ? Math.min(2 * view.big, (free * 0.6) / H) : Math.min(1.7 * view.big, (free * 0.52) / H));
     else view.scale = view.near ? Math.max(fit, Math.min(view.w / W, h / (H * 0.7))) : fit;
   }
   function setNear(on) { view.near = !!on; if (!offscreen) resize(); }
@@ -122,7 +126,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
 
   function reset() { particles = []; bubbles = []; banners = []; shake = 0; lastCount = 0; losAt = -1e9; }
   // Etwas passiert an einer Stelle im Raum: Sprechblase genau dort (Welt-Einheiten)
-  let keysSeen = 0, hudBoxes = [];
+  let keysSeen = 0;
   // Was ein Schlüssel tut, steht nur bei den ersten drei auf diesem Gerät da, danach nie wieder (die Szenen im Lexikon zählen nicht)
   function keyHint() {
     if (offscreen) return true;
@@ -1580,7 +1584,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     }
 
     // Ortsangabe oben rechts, hochkant zweizeilig
-    const hudPad = (view.portrait ? FS_PAD * 3 : FS_PAD) + safe.r;     // hochkant liegen Vollbild, Musik und Verlassen in einer Reihe über dem Raum
+    const hudPad = FS_PAD * 3 + safe.r;                      // Vollbild, Musik und Verlassen liegen in einer Reihe über dem Raum
     const place = themeName(state.room.theme), at = `Ebene ${state.floor}/${FLOORS} · ${roomLabel(state.room, state)}`, px = view.w - 10 - hudPad, ty = view.top / 2;
     let locX = px;
     if (view.portrait) {
@@ -1592,9 +1596,8 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       locX = px - measure(label, u * 0.9);
       text(label, px, ty, u * 0.9, '#ffe9a8', 'right');
     }
-    hudBoxes = view.portrait ? [] : [{ l: view.w - FS_PAD * 2 - 8 - safe.r, r: view.w, b: FS_PAD * 2 + 6 }];   // was oben über dem Raum liegt (für das Türschild am Rand): die Knöpfe
 
-    const roomBottom = view.portrait ? HUD_TOP + H * view.scale : view.h - view.bot;
+    const roomBottom = view.portrait ? HUD_TOP + H * view.scale : view.h - view.bot, dash = !view.portrait && ui.touch && ui.touch.enabled ? ui.touch.buttons[0] : null;
     const under = roomBottom + (view.portrait && state.players[0].artifacts.length ? u * 1.4 : 0);   // hochkant: unter den lila Marken
     if (state.room.left > 0) {                               // Restzeit: Mottenalarm und Schatzkammer
       const trap = state.room.type === 'treasure', sec = Math.ceil(state.room.left / 60), ty = Math.max(view.top + u * 1.4, worldToScreen(0, TILE * 2.6).y);
@@ -1622,9 +1625,9 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       text(line, view.w / 2, ty, u, '#9be564', 'center', 700);
     }
     const boss = state.enemies.find(e => ENEMIES[e.kind].boss);
-    drawArts(state, u, state.players.filter(p => !p.gone).length > 1, roomBottom, hudRight, !view.portrait && ui.touch && ui.touch.enabled ? ui.touch.buttons[0] : null);
+    drawArts(state, u, state.players.filter(p => !p.gone).length > 1, roomBottom, hudRight, dash);
     if (boss) {                                              // hochkant unter dem Raum; quer im oberen Streifen, nur wenn dort kein Platz ist, dicht darunter auf der Wand
-      const name = ENEMIES[boss.kind].name, bh = view.portrait ? 18 : Math.min(rowH - 4, u * 1.35), room = locX - x0 - 16;
+      const name = ENEMIES[boss.kind].name, bh = view.portrait ? 18 * view.big : Math.min(rowH - 4, u * 1.35), room = locX - x0 - 16;
       const need = measure(name, bh * 0.68) + bh * 1.4, fits = !view.portrait && room >= Math.max(need, u * 9);
       const bw = Math.min(view.w * 0.6, 360 * view.big, fits ? room : Infinity);
       const bx = fits ? Math.max(x0 + 8, Math.min((view.w - bw) / 2, locX - 8 - bw)) : (view.w - bw) / 2, by = view.portrait ? under + 10 : fits ? ty - bh / 2 : view.top + 3;
@@ -1636,7 +1639,10 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     drawOffscreen(state, roomBottom);
     drawDoorHint(state);
     drawBubbles(roomBottom);
-    drawBanner(under, !!boss);
+    // Quer steht die Meldung im freien Teil der Streifen: oben links neben der Ortsangabe, bei Endgegnern unten rechts neben den Spielerwerten
+    const arts = state.players[0].artifacts.length;
+    drawBanner(under, !!boss, view.portrait ? null : !boss ? { l: x0, r: locX - 12, y: 0, h: view.top }
+      : !arts ? { l: hudRight + 8, r: Math.min(view.w - safe.r, dash ? dash.x - dash.r : Infinity) - 8, y: view.h - view.bot, h: view.bot } : { l: x0, r: view.w - 6, y: view.top, h: TILE * view.scale });
   }
 
   // Hochformat: Die Kamera zeigt nur einen Teil des Raums. Liegt die offene Tür außerhalb, zeigt am Bildrand ein Pfeil mit ihrem Schild hin.
@@ -1646,8 +1652,8 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     if (!dir) {                                              // quer nah: die Tür liegt über oder unter dem Bildausschnitt
       const top = view.portrait ? HUD_TOP : view.top, low0 = view.h - view.bot, dy = at.y < top + 4 ? -1 : at.y > low0 - 4 ? 1 : 0;
       if (!dy) return;
-      const x = Math.max(44, Math.min(view.w - 44, at.x)), low = Math.max(0, ...hudBoxes.filter(b => x + 24 > b.l && x - 24 < b.r).map(b => b.b)),   // nicht über die Knöpfe
-        y = (dy < 0 ? Math.max(top + 46, low + 36) : low0 - 44) + dy * Math.sin(now() / 180) * 3, k = 1.9;
+      const x = Math.max(44, Math.min(view.w - 44, at.x)),
+        y = (dy < 0 ? top + 46 : low0 - 44) + dy * Math.sin(now() / 180) * 3, k = 1.9;
       ctx.fillStyle = DOOR_SIGN[roomClass(state.room.next)].color;
       ctx.beginPath(); ctx.moveTo(x, y + dy * 30); ctx.lineTo(x - 9, y + dy * 19); ctx.lineTo(x + 9, y + dy * 19); ctx.fill();
       ctx.save(); ctx.translate(x, y); ctx.scale(k, k); drawDoorSign(0, 0, state.room.next, state.tick, true); ctx.restore();
@@ -1714,7 +1720,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     }
   }
 
-  // Immer eine Zeile. Querformat: am unteren Bildrand, höchstens so hoch wie die Wand, also nie über dem begehbaren Raum.
+  // Immer eine Zeile. Querformat: im freien Platz (slot) der Streifen über oder unter dem Raum, nie über Herzen und Waffe.
   // Verschlechterungen des Teams = aktive Nachteile für alle: eine Reihe lila Marken neben den Spielerwerten (hochkant unter dem Raum), von links nach rechts.
   // Was nicht passt, wird zu „+3“.
   function drawArts(state, u, team, roomBottom, hudRight = 0, dash = null) {   // dash: Sprint-Knopf, der quer am Handy in denselben Streifen ragt
@@ -1743,24 +1749,25 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
   }
 
   // Hochformat: im freien Streifen unter dem Raum.
-  function drawBanner(roomBottom, boss) {
+  function drawBanner(roomBottom, boss, slot) {
     const t = now();
     if (banners[0] && banners[0].at && t - banners[0].at >= banners[0].time) banners.shift();
     const b = banners[0];
     if (!b) return;
     b.at ||= t;
     if (banners.length > 1 && !b.cut) { b.cut = true; b.time = Math.min(b.time, Math.max(1900, t - b.at + 240)); }   // die nächste wartet: früher einfahren
-    const age = t - b.at, wall = TILE * view.scale, maxW = view.w - 12, gap = b.line ? 0.5 : 0;
+    const age = t - b.at, maxW = slot ? slot.r - slot.l : view.w - 12, gap = b.line ? 0.5 : 0;
     const wide = size => {
       ctx.font = `800 ${size}px ${FONT}`; const head = ctx.measureText(b.title).width;
       ctx.font = `600 ${size}px ${FONT}`; return [head, head + size * (gap + 1.6) + ctx.measureText(b.line).width];
     };
-    let ts = view.portrait ? 13 : Math.max(11, Math.min(17 * view.big, view.w / 50, wall * 0.56));
+    let ts = view.portrait ? 13 * view.big : Math.max(11, Math.min(17 * view.big, view.w / 50, slot.h * 0.5));
     ts *= Math.min(1, maxW / wide(ts)[1]);                  // zu lang: kleiner statt umbrechen
-    const [head, bw] = wide(ts), bh = view.portrait ? ts * 1.9 : Math.min(ts * 1.75, wall - 2);
+    const [head, bw] = wide(ts), bh = view.portrait ? ts * 1.9 : Math.min(ts * 1.75, slot.h - 4);
     const a = Math.min(1, age / 260), up = Math.min(1 - (1 - a) ** 3, Math.max(0, Math.min(1, (b.time - age) / 240)));
-    const x = (view.w - bw) / 2, y = view.portrait ? roomBottom + (boss ? 40 : 10) : view.h - (bh + 1) * up;
-    ctx.save(); ctx.globalAlpha = view.portrait ? up : 1;
+    const mid = (view.w - bw) / 2, x = slot ? Math.max(slot.l, Math.min(slot.r - bw, mid)) : mid;
+    const y = !slot ? roomBottom + (boss ? 14 + 26 * view.big : 10) : slot.y + (slot.h - bh) / 2 + (slot.y ? 1 : -1) * (1 - up) * slot.h;   // fährt vom nahen Bildrand herein
+    ctx.save(); ctx.globalAlpha = up;
     ctx.fillStyle = 'rgba(255,255,255,.88)'; rr(x, y, bw, bh, bh * 0.35); ctx.fill(); ctx.strokeStyle = '#e0303f'; ctx.lineWidth = 2; ctx.stroke();
     ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     ctx.fillStyle = '#b3152a'; ctx.font = `800 ${ts}px ${FONT}`; ctx.fillText(b.title, x + ts * 0.8, y + bh / 2);
@@ -1785,7 +1792,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
         kx += dx * k; ky += dy * k;
       }
       ctx.fillStyle = `rgba(255,255,255,${s ? 0.4 : 0.09})`; circle(kx, ky, 22); ctx.fill();
-      if (!s) text(side === 'left' ? 'Laufen' : 'Zielen', cx, cy, 11, 'rgba(255,255,255,.65)', 'center', 500);
+      if (!s) (side === 'left' ? ['Laufen'] : ['Zielen +', 'Schießen']).forEach((l, i, a) => text(l, cx, cy + (i - (a.length - 1) / 2) * 13, 11, 'rgba(255,255,255,.75)', 'center', 600));
     }
     const p0 = state && state.players[Math.max(0, (ui.devices || []).findIndex(d => d && d.type === 'touch'))];
     const can = p0 && p0.alive && findInteractable(state, p0);
@@ -1813,7 +1820,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     let u = Math.max(12, Math.min(17 * view.big, view.w / 26, view.h / 22));
     while (card && u > 9 && u * 12.4 + cardH(u) + tipH(u) > view.h - (view.portrait ? u * 2.6 + 8 : 16)) u *= 0.94;
     const tall = u * (r.fs ? 15.6 : 12.4), tip = tipLines(u);
-    const extra = cardH(u), h = tall + extra + tipH(u), x = view.portrait ? (view.w - w) / 2 : Math.max(6 + safe.l, Math.min((view.w - w) / 2, view.w - FS_PAD * 2 - 14 - safe.r - w)), cx = x + w / 2;   // quer nicht unter die Knöpfe oben rechts
+    const extra = cardH(u), h = tall + extra + tipH(u), x = view.portrait ? (view.w - w) / 2 : Math.max(6 + safe.l, Math.min((view.w - w) / 2)), cx = x + w / 2;   // quer nicht unter die Knöpfe oben rechts
     const top = view.portrait ? Math.max(8, Math.min(HUD_TOP + H * view.scale + 14, view.h - h - u * 2.6 - safe.b)) :   // hochkant über der Zeile mit den Spielerwerten
       Math.max(8, (view.h - h) / 2);
     ctx.fillStyle = 'rgba(22,18,28,.9)'; rr(x, top, w, h, 14); ctx.fill();
@@ -2043,7 +2050,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
   //   ui.progress:  { sec, max } Wartebalken beim Verbinden oder Einsteigen (null: keiner)
   //   ui.buttons:   [{ id, label, primary, big, color }] (primary pulsiert, color färbt, big: eigene breite Reihe unter den anderen)   ui.status, ui.hint, ui.freeHint, ui.subtitle: Texte
   // Linke/rechte Hälfte einer eigenen Karte wechselt die Figur. lobbyHit(x, y) liefert die getroffene Fläche.
-  // Großes Browserfenster: alles mit lobbyZ vergrößert (Bezug 1280×720, höchstens 1,75-fach), übriger Platz oben und unten gleich verteilt.
+  // Großes Browserfenster: alles mit lobbyZ vergrößert (view.big, höchstens 1,75-fach), übriger Platz oben und unten gleich verteilt.
   // lobbyHits stehen in den unvergrößerten Maßen; lobbyHit und lobbySpot rechnen um.
   let lobbyHits = [], lobbyZ = 1, lobbyH = 0;   // lobbyH: Höhe des Inhalts im letzten Bild, zum Mitteln
   const BIG_H = 58;   // Höhe des großen Start-Knopfs im Hauptmenü
@@ -2087,7 +2094,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
   }
 
   function drawLobby(ui) {
-    const z = lobbyZ = Math.max(1, Math.min(view.w / 1280, view.h / 720, 1.75)), d = view.dpr, dz = d * z, w = (view.w - safe.l - safe.r) / z, h = (view.h - safe.t - safe.b) / z, t = now(), cx = w / 2;
+    const z = lobbyZ = view.big, d = view.dpr, dz = d * z, w = (view.w - safe.l - safe.r) / z, h = (view.h - safe.t - safe.b) / z, t = now(), cx = w / 2;
     lobbyHits = [];
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = backdrop(); ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -2159,8 +2166,9 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
       }
       if (card.me) ay = Math.max(ay, y + s * 2.7);           // nicht unter dem Schild „DU“
       if (card.editable) {
-        text('‹', x + 14, ay, s * 2.2, 'rgba(255,255,255,.7)', 'center', 700);
-        text('›', x + cw - 14, ay, s * 2.2, 'rgba(255,255,255,.7)', 'center', 700);
+        const as = s * (ui.solo ? 3.4 : 2.6), ax = ui.solo ? 20 : 15;
+        text('‹', x + ax, ay, as, 'rgba(255,255,255,.85)', 'center', 700);
+        text('›', x + cw - ax, ay, as, 'rgba(255,255,255,.85)', 'center', 700);
         lobbyHits.push({ x, y, w: cw / 2, h: ch, type: 'char', dev: card.dev, dir: -1 }, { x: x + cw / 2, y, w: cw / 2, h: ch, type: 'char', dev: card.dev, dir: 1 });
       }
       if (card.host) pill('♛ HOST', x + 6, y + 6, s * 0.72, '#f7d154', '#16121c', 'left');   // der Host startet das Spiel
@@ -2251,7 +2259,7 @@ export function createRenderer(canvas, { offscreen = false } = {}) {
     const lastY = place.length ? Math.max(...place.map(p => p.y + p.h)) : by;   // ohne Knöpfe: dort, wo sie stünden
     for (const { b, x: px, y: py, w: pw, h: ph } of place) {
       bx = px; const by = py, bw = pw, bh = ph;
-      ctx.globalAlpha = b.off ? 0.35 : b.primary ? 0.85 + Math.sin(t / 300) * 0.15 : 1;   // off: grau, nicht anklickbar
+      ctx.globalAlpha = b.off ? 0.35 : b.primary ? 0.94 + Math.sin(t / 300) * 0.06 : 1;   // off: grau, nicht anklickbar
       const fill = b.color || (b.primary ? '#ff8a5b' : '');
       ctx.fillStyle = fill || 'rgba(255,255,255,.14)'; rr(bx, by, bw, bh, 12); ctx.fill();
       if (!fill) { ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1.5; ctx.stroke(); }

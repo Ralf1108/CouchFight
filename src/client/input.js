@@ -164,10 +164,12 @@ const f11 = matchMedia('(display-mode: fullscreen)');
 export let FS_PAD = 40, TOUCH = false;
 let zoom = 1;
 // Große Fenster: Die Knöpfe wachsen mit der Anzeige (view.big in render.js), sonst sind sie am Fernseher winzig
-export function sizeButtons(big = zoom) {
+// strip: Höhe der Knöpfe quer im Spiel (sie liegen im Streifen über dem Raum), book: Vergrößerung des Lexikons
+export function sizeButtons(big = zoom, strip = 0, book = 0) {
   zoom = big; FS_PAD = Math.round((TOUCH ? 48 : 40) * big);
   const st = document.documentElement.style;
   st.setProperty('--b', (TOUCH ? 42 : 34) * big + 'px'); st.setProperty('--s', FS_PAD + 'px'); st.setProperty('--z', big);
+  if (strip) { st.setProperty('--g', strip + 'px'); st.setProperty('--zb', book); }
 }
 // Touch-Gerät: Knöpfe oben rechts größer (CSS-Klasse touch, Größe 42 statt 34 px), die Anzeige lässt entsprechend mehr Platz
 export function markTouch() {

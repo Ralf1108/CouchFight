@@ -181,7 +181,7 @@ und die Tanzfläche ohne Gegner: aufs richtige Farbfeld laufen und über Feuerw�
 
 | Meldungen direkt am Ort | Garten auf „Unmöglich“ |
 |---|---|
-| ![Sprechblasen im Raum und Meldungszeile am unteren Rand](docs/screenshots/meldungen.png) | ![Sehr viele Gegner im Garten](docs/screenshots/unmoeglich.png) |
+| ![Sprechblasen im Raum und Meldungszeile](docs/screenshots/meldungen.png) | ![Sehr viele Gegner im Garten](docs/screenshots/unmoeglich.png) |
 
 ### Und sonst
 

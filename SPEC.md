@@ -50,7 +50,7 @@ Ein Lauf führt durch neun Ebenen. Es gibt keinen dauerhaften Fortschritt.
 - **Knöpfe:** Sie haben feste Farben: „Starten (Lokal)“ grün, „Online (Mehrspieler)“ blau, Lexikon orange. „Online (Mehrspieler)“ und
   Lexikon stehen nebeneinander, darunter in der Mitte groß „Starten (Lokal)“. Bei wenig Höhe (Handy quer) stehen alle drei in einer Reihe,
   „Starten“ in der Mitte und etwas breiter.
-- **Größe:** Im großen Browserfenster wächst die ganze Auswahl mit (bis 1,75-fach), übriger Platz verteilt sich gleich oben und unten.
+- **Größe:** Im großen Browserfenster und am Tablet wächst die ganze Auswahl mit (bis 1,75-fach), übriger Platz verteilt sich gleich oben und unten.
 
 ### 2. Ebene
 
@@ -751,7 +751,7 @@ durchzukommen: Start ist links, der Ausgang liegt in der rechten Wand.
 - **Beute:** Nur die ersten 14 nachgekommenen Gegner lassen etwas fallen, endlos sammeln lohnt also nicht. In bis
   zu drei Sackgassen liegen je drei Münzen.
 - **Herzen:** Alle 10 Sekunden erscheint mit 60 % Chance irgendwo ein Herz, höchstens drei je Labyrinth. Eine
-  Zeile am unteren Rand kündigt es an.
+  Meldungszeile kündigt es an.
 
 ### Der Boden ist Lava
 
@@ -958,7 +958,7 @@ Technik und Datenformat stehen in [MULTIPLAYER.md](MULTIPLAYER.md). Hier stehen 
 
 - **Nichts liegt über dem Level:** Spielerzeilen, Ortsangabe, Verschlechterungen und Lebensbalken haben eigene Streifen. Am PC und quer liegt der
   Raum zwischen einem schmalen Streifen oben und einem unten (zu dritt und viert an einem Gerät unten zwei Zeilen); hochkant liegt er unter der
-  Ortsangabe, der Rest darunter. Über dem Raum liegen nur die Knöpfe oben rechts, die Steuerkreise am Handy quer und kurze Meldungen.
+  Ortsangabe, der Rest darunter. Über dem Raum liegen nur die Steuerkreise am Touch-Gerät quer und die Sprechblasen.
 - **Spielerzeilen:** Im unteren Streifen je Spieler an diesem Gerät eine Zeile, hochkant ganz unten unter den Steuerkreisen. Je Zeile:
   besiegte Gegner (Totenkopf, zählt den ganzen Lauf), Münzen und Schlüssel (feste Spalten), dahinter Herzen,
   blaue Herzen (ab 4, hochkant ab 2, als eines mit Anzahl), Totem und am Ende der Name der Waffe. Wird es zu mehreren eng, entfällt der Name der Waffe,
@@ -974,8 +974,9 @@ Technik und Datenformat stehen in [MULTIPLAYER.md](MULTIPLAYER.md). Hier stehen 
   „Zu wenig Münzen“ als kleine Sprechblase an der Stelle im Raum, die nach 1,5 bis 4,5 Sekunden verschwindet.
   „Schlüssel: Öffnet eine Truhe“ kommt nur bei den ersten drei Schlüsseln auf diesem Gerät, auch über mehrere Spiele hinweg.
 - **Meldungen für alle:** Was alle betrifft (neuer Raum, Raum geschafft, Tür verriegelt, Fließband, Herz im Labyrinth, neuer Mitspieler,
-  Hostwechsel), steht in einer einzigen kurzen Zeile (weiß mit rotem Rahmen) ganz unten am Bildrand, immer eine nach der anderen. Sie
-  liegt kurz über dem unteren Streifen und verdeckt den begehbaren Raum nie. Im Hochformat erscheint sie im freien Streifen unter dem Raum.
+  Hostwechsel), steht in einer einzigen kurzen Zeile (weiß mit rotem Rahmen), immer eine nach der anderen. Quer
+  liegt sie im oberen Streifen links neben der Ortsangabe, bei Endgegnern unten neben den Spielerzeilen (stehen dort Verschlechterungen: oben auf der Wand).
+  Im Hochformat erscheint sie im freien Streifen unter dem Raum.
 - **Lebensbalken des Endgegners:** quer im oberen Streifen links neben der Ortsangabe, hochkant unter dem Raum; sein Name steht im Balken.
 - **Bildausschnitt:** Querformat: der ganze Raum zwischen den Streifen. Hochformat: Der Raum füllt die obere Bildschirmhälfte (52 % der Höhe, höchstens
   1,7-fach) und die Kamera folgt dem Spieler; unten liegen die Daumenflächen.
@@ -983,21 +984,21 @@ Technik und Datenformat stehen in [MULTIPLAYER.md](MULTIPLAYER.md). Hier stehen 
   (mindestens 70 % der Raumhöhe bleiben sichtbar); hochkant bekommt er 60 % der Höhe (höchstens 2-fach). Alles wird damit etwa ein Viertel größer.
 - **Pfeile am Rand:** Ist nicht der ganze Raum zu sehen, zeigt am Bildrand ein kleiner roter Pfeil zu jedem Gegner außerhalb, je weiter
   weg desto blasser; dicht beieinander werden sie zu einem. Der Endgegner hat einen größeren, pulsierenden Pfeil.
-- **Große Fenster:** Über 1280×720 wachsen Spielerwerte, Hinweise, Bereit-Kasten, Endbildschirm, Abfragen und die Knöpfe oben rechts mit (bis 1,75-fach), damit man
-  sie am Fernseher vom Sofa aus lesen kann.
+- **Große Fenster und Tablets:** Spielerwerte, Hinweise, Bereit-Kasten, Endbildschirm, Abfragen, Lexikon (hochkant nicht) und die Knöpfe oben rechts wachsen mit (bis 1,75-fach),
+  am PC über 1280×720, am Tablet quer über 960×640, hochkant über 440×900. Hochkant wächst auch der Raum entsprechend. So ist alles auch am Fernseher vom Sofa aus lesbar.
 - **Am Touch-Gerät:** Die Knöpfe oben rechts sind 42 statt 34 Punkte groß, Hinweise und Sprechblasen mindestens 13 Punkte hoch, Preise im
   Laden mindestens 10. Die Steuerkreise sind in Ruhe zurückhaltend, damit sie quer wenig vom Raum verdecken.
 
 ### Knöpfe oben rechts
 
-Am Handy liegen sie so, dass sie nichts verdecken: im Spiel hochkant in einer Reihe über dem Raum, im Hauptmenü quer in einer Reihe neben dem Titel.
+Sie verdecken nichts: im Spiel liegen sie auf jedem Gerät in einer Reihe über dem Raum (quer flacher, dafür reicht die Tippfläche etwas über den Rand), im Hauptmenü quer in einer Reihe neben dem Titel.
 Hochkant stehen sie im Hauptmenü untereinander, und die Karten beginnen erst darunter; auf kleinen Handys (unter 640 Punkten Höhe) liegen sie samt C64-Knopf in einer Reihe ganz oben, damit „Starten“ ins Bild passt.
 
 **Kamera-Aussparung (Notch):** Meldet das Gerät verdeckte Ränder, rücken Knöpfe, Steuerkreise, Anzeige und das ganze Hauptmenü nach innen. Quer läuft der Raum darunter durch,
 hochkant beginnt er darunter.
 
 **Touch-Knöpfe quer:** „Benutzen“ ist nur zu sehen, wenn man vor etwas steht, das man benutzen oder kaufen kann. „Sprint“ liegt ganz unten auf der Wand. Die Kreise „Laufen“
-und „Zielen“ stehen im ersten Raum und bis man sie einmal benutzt hat, danach erscheinen sie nur unter dem Daumen. Hochkant sind immer alle da, dort liegen sie unter dem Raum.
+und „Zielen + Schießen“ stehen im ersten Raum und bis man sie einmal benutzt hat, danach erscheinen sie nur unter dem Daumen. Hochkant sind immer alle da, dort liegen sie unter dem Raum.
 
 **Gamepad fehlt (lokales Spiel):** Ist das Gamepad eines Spielers weg (abgezogen, Akku leer), hält das Spiel an und meldet, wessen es ist. Weiter geht es, sobald er
 es anschließt und eine Taste drückt, mit einem anderen Gamepad nach dem Einrichten, oder mit „Spieler 2 fällt raus“: Dann spielen die übrigen weiter. Online hält nichts an.

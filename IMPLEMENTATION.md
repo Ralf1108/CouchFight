@@ -462,8 +462,9 @@ zwischen lokal und online nicht. Im Netzspiel nennt `ui.locals` die Plätze der 
   `drawDoorHint` das Türschild am linken, rechten, oberen oder unteren Rand.
 - **Streifen der Leisten:** `fitRoom()` (`render.js`, je Bild aus `updateCamera`) hält quer oben `view.top` und unten `view.bot` frei und passt den Raum dazwischen ein;
   `draw()` übermalt die Streifen nach dem Raum. Hochkant gilt `HUD_TOP`. `hudOwn()` liefert die Spieler an diesem Gerät, nur sie bekommen eine Zeile.
-- **Große Fenster:** `resize()` setzt `view.big` (1 bis 1,75, Bezug 1280×720 wie `lobbyZ`). Damit wachsen die Schriftgrößen der Anzeige, und `sizeButtons()` (`input.js`)
-  setzt `--b`, `--s`, `--z` und `FS_PAD` für die HTML-Knöpfe und Kästen.
+- **Große Fenster:** `resize()` setzt `view.big` (1 bis 1,75; Bezug 1280×720, Touch quer 960×640, hochkant 440×900; `lobbyZ` ist derselbe Wert). Damit wachsen die Schriftgrößen der Anzeige, und `sizeButtons()` (`input.js`)
+  setzt `--b`, `--s`, `--z` und `FS_PAD` für die HTML-Knöpfe und Kästen, `--g` (Höhe der Knöpfe quer im Spiel, passend zu `topStrip()`) und `--zb` (Zoom des Lexikons).
+- **Meldungszeile:** `drawBanner()` bekommt quer mit `slot` den freien Platz in den Streifen und verkleinert die Schrift, bis die Zeile hineinpasst.
 - **Touch-Gerät:** `markTouch()` (`input.js`) setzt die CSS-Klasse `touch` (Knöpfe oben rechts über `--b`/`--s` größer) und `FS_PAD` auf 48;
   `minText()` in `render.js` hebt daran die kleinste Schrift von Hinweisen und Sprechblasen auf 13.
 - **Reihenfolge:** Kacheln, Gefahrenfelder, Beute, Gegner, Spieler, Geschosse, Partikel, Dunkelheit
@@ -506,7 +507,7 @@ nur noch dieses Bild hin.
 #### Auswahl
 
 - `drawLobby` merkt sich die anklickbaren Flächen, `lobbyHit(x, y)` liefert die getroffene.
-- **Vergrößerung:** Im großen Fenster wird die Auswahl mit `lobbyZ` vergrößert (Bezug 1280×720, höchstens 1,75-fach; am Handy also nie):
+- **Vergrößerung:** Im großen Fenster wird die Auswahl mit `lobbyZ` (= `view.big`) vergrößert (höchstens 1,75-fach; am Handy also nie):
   gezeichnet wird in den Maßen `view.w / lobbyZ`, die Flächen stehen ebenso darin, `lobbyHit` und `lobbySpot` rechnen um. Übrige Höhe teilt
   `drawLobby` oben und unten gleich auf; dafür misst es die Höhe des Inhalts (`lobbyH`) und nimmt sie im nächsten Bild.
 - **Fadenkreuz:** `crosshair.js` baut zehn SVG-Bilder und setzt das gewählte als `cursor` des Canvas. Die Auswahl zeichnet `drawLobby`
@@ -574,7 +575,7 @@ Vollbild, Musik, C64-Modus, Einstellungen und Verlassen sind neben dem Lexikon d
   rechnet sie ein: Touch-Knöpfe, Steuerkreise, Anzeige, `HUD_TOP`; `drawLobby` verschiebt sich als Ganzes. Prüfen: DevTools-Befehl `Emulation.setSafeAreaInsetsOverride`.
 - Gamepad weg: `checkLost()` in `main.js` fragt `pads.missing()` und `pads.back()`; solange `lostAt >= 0` ist, steht das lokale Spiel. `dropLocal()` nimmt den Spieler heraus
   (`away` am Gerät, `gone` im Spielstand), damit `devices[i]` und `players[i]` zusammenpassen.
-- `FS_PAD` ist der Platz, den `render.js` oben rechts für einen Knopf frei lässt (im Spiel hochkant liegen drei nebeneinander, im Hauptmenü quer bei wenig Höhe vier;
+- `FS_PAD` ist der Platz, den `render.js` oben rechts für einen Knopf frei lässt (im Spiel liegen drei nebeneinander, im Hauptmenü quer bei wenig Höhe vier;
   die Anordnung selbst steht im CSS von `index.html`, beides muss zusammenpassen). Kann der Browser kein Vollbild, bleibt der Knopf
   versteckt und der Musik-Knopf rückt an seine Stelle.
 
