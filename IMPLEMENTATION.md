@@ -624,6 +624,11 @@ Fehlt der Ordner trotzdem, holt `loadFailed()` in `index.html` die Startseite am
 hilft auch das nicht, erscheint eine Meldung statt einer leeren Seite. Sie nennt die Module, die sich nicht laden
 lassen (`findMissing()`) – so fällt auf, wenn ein Werbeblocker eine Datei sperrt.
 
+Ist der Browser zu alt, sagt das eine eigene Meldung (`tooOld` in `index.html`). Geprüft werden die beiden neuesten Dinge, ohne die nichts
+geht: die Schreibweise `??=` und `roundRect` der Leinwand (ab Chrome und Edge 99, Firefox 112, Safari 16). Wer im Code etwas Neueres
+verwendet, nimmt es dort auf und passt die Versionen im Text an. Das Skript selbst bleibt in altem JavaScript. WebGL gehört nicht dazu:
+Nur der C64-Modus nutzt es, und der geht auch ohne.
+
 Die alte Startseite läuft zwar, zeigt aber den alten Stand. Deshalb schreibt die Action `version.txt` mit dem Namen des
 neuen Ordners (`v-<Commit>`) daneben. `update.js` (`watchUpdates(idle)`) liest die Datei am Cache vorbei: beim Start, alle
 5 Minuten und wenn der Tab wieder sichtbar wird. Nennt sie einen anderen Ordner als den, aus dem der eigene Code kommt
