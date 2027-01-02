@@ -42,7 +42,7 @@ npm start        # Dev-Server auf http://localhost:5173 (ES-Module laufen nicht 
 npm test         # alle Tests in test/ (node --test), kein Browser und kein Relay nötig
 ```
 
-Kein Build-Schritt, keine Abhängigkeiten. Node wird nur für Dev-Server und Tests gebraucht.
+Kein Build-Schritt, keine Abhängigkeiten. Node wird nur für Dev-Server und Tests gebraucht (Node 26, wie in der Action).
 
 URL-Parameter zum Prüfen:
 
